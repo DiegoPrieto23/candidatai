@@ -217,12 +217,13 @@ def test_the_windows_command_fits_the_run_dialog_and_survives_powershell() -> No
     assert len(command) <= 259
     assert "$" not in command and "iex" not in command
     assert f"{updates.RAW_URL}/install.ps1" in command and ".\\cai-install.ps1" in command
-    for doc in ("README.md", "README.es.md", "docs/GUIA.md", "docs/GUIDE.md", "docs/EMPEZAR.md",
-                "docs/START_HERE.md"):  # fmt: skip
-        text = (Path(__file__).resolve().parents[2] / doc).read_text(encoding="utf-8")
-        assert command in text, doc
-    # La web pone su idioma, para que el instalador hable en el mismo.
-    for doc, lang in (("site/index.html", "es"), ("site/en/index.html", "en")):
+    # La web, los README y las guías ponen su idioma, para que el instalador hable en el mismo.
+    docs = (
+        ("site/index.html", "es"), ("site/en/index.html", "en"), ("README.md", "en"),
+        ("README.es.md", "es"), ("docs/GUIA.md", "es"), ("docs/GUIDE.md", "en"),
+        ("docs/EMPEZAR.md", "es"), ("docs/START_HERE.md", "en"),
+    )  # fmt: skip
+    for doc, lang in docs:
         site_command = command.removesuffix('"') + f' -Lang {lang}"'
         assert len(site_command) <= 259
         text = (Path(__file__).resolve().parents[2] / doc).read_text(encoding="utf-8")
