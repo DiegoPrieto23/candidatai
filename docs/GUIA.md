@@ -57,7 +57,7 @@ Se pulsa Windows+R, se pega esta línea y se pulsa Intro; también sirve pegarla
 `cmd` (no hace falta ser administrador):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1"
+powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1 -Lang es"
 ```
 
 El instalador:
@@ -70,8 +70,7 @@ El instalador:
 5. crea un acceso directo **«CandidatAI»** en el escritorio y en el menú Inicio;
 6. abre la app con ese acceso directo.
 
-Habla en el idioma de Windows; ` -Lang es` o ` -Lang en`, después de `.\cai-install.ps1`, lo
-elige (la web del proyecto pone el suyo).
+Habla en el idioma de ` -Lang` (` -Lang en`, en inglés); sin él, en el de Windows.
 
 Al abrir el acceso directo (también al terminar de instalar) se abre enseguida el navegador con «Arrancando CandidatAI…», y en cuanto
 la app responde pasa sola a `http://127.0.0.1:8000`. La ventana que aparece debe quedarse abierta

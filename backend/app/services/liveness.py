@@ -34,7 +34,7 @@ from app.core.policies import get_policies
 from app.models import Application, Company, Job, Source
 from app.models.base import utcnow
 from app.schemas.sources import KIND_LABELS
-from app.services import ingest, liveness_browser, platforms
+from app.services import ingest, platforms
 from app.services.events import JobNotFoundError, record
 from app.services.ingestion.base import make_client
 from app.services.normalize import fold, normalize_title
@@ -85,8 +85,6 @@ class LivenessResult(BaseModel):
     reason: str | None = None  # en `possibly_closed`, un `ClosedReason`
     detail: str = ""
     http_status: int | None = None
-    # La página bloqueó la petición (401/403 o un control anti-bot): vale la pena el navegador.
-    blocked: bool = False
 
 
 class LivenessView(BaseModel):
@@ -116,7 +114,7 @@ def _unknown(detail: str, status: int | None = None) -> LivenessResult:
 
 
 def _blocked(detail: str, status: int | None = None) -> LivenessResult:
-    return LivenessResult(status="unknown", detail=detail, http_status=status, blocked=True)
+    return LivenessResult(status="unknown", detail=detail, http_status=status)
 
 
 # --- ATS ---------------------------------------------------------------------------------------
@@ -371,37 +369,6 @@ def analyze_page(
     return _open("la página sigue publicada", status)
 
 
-def _allowed_in_browser(url: str) -> bool:
-    """El navegador solo navega a lo que aceptaría la petición ligera."""
-    try:
-        request = httpx.Request("GET", url)
-        ingest.check_request(request)
-        check_resolved(request)
-    except (ingest.IngestError, httpx.InvalidURL, UnicodeError):
-        return False
-    return True
-
-
-def check_in_browser(url: str, now: datetime, title: str | None = None) -> LivenessResult | None:
-    """Segundo intento con el navegador fuera de la pantalla (`services/liveness_browser.py`).
-    `None` si no hay navegador: quien llama se queda con el resultado de la petición ligera."""
-    policy = get_policies().liveness
-    try:
-        page = liveness_browser.fetch_rendered(
-            url, policy.timeout_seconds, policy.browser_wait_seconds, _allowed_in_browser
-        )
-    except liveness_browser.BrowserUnavailableError:
-        return None
-    except Exception as exc:  # red, tiempo agotado o navegación cortada por `_allowed_in_browser`
-        return _unknown(f"tampoco se pudo abrir en el navegador ({type(exc).__name__})")
-    result = analyze_page(url, page.status, page.final_url, page.redirected, page.html, now, title)
-    if result.status == "unknown":
-        result.detail = f"tampoco en el navegador: {result.detail}"
-    else:
-        result.detail = f"{result.detail} (comprobado en el navegador)"
-    return result
-
-
 # --- Oferta ------------------------------------------------------------------------------------
 
 
@@ -425,24 +392,9 @@ def check_target(job: Job, source: Source | None, now: datetime | None = None) -
         return LivenessResult(status="skipped", detail=str(exc))
     except (httpx.InvalidURL, UnicodeError):
         return LivenessResult(status="skipped", detail="la URL de la oferta no es válida")
-    result = check_page(url, now, job.title)
-    if result.blocked and _browser_fallback(host, job.platform):
-        second = check_in_browser(url, now or utcnow(), job.title)
-        if second is not None:
-            return second
-    return result
-
-
-def _browser_fallback(host: str, platform: str | None) -> bool:
-    policy = get_policies().liveness
-    if not policy.browser_fallback:
-        return False
-    # Por la plataforma o por el dominio: muchas ofertas no la tienen (`glassdoor` salta con
-    # `www.glassdoor.es` y `glassdoor.com`).
-    labels = set(host.lower().split("."))
-    skip = set(policy.browser_skip_platforms)
-    named = {platform, platforms.platform_of_host(host)}
-    return not (skip & labels) and not (skip & named)
+    # Si la página bloquea la petición (Indeed, Glassdoor…), queda en `unknown`: nunca se abre un
+    # navegador para intentarlo de otra forma, que asomaría en el escritorio.
+    return check_page(url, now, job.title)
 
 
 def _stage(session: Session, job_id: int) -> Stage | None:

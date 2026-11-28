@@ -10,7 +10,7 @@ const SUSPECT = {
   url: 'https://es.indeed.com/viewjob?jk=1',
   stage: 'cv_ready',
   reason: 'closed_text',
-  detail: 'la página dice «este empleo ha caducado en indeed» (comprobado en el navegador)',
+  detail: 'la página dice «este empleo ha caducado en indeed»',
   since: '2026-11-20T08:00:00Z',
 }
 const OTHER = { ...SUSPECT, job_id: 8, title: 'BI Analyst', reason: 'stale', detail: 'vista hace 45 días (más de 30)' }

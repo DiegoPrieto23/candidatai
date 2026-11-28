@@ -24,6 +24,7 @@ import {
 } from '@phosphor-icons/react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { useEditableProfile, useFollowups, useReplies, useStatus } from '@/api/queries'
+import { AboutButton } from '@/components/AboutDialog'
 import { LanguageFlag } from '@/components/LanguageFlag'
 import { Button } from '@/components/ui/button'
 import {
@@ -405,6 +406,7 @@ export function Sidebar() {
       </div>
       <div className={cn('grid shrink-0 gap-0.5 border-t py-3', collapsed ? 'justify-items-center' : '')}>
         <HelpLink collapsed={collapsed} />
+        <AboutButton collapsed={collapsed} />
         <LanguageMenu withLabel={!collapsed} />
         <ThemeToggle withLabel={!collapsed} />
         <SidebarButton collapsed={collapsed} onClick={toggle} />
@@ -561,6 +563,7 @@ export function MobileNav() {
           </div>
           <div className="grid gap-0.5 border-t py-3">
             <HelpLink collapsed={false} onNavigate={() => setOpen(false)} />
+            <AboutButton />
             <LanguageMenu withLabel />
             <ThemeToggle withLabel />
           </div>

@@ -1,7 +1,6 @@
-"""Ofertas caducadas: segundo intento con el navegador, caducidad por antigüedad, lo que guarda el
-agente y el aviso de la Bandeja. Sin red ni navegador: respx y `fetch_rendered` simulado."""
+"""Ofertas caducadas: la página bloqueada, caducidad por antigüedad, lo que guarda el agente y el
+aviso de la Bandeja. Sin red: respx."""
 
-from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -15,7 +14,7 @@ from app.core import migrations
 from app.core.db import session_scope
 from app.core.policies import get_policies
 from app.models import Event, Job, Task
-from app.services import events, ingest, liveness, liveness_browser
+from app.services import events, ingest, liveness
 from app.services.signals import read
 
 NOW = datetime.now(UTC).replace(microsecond=0) + timedelta(hours=1)
@@ -49,23 +48,6 @@ def _age(session: Session, job: Job, days: int) -> None:
     session.flush()
 
 
-def _browser(
-    monkeypatch: pytest.MonkeyPatch, html: str, status: int = 200, final_url: str | None = None
-) -> list[str]:
-    """Simula el navegador fuera de la pantalla; devuelve las URLs que abre."""
-    opened: list[str] = []
-
-    def fake(url: str, _timeout: float, _wait: float, allow: Callable[[str], bool]) -> object:
-        assert allow(url)
-        opened.append(url)
-        return liveness_browser.RenderedPage(
-            status=status, final_url=final_url or url, html=html, redirected=False
-        )
-
-    monkeypatch.setattr(liveness_browser, "fetch_rendered", fake)
-    return opened
-
-
 # --- La frase de Indeed ------------------------------------------------------------------------
 
 
@@ -76,93 +58,27 @@ def test_indeed_expired_phrase_is_closed() -> None:
     assert "este empleo ha caducado en indeed" in result.detail
 
 
-# --- Segundo intento con el navegador ----------------------------------------------------------
+# --- Página bloqueada: nunca se abre un navegador ------------------------------------------------
 
 
 @respx.mock
-def test_blocked_request_is_retried_in_the_browser(
-    session: Session, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("url", [INDEED, GLASSDOOR])
+def test_blocked_page_stays_unknown_without_opening_a_browser(
+    session: Session, monkeypatch: pytest.MonkeyPatch, url: str
 ) -> None:
-    respx.get(INDEED).mock(return_value=httpx.Response(401))
-    opened = _browser(monkeypatch, INDEED_CLOSED)
-    job = _job(session, INDEED)
-    _approve(session, job.id)
+    import playwright.sync_api
 
-    view = liveness.check_job(session, job.id, now=NOW)
+    def forbidden(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("«¿Sigue abierta?» no debe abrir un navegador")
 
-    assert opened == [INDEED]
-    assert view.status == "possibly_closed"
-    assert view.reason == "closed_text"
-    assert "comprobado en el navegador" in view.detail
-    assert read(job).possibly_closed is not None
-
-
-@respx.mock
-def test_browser_open_page_is_open(session: Session, monkeypatch: pytest.MonkeyPatch) -> None:
-    respx.get(INDEED).mock(return_value=httpx.Response(403))
-    _browser(monkeypatch, INDEED_OPEN)
-    job = _job(session, INDEED)
-    _approve(session, job.id)
-    view = liveness.check_job(session, job.id, now=NOW)
-    assert view.status == "open"
-
-
-@respx.mock
-def test_anti_bot_in_the_browser_stays_unknown(
-    session: Session, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    respx.get(INDEED).mock(return_value=httpx.Response(403))
-    _browser(monkeypatch, "<html><body>Verify you are human</body></html>", status=403)
-    job = _job(session, INDEED)
-    _approve(session, job.id)
-    view = liveness.check_job(session, job.id, now=NOW)
-    assert view.status == "unknown"
-    assert view.detail.startswith("tampoco en el navegador")
-    assert read(job).possibly_closed is None
-
-
-@respx.mock
-def test_without_browser_keeps_the_blocked_result(session: Session) -> None:
-    respx.get(INDEED).mock(return_value=httpx.Response(401))  # `conftest`: sin navegador
-    job = _job(session, INDEED)
+    monkeypatch.setattr(playwright.sync_api, "sync_playwright", forbidden)
+    respx.get(url).mock(return_value=httpx.Response(401))
+    job = _job(session, url)
     _approve(session, job.id)
     view = liveness.check_job(session, job.id, now=NOW)
     assert view.status == "unknown"
     assert view.detail == "la página bloquea el acceso (HTTP 401)"
-
-
-@respx.mock
-def test_skipped_platform_and_disabled_fallback_do_not_open_the_browser(
-    session: Session, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    respx.get(GLASSDOOR).mock(return_value=httpx.Response(403))
-    respx.get(INDEED).mock(return_value=httpx.Response(403))
-    opened = _browser(monkeypatch, INDEED_CLOSED)
-    glassdoor = _job(session, GLASSDOOR)
-    assert liveness.check_job(session, glassdoor.id, now=NOW).status == "unknown"
-    assert opened == []  # Glassdoor bloquea también al navegador: ni se intenta
-
-    monkeypatch.setattr(get_policies().liveness, "browser_fallback", False)
-    indeed = _job(session, INDEED, title="BI Engineer")
-    assert liveness.check_job(session, indeed.id, now=NOW).status == "unknown"
-    assert opened == []
-
-
-@respx.mock
-def test_not_found_is_not_retried_in_the_browser(
-    session: Session, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    respx.get(GENERIC).mock(return_value=httpx.Response(404))
-    opened = _browser(monkeypatch, INDEED_OPEN)
-    job = _job(session, GENERIC)
-    assert liveness.check_job(session, job.id, now=NOW).status == "possibly_closed"
-    assert opened == []
-
-
-def test_browser_never_navigates_to_local_or_linkedin_addresses() -> None:
-    assert liveness._allowed_in_browser(GENERIC)
-    assert not liveness._allowed_in_browser("http://127.0.0.1:8000/jobs")
-    assert not liveness._allowed_in_browser("https://www.linkedin.com/jobs/view/123/")
+    assert read(job).possibly_closed is None
 
 
 # --- Caducidad por antigüedad ------------------------------------------------------------------

@@ -340,5 +340,26 @@
     "windowFlashing": "Windows does not allow bringing it to the front: it is restored and flashing in the taskbar.",
     "windowNotFound": "The window was not found: it may have been closed already.",
     "relaunch": "Launch again"
+  },
+  "about": {
+    "button": "About",
+    "description": "Local job search manager.",
+    "loading": "Checking the version…",
+    "unknown": "The version could not be read.",
+    "version": "Version",
+    "installedWith": "Installed with",
+    "install": {
+      "installer": "the installer",
+      "docker": "Docker",
+      "repository": "a copy of the repository",
+      "other": "another method"
+    },
+    "newer": "A newer version is available: {{version}}. Home explains how to update.",
+    "upToDate": "This is the latest published version.",
+    "notChecked": "Whether a newer version exists has not been checked.",
+    "notes": "What is new in this version",
+    "newerNotes": "What is new in the new version",
+    "repo": "Source code on GitHub",
+    "license": "Free software under the MIT license."
   }
 }

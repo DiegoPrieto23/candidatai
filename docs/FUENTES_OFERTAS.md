@@ -469,19 +469,10 @@ son **observaciones, no veredictos**: la app nunca cierra una oferta por ellas.
   HTTP 200 (`liveness.blocked_phrases`): `unknown`, sin aviso.
 - **«Abierta» exige ver la oferta**: su título en la página o un JSON-LD `JobPosting`. Una página
   genérica sin ninguno de los dos da `unknown`.
-- **Segundo intento con un navegador** (`services/liveness_browser.py`), si la petición da 401,
-  403 o un control anti-bot y `liveness.browser_fallback` está activado: la página se abre una vez
-  en Chrome (o en el de `BROWSER_CHANNEL`; si no hay, el Chromium de Playwright) con la ventana
-  fuera de la pantalla y un perfil temporal, sin cookies ni sesión, y se lee igual que la
-  petición. Solo navega a lo que aceptaría la petición (nada local, de red privada ni de
-  LinkedIn). El modo sin ventana no sirve: los mismos portales lo bloquean. No se hace clic en
-  nada: si sale un captcha o un control anti-bot, `unknown`. Los portales de
-  `liveness.browser_skip_platforms` (Glassdoor, que bloquea también al navegador) no se intentan.
-  Tarda unos segundos por oferta.
-- En la práctica (comprobado en noviembre de 2026): los ATS y Tecnoempleo responden a la
-  petición; Indeed la bloquea, pero el navegador la lee; Glassdoor bloquea los dos (Cloudflare) y
-  queda en `unknown`. No se intenta esquivar ningún
-  control: el aviso solo sale cuando hay evidencia.
+- **Nunca se abre un navegador** para comprobarlo: si el portal bloquea la petición, la oferta
+  queda en `unknown` y se confirma a mano en la ficha. En la práctica (comprobado en noviembre de
+  2026), los ATS y Tecnoempleo responden a la petición; Indeed y Glassdoor la bloquean y quedan en
+  `unknown`. No se intenta esquivar ningún control: el aviso solo sale cuando hay evidencia.
 - **LinkedIn nunca** (la búsqueda pública de la fase 22 no cambia esto): `skipped`.
 
 Cuándo se comprueba:

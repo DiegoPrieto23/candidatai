@@ -1174,7 +1174,7 @@ TOOLS: tuple[ToolSpec, ...] = (
         name="check_job_open",
         description=(
             "Comprueba si la oferta sigue publicada (petición ligera a su URL o a la API de su "
-            "ATS y, si la página la bloquea, una vez en un navegador fuera de la pantalla; "
+            "ATS; nunca abre un navegador, y si la página la bloquea da `unknown`; "
             "LinkedIn no se comprueba). Resultado: `open`, `possibly_closed`, `unknown` o "
             "`skipped`, con el motivo. Si hay una comprobación reciente la devuelve sin repetir "
             "(`force` para repetir). NUNCA cierra la oferta: si puede estar cerrada, avisa al "

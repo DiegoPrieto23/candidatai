@@ -853,7 +853,7 @@ def test_installers_prepare_your_database_even_with_the_demo_open() -> None:
         < windows.index("cai db upgrade")
         < windows.index("SetEnvironmentVariable($name, $saved")
     )
-    assert unix.index("unset " + " ".join(names)) < unix.index("cai db upgrade </dev/null")
+    assert unix.index("unset " + " ".join(names)) < unix.index("cai db upgrade ||")
 
 
 def test_audit_workflow_checks_both_lockfiles_every_week() -> None:
