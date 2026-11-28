@@ -127,7 +127,7 @@ perfil técnico · [la web del proyecto](https://diegoprieto23.github.io/candida
      pulsa Intro (también sirve pegarla en PowerShell):
 
      ```powershell
-     powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1"
+     powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1 -Lang es"
      ```
 
    - <a id="macos-y-linux"></a>**macOS y Linux**, en una terminal (sin `sudo`):

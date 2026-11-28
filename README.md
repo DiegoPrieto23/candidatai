@@ -126,7 +126,7 @@ you are not technical · [the project website](https://diegoprieto23.github.io/c
      Enter (it also works pasted in PowerShell):
 
      ```powershell
-     powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1"
+     powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1 -Lang en"
      ```
 
    - <a id="macos-and-linux"></a>**macOS and Linux**, in a terminal (no `sudo`):

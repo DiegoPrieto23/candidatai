@@ -39,6 +39,14 @@ BUNDLE_ID="local.candidatai.launcher"
 
 say() { printf '  %s\n' "$*"; }
 step() { printf '\n» %s\n' "$*"; }
+# Lo que escriben uv y Playwright (paquetes, descargas) no hace falta leerlo: solo se enseña si falla.
+quiet() {
+  local out status=0
+  out="$("$@" </dev/null 2>&1)" || status=$?
+  [ "$status" = 0 ] || printf '%s
+' "$out" | sed 's/^/    /'
+  return "$status"
+}
 fail() {
   printf 'Error: %s\n' "$*" >&2
   exit 1
@@ -489,10 +497,10 @@ step_setup() {
   fi
   would "uv sync, Chromium de Playwright y base de datos en $backend" && return 0
   # Compilado al instalar: si no, Python lo compila al arrancar y la primera vez tarda el triple.
-  "$UV" sync --directory "$backend" --compile-bytecode </dev/null || fail "uv sync ha fallado."
-  "$UV" run --directory "$backend" python -m compileall -q app </dev/null ||
+  quiet "$UV" sync --directory "$backend" --compile-bytecode || fail "uv sync ha fallado."
+  quiet "$UV" run --directory "$backend" python -m compileall -q app ||
     fail "No se pudo compilar la app."
-  "$UV" run --directory "$backend" playwright install chromium </dev/null ||
+  quiet "$UV" run --directory "$backend" playwright install chromium ||
     fail "No se pudo instalar Chromium."
   if [ "$OS" = linux ] && ! "$UV" run --directory "$backend" python -c \
     'from playwright.sync_api import sync_playwright as s
@@ -502,7 +510,7 @@ with s() as p: p.chromium.launch().close()' </dev/null >/dev/null 2>&1; then
   # La base de datos que se prepara es la de tus datos (la del .env de la app), aunque en esta
   # terminal hayas abierto la demo con CAI_DATA_DIR (fase 28.1). Solo en el proceso del instalador.
   unset CAI_DATA_DIR JH_DATA_DIR CAI_DB_URL JH_DB_URL
-  "$UV" run --directory "$backend" cai db upgrade </dev/null ||
+  quiet "$UV" run --directory "$backend" cai db upgrade ||
     fail "No se pudo preparar la base de datos."
 }
 

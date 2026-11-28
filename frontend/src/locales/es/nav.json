@@ -340,5 +340,26 @@
     "windowFlashing": "Windows no deja ponerla delante: está restaurada y parpadea en la barra de tareas.",
     "windowNotFound": "No se ha encontrado la ventana: puede que ya se haya cerrado.",
     "relaunch": "Lanzar de nuevo"
+  },
+  "about": {
+    "button": "Acerca de",
+    "description": "Gestor local de la búsqueda de empleo.",
+    "loading": "Comprobando la versión…",
+    "unknown": "No se ha podido leer la versión.",
+    "version": "Versión",
+    "installedWith": "Instalada con",
+    "install": {
+      "installer": "el instalador",
+      "docker": "Docker",
+      "repository": "una copia del repositorio",
+      "other": "otro método"
+    },
+    "newer": "Hay una versión más nueva: {{version}}. Inicio explica cómo actualizar.",
+    "upToDate": "Es la última versión publicada.",
+    "notChecked": "No se ha comprobado si hay una versión más nueva.",
+    "notes": "Novedades de esta versión",
+    "newerNotes": "Novedades de la nueva versión",
+    "repo": "Código en GitHub",
+    "license": "Software libre con licencia MIT."
   }
 }

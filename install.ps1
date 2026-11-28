@@ -175,6 +175,14 @@ $t = $texts[$Lang]
 
 function Say([string]$Text) { Write-Host "  $Text" }
 function Step([string]$Text) { Write-Host ""; Write-Host "» $Text" -ForegroundColor Cyan }
+# Lo que escriben uv y Playwright (paquetes, descargas) no hace falta leerlo: solo se enseña si
+# falla. uv escribe su progreso en stderr y no es un error: lo que cuenta es el código de salida.
+function Invoke-Quiet([scriptblock]$Command) {
+  $saved = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try { $output = & $Command 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $saved }
+  if ($LASTEXITCODE -ne 0) { $output | ForEach-Object { Write-Host "    $_" } }
+}
 
 # --- Rutas: nunca se borra nada fuera de una instalación de CandidatAI ---------------------------
 if ([string]::IsNullOrWhiteSpace($InstallDir)) { throw $t.noDir }
@@ -395,13 +403,12 @@ if (($zip -or $folder) -and $PSCmdlet.ShouldProcess($AppDir, ($t.doInstall -f $D
 Step $t.step4
 $backend = Join-Path $AppDir "backend"
 if ($PSCmdlet.ShouldProcess($backend, $t.doPrepare)) {
-  # uv escribe su progreso en stderr: no es un error. Lo que cuenta es el código de salida.
   # Compilado al instalar: si no, Python lo compila al arrancar y la primera vez tarda el triple.
-  & uv sync --directory $backend --compile-bytecode
+  Invoke-Quiet { uv sync --directory $backend --compile-bytecode }
   if ($LASTEXITCODE -ne 0) { throw ($t.syncFailed -f $LASTEXITCODE) }
-  & uv run --directory $backend python -m compileall -q app
+  Invoke-Quiet { uv run --directory $backend python -m compileall -q app }
   if ($LASTEXITCODE -ne 0) { throw ($t.compileFailed -f $LASTEXITCODE) }
-  & uv run --directory $backend playwright install chromium
+  Invoke-Quiet { uv run --directory $backend playwright install chromium }
   if ($LASTEXITCODE -ne 0) { throw ($t.chromiumFailed -f $LASTEXITCODE) }
   # La base de datos que se prepara es la de tus datos (la del .env de la app), aunque en esta
   # terminal hayas abierto la demo con $env:CAI_DATA_DIR. Al terminar, tu terminal queda como
@@ -412,7 +419,7 @@ if ($PSCmdlet.ShouldProcess($backend, $t.doPrepare)) {
     [Environment]::SetEnvironmentVariable($name, $null, "Process")
   }
   try {
-    & uv run --directory $backend cai db upgrade
+    Invoke-Quiet { uv run --directory $backend cai db upgrade }
     if ($LASTEXITCODE -ne 0) { throw ($t.dbFailed -f $LASTEXITCODE) }
   } finally {
     foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name], "Process") }

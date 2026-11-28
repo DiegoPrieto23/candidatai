@@ -57,13 +57,13 @@ No hacen falta permisos de administrador, ni Python, ni nada instalado antes.
    aquí se vea partida. También funciona pegada en una ventana de PowerShell:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1"
+   powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1 -Lang es"
    ```
 
 3. Esperar. Instala [uv](https://docs.astral.sh/uv/) (que trae Python), descarga la última release
    de CandidatAI, la comprueba y prepara el navegador con el que hace los PDF. La primera vez tarda
-   unos minutos. Se ve en una ventana de PowerShell, en el idioma de Windows (para elegirlo, se
-   añade ` -Lang es` o ` -Lang en` después de `.\cai-install.ps1`). Al terminar, CandidatAI se abre
+   unos minutos. Se ve en una ventana de PowerShell, en español (para que hable en inglés, se
+   cambia ` -Lang es` por ` -Lang en`). Al terminar, CandidatAI se abre
    sola en el navegador y esa ventana de PowerShell ya se puede cerrar. Queda un acceso directo
    **«CandidatAI»** en el escritorio y en el menú Inicio para abrirla las próximas veces.
 

@@ -56,13 +56,13 @@ You do not need administrator rights, Python or anything else beforehand.
    it wraps here. It also works pasted into a PowerShell window:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1"
+   powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1 -Lang en"
    ```
 
 3. Wait. It installs [uv](https://docs.astral.sh/uv/) (which brings Python), downloads the latest
    CandidatAI release, checks it, and prepares the browser it uses to make PDFs. It takes a few
-   minutes the first time. You follow it in a PowerShell window, in your Windows language (add
-   ` -Lang en` or ` -Lang es` after `.\cai-install.ps1` to choose). When it finishes, CandidatAI
+   minutes the first time. You follow it in a PowerShell window, in English (change ` -Lang en`
+   to ` -Lang es` for Spanish). When it finishes, CandidatAI
    opens in your browser by itself and you can close that PowerShell window. A **"CandidatAI"**
    shortcut appears on your desktop and in the Start menu to open it next time.
 

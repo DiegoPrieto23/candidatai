@@ -9,6 +9,21 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- **Acerca de**: abajo en el menú, junto a «Cómo funciona», dice qué versión del portal se usa, cómo
+  está instalado y si hay una más nueva, con enlace a sus novedades.
+
+### Cambiado
+
+- **«¿Sigue abierta?» ya no abre Chrome**: se ha quitado el segundo intento con el navegador.
+  Cuando un portal bloquea la comprobación (Indeed, Glassdoor), la oferta queda como «no se sabe» y
+  se confirma a mano en la ficha. Desaparecen de `config/policies.yaml` `browser_fallback`,
+  `browser_wait_seconds` y `browser_skip_platforms`.
+- **El instalador, más limpio**: el paso «Preparar el entorno» ya no lista los paquetes ni las
+  descargas; solo los enseña si algo falla. La orden de instalación del README y de las guías lleva
+  ya el idioma (`-Lang es` o `-Lang en`), como en la web.
+
 ## [1.1.0] - 2026-11-28
 
 ### Añadido

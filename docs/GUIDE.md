@@ -59,7 +59,7 @@ Press Windows+R, paste this line and press Enter; pasting it in PowerShell or `c
 administrator rights needed):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1"
+powershell -ExecutionPolicy Bypass -NoExit -Command "cd ([IO.Path]::GetTempPath()); iwr -useb https://raw.githubusercontent.com/DiegoPrieto23/candidatai/main/install.ps1 -OutFile cai-install.ps1; .\cai-install.ps1 -Lang en"
 ```
 
 The installer:
@@ -73,8 +73,7 @@ The installer:
 5. creates a **"CandidatAI"** shortcut on the desktop and in the Start menu;
 6. opens the app with that shortcut.
 
-It speaks your Windows language; ` -Lang en` or ` -Lang es`, after `.\cai-install.ps1`, chooses
-it (the project website adds its own).
+It speaks the language of ` -Lang` (` -Lang es`, Spanish); without it, your Windows language.
 
 Opening the shortcut (also when the installation finishes) opens your browser straight away with "Starting CandidatAI…", and as soon as
 the app answers it moves on to `http://127.0.0.1:8000` by itself. Keep the window that appears open
