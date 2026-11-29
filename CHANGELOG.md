@@ -9,12 +9,6 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
-### Corregido
-
-- «Generar CV» en segundo plano ya no se niega cuando al perfil le faltan skills obligatorias de la
-  oferta: arranca y pregunta si se tienen con un aviso en el portal, como el resto de acciones.
-  Antes había que usar «En terminal» o marcarlas primero en «Habilidades por desarrollar».
-
 ## [1.0.0] - 2026-11-28
 
 Primera versión de CandidatAI: una app local para llevar la búsqueda de empleo de principio a fin
