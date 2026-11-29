@@ -8,8 +8,8 @@ type Warning = Schemas['RenderWarning']
 
 /** Cómo se arregla: el texto del `fix`, salvo los avisos que lo dicen a su manera (`underfilled`
  * también es `content`, pero se arregla ampliando, no recortando). */
-function fixText(warning: Warning, t: (key: string) => string): string {
-  return codeLabel(`cv:layout.fixByCode.${warning.code}`) ?? t(`fix.${warning.fix}`)
+function fixText(warning: Warning, byFix: string): string {
+  return codeLabel(`cv:layout.fixByCode.${warning.code}`) ?? byFix
 }
 
 /**
@@ -31,7 +31,7 @@ export function RenderWarnings({ warnings, className }: { warnings: Warning[]; c
               <span className="block text-xs text-muted-foreground">
                 {warning.page != null && t('page', { page: warning.page })}
                 {warning.page != null && warning.fix && ' · '}
-                {warning.fix && fixText(warning, t)}
+                {warning.fix && fixText(warning, t(`fix.${warning.fix}`))}
               </span>
             )}
           </span>
