@@ -1468,9 +1468,11 @@ TOOLS: tuple[ToolSpec, ...] = (
     ToolSpec(
         name="check_cv_fit",
         description=(
-            "Mide un CvContent sin guardar nada: páginas, si cabe (`fits`) y avisos de maquetación "
-            "con la plantilla y las opciones reales. Úsala para ajustar el texto ANTES de "
-            "`save_cv_content`: lo que guardas es lo que ve el usuario. Se puede repetir."
+            "Mide un CvContent sin guardar nada: páginas, si cabe (`fits`), cuánto ocupa la "
+            "última página (`last_page_fill_pct`, `free_lines`) y avisos de maquetación con la "
+            "plantilla y las opciones reales; `underfilled` dice que queda hueco por llenar con "
+            "contenido del perfil. Úsala para ajustar el texto ANTES de `save_cv_content`: lo que "
+            "guardas es lo que ve el usuario. Se puede repetir."
         ),
         input_model=CheckCvFitInput,
         output_model=cv.CvFitCheck,

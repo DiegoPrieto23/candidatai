@@ -80,13 +80,17 @@
     "large_gap": "Hueco grande",
     "footer_overlap": "Texto en el pie o el margen",
     "nearly_empty_last_page": "Última página casi vacía",
-    "text_layer": "Texto del PDF incompleto"
+    "text_layer": "Texto del PDF incompleto",
+    "underfilled": "Queda hueco en la hoja"
   },
   "layout": {
     "page": "Página {{page}}",
     "fix": {
       "template": "Otra plantilla en «Diseño», sin agente.",
       "content": "Hay que recortar contenido: «Generar CV» con el agente recorta lo menos relevante para la oferta."
+    },
+    "fixByCode": {
+      "underfilled": "Cabe más: «Generar CV» con el agente amplía con contenido del perfil relevante para la oferta, nunca con relleno. Si el perfil no da para más, puede quedarse así."
     }
   },
   "brief": {

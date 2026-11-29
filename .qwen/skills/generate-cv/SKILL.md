@@ -70,7 +70,10 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
    `too_long`, devuelve los problemas al `writer` para una nueva versión. Máximo 2 vueltas; después, para y enseña los problemas. Los avisos de
    maquetación (fase 25.5: `orphan_heading`, `large_gap`, `footer_overlap`,
    `nearly_empty_last_page`, `text_layer`) traen la página y un `fix`: con `fix: content`
-   (un título huérfano o una última página casi vacía), devuélvelo al `writer` como `too_long`;
+   (un título huérfano o una última página casi vacía), devuélvelo al `writer` como `too_long`.
+   `underfilled` (la última página por debajo del 90 %) también vuelve al `writer`, dentro de las
+   mismas 2 vueltas, para que amplíe con contenido del perfil; si en su respuesta dice que el
+   perfil no da para más, no insistas y cuéntalo en el resumen;
    con `template`, no redactes otra vez: díselo al usuario para que pruebe otra plantilla en la UI
    (o con `render_cv`).
 7. Resume por oferta: plantilla y foto usadas, ruta del PDF, páginas, keywords cubiertas y

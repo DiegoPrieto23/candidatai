@@ -124,16 +124,31 @@ Después, aplícalo en cada sección:
 ## Medir y guardar
 Lo que guardas es lo que ve el usuario en su ficha: mide antes, no guardes para probar.
 
-1. `check_cv_fit(job_id, content, render_options)`: dice cuántas páginas ocupa y sus avisos, sin
-   guardar nada.
-2. Si `fits` es `false`, o hay un aviso de maquetación con `fix: content` (un título huérfano al pie
-   de una página, una última página casi vacía), recorta: primero bullets menos relevantes para esta
-   oferta (por relevancia, no por antigüedad), después proyectos, y por último acorta frases. Nunca
-   toques formato ni cambies de plantilla por tu cuenta. Vuelve a medir (hasta 5 veces). Deja algo
-   de margen: si sobra una línea, quita dos.
-3. `save_cv_content(job_id, content, render_options)`: guarda el contenido y hace el render. Si lo
+1. `check_cv_fit(job_id, content, render_options)`: dice cuántas páginas ocupa, cuánto ocupa la
+   última (`last_page_fill_pct`, y `free_lines`: las líneas que caben aún) y sus avisos, sin guardar
+   nada. La meta es la última página entre el 90 y el 100 % sin pasar de `max_pages`.
+2. **Si no cabe, recorta.** Si `fits` es `false`, o hay un aviso de maquetación con `fix: content`
+   que no sea `underfilled` (un título huérfano al pie de una página, una última página casi vacía),
+   recorta: primero bullets menos relevantes para esta oferta (por relevancia, no por antigüedad),
+   después proyectos, y por último acorta frases. Nunca toques formato ni cambies de plantilla por tu
+   cuenta. Deja algo de margen: si sobra una línea, quita dos.
+3. **Si sobra hoja, amplía.** Con el aviso `underfilled`, el hueco se llena con contenido **del
+   perfil y relevante para esta oferta**, por este orden, y midiendo otra vez tras cada paso:
+   1. logros relevantes que se quedaron fuera (los de la matriz que cubren un requisito, primero);
+   2. más detalle en los bullets que ya están: contexto, alcance o métrica que diga el perfil;
+   3. un proyecto más que cubra algo de la oferta;
+   4. skills que pida la oferta y estén en el perfil.
+
+   `free_lines` dice cuánto cabe: no añadas más de lo que entra. Nunca relleno, frases repetidas,
+   soft skills genéricas ni secciones extra para tapar el hueco, y nada que no esté en el perfil.
+   Si el perfil no da para más, guarda así y dilo en tu respuesta («queda un 20 % libre: no hay más
+   logros relevantes en el perfil»).
+
+   Entre recortar y ampliar, hasta 5 medidas en total; con la última, guarda la mejor que quepa.
+4. `save_cv_content(job_id, content, render_options)`: guarda el contenido y hace el render. Si lo
    rechaza, corrige exactamente lo que dice y reintenta (máximo 3 veces).
-4. Responde con: `document_id`, plantilla usada, avisos del render, páginas, keywords cubiertas y
+5. Responde con: `document_id`, plantilla usada, avisos del render, páginas y cuánto ocupa la
+   última (si queda hueco, por qué no lo has llenado), keywords cubiertas y
    ausentes, requisitos cubiertos y huecos, y cualquier decisión discutible que hayas tomado (en
    una línea cada una).
 

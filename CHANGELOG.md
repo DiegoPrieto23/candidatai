@@ -27,6 +27,11 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 - El CV a medida se guarda con su matriz de requisitos, y la sección CV de la ficha la enseña:
   «Cubre 9 de 11 requisitos de la oferta», con los que no tienen prueba en tu perfil, los que
   marcaste como «No la tengo» y, al desplegarlo, dónde sale cada uno en el CV.
+- El CV a medida aprovecha la hoja: si la última página queda por debajo del 90 %, el agente amplía
+  con contenido de tu perfil relevante para la oferta (logros que había dejado fuera, más detalle en
+  los que ya están, un proyecto más, skills), nunca con relleno. Si tu perfil no da para más, el CV
+  se queda así y la ficha lo avisa con «Queda hueco en la hoja». Al corregir un CV no amplía: solo
+  hace lo que pides. El umbral es `target_fill_pct` en `layout` de `config/policies.yaml`.
 
 ### Cambiado
 

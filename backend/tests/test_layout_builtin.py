@@ -73,3 +73,18 @@ def test_builtin_letter_templates_have_no_layout_warnings(
     )
     layout = [w for w in saved.render.warnings if w.code in LAYOUT_CODES]
     assert layout == [], [w.message for w in layout]
+    assert "underfilled" not in {w.code for w in saved.render.warnings}  # solo es del CV
+
+
+@pytest.mark.parametrize("template_id", ["ats-simple", "clasica-foto", "moderna-2col"])
+def test_the_short_demo_cv_says_there_is_room_left(
+    session: Session, approved_job: Job, template_id: str
+) -> None:
+    """Fase 49.4: el CV corto de la demo no llena la hoja y la app lo avisa, en vez de rellenarla
+    por su cuenta."""
+    check = service.check_fit(
+        session, approved_job.id, demo_content(), CvRenderOptions(template_id=template_id)
+    )
+    assert check.last_page_fill_pct is not None and check.last_page_fill_pct < 90
+    assert check.free_lines and check.free_lines > 0
+    assert "underfilled" in {w.code for w in check.warnings}

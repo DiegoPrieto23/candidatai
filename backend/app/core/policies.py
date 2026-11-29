@@ -233,6 +233,8 @@ class LayoutPolicy(BaseModel):
     footer_zone_pct: float = Field(default=3, ge=0, lt=20)  # el texto no debería entrar aquí
     edge_margin_pt: float = Field(default=14, ge=0)  # ni acercarse más a un borde
     last_page_min_pct: float = Field(default=15, gt=0, lt=100)
+    # `underfilled` (solo el CV): la última página, por debajo de este % de su alto útil.
+    target_fill_pct: float = Field(default=90, gt=0, le=100)
 
 
 class ProfileEditingPolicy(BaseModel):

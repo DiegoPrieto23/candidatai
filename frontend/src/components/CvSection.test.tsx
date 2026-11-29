@@ -128,6 +128,7 @@ describe('Sección CV de la ficha', () => {
             { code: 'large_gap', message: 'Hay un hueco de un 20 % de la página 1 en medio del documento.', page: 1, fix: 'template' },
             { code: 'orphan_heading', message: '«Formación» queda al pie de la página 1.', page: 1, fix: 'content' },
             { code: 'pdf_only', message: 'Solo hay PDF.' },
+            { code: 'underfilled', message: 'La última página ocupa un 62 % y caben unas 18 líneas más.', fix: 'content' },
           ],
         }),
       ]),
@@ -139,6 +140,9 @@ describe('Sección CV de la ficha', () => {
     expect(within(render).getByText('Página 1 · Otra plantilla en «Diseño», sin agente.')).toBeInTheDocument()
     expect(within(render).getByText(/Página 1 · Hay que recortar contenido/)).toBeInTheDocument()
     expect(within(render).getAllByText(/^Página \d/)).toHaveLength(2) // `pdf_only` no lleva página
+    // `underfilled` también es `content`, pero se arregla ampliando, no recortando.
+    expect(within(render).getByText(/^Cabe más: «Generar CV» con el agente amplía/)).toBeInTheDocument()
+    expect(within(render).getAllByText(/Hay que recortar contenido/)).toHaveLength(1)
     expect(within(render).getByText('Para enviar')).toBeInTheDocument() // no bloquea la selección
   })
 

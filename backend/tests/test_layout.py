@@ -41,7 +41,7 @@ def body(start: float, end: float, step: float = 14, prefix: str = "Viñeta") ->
 def codes(tmp_path: Path, pages: list[list[Placed]], expected: Expected = EXPECTED) -> dict:
     path = tmp_path / "cv.pdf"
     path.write_bytes(make_layout_pdf(pages, height=H))
-    return {w.code: w for w in layout.analyze(path, expected)}
+    return {w.code: w for w in layout.analyze(path, expected).warnings}
 
 
 def test_a_correct_cv_has_no_warnings(tmp_path: Path) -> None:
@@ -196,3 +196,86 @@ def test_off_by_policy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(layout, "get_policies", lambda: off)
     page = [*header(), *body(116, 300), *body(500, 700)]
     assert codes(tmp_path, [page]) == {}
+
+
+# --- Fase 49.4: cuánto ocupa la última página ----------------------------------------------------
+
+
+def fill(tmp_path: Path, pages: list[list[Placed]]) -> layout.PageFill | None:
+    path = tmp_path / "cv.pdf"
+    path.write_bytes(make_layout_pdf(pages, height=H))
+    return layout.analyze(path, EXPECTED).fill
+
+
+def test_a_half_full_page_is_measured(tmp_path: Path) -> None:
+    measured = fill(tmp_path, [[*header(), *body(116, 400)]])
+    assert measured is not None
+    assert 45 <= measured.last_page_fill_pct <= 52
+    # Unas 742 pt útiles (de 50 a 792) con líneas cada 14 pt: caben ~27 más.
+    assert 24 <= measured.free_lines <= 30
+
+
+def test_a_full_page_is_measured(tmp_path: Path) -> None:
+    measured = fill(tmp_path, [[*header(), *body(116, 775)]])
+    assert measured is not None
+    assert measured.last_page_fill_pct >= 98 and measured.free_lines <= 1
+
+
+def test_text_below_the_bottom_margin_does_not_count(tmp_path: Path) -> None:
+    """Un número de página en el margen de abajo no llena la página."""
+    measured = fill(tmp_path, [[*header(), *body(116, 400), (290, 815, "1")]])
+    assert measured is not None and measured.last_page_fill_pct < 55
+
+
+def test_the_last_page_of_two_is_measured_with_the_margin_of_the_first(tmp_path: Path) -> None:
+    first = [*header(), *body(116, 760)]
+    second = [(50, 50, "Formación"), *body(66, 420)]
+    measured = fill(tmp_path, [first, second])
+    assert measured is not None and 45 <= measured.last_page_fill_pct <= 55
+
+
+def test_measure_without_text_is_none() -> None:
+    assert layout.measure([]) is None
+    assert layout.measure([layout.Page(1, 595, 842)]) is None
+
+
+def test_measure_is_off_with_the_layout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.policies import get_policies
+
+    policies = get_policies()
+    off = policies.model_copy(
+        update={"layout": policies.layout.model_copy(update={"enabled": False})}
+    )
+    monkeypatch.setattr(layout, "get_policies", lambda: off)
+    assert fill(tmp_path, [[*header(), *body(116, 400)]]) is None
+
+
+def test_underfilled_below_the_target() -> None:
+    warning = layout.fill_warning(layout.PageFill(last_page_fill_pct=60, free_lines=20))
+    assert warning is not None
+    assert (warning.code, warning.fix, warning.page) == ("underfilled", "content", None)
+    assert "60 %" in warning.message and "20 líneas" in warning.message
+
+
+@pytest.mark.parametrize("pct", [90, 97, 100])
+def test_no_underfilled_inside_the_band(pct: int) -> None:
+    assert layout.fill_warning(layout.PageFill(last_page_fill_pct=pct, free_lines=1)) is None
+    assert layout.fill_warning(None) is None
+
+
+def test_the_target_comes_from_policies(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.policies import get_policies
+
+    policies = get_policies()
+    assert policies.layout.target_fill_pct == 90
+    low = policies.layout.model_copy(update={"target_fill_pct": 50})
+    monkeypatch.setattr(layout, "get_policies", lambda: policies.model_copy(update={"layout": low}))
+    assert layout.fill_warning(layout.PageFill(last_page_fill_pct=60, free_lines=20)) is None
+    assert layout.fill_warning(layout.PageFill(last_page_fill_pct=40, free_lines=30)) is not None
+
+
+def test_text_in_the_footer_zone_does_not_count(tmp_path: Path) -> None:
+    """Con un margen de arriba pequeño, un pie en la zona del pie tampoco llena la hoja."""
+    page = [(50, 18, "Lucía Varela"), *body(40, 400), (290, 820, "1")]
+    measured = fill(tmp_path, [page])
+    assert measured is not None and measured.last_page_fill_pct < 55

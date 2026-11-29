@@ -80,13 +80,17 @@
     "large_gap": "Large gap",
     "footer_overlap": "Text in the footer or margin",
     "nearly_empty_last_page": "Nearly empty last page",
-    "text_layer": "Incomplete PDF text"
+    "text_layer": "Incomplete PDF text",
+    "underfilled": "Room left on the page"
   },
   "layout": {
     "page": "Page {{page}}",
     "fix": {
       "template": "Try another template in “Design”, no agent needed.",
       "content": "Content needs trimming: \"Generate CV\" with your agent trims what matters least for the job."
+    },
+    "fixByCode": {
+      "underfilled": "There is room for more: \"Generate CV\" with your agent adds profile content relevant to the job, never filler. If the profile has nothing more to add, it can stay as it is."
     }
   },
   "brief": {

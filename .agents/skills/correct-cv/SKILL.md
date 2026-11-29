@@ -25,11 +25,13 @@ Sigue `docs/POLICIES.md` §1, §3 y §4. Trabajas con la oferta de los argumento
 5. **Mide antes de guardar: lo que guardas es lo que ve el usuario.**
    `check_cv_fit(job_id, content, correction_id)` dice cuántas páginas ocupa con la plantilla real,
    sin guardar nada. Si pide una longitud, `get_cv_correction` la trae en `max_pages` y la app la
-   exige. Si `fits` es `false` o hay un aviso de maquetación con `fix: content`, recorta lo menos
-   relevante para esta oferta (nunca márgenes ni fuente) y vuelve a medir, hasta 5 veces. Deja algo
-   de margen: si sobra una línea, quita dos. Con la CLI, edita el fichero y repite: `check-fit` no lo
+   exige. Si `fits` es `false` o hay un aviso de maquetación con `fix: content` que no sea
+   `underfilled`, recorta lo menos relevante para esta oferta (nunca márgenes ni fuente) y vuelve a
+   medir, hasta 5 veces. Deja algo de margen: si sobra una línea, quita dos. Con la CLI, edita el fichero y repite: `check-fit` no lo
    borra, y no hace falta ningún script. Si después de eso no cabe, no guardes:
    `decline_cv_correction` con lo que has probado y lo que tendría que salir para que quepa.
+   `underfilled` (queda hueco en la última página) no se arregla aquí: solo haces lo pedido, sin
+   ampliar por tu cuenta. Guarda y cuéntalo en el resumen («la última página ocupa un 70 %»).
 6. `save_cv_content(job_id, content, correction_id, correction_note)`. La nota dice lo pedido que no
    has aplicado y por qué; sin nada que decir, omítela. No pases `render_options` salvo que la
    corrección pida otro diseño: sin ellas, la app repite el de la versión vigente. Si no cabe, responde
