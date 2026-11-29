@@ -21,7 +21,12 @@ Las reglas con valores ajustables tienen su parámetro en `config/policies.yaml`
      "conocimientos de X", nunca como experiencia.
 3. **Métricas**: solo las que están en el perfil. No redondear al alza ni combinar.
 4. **Si falta algo** que la oferta pide y quizá tengas, se pregunta. Si la respuesta es sí, se
-   añade primero al perfil (skill `update-profile`) y después se usa.
+   añade primero al perfil (skill `update-profile`) y después se usa. Antes de redactar un CV se
+   pregunta **en una sola tanda** (un aviso del portal) por las skills obligatorias y deseables y
+   los requisitos de la oferta sin respaldo en el perfil, como mucho 8, lo obligatorio primero, y
+   por hasta 3 dudas del agente sobre el perfil. Lo ya marcado en «Habilidades por desarrollar» no
+   se vuelve a preguntar. «Sí» marca «La tengo» y se añade al perfil antes de redactar; «Por
+   encima» va a `basic_skills`; «No» marca «No la tengo» y no sale en el CV.
 5. **Contexto ≠ hechos.** Los ficheros de `data/contexto/` (estilo de redacción, perfil
    conductual, criterios y narrativa) los escribe el usuario y orientan el tono, los riesgos de
    una oferta y la preparación de entrevistas, igual que `preferences.cv.instructions`. Nunca
@@ -132,6 +137,10 @@ y para cada una el usuario decide:
 - **«No la tengo»**: hueco real. El skill `training-plan` los convierte en un plan con recursos
   verificados (cada uno con su URL) en `data/documentos/training-plan.md`. El plan no toca el
   perfil.
+
+Las marcas «La tengo» y «No la tengo» también se guardan al contestar la tanda de antes del CV
+(§1.4) o, si se contestó en la ventana del agente, con `mark_skill_gap`, siempre con lo que dijo el
+usuario. Se ven y se quitan en esta misma página.
 
 Los pesos del score no cambian con esto; solo qué nombres casan.
 

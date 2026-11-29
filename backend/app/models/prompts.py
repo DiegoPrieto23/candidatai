@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import JSON, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -17,7 +18,8 @@ class UserPrompt(Base):
     __tablename__ = "user_prompts"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    kind: Mapped[str] = mapped_column(String(24))  # captcha | anti_bot | login_required | question
+    # captcha | anti_bot | login_required | question | permission | skill_check
+    kind: Mapped[str] = mapped_column(String(24))
     message: Mapped[str] = mapped_column(Text)
     url: Mapped[str | None] = mapped_column(String(2000))
     source_id: Mapped[int | None] = mapped_column(ForeignKey("sources.id"))
@@ -36,3 +38,7 @@ class UserPrompt(Base):
     # respuesta (`once`, `always` o `deny`) en `answer`.
     run_id: Mapped[int | None] = mapped_column(ForeignKey("agent_runs.id"), index=True)
     tool: Mapped[str | None] = mapped_column(String(80))
+    # Fase 49.2: la tanda de skills antes del CV (`kind = skill_check`). `items`: las skills que se
+    # preguntan y las dudas del agente; `answers`: lo contestado a cada una.
+    items: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    answers: Mapped[dict[str, Any] | None] = mapped_column(JSON)

@@ -347,6 +347,29 @@ def _render_requirements(view: Any) -> None:
                 typer.echo(f"      marca: {mark.keyword} → {mark.mark}")
 
 
+_QUESTION_KIND = {"basic": "obligatoria", "preferred": "deseable"}
+
+
+def _render_skill_questions(view: Any) -> None:
+    if not view.questions:
+        typer.echo(f"Nada que preguntar de la oferta {view.job_id} antes de redactar.")
+    else:
+        typer.echo(f"Por preguntar antes del CV de la oferta {view.job_id}:")
+    for q in view.questions:
+        source = f" ({q.requirement})" if q.requirement else ""
+        typer.echo(f"  - {q.skill} · {_QUESTION_KIND[q.kind]}{source}")
+    if view.omitted:
+        names = ", ".join(q.skill for q in view.omitted)
+        typer.echo(f"Fuera de la tanda (quedan como huecos): {names}")
+    for m in view.marked:
+        label = "no la tiene" if m.mark == "gap" else "la tiene, falta en el perfil"
+        typer.echo(f"  marcada: {m.skill} → {label}")
+    if view.needs_reextraction:
+        typer.secho(
+            "La extracción es anterior a los requisitos: solo cuentan las skills.", fg="yellow"
+        )
+
+
 def _render_saved_assessment(result: Any) -> None:
     typer.echo(f"Valoración guardada para la oferta {result.job_id} (match {result.match_id}).")
 
@@ -2678,6 +2701,7 @@ register_tools(
         "get_context": _render_context,
         "get_match": _render_match,
         "get_requirements_coverage": _render_requirements,
+        "get_skill_questions": _render_skill_questions,
         "save_fit_assessment": _render_saved_assessment,
         "list_cv_templates": _render_templates,
         "save_cv_content": _render_cv_saved,

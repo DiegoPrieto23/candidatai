@@ -98,7 +98,7 @@ export function pairTools(events: AgentRunEvent[]): RunItem[] {
 
 
 /** Las herramientas con que el agente pregunta o pide permiso: en el panel las sustituye su tarjeta. */
-export const PROMPT_TOOLS = new Set(['ask_user', 'wait_user_action', 'request_permission'])
+export const PROMPT_TOOLS = new Set(['ask_user', 'ask_skills', 'wait_user_action', 'request_permission'])
 
 /** Un paso de la conversación o una pregunta/permiso, para pintarlos juntos en orden. */
 export type PanelEntry = { kind: 'item'; item: RunItem } | { kind: 'prompt'; prompt: PromptView }

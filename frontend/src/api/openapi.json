@@ -27271,6 +27271,41 @@
               }
             ],
             "title": "Answer"
+          },
+          "skill_answers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "yes",
+                    "basic",
+                    "no"
+                  ]
+                },
+                "type": "object",
+                "maxProperties": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Answers"
+          },
+          "doubt_answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doubt Answers"
           }
         },
         "additionalProperties": false,
@@ -31128,6 +31163,24 @@
           "files"
         ],
         "title": "DocumentFolderInfo"
+      },
+      "DoubtAnswer": {
+        "properties": {
+          "doubt": {
+            "type": "string",
+            "title": "Doubt"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doubt",
+          "answer"
+        ],
+        "title": "DoubtAnswer"
       },
       "DraftActionResult": {
         "properties": {
@@ -39173,7 +39226,8 @@
               "anti_bot",
               "login_required",
               "question",
-              "permission"
+              "permission",
+              "skill_check"
             ],
             "title": "Kind"
           },
@@ -39316,6 +39370,50 @@
               }
             ],
             "title": "Tool"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillAsk"
+            },
+            "type": "array",
+            "title": "Skills",
+            "default": []
+          },
+          "doubts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Doubts",
+            "default": []
+          },
+          "skill_answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SkillAnswer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Answers"
+          },
+          "doubt_answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DoubtAnswer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doubt Answers"
           }
         },
         "type": "object",
@@ -42859,6 +42957,73 @@
         ],
         "title": "SignalNote",
         "description": "Una señal activa, en texto para el agente y la CLI (la UI lo traduce por `code`)."
+      },
+      "SkillAnswer": {
+        "properties": {
+          "skill": {
+            "type": "string",
+            "title": "Skill"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "answer": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "basic",
+              "no"
+            ],
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "skill",
+          "key",
+          "answer"
+        ],
+        "title": "SkillAnswer"
+      },
+      "SkillAsk": {
+        "properties": {
+          "skill": {
+            "type": "string",
+            "title": "Skill"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "preferred"
+            ],
+            "title": "Kind"
+          },
+          "requirement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "skill",
+          "key",
+          "kind"
+        ],
+        "title": "SkillAsk",
+        "description": "Una skill de la tanda, como la da `skill_check.get_skill_questions`."
       },
       "SkillCoverage": {
         "properties": {

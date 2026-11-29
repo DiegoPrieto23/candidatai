@@ -21,13 +21,18 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app.models import AgentRun, AgentRunEvent, AssistantRequest, SkillGapMark, UserPrompt
+from app.models import AgentRun, AgentRunEvent, AssistantRequest, UserPrompt
 from app.models.base import utcnow
-from app.services import agent_launch, agent_tasks, assess_threshold, prompts, ui_language
+from app.services import (
+    agent_launch,
+    agent_tasks,
+    assess_threshold,
+    prompts,
+    skill_check,
+    ui_language,
+)
 from app.services.agent_launch import ACTIONS, ActionId, LaunchError, LaunchResult
 from app.services.agent_usage import normalize_usage
-from app.services.matching import service as matching
-from app.services.matching import skills
 from app.services.prompts import PromptView
 
 RunStatus = Literal["queued", "running", "done", "needs_user", "failed", "cancelled", "timeout"]
@@ -146,15 +151,14 @@ def view(row: AgentRun, resumable: frozenset[str] | None = None) -> AgentRunView
 
 
 def _cv_gaps_note(session: Session, job_id: int) -> str:
-    """`generate-cv` pregunta por las obligatorias ausentes del perfil; en segundo plano, con un
-    aviso del portal (`ask_user`). Si todas están marcadas como «No la tengo», no hay nada que
-    preguntar y la orden lo dice, sin nombrarlas (salen de la oferta)."""
-    missing = matching.get_match(session, job_id).breakdown.must_have.missing
-    if not missing:
+    """`generate-cv` pregunta en una tanda (`ask_skills`) lo que la oferta pide y el perfil no
+    respalda; en segundo plano, con un aviso del portal. Si todo eso ya está marcado como «No la
+    tengo», no hay nada que preguntar y la orden lo dice, sin nombrarlo (sale de la oferta)."""
+    try:
+        view = skill_check.get_skill_questions(session, job_id)
+    except LookupError:  # sin extracción o sin perfil: lo dirá el propio skill
         return ""
-    index = skills.alias_index()
-    marks = {m.skill_key: m.status for m in session.scalars(select(SkillGapMark))}
-    if any(marks.get(skills.canonical(name, index)) != "gap" for name in missing):
+    if view.questions or view.omitted or not any(m.mark == "gap" for m in view.marked):
         return ""
     return agent_launch.gaps_marked_note(ui_language.current(session))
 

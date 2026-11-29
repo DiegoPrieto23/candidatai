@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { PromptView } from '@/api/client'
 import { useAgentTasks, useAnswerPrompt, usePendingPrompts } from '@/api/queries'
 import { PromptCard } from '@/components/PromptCard'
+import { SkillCheckForm } from '@/components/SkillCheckForm'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
@@ -152,6 +153,41 @@ function QuestionPrompt({ prompt, left }: { prompt: PromptView; left: number }) 
   )
 }
 
+/** La tanda de skills antes del CV (fase 49.2), en un pop-up como las preguntas. */
+function SkillCheckPrompt({ prompt, left }: { prompt: PromptView; left: number }) {
+  const { t } = useTranslation('prompts')
+  const [open, setOpen] = useState(true)
+  return (
+    <>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RobotIcon className="size-5 text-primary" weight="duotone" />
+              {t('skillCheck.title')}
+            </DialogTitle>
+            <DialogDescription>{t('skillCheck.description')}</DialogDescription>
+          </DialogHeader>
+          <SkillCheckForm prompt={prompt} />
+          <p role="timer" aria-live="off" className="text-sm text-muted-foreground">
+            {left > 0 ? t('question.expires', { time: clock(left) }) : t('question.timeUp')}
+          </p>
+        </DialogContent>
+      </Dialog>
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="pointer-events-auto inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium shadow-lg"
+        >
+          <RobotIcon className="size-4 text-primary" weight="duotone" />
+          {t('skillCheck.title')} · {clock(left)}
+        </button>
+      )}
+    </>
+  )
+}
+
 /**
  * Pop-up de los avisos que te pide el agente o el worker: «Completa el captcha en InfoJobs»,
  * «Inicia sesión…». Lo resuelves tú en el navegador y contestas «Ya está» o «Saltar». Si no
@@ -191,6 +227,9 @@ export function UserPrompts() {
   if (!prompt) return null
   if (prompt.kind === 'question') {
     return <QuestionPrompt key={prompt.id} prompt={prompt} left={left} />
+  }
+  if (prompt.kind === 'skill_check') {
+    return <SkillCheckPrompt key={prompt.id} prompt={prompt} left={left} />
   }
   if (prompt.kind === 'permission') {
     // Sin su aviso a la vista (se cerró): el mismo permiso, en un pop-up.

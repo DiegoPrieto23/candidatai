@@ -89,6 +89,8 @@ CV_STEPS: tuple[Step, ...] = (
             "get_extraction",
             "get_match",
             "get_requirements_coverage",
+            "get_skill_questions",
+            "ask_skills",
         ),
     ),
     Step("profile", ("get_profile", "get_context", "list_cv_templates")),
@@ -294,13 +296,16 @@ ACTIONS: dict[ActionId, Action] = {
         needs_job=True,
         stages=CV_STAGES,
         wrong_stage="Solo se genera el CV de una oferta aprobada.",
-        # Las obligatorias ausentes sin marcar se preguntan: `agent_runs` lo comprueba antes.
+        # Lo que la oferta pide y el perfil no respalda se pregunta en una tanda (`ask_skills`);
+        # `agent_runs` avisa en la orden si ya está todo marcado.
         background=(
             "list_jobs",
             "check_job_open",
             "get_cv_brief",
             "get_match",
             "get_requirements_coverage",
+            "get_skill_questions",
+            "ask_skills",
             "get_extraction",
             "get_profile",
             "get_context",

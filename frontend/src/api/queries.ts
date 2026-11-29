@@ -744,8 +744,26 @@ export function usePendingPrompts() {
 export function useAnswerPrompt() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ promptId, outcome, answer }: { promptId: number; outcome: 'done' | 'skipped'; answer?: string }) =>
-      unwrap(api.POST('/prompts/{prompt_id}/answer', { params: { path: { prompt_id: promptId } }, body: { outcome, answer } })),
+    mutationFn: ({
+      promptId,
+      outcome,
+      answer,
+      skillAnswers,
+      doubtAnswers,
+    }: {
+      promptId: number
+      outcome: 'done' | 'skipped'
+      answer?: string
+      // Fase 49.2: la tanda de skills antes del CV.
+      skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
+      doubtAnswers?: string[]
+    }) =>
+      unwrap(
+        api.POST('/prompts/{prompt_id}/answer', {
+          params: { path: { prompt_id: promptId } },
+          body: { outcome, answer, skill_answers: skillAnswers, doubt_answers: doubtAnswers },
+        }),
+      ),
     onSettled: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: keys.prompts }),

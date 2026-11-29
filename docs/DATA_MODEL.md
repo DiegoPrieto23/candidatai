@@ -558,17 +558,21 @@ comprobación anti-bot o un login. Los crea el agente (`request_user_action`) al
 el worker cuando una candidatura asistida se para. También las preguntas del agente (`ask_user`,
 migración 0036). La UI los enseña en un pop-up. Desde la fase 48.1b (migración 0046), también los
 permisos que pide un agente sin ventana (`request_permission`); los de una ejecución que se sigue en
-el portal se contestan en su panel. Queda así registrado quién permitió qué y cuándo.
+el portal se contestan en su panel. Queda así registrado quién permitió qué y cuándo. Desde la fase
+49.2 (migración 0050), la tanda de skills antes del CV (`ask_skills`): al contestarla, la app guarda
+las marcas de `skill_gap_marks`.
 
 | Columna | Tipo | Notas |
 |---|---|---|
 | id | int PK | |
-| kind | str | `captcha`, `anti_bot`, `login_required`, `question`, `permission` |
+| kind | str | `captcha`, `anti_bot`, `login_required`, `question`, `permission`, `skill_check` |
 | options | JSON? | Pregunta: las respuestas para elegir |
 | answer | text? | Pregunta: lo que contestó el usuario. Permiso: `once`, `always` o `deny` («Saltar» = `deny`) |
 | job_id | int? | Pregunta: la oferta de la que va |
 | run_id | FK agent_runs? | La ejecución sin ventana que preguntó o pidió permiso (de `CAI_RUN_ID`) |
 | tool | str? | Permiso: la herramienta (`Bash`, `Read`…) |
+| items | JSON? | `skill_check`: `{skills: [{skill, key, kind, requirement}], doubts: [str]}` |
+| answers | JSON? | `skill_check` contestado: `{skills: [{skill, key, answer}], doubts: [{doubt, answer}]}` |
 | message | text | Qué hacer y dónde; en un permiso, lo que quiere hacer (el comando, el fichero…, hasta 500 caracteres) |
 | url | str? | La página afectada |
 | source_id | FK sources? | La plataforma (búsqueda con navegador) |
@@ -682,7 +686,9 @@ Un guardado del perfil que no cambia los datos (comentarios aparte) no crea vers
 
 ### `skill_gap_marks`
 Lo que el usuario dijo, en «Mi perfil → Habilidades por desarrollar», de una skill que piden las ofertas y su perfil no
-cubre (migración 0013). No es estado de una oferta: no lleva evento.
+cubre (migración 0013). No es estado de una oferta: no lleva evento. Desde la fase 49.2 también se
+guarda al contestar la tanda de antes del CV (`ask_skills`) o, si se contestó en la terminal, con
+`mark_skill_gap`; una skill marcada no se vuelve a preguntar.
 
 | Columna | Tipo | Notas |
 |---|---|---|

@@ -207,8 +207,8 @@ aceptas en la UI, y aceptar no tiene herramienta ni comando.
   declara `pass_env: [CAI_DATA_DIR]` y `.codex/config.toml` lo lleva en `env_vars`; sin eso, una
   demo abriría `data/`.
 - **Aprobaciones:** las herramientas de `policy.auto_allow` llevan `approval_mode = "approve"` en
-  `.codex/config.toml` y no preguntan (también `save_company_research`, `check_cv_fit`, `ask_user` y
-  `finish_task`); las demás (`save_fit_assessment`, `save_cv_content`, `render_cv`…) piden permiso, como en Claude Code. «Allow for this session» evita que vuelva a
+  `.codex/config.toml` y no preguntan (también `save_company_research`, `check_cv_fit`, `ask_user`, `ask_skills`,
+  `mark_skill_gap` y `finish_task`); las demás (`save_fit_assessment`, `save_cv_content`, `render_cv`…) piden permiso, como en Claude Code. «Allow for this session» evita que vuelva a
   preguntar hasta que cierres Codex.
 - Para delegar en un rol, pídelo explícitamente: "lanza el subagente `extractor` con el job_id 42".
 - **En segundo plano, todo salvo `process-jobs`** (comprobado con codex-cli 0.163.0 el
@@ -475,7 +475,8 @@ subagentes no tienen más. Hay dos formas de ponerlo (`ceiling`):
 - **Preguntas y permisos en el portal** (fase 48.1b): el runner pone `CAI_RUN_ID` en el entorno
   del agente (en Codex, por `pass_env`), así `ask_user` sale en el panel de esa ejecución. Toda
   acción sin ventana tiene `request_permission` y, salvo `process-jobs` (cuya sesión podría haber
-  leído texto de una oferta), `ask_user` y `wait_user_action`. Los permisos los pide al portal solo
+  leído texto de una oferta), `ask_user` y `wait_user_action`; «Generar CV» tiene además
+  `ask_skills`, la tanda de antes de redactar. Los permisos los pide al portal solo
   el agente con `asks_permissions` en `launch.headless`: Claude Code, con `--permission-mode
   default` y `--permission-prompt-tool mcp__candidatai__request_permission` (comprobado con 2.1.332:
   con `dontAsk` deniega sin preguntar; recibe `{tool_name, input, tool_use_id}`, espera más de 5

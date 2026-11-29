@@ -18,6 +18,12 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 - «Volver a leer la oferta», en la sección CV de una oferta aprobada que se leyó antes de este
   cambio: vuelve a leerla para guardar sus requisitos, sin moverla de su etapa. Al generar el CV, el
   agente también lo propone si faltan.
+- Antes de redactar un CV, el agente pregunta de una vez, en un aviso del portal, por todo lo que
+  pide la oferta y tu perfil no respalda: skills obligatorias, también las deseables, y requisitos
+  como «event streaming» u «observability». Cada una se contesta «Sí», «Por encima» o «No», y hay
+  sitio para sus dudas sobre tu perfil (una skill que no casa con un logro, un cargo). Un «No»
+  queda marcado como «No la tengo» en «Habilidades por desarrollar»: no vuelve a preguntarse ni
+  sale en el CV. Un «Sí» o un «Por encima» pasa a tu perfil antes de redactar.
 
 ### Cambiado
 

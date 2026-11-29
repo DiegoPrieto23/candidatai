@@ -22,5 +22,31 @@
     "inTerminal": "Contestar en la terminal",
     "send": "Enviar"
   },
-  "permissionDescription": "Su aviso se ha cerrado, así que el permiso sale aquí. Sin respuesta, se deniega."
+  "permissionDescription": "Su aviso se ha cerrado, así que el permiso sale aquí. Sin respuesta, se deniega.",
+  "skillCheck": {
+    "title": "Antes de redactar el CV",
+    "description": "La oferta pide estas skills y el perfil no las respalda. Las respuestas evitan que el CV deje fuera algo que sí se tiene o incluya algo que no.",
+    "kind": {
+      "basic": "Obligatoria",
+      "preferred": "Deseable"
+    },
+    "fromRequirement": "Del requisito: {{text}}",
+    "answers": {
+      "yes": "Sí",
+      "basic": "Por encima",
+      "no": "No"
+    },
+    "answered": {
+      "yes": "sí (pendiente de añadir al perfil)",
+      "basic": "por encima (a los básicos del perfil)",
+      "no": "no (no sale en el CV)"
+    },
+    "doubtsTitle": "Dudas del agente sobre el perfil",
+    "doubtPlaceholder": "Respuesta (opcional)…",
+    "marks": "«No» queda marcada como «No la tengo» en «Habilidades por desarrollar» y no vuelve a preguntarse. «Sí» y «Por encima» se añaden al perfil antes de redactar.",
+    "missing_one": "Falta {{count}} por contestar",
+    "missing_other": "Faltan {{count}} por contestar",
+    "send": "Enviar respuestas",
+    "inTerminal": "Contestar en la terminal"
+  }
 }

@@ -4770,6 +4770,12 @@ export interface components {
             outcome: "done" | "skipped";
             /** Answer */
             answer?: string | null;
+            /** Skill Answers */
+            skill_answers?: {
+                [key: string]: "yes" | "basic" | "no";
+            } | null;
+            /** Doubt Answers */
+            doubt_answers?: string[] | null;
         };
         /** AnswersView */
         AnswersView: {
@@ -6138,6 +6144,13 @@ export interface components {
             exists: boolean;
             /** Files */
             files: number;
+        };
+        /** DoubtAnswer */
+        DoubtAnswer: {
+            /** Doubt */
+            doubt: string;
+            /** Answer */
+            answer: string;
         };
         /** DraftActionResult */
         DraftActionResult: {
@@ -8781,7 +8794,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "captcha" | "anti_bot" | "login_required" | "question" | "permission";
+            kind: "captcha" | "anti_bot" | "login_required" | "question" | "permission" | "skill_check";
             /** Title */
             title: string;
             /** Message */
@@ -8826,6 +8839,20 @@ export interface components {
             run_id?: number | null;
             /** Tool */
             tool?: string | null;
+            /**
+             * Skills
+             * @default []
+             */
+            skills: components["schemas"]["SkillAsk"][];
+            /**
+             * Doubts
+             * @default []
+             */
+            doubts: string[];
+            /** Skill Answers */
+            skill_answers?: components["schemas"]["SkillAnswer"][] | null;
+            /** Doubt Answers */
+            doubt_answers?: components["schemas"]["DoubtAnswer"][] | null;
         };
         /** QueuedResult */
         QueuedResult: {
@@ -10029,6 +10056,35 @@ export interface components {
             code: "salary_range_wide" | "employer_hidden" | "fixed_term" | "stale_repost" | "ai_screening";
             /** Text */
             text: string;
+        };
+        /** SkillAnswer */
+        SkillAnswer: {
+            /** Skill */
+            skill: string;
+            /** Key */
+            key: string;
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "yes" | "basic" | "no";
+        };
+        /**
+         * SkillAsk
+         * @description Una skill de la tanda, como la da `skill_check.get_skill_questions`.
+         */
+        SkillAsk: {
+            /** Skill */
+            skill: string;
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "basic" | "preferred";
+            /** Requirement */
+            requirement?: string | null;
         };
         /**
          * SkillCoverage

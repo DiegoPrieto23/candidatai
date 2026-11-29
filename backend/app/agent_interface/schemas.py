@@ -60,6 +60,7 @@ CATALOG: tuple[SchemaEntry, ...] = (
     SchemaEntry("source-run", "record_source_run", "Resultado de un recorrido por una plataforma"),
     SchemaEntry("known-items", "check_known", "Resultados de un portal que comprobar"),
     SchemaEntry("assistant-answer", "save_assistant_answer", "Respuesta a «Asistente»"),
+    SchemaEntry("skill-check", "ask_skills", "Skills y dudas de la tanda antes del CV"),
 )
 BY_NAME = {entry.name: entry for entry in CATALOG}
 BY_TOOL = {entry.tool: entry for entry in CATALOG}
