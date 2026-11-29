@@ -146,24 +146,16 @@ def view(row: AgentRun, resumable: frozenset[str] | None = None) -> AgentRunView
 
 
 def _cv_gaps_note(session: Session, job_id: int) -> str:
-    """`generate-cv` pregunta por las obligatorias ausentes del perfil. En segundo plano solo se
-    lanza si no hay ninguna o si todas están marcadas como «No la tengo» (fase 14): entonces la
-    orden lo dice, sin nombrarlas (salen de la oferta)."""
+    """`generate-cv` pregunta por las obligatorias ausentes del perfil; en segundo plano, con un
+    aviso del portal (`ask_user`). Si todas están marcadas como «No la tengo», no hay nada que
+    preguntar y la orden lo dice, sin nombrarlas (salen de la oferta)."""
     missing = matching.get_match(session, job_id).breakdown.must_have.missing
     if not missing:
         return ""
     index = skills.alias_index()
     marks = {m.skill_key: m.status for m in session.scalars(select(SkillGapMark))}
-    unmarked = [name for name in missing if marks.get(skills.canonical(name, index)) != "gap"]
-    if unmarked:
-        count = len(unmarked)
-        noun = "skill obligatoria" if count == 1 else "skills obligatorias"
-        raise LaunchError(
-            "invalid_request",
-            f"Al perfil le faltan {count} {noun} de esta oferta y el skill preguntará si se "
-            "tienen: hay que usar «En terminal», o marcarlas antes en la página «Habilidades por "
-            "desarrollar».",
-        )
+    if any(marks.get(skills.canonical(name, index)) != "gap" for name in missing):
+        return ""
     return agent_launch.gaps_marked_note(ui_language.current(session))
 
 
