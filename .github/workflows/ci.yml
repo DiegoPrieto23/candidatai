@@ -69,7 +69,7 @@ jobs:
           $out = uv run cai demo seed --dir "$env:RUNNER_TEMP/data-demo" --compat --eval-cv --json
           if ($LASTEXITCODE -ne 0) { throw "cai demo seed falló: $out" }
           $summary = ($out -join "`n") | ConvertFrom-Json
-          if ($summary.jobs -ne 75 -or $summary.cvs -ne 2) { throw "Demo incompleta: $out" }
+          if ($summary.jobs -ne 76 -or $summary.cvs -ne 2) { throw "Demo incompleta: $out" }
 
   e2e:
     # De extremo a extremo (fase 30): la app compilada con `cai start` sobre una demo temporal,
