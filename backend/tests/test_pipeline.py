@@ -75,7 +75,7 @@ EXPECTED: dict[EventType, dict[Stage, Stage]] = {
     EventType.FOUND: {},
     EventType.DETAIL_CAPTURED: _to(PE, (PD,)),
     EventType.DUPLICATE_DETECTED: _to(CL, (PD, PE, PT)),
-    EventType.EXTRACTED: _to(PT, (PE, PT)),
+    EventType.EXTRACTED: {**_to(PT, (PE, PT)), **_same((AP, CR))},  # volver a leer (fase 49)
     EventType.EXTRACTION_FAILED: _same((PE,)),
     EventType.HARD_FILTER_FAILED: _to(CL, (PT,)),
     EventType.INJECTION_SUSPECTED: _same(OPEN),
@@ -291,3 +291,9 @@ def test_open_job_has_no_closed_at() -> None:
 def test_extracted_on_a_discarded_job_says_to_skip_it() -> None:
     with pytest.raises(InvalidTransitionError, match="sáltala"):
         stage_for(seq("found", "discarded", "extracted"))
+
+
+def test_extracting_again_keeps_a_cv_ready_job_ready() -> None:
+    # Volver a leer una oferta con el CV listo no pierde el CV verificado ni la etapa.
+    assert stage_for(seq(*PATHS[CR], "extracted")) == CR
+    assert stage_for(seq(*PATHS[AP], "extracted", RENDERED, VERIFIED)) == CR

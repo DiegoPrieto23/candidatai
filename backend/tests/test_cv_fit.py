@@ -13,7 +13,8 @@ from app.core import migrations
 from app.core.db import session_scope
 from app.models import Document, DocumentRender
 from app.services import events, extractions, profile
-from app.services.documents import corrections, pdf, service
+from app.services.documents import corrections, layout, pdf, service
+from app.services.documents.options import RenderWarning
 from tests.agent_support import POSTING_TEXT
 from tests.cv_support import demo_content, fake_converter
 from tests.matching_support import demo_extraction
@@ -167,3 +168,78 @@ def test_the_command_keeps_its_input_file_so_it_can_be_adjusted() -> None:
     spec = TOOLS_BY_NAME["check_cv_fit"]
     assert spec.cli.keep_file is True
     assert TOOLS_BY_NAME["save_cv_content"].cli.keep_file is False
+
+
+# --- Fase 49.4: aprovechar la hoja ---------------------------------------------------------------
+
+
+@pytest.fixture
+def filled(monkeypatch: pytest.MonkeyPatch, pages: list[int]) -> list[layout.PageFill | None]:
+    """La ocupación de la última página que «mide» la conversión falsa."""
+    value: list[layout.PageFill | None] = [None]
+    measured = service.prepare_files
+
+    def with_fill(*args: object, **kwargs: object) -> object:
+        files = measured(*args, **kwargs)  # type: ignore[arg-type]
+        files.fill = value[0]
+        return files
+
+    monkeypatch.setattr(service, "prepare_files", with_fill)
+    return value
+
+
+def test_check_fit_says_how_full_the_last_page_is(
+    job_id: int, filled: list[layout.PageFill | None]
+) -> None:
+    filled[0] = layout.PageFill(last_page_fill_pct=62, free_lines=18)
+    with session_scope() as session:
+        result = service.check_fit(session, job_id, demo_content())
+    assert (result.last_page_fill_pct, result.free_lines) == (62, 18)
+    underfilled = [w for w in result.warnings if w.code == "underfilled"]
+    assert len(underfilled) == 1 and underfilled[0].fix == "content"
+
+
+def test_a_full_page_has_no_underfilled(job_id: int, filled: list[layout.PageFill | None]) -> None:
+    filled[0] = layout.PageFill(last_page_fill_pct=94, free_lines=2)
+    with session_scope() as session:
+        result = service.check_fit(session, job_id, demo_content())
+    assert result.fits and not [w for w in result.warnings if w.code == "underfilled"]
+
+
+def test_without_a_measure_the_fill_is_none(job_id: int) -> None:
+    with session_scope() as session:
+        result = service.check_fit(session, job_id, demo_content())
+    assert (result.last_page_fill_pct, result.free_lines) == (None, None)
+    assert not [w for w in result.warnings if w.code == "underfilled"]
+
+
+def test_too_long_is_never_underfilled(
+    job_id: int, pages: list[int], filled: list[layout.PageFill | None]
+) -> None:
+    """Si no cabe, hay que recortar: pedir que amplíe la última página contradiría `too_long`."""
+    pages[0] = 2
+    filled[0] = layout.PageFill(last_page_fill_pct=40, free_lines=30)
+    with session_scope() as session:
+        result = service.check_fit(session, job_id, demo_content())
+    codes = {w.code for w in result.warnings}
+    assert "too_long" in codes and "underfilled" not in codes
+
+
+@pytest.mark.parametrize("code", ["nearly_empty_last_page", "orphan_heading"])
+def test_fill_warnings_yield_to_a_warning_that_asks_to_trim(code: str) -> None:
+    trim = RenderWarning(code=code, message="…", page=1, fix="content")
+    gap = RenderWarning(code="large_gap", message="…", page=1, fix="template")
+    low = layout.PageFill(last_page_fill_pct=10, free_lines=60)
+    assert service.fill_warnings([trim], low) == []
+    assert [w.code for w in service.fill_warnings([gap], low)] == ["underfilled"]
+    assert [w.code for w in service.fill_warnings([], low)] == ["underfilled"]
+
+
+def test_the_saved_render_keeps_underfilled(
+    job_id: int, filled: list[layout.PageFill | None]
+) -> None:
+    """La ficha lo enseña: el aviso queda en el render guardado, no solo en la medida."""
+    filled[0] = layout.PageFill(last_page_fill_pct=55, free_lines=25)
+    with session_scope() as session:
+        saved = service.save_content(session, job_id, demo_content())
+    assert "underfilled" in {w.code for w in saved.render.warnings}

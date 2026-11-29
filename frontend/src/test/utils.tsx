@@ -350,6 +350,7 @@ export function jobCv(renders: RenderResult[], changes: Partial<CvView> = {}): J
         languages: [],
         include_regional_language: false,
         keywords_targeted: [],
+        coverage: [],
       },
       evidence: { 'exp-1/a1': 'Logro ficticio.' },
       labels: { 'exp-1': 'Data Engineer · Acme' },

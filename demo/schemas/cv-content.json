@@ -43,6 +43,36 @@
       "Python",
       "SQL",
       "Snowflake"
+    ],
+    "coverage": [
+      {
+        "requirement": "Python y SQL avanzados",
+        "kind": "basic",
+        "status": "covered",
+        "evidence": [
+          "exp-norteconsulting/a1"
+        ],
+        "where": [
+          "experience",
+          "skills"
+        ]
+      },
+      {
+        "requirement": "Experiencia en retail",
+        "kind": "preferred",
+        "status": "covered",
+        "evidence": [
+          "exp-norteconsulting"
+        ],
+        "where": [
+          "experience"
+        ]
+      },
+      {
+        "requirement": "Docker",
+        "kind": "preferred",
+        "status": "declined"
+      }
     ]
   },
   "render_options": {

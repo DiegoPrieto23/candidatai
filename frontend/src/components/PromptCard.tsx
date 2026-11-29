@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
+import { SkillCheckAnswered, SkillCheckForm } from '@/components/SkillCheckForm'
 
 function clock(seconds: number): string {
   const s = Math.max(0, seconds)
@@ -20,6 +21,7 @@ function Answered({ prompt }: { prompt: PromptView }) {
   if (prompt.status === 'expired') text = prompt.kind === 'permission' ? t('expiredPermission') : t('expired')
   else if (prompt.kind === 'permission') text = t(`answers.${prompt.answer ?? 'deny'}` as never)
   else if (prompt.status === 'skipped') text = t('skipped')
+  else if (prompt.kind === 'skill_check') return <SkillCheckAnswered prompt={prompt} />
   else text = t('answer', { answer: prompt.answer ?? '' })
   return <p className="text-xs text-muted-foreground">{text}</p>
 }
@@ -134,7 +136,13 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
       )}
       {pending ? (
         <>
-          {permission ? <Permission prompt={prompt} /> : <Question prompt={prompt} />}
+          {permission ? (
+            <Permission prompt={prompt} />
+          ) : prompt.kind === 'skill_check' ? (
+            <SkillCheckForm prompt={prompt} compact />
+          ) : (
+            <Question prompt={prompt} />
+          )}
           <p role="timer" aria-live="off" className="tabular text-xs text-muted-foreground">
             {permission ? t('permissionExpires', { time: clock(prompt.seconds_left) }) : t('expires', { time: clock(prompt.seconds_left) })}
           </p>

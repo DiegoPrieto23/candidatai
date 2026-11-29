@@ -4,6 +4,7 @@
   "process-jobs": "Reads the new jobs, extracts their details (such as the role or the salary), the app calculates a 0-100 fit with your profile and your agent leaves an explained assessment of why they fit or not. You decide whether to approve or discard in «To review».",
   "assess-fit": "For the jobs already read and waiting in «To review»: compares each one with your profile and leaves an explained assessment on its page. You decide whether to approve or discard.",
   "assess-fit-job": "Compares this job with your profile and leaves an explained assessment here. If it had an outdated one, it replaces it.",
+  "reextract-job": "Reads the job text again to store its requirements one by one (basic and preferred). The job stays at its stage.",
   "generate-cv": "Writes a CV tailored to this job, using only your profile, and checks that nothing is made up. The Word and PDF files are left on the job page.",
   "correct-cv": "Applies only what you asked to correct, without rewriting the CV or adding anything that is not in your profile, and verifies the new version. The previous one is kept.",
   "verify-cv": "Independently checks that this version of the CV has nothing made up. It does not change the text.",

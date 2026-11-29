@@ -22,6 +22,8 @@ function prompt(changes: Partial<PromptView> = {}): PromptView {
     options: [],
     answer: null,
     job_id: null,
+    skills: [],
+    doubts: [],
     ...changes,
   }
 }
@@ -111,6 +113,57 @@ describe('Avisos al usuario (captcha)', () => {
 
     it('«Contestar en la terminal» se lo devuelve a tu agente', async () => {
       const calls = mockApi(routes([question]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Contestar en la terminal' }))
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({ outcome: 'skipped' }),
+      )
+    })
+  })
+
+  describe('tanda de skills antes del CV (fase 49.2)', () => {
+    const check = prompt({
+      kind: 'skill_check',
+      title: 'Antes de redactar el CV',
+      message: 'Antes de redactar el CV',
+      url: null,
+      source_id: null,
+      source_name: null,
+      job_id: 7,
+      skills: [
+        { skill: 'event streaming', key: 'event streaming', kind: 'basic', requirement: 'Experience with event streaming' },
+        { skill: 'Scala', key: 'scala', kind: 'preferred', requirement: null },
+      ],
+      doubts: ['¿Se usó ADF en el proyecto de Brétema?'],
+    })
+
+    it('cada skill se contesta y hasta entonces no se envía', async () => {
+      const calls = mockApi(routes([check]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('Del requisito: Experience with event streaming')).toBeInTheDocument()
+      expect(within(dialog).getByText('Obligatoria')).toBeInTheDocument()
+      const send = within(dialog).getByRole('button', { name: 'Enviar respuestas' })
+      expect(send).toBeDisabled()
+      const streaming = within(dialog).getByRole('radiogroup', { name: 'event streaming' })
+      await userEvent.click(within(streaming).getByRole('radio', { name: 'No' }))
+      expect(within(dialog).getByText('Falta 1 por contestar')).toBeInTheDocument()
+      const scala = within(dialog).getByRole('radiogroup', { name: 'Scala' })
+      await userEvent.click(within(scala).getByRole('radio', { name: 'Por encima' }))
+      await userEvent.type(within(dialog).getByRole('textbox'), 'No, fue Fabric')
+      await userEvent.click(send)
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({
+          outcome: 'done',
+          skill_answers: { 'event streaming': 'no', scala: 'basic' },
+          doubt_answers: ['No, fue Fabric'],
+        }),
+      )
+    })
+
+    it('«Contestar en la terminal» la salta', async () => {
+      const calls = mockApi(routes([check]))
       renderApp('/')
       const dialog = await screen.findByRole('dialog')
       await userEvent.click(within(dialog).getByRole('button', { name: 'Contestar en la terminal' }))

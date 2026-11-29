@@ -60,6 +60,11 @@
     "generate": "Generate CV",
     "never": "This job never had a CV."
   },
+  "reextract": {
+    "title": "Requirements not read one by one",
+    "hint": "This job was read before the app stored its requirements one by one (basic and preferred). Once it is read again, the CV can cover each requirement and the agent can ask about anything missing from the profile.",
+    "action": "Read the job again"
+  },
   "rewrite": "Rewrite",
   "warnings": {
     "too_long": "Too long",
@@ -75,13 +80,18 @@
     "large_gap": "Large gap",
     "footer_overlap": "Text in the footer or margin",
     "nearly_empty_last_page": "Nearly empty last page",
-    "text_layer": "Incomplete PDF text"
+    "text_layer": "Incomplete PDF text",
+    "underfilled": "Room left on the page",
+    "untranslated": "Not translated"
   },
   "layout": {
     "page": "Page {{page}}",
     "fix": {
       "template": "Try another template in “Design”, no agent needed.",
       "content": "Content needs trimming: \"Generate CV\" with your agent trims what matters least for the job."
+    },
+    "fixByCode": {
+      "underfilled": "There is room for more: \"Generate CV\" with your agent adds profile content relevant to the job, never filler. If the profile has nothing more to add, it can stay as it is."
     }
   },
   "brief": {
@@ -187,5 +197,22 @@
     "failed": "The preview could not be shown. You can open the PDF with “View PDF”.",
     "show": "Show here",
     "others": "Other designs of this CV"
+  },
+  "coverage": {
+    "aria": "Job requirements",
+    "summary": "Covers {{covered}} of {{total}} job requirements",
+    "gaps": "No evidence in the profile: {{list}}",
+    "declined": "Marked as «I do not have it»: {{list}}",
+    "show": "See each requirement",
+    "where": "Where it appears: {{list}}",
+    "status": {
+      "covered": "Covered",
+      "gap": "No evidence",
+      "declined": "I do not have it"
+    },
+    "kind": {
+      "basic": "basic",
+      "preferred": "preferred"
+    }
   }
 }

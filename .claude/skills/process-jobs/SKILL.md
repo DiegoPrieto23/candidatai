@@ -10,6 +10,13 @@ Sigue `docs/POLICIES.md` §1, §2 y §6. Son dos fases seguidas. **En ningún mo
 una oferta** (no llames a `get_job`): el aislamiento es a propósito (`docs/AGENTS_COMPAT.md`) y
 además ahorra contexto.
 
+**Volver a leer una oferta.** Si la orden o los argumentos piden volver a leer una oferta concreta
+(«volver a leer la oferta 42»; suele ser una aprobada cuya extracción no trae `requirements`),
+delega en el rol `extractor` solo ese `job_id`, sin `list_jobs` ni la fase 2: la oferta se queda en
+su etapa y no se valora otra vez. Responde en una línea con el resultado y llama a
+`finish_task(action="reextract-job", outcome="done")` (o `stopped` si falla), si la tienes: así no
+cierra el aviso de otra lectura en curso.
+
 1. Llama a `get_status`. Si no hay ofertas ni en `pending_extraction` ni en `pending_triage`, dilo
    en una línea y termina. Si no hay en `pending_extraction`, salta a la **fase 2**.
 

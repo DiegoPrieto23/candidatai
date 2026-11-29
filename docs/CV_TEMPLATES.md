@@ -109,8 +109,8 @@ Lo que recibe cualquier plantilla, en los dos motores:
 | `photo` | Imagen ya recortada con la forma de `photo.shape`, o vacío si esta vez no lleva foto |
 | `experience[]` | `role`, `company`, `city`, `start`, `end`, `bullets[]` |
 | `projects[]` | `name`, `date`, `url` (enlace del proyecto, vacío si no tiene), `bullets[]` |
-| `education[]` | `title`, `center`, `start`, `end`, `detail` |
-| `certifications[]` | `name`, `issuer`, `date` |
+| `education[]` | `title` (en el idioma del CV, desde la 49.5), `center`, `start`, `end`, `detail` |
+| `certifications[]` | `name` (en el idioma del CV, desde la 49.5), `issuer`, `date` |
 | `skills[]` | `group`, `items[]` (objetos, no diccionarios: `{{ s.items }}` funciona) |
 | `extra_sections[]` | `title` (en el idioma del CV), `items[]` con `text` y `date` (desde la 08.3) |
 | `languages[]` | `language`, `level` |
@@ -327,6 +327,7 @@ El render nunca se bloquea en silencio: devuelve avisos que ves en la UI y recib
 | `not_ats_friendly` | La oferta usa un ATS conocido y la plantilla no es `ats_friendly` |
 | `photo_excluded` | Pediste foto pero la plantilla no la admite o no hay foto |
 | `section_not_supported` | El contenido tiene una sección que la plantilla no muestra |
+| `untranslated` | Una formación o una certificación del CV no tiene versión en su idioma en el perfil y sale con la que hay (el render nunca traduce). Un título sin idioma (un texto) solo avisa si se lee como del otro idioma: dos o más palabras como «de», «en», «datos» en un CV en inglés |
 | `font_substituted` | Falta una fuente de la plantilla y el PDF usa otra |
 | `pdf_only` | Motor html: no hay DOCX |
 | `letter_fallback` | Carta: la plantilla elegida no tiene diseño de carta y se usa `carta-simple` con su color |
@@ -334,7 +335,7 @@ El render nunca se bloquea en silencio: devuelve avisos que ves en la UI y recib
 **Maquetación del PDF** (fase 25.5, `documents/layout.py`). Sobre el PDF ya renderizado, para el
 CV y la carta. Son avisos, nunca bloqueos (solo `too_long` impide «Usar este para enviar»), y
 cada uno lleva la página afectada (`page`) y cómo se arregla (`fix`: `template`, con otra plantilla y
-sin agente, o `content`, recortando). Umbrales en `layout` de `config/policies.yaml`.
+sin agente, o `content`, recortando o, con `underfilled`, ampliando). Umbrales en `layout` de `config/policies.yaml`.
 
 | Aviso | Cuándo | `fix` |
 |---|---|---|
@@ -343,6 +344,15 @@ sin agente, o `content`, recortando). Umbrales en `layout` de `config/policies.y
 | `footer_overlap` | Texto en el último 3 % de la página o a menos de 14 pt de un borde | `template` |
 | `nearly_empty_last_page` | Más de una página y la última ocupa menos del 15 % de su alto | `content` |
 | `text_layer` | El texto del PDF no trae el nombre, el correo o el teléfono tal cual (iconos, glifos rotos) o el nombre no sale antes que los títulos | `template` |
+| `underfilled` | Solo el CV: la última página ocupa menos del 90 % de su alto útil (`target_fill_pct`), también con una sola página. No sale si el CV no cabe ni con otro aviso que pida recortar (`fix: content`) | `content` (ampliar) |
+
+**Aprovechar la hoja.** `check_cv_fit` dice cuánto ocupa la última página sobre su alto útil
+(`last_page_fill_pct`) y cuántas líneas caben aún (`free_lines`). El alto útil va de donde empieza el
+texto hasta la misma distancia del pie: la plantilla no expone sus márgenes y se suponen iguales
+arriba y abajo, y lo que cae por debajo o en la zona del pie (un número de página) no cuenta. Con `underfilled`, el
+redactor amplía con contenido del perfil relevante para la oferta (logros que dejó fuera, más
+detalle, un proyecto, skills), nunca con relleno; si el perfil no da para más, el hueco se queda y
+el aviso lo dice. Al corregir un CV no se amplía: solo se hace lo pedido.
 
 Los títulos no se adivinan por la fuente: son los de las secciones que tiene el CV y el puesto de
 cada experiencia. Una plantilla importada con dos columnas debe poner en el HTML primero el

@@ -12,7 +12,7 @@ from typing import Any
 
 from app.schemas.cover_letter import CoverLetterContent
 from app.schemas.cv import SECTIONS, CvContent, CvLanguage, SectionName
-from app.schemas.profile import PRESENT, CandidateProfile, ExtraSection
+from app.schemas.profile import PRESENT, CandidateProfile, ExtraSection, localized
 from app.services.normalize import fold
 
 _MONTHS: dict[CvLanguage, tuple[str, ...]] = {
@@ -198,7 +198,7 @@ def build_context(
         ],
         "education": [
             {
-                "title": education[i].title,
+                "title": localized(education[i].title, lang)[0],
                 "center": education[i].center,
                 "start": format_month(education[i].start, lang),
                 "end": format_month(education[i].end, lang),
@@ -208,7 +208,7 @@ def build_context(
         ],
         "certifications": [
             {
-                "name": certifications[i].name,
+                "name": localized(certifications[i].name, lang)[0],
                 "issuer": certifications[i].issuer or "",
                 "date": format_month(certifications[i].date, lang),
             }

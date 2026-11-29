@@ -152,6 +152,10 @@
         "running": "Valorando la oferta…",
         "done": "Oferta valorada"
       },
+      "reextract-job": {
+        "running": "Volviendo a leer la oferta…",
+        "done": "Oferta leída de nuevo"
+      },
       "review-replies": {
         "running": "Revisando las respuestas…",
         "done": "Respuestas revisadas"

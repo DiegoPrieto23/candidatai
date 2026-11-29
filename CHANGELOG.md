@@ -9,8 +9,45 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Al leer una oferta, el agente guarda también sus requisitos uno a uno, básicos y deseables, tal
+  como los escribe la oferta. Así se guardan también los que no son una skill («code reviews»,
+  «observability»…). La app los cruza con tu perfil y dice cuáles respalda algún logro, proyecto o
+  skill y cuáles no. Es el primer paso para que el CV a medida responda a la oferta entera.
+- «Volver a leer la oferta», en la sección CV de una oferta aprobada que se leyó antes de este
+  cambio: vuelve a leerla para guardar sus requisitos, sin moverla de su etapa. Al generar el CV, el
+  agente también lo propone si faltan.
+- Antes de redactar un CV, el agente pregunta de una vez, en un aviso del portal, por todo lo que
+  pide la oferta y tu perfil no respalda: skills obligatorias, también las deseables, y requisitos
+  como «event streaming» u «observability». Cada una se contesta «Sí», «Por encima» o «No», y hay
+  sitio para sus dudas sobre tu perfil (una skill que no casa con un logro, un cargo). Un «No»
+  queda marcado como «No la tengo» en «Habilidades por desarrollar»: no vuelve a preguntarse ni
+  sale en el CV. Un «Sí» o un «Por encima» pasa a tu perfil antes de redactar.
+- El CV a medida se guarda con su matriz de requisitos, y la sección CV de la ficha la enseña:
+  «Cubre 9 de 11 requisitos de la oferta», con los que no tienen prueba en tu perfil, los que
+  marcaste como «No la tengo» y, al desplegarlo, dónde sale cada uno en el CV.
+- El CV a medida aprovecha la hoja: si la última página queda por debajo del 90 %, el agente amplía
+  con contenido de tu perfil relevante para la oferta (logros que había dejado fuera, más detalle en
+  los que ya están, un proyecto más, skills), nunca con relleno. Si tu perfil no da para más, el CV
+  se queda así y la ficha lo avisa con «Queda hueco en la hoja». Al corregir un CV no amplía: solo
+  hace lo que pides. El umbral es `target_fill_pct` en `layout` de `config/policies.yaml`.
+- La formación y las certificaciones de «Mi perfil» se escriben en español y en inglés (dos
+  campos), y cada CV usa la versión de su idioma: un CV en inglés ya no sale con «Grado en…». Si
+  falta la versión del idioma del CV, sale la que haya y el CV avisa con «Sin traducir» para que la
+  añadas en tu perfil; la app nunca traduce. Los títulos que ya tenías siguen valiendo tal cual. El
+  agente, al crear o mejorar tu perfil, te pide la versión que falte.
+- En la ayuda del portal, qué significan «Cubre X de Y requisitos», «Queda hueco en la hoja» y «Sin
+  traducir» en el CV.
+
 ### Cambiado
 
+- El CV a medida responde mejor a la oferta: cada requisito que tu perfil prueba tiene que salir en
+  el CV con el término de la oferta, la experiencia va antes que un proyecto que cuente lo mismo, el
+  cargo es el de tu perfil y todo va en el idioma del CV, también los nombres de los grupos de
+  skills (la app rechaza uno con palabras del otro idioma). El verificador para los cargos
+  inventados, el alcance que tu perfil no dice («end-to-end», «owned») y lo que salga en otro
+  idioma, y avisa de los requisitos con prueba que se quedan fuera.
 - La barra lateral es algo más compacta (letra y entradas un poco más pequeñas): con el zoom al 100 %
   cabe entera sin barra de desplazamiento en la mayoría de pantallas.
 - Leer las respuestas de las empresas es más fácil de activar. En «Respuestas», «Conectar el correo»
@@ -18,9 +55,6 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   configuración del buzón es un interruptor que explica qué hace, y las carpetas se cambian solo si
   hace falta («Cambiar carpetas»; por defecto, la bandeja de entrada). «Editar» un buzón pasa a
   llamarse «Configurar».
-
-### Cambiado
-
 - «Investigar empresa» y «Preparar» (entrevista) van en segundo plano con Claude Code, como
   «Generar CV»: sin ventana de terminal, con un aviso en el portal y la conversación a la vista.
   Investigar la empresa busca y abre páginas sin preguntar (no lee tu perfil). Preparar la

@@ -5,6 +5,7 @@
     "process-jobs": "Assess new jobs",
     "assess-fit": "Assess the jobs to review",
     "assess-fit-job": "Assess this job",
+    "reextract-job": "Read the job again",
     "generate-cv": "Generate CV",
     "correct-cv": "Correct CV",
     "verify-cv": "Verify CV",

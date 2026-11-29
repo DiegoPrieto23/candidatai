@@ -192,6 +192,12 @@ En la ficha, junto al CV: «Pedir cambios» para que el agente toque solo lo ind
 
 Dónde: «Bandeja de ofertas».
 
+### ¿Qué significan «Cubre X de Y requisitos», «Queda hueco en la hoja» y «Sin traducir»?
+
+«Cubre X de Y requisitos» cuenta los requisitos de la oferta que el CV prueba con el perfil; los que faltan son huecos del perfil o skills marcadas «No la tengo». «Queda hueco en la hoja» indica que el perfil no tiene más contenido relevante para llenar la página: se puede ampliar el perfil y volver a generar el CV, o dejarlo así. «Sin traducir» indica que una formación o una certificación no tiene versión en el idioma del CV: se añade en «Mi perfil» y se vuelve a generar el diseño, porque la app no traduce.
+
+Dónde: «Bandeja de ofertas».
+
 ### ¿Se puede usar el diseño de un CV propio?
 
 Sí. En «Plantillas de CV», se sube un CV con el diseño deseado, en Word, PDF o imagen, y se pulsa «Convertir en plantilla».

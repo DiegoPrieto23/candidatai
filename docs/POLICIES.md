@@ -21,7 +21,12 @@ Las reglas con valores ajustables tienen su parámetro en `config/policies.yaml`
      "conocimientos de X", nunca como experiencia.
 3. **Métricas**: solo las que están en el perfil. No redondear al alza ni combinar.
 4. **Si falta algo** que la oferta pide y quizá tengas, se pregunta. Si la respuesta es sí, se
-   añade primero al perfil (skill `update-profile`) y después se usa.
+   añade primero al perfil (skill `update-profile`) y después se usa. Antes de redactar un CV se
+   pregunta **en una sola tanda** (un aviso del portal) por las skills obligatorias y deseables y
+   los requisitos de la oferta sin respaldo en el perfil, como mucho 8, lo obligatorio primero, y
+   por hasta 3 dudas del agente sobre el perfil. Lo ya marcado en «Habilidades por desarrollar» no
+   se vuelve a preguntar. «Sí» marca «La tengo» y se añade al perfil antes de redactar; «Por
+   encima» va a `basic_skills`; «No» marca «No la tengo» y no sale en el CV.
 5. **Contexto ≠ hechos.** Los ficheros de `data/contexto/` (estilo de redacción, perfil
    conductual, criterios y narrativa) los escribe el usuario y orientan el tono, los riesgos de
    una oferta y la preparación de entrevistas, igual que `preferences.cv.instructions`. Nunca
@@ -133,6 +138,10 @@ y para cada una el usuario decide:
   verificados (cada uno con su URL) en `data/documentos/training-plan.md`. El plan no toca el
   perfil.
 
+Las marcas «La tengo» y «No la tengo» también se guardan al contestar la tanda de antes del CV
+(§1.4) o, si se contestó en la ventana del agente, con `mark_skill_gap`, siempre con lo que dijo el
+usuario. Se ven y se quitan en esta misma página.
+
 Los pesos del score no cambian con esto; solo qué nombres casan.
 
 ### Ofertas cerradas y republicadas (fase 16)
@@ -177,9 +186,13 @@ Una oferta puede encajar en el papel y aun así no merecer la pena. El código m
 | Plantilla | La elegida para la oferta: opción explícita > reglas de `preferences.cv.template_rules` > `default_template` > `ats-simple` (`docs/CV_TEMPLATES.md`). Sin LibreOffice ni Word, una plantilla de Word elegida así pasa a `cv.html_fallback_template` (`moderna-2col`), con aviso. El contenido no depende de la plantilla y el diseño solo se cambia en la plantilla |
 | Longitud | `max_pages` de la opción > `preferences.cv.max_pages` > el de la plantilla (1 en las integradas). Si no cabe, se recorta contenido; nunca márgenes ni fuente. Las páginas que pide una corrección («que ocupe 1 página») mandan, y una corrección que no cabe no se guarda: la versión vigente sigue igual |
 | Maquetación | Fase 25.5: el PDF del CV y de la carta se revisa (título huérfano, hueco grande, texto en el pie, última página casi vacía, texto del PDF sin nombre, correo o teléfono). Son avisos con su página, no bloqueos. Si se arregla con una opción de render, lo cambias tú en la ficha; si hace falta recortar, se recorta lo menos relevante para la oferta, no lo más antiguo (`docs/CV_TEMPLATES.md` §Avisos) |
-| Idioma | El de la oferta (`posting_language`). En caso de duda, preguntar |
+| Llenar la hoja | La última página queda entre el 90 y el 100 % de su alto útil (`layout.target_fill_pct`), sin pasar de las páginas. Si sobra hoja, se amplía con lo del perfil que es relevante para la oferta, por este orden: logros que se quedaron fuera, más detalle en los que ya están, un proyecto más, skills. Nunca relleno, frases repetidas, soft skills genéricas ni secciones para tapar el hueco; si el perfil no da para más, el hueco se queda y el aviso `underfilled` lo dice. Una corrección solo hace lo pedido: no amplía |
+| Idioma | El de la oferta (`posting_language`). En caso de duda, preguntar. Todo el CV va en ese idioma, también los nombres de los grupos de skills (la app rechaza uno con palabras del otro idioma). Lo que sale tal cual del perfil (el título de una formación, el nombre de una certificación) usa su versión en ese idioma (`{es, en}`); si no la tiene, sale la que haya con el aviso `untranslated`. La app nunca traduce |
 | Subtítulo | Identidad profesional estable + 3-4 tecnologías clave separadas por `·`. Puede nombrar la familia de rol si es tu identidad real ("Data Engineer"), pero **nunca** copia el título literal de la oferta con seniority, empresa o equipo |
 | Resumen | Adaptado a la oferta, con sus keywords solo si son verdad |
+| Cobertura | Antes de redactar se cruza cada requisito de la oferta (básicos y deseables, también los que no son una skill: «code reviews», «observability») con el perfil. Cada requisito que el perfil prueba sale en el CV con el término de la oferta, y el CV se guarda con su matriz (`coverage`: cubierto, hueco o «No la tengo»), que la ficha enseña («Cubre 9 de 11 requisitos»). Si la misma necesidad la cubren una experiencia y un proyecto, va primero la experiencia |
+| Preguntas | Antes de redactar, una sola tanda de preguntas: las skills obligatorias y deseables y los requisitos sin prueba en el perfil, y las dudas del redactor (una skill que no casa con el logro, un cargo ambiguo). «Sí» o «Por encima» va primero al perfil; «No» queda como «No la tengo» y no vuelve a preguntarse ni sale en el CV. Lo ya marcado no se pregunta |
+| Cargo y alcance | El cargo es el del perfil, tal cual, o el cargo junto al rol de la asignación si lo dice su contexto; nunca uno que mezcle los dos. Al reformular un logro no se cae la tecnología que cubre un requisito ni se añade alcance que el perfil no dice («end-to-end», «owned», «lideré» donde dice «participé»): el verificador lo para |
 | A medida | Cada CV responde a las necesidades centrales de su oferta: subtítulo, resumen, orden y enfoque de los logros, proyectos y skills cambian con ella. Un resumen que valdría tal cual para otra oferta del mismo rol es un aviso de la verificación |
 | Indicaciones | Las del encargo (de esa oferta) mandan sobre las generales de `preferences.cv.instructions` y `preferences.cv.avoid`. Orientan el énfasis y el estilo; nunca respaldan un hecho |
 | Foto | Opción por oferta: `auto`, `include` o `exclude`. En `auto` va si la plantilla la admite, hay foto (`preferences.cv.photo_file` o, si no existe, `data/photo.*`) y `preferences.cv.photo_policy` la permite en el país de la oferta (por defecto sí en España y no en UK, IE, US y NL) |

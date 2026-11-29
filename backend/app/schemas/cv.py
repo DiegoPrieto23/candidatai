@@ -45,6 +45,11 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+def fold_key(text: str) -> str:
+    """Clave para comparar textos sin mayúsculas ni espacios de más."""
+    return " ".join(text.casefold().split())
+
+
 # --- Contenido (lo redacta el agente) -------------------------------------------------------
 
 
@@ -82,6 +87,43 @@ class CvLanguageItem(_Strict):
     level: Text
 
 
+CoverageStatus = Literal["covered", "gap", "declined"]
+CoverageWhere = Literal["summary", "experience", "projects", "skills"]
+MAX_COVERAGE = 40
+
+
+class CvCoverageItem(_Strict):
+    """Un requisito de la oferta y cómo lo responde el CV (fase 49): la matriz de cobertura.
+
+    `covered`: el CV lo cubre con pruebas del perfil (`evidence`) en las secciones de `where`.
+    `gap`: el perfil no tiene prueba. `declined`: el candidato ha dicho que no la tiene.
+    """
+
+    requirement: str = Field(
+        min_length=1,
+        max_length=200,
+        description="Texto literal de un requisito de la extracción (o una skill que pide).",
+    )
+    kind: Literal["basic", "preferred"]
+    status: CoverageStatus
+    evidence: list[Text] = Field(default=[], description="Ids del perfil que lo prueban.")
+    where: list[CoverageWhere] = []
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.status == "covered":
+            if not self.evidence or not self.where:
+                raise ValueError(
+                    "Un requisito `covered` necesita `evidence` (ids del perfil) y `where` "
+                    "(dónde sale en el CV)."
+                )
+        elif self.evidence or self.where:
+            raise ValueError(
+                f"Un requisito `{self.status}` no sale en el CV: deja `evidence` y `where` vacíos."
+            )
+        return self
+
+
 class CvContent(_Strict):
     """Contenido de un CV, independiente de la plantilla (`docs/AGENT_INTERFACE.md`)."""
 
@@ -97,9 +139,15 @@ class CvContent(_Strict):
     languages: list[CvLanguageItem] = []
     include_regional_language: bool = False
     keywords_targeted: list[Text] = []
+    # Fase 49: la matriz requisito → prueba o hueco. Vacía en los CVs anteriores.
+    coverage: list[CvCoverageItem] = Field(default=[], max_length=MAX_COVERAGE)
 
     @model_validator(mode="after")
     def _no_repeated_ids(self) -> Self:
+        requirements = [fold_key(c.requirement) for c in self.coverage]
+        repeated_req = sorted({r for r in requirements if requirements.count(r) > 1})
+        if repeated_req:
+            raise ValueError(f"`coverage` repite requisitos: {', '.join(repeated_req)}.")
         for what, ids in (
             ("experience", [e.experience_id for e in self.experience]),
             ("projects", [p.project_id for p in self.projects]),

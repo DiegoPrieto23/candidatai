@@ -7,7 +7,21 @@ import { Block, BlockActions, CheckField, ItemControls, MonthField, TagsField, T
 import { move, removeAt, replaceAt, useBlockEditor, useProfileState, type BlockEditor } from './editor'
 import { FoldAllButton, FoldItem } from './fold'
 import { useListFolding, type ListFolding } from './folding'
-import { PRESENT, skillNames, type Certification, type Education, type ExtraItem, type ExtraSection, type ProfileData, type Project } from './types'
+import { portalLang } from '@/lib/i18n'
+import {
+  PRESENT,
+  localizedLabel,
+  skillNames,
+  splitLocalized,
+  type Certification,
+  type Education,
+  type ExtraItem,
+  type ExtraSection,
+  type Localized,
+  type LocalizedText,
+  type ProfileData,
+  type Project,
+} from './types'
 
 /** «Desplegar todo» (si hay algo) y «Añadir…»: la cabecera de cada lista. */
 function ListActions<T extends { id?: string }>({
@@ -141,6 +155,31 @@ export function ProjectsBlock() {
   )
 }
 
+/** Los dos campos de un texto por idioma (fase 49.5). Al tocar uno, el texto pasa a `{es, en}`, sin
+ * el idioma que quede vacío. Un error del título sale en el campo del idioma del portal. */
+function LocalizedFields({
+  labels,
+  value,
+  error,
+  onChange,
+}: {
+  labels: { es: string; en: string }
+  value: LocalizedText
+  error?: string
+  onChange: (value: Localized) => void
+}) {
+  const lang = portalLang()
+  const both = splitLocalized(value, lang)
+  const change = (next: { es: string; en: string }) =>
+    onChange(Object.fromEntries(Object.entries(next).filter(([, v]) => v.trim() !== '')))
+  return (
+    <>
+      <TextField label={labels.es} value={both.es} error={lang === 'es' ? error : undefined} onChange={(v) => change({ ...both, es: v })} />
+      <TextField label={labels.en} value={both.en} error={lang === 'en' ? error : undefined} onChange={(v) => change({ ...both, en: v })} />
+    </>
+  )
+}
+
 const readEducation = (p: ProfileData): Education[] => p.education ?? []
 const writeEducation = (d: Education[]) => ({ education: d })
 
@@ -173,11 +212,16 @@ export function EducationBlock() {
           folding={folding}
           item={edu}
           index={i}
-          label={edu.title || t('blocks.education.untitled')}
+          label={localizedLabel(edu.title) || t('blocks.education.untitled')}
           summary={summarize(edu.center, period(edu.start, edu.end, t('fields.present')))}
           icon={<GraduationCapIcon weight="duotone" />}
         >
-          <TextField label={t('fields.degree')} value={edu.title} error={err(`education.${i}.title`)} onChange={(v) => set(i, { title: v })} />
+          <LocalizedFields
+            labels={{ es: t('fields.degreeEs'), en: t('fields.degreeEn') }}
+            value={edu.title}
+            error={err(`education.${i}.title`)}
+            onChange={(v) => set(i, { title: v })}
+          />
           <TextField label={t('fields.center')} value={edu.center} error={err(`education.${i}.center`)} onChange={(v) => set(i, { center: v })} />
           <MonthField label={t('fields.start')} value={edu.start} error={err(`education.${i}.start`)} onChange={(v) => set(i, { start: v })} />
           <MonthField label={t('fields.end')} allowPresent value={edu.end} error={err(`education.${i}.end`) ?? err(`education.${i}`)} onChange={(v) => set(i, { end: v })} />
@@ -220,11 +264,16 @@ export function CertificationsBlock() {
           folding={folding}
           item={cert}
           index={i}
-          label={cert.name || t('blocks.certifications.untitled')}
+          label={localizedLabel(cert.name) || t('blocks.certifications.untitled')}
           summary={summarize(cert.issuer, cert.date)}
           icon={<CertificateIcon weight="duotone" />}
         >
-          <TextField label={t('fields.certName')} value={cert.name} error={err(`certifications.${i}.name`)} onChange={(v) => set(i, { name: v })} />
+          <LocalizedFields
+            labels={{ es: t('fields.certNameEs'), en: t('fields.certNameEn') }}
+            value={cert.name}
+            error={err(`certifications.${i}.name`)}
+            onChange={(v) => set(i, { name: v })}
+          />
           <TextField label={t('fields.issuer')} value={cert.issuer} onChange={(v) => set(i, { issuer: v })} />
           <MonthField label={t('fields.date')} value={cert.date} error={err(`certifications.${i}.date`)} onChange={(v) => set(i, { date: v })} />
           <TextField label={t('fields.verifyUrl')} type="url" value={cert.source} error={err(`certifications.${i}.source`)} onChange={(v) => set(i, { source: v })} />

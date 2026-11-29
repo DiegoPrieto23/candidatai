@@ -42,6 +42,24 @@ class Salary(_Strict):
         return self
 
 
+MAX_REQUIREMENTS = 20
+MAX_REQUIREMENT_TEXT = 200
+MAX_REQUIREMENT_KEYWORDS = 8
+MAX_REQUIREMENT_KEYWORD = 60
+
+RequirementKeyword = Annotated[str, Field(min_length=1, max_length=MAX_REQUIREMENT_KEYWORD)]
+
+
+class Requirement(_Strict):
+    """Un requisito tal como lo pide la oferta (fase 49): uno por línea de «Basic/Preferred
+    qualifications», «Requisitos» o «Se valorará», sin fundir ni inventar."""
+
+    text: str = Field(min_length=1, max_length=MAX_REQUIREMENT_TEXT)  # en el idioma de la oferta
+    kind: Literal["basic", "preferred"]
+    # Los términos literales que lo identifican («multi-agent», «orchestration»).
+    keywords: list[RequirementKeyword] = Field(min_length=1, max_length=MAX_REQUIREMENT_KEYWORDS)
+
+
 class JobExtraction(_Strict):
     """Datos de una oferta (schema_version 1). Lo que no dice el texto: null o unknown."""
 
@@ -72,6 +90,10 @@ class JobExtraction(_Strict):
     # Fase 27.5: quién te contrata. `direct`, para sí; `consultancy`, te cede a un cliente
     # (consultora, outsourcing); `agency`, selección o ETT. `None` en las antiguas.
     employer_kind: Literal["direct", "consultancy", "agency", "unknown"] | None = _optional()
+    # Fase 49: los requisitos uno a uno, también los que no son una skill («code reviews»,
+    # «observability»), para cruzarlos con el perfil al redactar el CV. `None` en las antiguas:
+    # se pueden volver a leer desde la ficha.
+    requirements: list[Requirement] | None = _optional(max_length=MAX_REQUIREMENTS)
 
     @model_validator(mode="after")
     def _excerpt_only_if_suspected(self) -> Self:

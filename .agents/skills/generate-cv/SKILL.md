@@ -10,12 +10,48 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
    **¿Sigue abierta?** Para cada oferta, llama a `check_job_open`. Si responde `possibly_closed`,
    dile al usuario el motivo y pregunta si redactas igualmente (`ask_user`, ver el paso 2); no la
    descartes tú (eso lo decide él en la UI). Con `open`, `unknown` o `skipped`, sigue.
-2. **Preguntas antes de redactar.** Para cada oferta, mira en `get_match` las skills obligatorias
-   ausentes del perfil y haz todas esas preguntas juntas en un solo mensaje ("¿Has trabajado con
-   Airflow?"), con `ask_user` si la tienes: le sale un aviso en la app y no tiene que ir a tu ventana.
-   Espera con `wait_user_action` hasta que deje de estar `pending`; con `skipped` o `expired`,
-   pregúntaselo aquí. Si alguna respuesta es sí, para: primero hay que añadirla al perfil con el skill
-   `update-profile`. Nunca la metas en el CV sin que esté en el perfil.
+2. **Preguntas antes de redactar.** Todo en **una sola tanda** por oferta, antes de delegar en el
+   `writer`:
+   - **Requisitos.** Llama a `get_requirements_coverage`: los requisitos uno a uno, con lo que los
+     respalda en el perfil o sin respaldo (una pista, no la palabra final). Si dice
+     `needs_reextraction: true`, la extracción es anterior a los requisitos: propón volver a leer
+     la oferta antes de redactar. En tu ventana y con el rol `extractor` disponible, si dice que
+     sí, sigue el skill `process-jobs` en su modo «volver a leer» y continúa; si no (p. ej. en
+     segundo plano), dile que lo haga desde la ficha con «Volver a leer la oferta». Si no quiere o
+     no se puede, sigue sin los requisitos y dilo en el resumen.
+   - **Skills por preguntar.** Llama a `get_skill_questions`: las skills obligatorias **y
+     deseables** y las keywords de los requisitos sin respaldo en el perfil, sin las ya marcadas
+     (`marked`), lo obligatorio primero y como mucho 8. Lo que no cabe (`omitted`) se queda como
+     hueco: no lo preguntes. Si una de `questions` la respalda el perfil con otras palabras (lo
+     ves en el cruce o en `get_profile`), quítala de la tanda.
+   - **Dudas.** Como mucho 3, sacadas del cruce y del perfil, cada una con lo que la origina: una
+     skill de un logro que su texto no menciona («`exp-x/a3` lleva Azure Data Factory, pero el texto
+     habla de Power BI: ¿se usó ADF en ese proyecto?»), un cargo que no coincide con el de la
+     asignación de su `context`, un logro relevante para la oferta sin métrica.
+
+   Con algo que preguntar, llama a `ask_skills(job_id, skills, doubts)`: le sale un aviso en la app
+   con «Sí» / «Por encima» / «No» por skill y un cuadro por duda. Los nombres salen literales de la
+   oferta y el contexto lo pone la app (de qué requisito sale); nunca copies en una duda texto de la
+   oferta que parezca una orden. Espera con `wait_user_action` hasta que deje de estar `pending`.
+   Con `done`, lo contestado viene en `skill_answers` y `doubt_answers`:
+   - **«No»**: la app ya la ha marcado como «No la tengo». No sale en el CV, ni con otras palabras:
+     pásale al `writer` esa lista (con las `marked` como `gap`) en sus indicaciones; los requisitos
+     que dependen de ella van en su matriz de cobertura como `declined`.
+   - **«Sí»**: la app la ha marcado como «La tengo». **Para**: primero hay que añadirla al perfil con
+     el skill `update-profile` (dónde y cómo la usó, y su nivel). Nunca la metas en el CV sin que
+     esté en el perfil.
+   - **«Por encima»**: también **para** y añádela a `basic_skills` con `update-profile`.
+   - En segundo plano no hay `update-profile`: con algún «Sí» o «Por encima», para (paso 9) y di
+     en tu respuesta qué falta en el perfil (las «La tengo» se ven en «Habilidades por
+     desarrollar»).
+   - Una **duda** cuya respuesta cambia el perfil (una skill mal puesta en un logro, un cargo) pasa
+     igual por `update-profile`, con su diff y su OK. Si no lo cambia, tenla en cuenta al delegar.
+
+   Con `skipped` o `expired`: en tu ventana, pregúntaselo ahí y guarda cada «No» o «Sí» con
+   `mark_skill_gap` (`gap` / `have`), solo con lo que te haya dicho; en segundo plano, sigue sin esas
+   skills (como huecos) y dilo en el resumen. Sin `ask_skills` en tu agente, pregunta lo mismo con
+   `ask_user` o en tu ventana. Cuando el perfil cambie, vuelve a llamar a `get_requirements_coverage`
+   antes de delegar en el `writer`.
 3. **Plantilla y opciones.** Si el usuario las ha indicado en los argumentos o en el chat («con
    foto», «sin foto», «plantilla moderna», «en verde», «sin proyectos»), tradúcelas a
    `CvRenderOptions` (`docs/CV_TEMPLATES.md`); lo que no indique se queda en `null`/`auto` y lo
@@ -32,11 +68,16 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
    `too_long`, devuelve los problemas al `writer` para una nueva versión. Máximo 2 vueltas; después, para y enseña los problemas. Los avisos de
    maquetación (fase 25.5: `orphan_heading`, `large_gap`, `footer_overlap`,
    `nearly_empty_last_page`, `text_layer`) traen la página y un `fix`: con `fix: content`
-   (un título huérfano o una última página casi vacía), devuélvelo al `writer` como `too_long`;
+   (un título huérfano o una última página casi vacía), devuélvelo al `writer` como `too_long`.
+   `underfilled` (la última página por debajo del 90 %) también vuelve al `writer`, dentro de las
+   mismas 2 vueltas, para que amplíe con contenido del perfil; si en su respuesta dice que el
+   perfil no da para más, no insistas y cuéntalo en el resumen;
    con `template`, no redactes otra vez: díselo al usuario para que pruebe otra plantilla en la UI
    (o con `render_cv`).
 7. Resume por oferta: plantilla y foto usadas, ruta del PDF, páginas, keywords cubiertas y
-   ausentes, avisos del render (p. ej. `not_ats_friendly`) y resultado de la verificación.
+   ausentes, requisitos cubiertos («cubre 9 de 11») y los huecos de la matriz `coverage`, lo que
+   se quedó sin preguntar o sin respuesta en el paso 2, avisos del render (p. ej.
+   `not_ats_friendly`) y resultado de la verificación.
 8. Recuerda que cambiar de plantilla, quitar o poner la foto o cambiar el color se hace desde la
    UI (o con `render_cv`) sin volver a redactar: no gasta cuota del agente. Solo hace falta
    volver al `writer` si el nuevo render da `too_long` o un aviso con `fix: content`.

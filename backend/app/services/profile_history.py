@@ -152,7 +152,9 @@ def _localized(value: Any) -> str | None:
 
 def _label_key(item: dict[str, Any]) -> str | None:
     """El campo que por sí solo da el nombre de un elemento (no los nombres compuestos)."""
-    if (item.get("role") and item.get("company")) or (item.get("title") and item.get("center")):
+    if (item.get("role") and item.get("company")) or (
+        _localized(item.get("title")) and item.get("center")
+    ):
         return None
     return next((k for k in ("name", "language", "title", "text") if _localized(item.get(k))), None)
 
@@ -161,8 +163,9 @@ def _item_label(item: dict[str, Any]) -> str | None:
     """El nombre con el que una persona reconoce un elemento."""
     if item.get("role") and item.get("company"):
         return _short(f"{item['role']} · {item['company']}")
-    if item.get("title") and item.get("center"):
-        return _short(f"{item['title']} · {item['center']}")
+    title = _localized(item.get("title"))  # el de una formación puede ir por idioma (`{es, en}`)
+    if title and item.get("center"):
+        return _short(f"{title} · {item['center']}")
     key = _label_key(item)
     return _short(_localized(item[key])) if key else None
 

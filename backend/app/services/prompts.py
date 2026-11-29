@@ -10,11 +10,17 @@ Nada aquí resuelve ni esquiva un captcha: solo te avisa para que lo hagas tú (
 Las preguntas del agente (`ask_user`) van por el mismo camino: así no tienes que ir a su ventana.
 Contestas en el pop-up y `wait_user_action` le devuelve `answer`. «Saltar» o que caduque le dice que
 te lo pregunte en la terminal, donde siempre puedes contestar también.
+
+Fase 49.2: antes de redactar un CV, la tanda de skills (`ask_skills`) es una pregunta con formato:
+cada skill que la oferta pide y el perfil no respalda se contesta «Sí» / «Por encima» / «No», y
+cada duda del agente, con texto. La app guarda la marca de «Habilidades por desarrollar» con tu
+clic: «No» → «No la tengo» (no vuelve a preguntarse ni sale en el CV) y «Sí» → «La tengo»
+(pendiente de pasar al perfil). «Por encima» no deja marca: el agente la añade a los básicos.
 """
 
 import time
 from datetime import datetime, timedelta
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -25,16 +31,21 @@ from app.models import ApplicationAttempt, Source, UserPrompt
 from app.models.base import utcnow
 
 PromptKind = Literal["captcha", "anti_bot", "login_required"]
-PromptViewKind = Literal["captcha", "anti_bot", "login_required", "question", "permission"]
+PromptViewKind = Literal[
+    "captcha", "anti_bot", "login_required", "question", "permission", "skill_check"
+]
 # Fase 48.1b: lo que se contesta a un permiso.
 PermissionAnswer = Literal["once", "always", "deny"]
 PERMISSION_ANSWERS: tuple[str, ...] = ("once", "always", "deny")
 PromptStatus = Literal["pending", "done", "skipped", "expired"]
 Outcome = Literal["done", "skipped"]
+# Fase 49.2: lo que se contesta a cada skill de la tanda.
+SkillAnswerValue = Literal["yes", "basic", "no"]
 
 DEFAULT_TIMEOUT_SECONDS = 300
 QUESTION_TIMEOUT_SECONDS = 600
 MAX_ANSWER = 2000
+MAX_DOUBT = 300  # cada duda de la tanda de skills
 MAX_WAIT_SECONDS = 55  # cada llamada a `wait`: por debajo del timeout de una herramienta MCP
 _POLL_SECONDS = 2.0
 
@@ -44,11 +55,32 @@ _TITLES: dict[str, str] = {
     "login_required": "Inicia sesión",
     "question": "Tu agente te pregunta",
     "permission": "El agente pide permiso",
+    "skill_check": "Antes de redactar el CV",
 }
 
 
 class PromptNotFoundError(LookupError):
     pass
+
+
+class SkillAsk(BaseModel):
+    """Una skill de la tanda, como la da `skill_check.get_skill_questions`."""
+
+    skill: str
+    key: str
+    kind: Literal["basic", "preferred"]
+    requirement: str | None = None
+
+
+class SkillAnswer(BaseModel):
+    skill: str
+    key: str
+    answer: SkillAnswerValue
+
+
+class DoubtAnswer(BaseModel):
+    doubt: str
+    answer: str  # vacío si la dejó sin contestar
 
 
 class PromptView(BaseModel):
@@ -70,6 +102,11 @@ class PromptView(BaseModel):
     job_id: int | None = None
     run_id: int | None = None  # fase 48.1b: la ejecución sin ventana que lo pidió
     tool: str | None = None  # en un permiso, la herramienta (lo que hace, en `message`)
+    # Fase 49.2, solo en `skill_check`: lo que se pregunta y, contestado, lo que dijo.
+    skills: list[SkillAsk] = []
+    doubts: list[str] = []
+    skill_answers: list[SkillAnswer] | None = None
+    doubt_answers: list[DoubtAnswer] | None = None
 
 
 class PendingPrompts(BaseModel):
@@ -104,7 +141,23 @@ def _view(session: Session, prompt: UserPrompt, now: datetime | None = None) -> 
         job_id=prompt.job_id,
         run_id=prompt.run_id,
         tool=prompt.tool,
+        **_check_fields(prompt),
     )
+
+
+def _check_fields(prompt: UserPrompt) -> dict[str, Any]:
+    if prompt.kind != "skill_check":
+        return {}
+    items = prompt.items or {}
+    answers = prompt.answers
+    fields: dict[str, Any] = {
+        "skills": [SkillAsk.model_validate(s) for s in items.get("skills", [])],
+        "doubts": list(items.get("doubts", [])),
+    }
+    if answers is not None:
+        fields["skill_answers"] = [SkillAnswer.model_validate(a) for a in answers["skills"]]
+        fields["doubt_answers"] = [DoubtAnswer.model_validate(a) for a in answers["doubts"]]
+    return fields
 
 
 def _get(session: Session, prompt_id: int) -> UserPrompt:
@@ -175,6 +228,121 @@ def ask(
     return _view(session, prompt, now)
 
 
+class SkillCheckError(ValueError):
+    """La tanda no se puede crear como se pide (nada que preguntar, una skill que no toca…)."""
+
+
+def ask_skills(
+    session: Session,
+    job_id: int,
+    skills: list[str] | None = None,
+    doubts: list[str] | None = None,
+    timeout_seconds: int = QUESTION_TIMEOUT_SECONDS,
+    run_id: int | None = None,
+) -> PromptView:
+    """La tanda de antes del CV: las skills que da `get_skill_questions` para la oferta (todas, o
+    solo las de `skills`, por nombre o forma canónica) y hasta `MAX_DOUBTS` dudas del agente. Las
+    skills las calcula la app: así nunca se pregunta lo ya marcado ni pasa del tope."""
+    from app.services import skill_check
+    from app.services.matching import skills as skill_names
+
+    view = skill_check.get_skill_questions(session, job_id)
+    chosen = view.questions
+    if skills is not None:
+        index = skill_names.alias_index()
+        by_key = {q.key: q for q in view.questions}
+        omitted = {q.key for q in view.omitted}
+        marked = {m.key for m in view.marked}
+        wanted: list[str] = []
+        for name in skills:
+            key = skill_names.canonical(name, index)
+            if key not in by_key:
+                why = (
+                    "ya está marcada"
+                    if key in marked
+                    else "no cabe en la tanda (va en `omitted`)"
+                    if key in omitted
+                    else "el perfil ya la respalda o la oferta no la pide"
+                )
+                raise SkillCheckError(
+                    f"«{name.strip()}» no se puede preguntar en la oferta {job_id}: {why}. Mira "
+                    "`get_skill_questions`."
+                )
+            if key not in wanted:
+                wanted.append(key)
+        chosen = [by_key[key] for key in wanted]
+    clean_doubts = list(dict.fromkeys(d.strip() for d in doubts or [] if d.strip()))
+    if len(clean_doubts) > skill_check.MAX_DOUBTS:
+        raise SkillCheckError(f"Como mucho {skill_check.MAX_DOUBTS} dudas por tanda.")
+    if any(len(d) > MAX_DOUBT for d in clean_doubts):
+        raise SkillCheckError(f"Cada duda, de {MAX_DOUBT} caracteres como mucho.")
+    if not chosen and not clean_doubts:
+        raise SkillCheckError(
+            "No hay nada que preguntar: ninguna skill pendiente de la oferta ni dudas."
+        )
+    now = utcnow()
+    prompt = UserPrompt(
+        kind="skill_check",
+        message=_TITLES["skill_check"],
+        job_id=job_id,
+        run_id=run_id,
+        items={
+            "skills": [
+                SkillAsk(
+                    skill=q.skill, key=q.key, kind=q.kind, requirement=q.requirement
+                ).model_dump()
+                for q in chosen
+            ],
+            "doubts": clean_doubts,
+        },
+        status="pending",
+        created_at=now,
+        expires_at=now + timedelta(seconds=timeout_seconds),
+    )
+    session.add(prompt)
+    session.flush()
+    return _view(session, prompt, now)
+
+
+def _answer_check(
+    session: Session,
+    prompt: UserPrompt,
+    skill_answers: dict[str, SkillAnswerValue] | None,
+    doubt_answers: list[str] | None,
+) -> None:
+    """Guarda lo contestado a la tanda y las marcas: cada skill, con su respuesta."""
+    from app.services import skill_gaps
+
+    items = prompt.items or {}
+    asked = [SkillAsk.model_validate(s) for s in items.get("skills", [])]
+    doubts: list[str] = list(items.get("doubts", []))
+    given = skill_answers or {}
+    missing = [s.skill for s in asked if s.key not in given]
+    if missing:
+        raise ValueError("Falta contestar: " + ", ".join(missing) + ".")
+    extra = sorted(set(given) - {s.key for s in asked})
+    if extra:
+        raise ValueError("No se preguntó por: " + ", ".join(extra) + ".")
+    if len(doubt_answers or []) > len(doubts):
+        raise ValueError(f"Se preguntaron {len(doubts)} dudas.")
+    texts = [(t or "").strip()[:MAX_ANSWER] for t in doubt_answers or []]
+    texts += [""] * (len(doubts) - len(texts))
+    for item in asked:
+        value = given[item.key]
+        if value == "no":
+            skill_gaps.set_mark(session, item.skill, "gap")
+        elif value == "yes":
+            skill_gaps.set_mark(session, item.skill, "have")
+    prompt.answers = {
+        "skills": [
+            SkillAnswer(skill=s.skill, key=s.key, answer=given[s.key]).model_dump() for s in asked
+        ],
+        "doubts": [
+            DoubtAnswer(doubt=d, answer=a).model_dump() for d, a in zip(doubts, texts, strict=True)
+        ],
+    }
+
+
 def get(session: Session, prompt_id: int) -> PromptView:
     prompt = _get(session, prompt_id)
     now = utcnow()
@@ -208,11 +376,16 @@ def list_pending(session: Session) -> PendingPrompts:
 
 
 def answer(
-    session: Session, prompt_id: int, outcome: Outcome, text: str | None = None
+    session: Session,
+    prompt_id: int,
+    outcome: Outcome,
+    text: str | None = None,
+    skill_answers: dict[str, SkillAnswerValue] | None = None,
+    doubt_answers: list[str] | None = None,
 ) -> PromptView:
     """Tu respuesta en la UI: «Ya está» (`done`) o «Saltar» (`skipped`). En una candidatura
     asistida, «Ya está» vuelve a rellenar la página que tienes delante. Una pregunta contestada
-    lleva su texto."""
+    lleva su texto; la tanda de skills, una respuesta por skill (por su `key`) y por duda."""
     prompt = _get(session, prompt_id)
     now = utcnow()
     _expire(prompt, now)
@@ -223,6 +396,8 @@ def answer(
         if not clean:
             raise ValueError("Falta escribir o elegir una respuesta.")
         prompt.answer = clean[:MAX_ANSWER]
+    if prompt.kind == "skill_check" and outcome == "done":
+        _answer_check(session, prompt, skill_answers, doubt_answers)
     if prompt.kind == "permission":
         # «Saltar» un permiso es denegarlo.
         choice = (text or "").strip() if outcome == "done" else "deny"

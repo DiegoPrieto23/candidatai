@@ -57,6 +57,7 @@
 
     { "id": "getCv", "group": "cv", "screen": "inbox" },
     { "id": "fixCv", "group": "cv", "screen": "inbox" },
+    { "id": "cvWarnings", "group": "cv", "screen": "inbox" },
     { "id": "ownTemplate", "group": "cv", "screen": "templates" },
     { "id": "photo", "group": "cv", "screen": "profile" },
     { "id": "letter", "group": "cv", "screen": "inbox" },

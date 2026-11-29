@@ -15,6 +15,7 @@ export const keys = {
   allJobs: ['jobs'] as const,
   job: (id: number) => ['job', id] as const,
   match: (id: number) => ['match', id] as const,
+  requirements: (id: number) => ['requirements', id] as const,
   triage: ['triage'] as const,
   cv: (id: number) => ['cv', id] as const,
   templates: ['templates'] as const,
@@ -208,6 +209,22 @@ export function useTriage() {
   return useQuery({
     queryKey: keys.triage,
     queryFn: () => unwrap(api.GET('/triage')),
+  })
+}
+
+/** Los requisitos de la oferta cruzados con el perfil (fase 49); `null` sin extracción o sin perfil. */
+export function useJobRequirements(id: number, enabled = true) {
+  return useQuery({
+    queryKey: keys.requirements(id),
+    queryFn: async () => {
+      try {
+        return await unwrap(api.GET('/jobs/{job_id}/requirements', { params: { path: { job_id: id } } }))
+      } catch (error) {
+        if (error instanceof ApiError && error.type === 'not_found') return null
+        throw error
+      }
+    },
+    enabled: enabled && Number.isInteger(id) && id > 0,
   })
 }
 
@@ -727,8 +744,26 @@ export function usePendingPrompts() {
 export function useAnswerPrompt() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ promptId, outcome, answer }: { promptId: number; outcome: 'done' | 'skipped'; answer?: string }) =>
-      unwrap(api.POST('/prompts/{prompt_id}/answer', { params: { path: { prompt_id: promptId } }, body: { outcome, answer } })),
+    mutationFn: ({
+      promptId,
+      outcome,
+      answer,
+      skillAnswers,
+      doubtAnswers,
+    }: {
+      promptId: number
+      outcome: 'done' | 'skipped'
+      answer?: string
+      // Fase 49.2: la tanda de skills antes del CV.
+      skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
+      doubtAnswers?: string[]
+    }) =>
+      unwrap(
+        api.POST('/prompts/{prompt_id}/answer', {
+          params: { path: { prompt_id: promptId } },
+          body: { outcome, answer, skill_answers: skillAnswers, doubt_answers: doubtAnswers },
+        }),
+      ),
     onSettled: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: keys.prompts }),

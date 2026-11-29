@@ -123,6 +123,28 @@ def seed_matched_injection() -> None:
     )
 
 
+def seed_requirements() -> None:
+    """Como `seed_matched`, con requisitos uno a uno en la extracción (fase 49)."""
+    _seed_profile_and_extract(
+        locations=["Vigo"],
+        requirements=[
+            {"text": "Python y SQL", "kind": "basic", "keywords": ["Python", "SQL"]},
+            {"text": "Kafka", "kind": "preferred", "keywords": ["Kafka"]},
+        ],
+    )
+
+
+def seed_questions() -> None:
+    """Como `seed_requirements`, con una obligatoria (Kafka) y una deseable (Scala) que el perfil
+    de la demo no tiene: hay algo que preguntar antes del CV (fase 49.2)."""
+    _seed_profile_and_extract(
+        locations=["Vigo"],
+        must_have_skills=["Python", "Kafka"],
+        nice_to_have_skills=["Scala"],
+        requirements=[{"text": "Kafka", "kind": "basic", "keywords": ["Kafka"]}],
+    )
+
+
 def seed_filtered() -> None:
     """Perfil de demo y oferta 1 extraída en Bilbao (fuera de zona): cerrada por los filtros."""
     _seed_profile_and_extract()
@@ -808,6 +830,32 @@ CASES = [
          expect_error="not_found"),
     Case("match-no-profile", "get_match", {"job_id": 1}, ["match", "show", "1"],
          seed=seed_extracted, expect_error="not_found"),
+    Case("requirements", "get_requirements_coverage", {"job_id": 1},
+         ["match", "requirements", "1"], seed=seed_requirements),
+    Case("requirements-old", "get_requirements_coverage", {"job_id": 1},
+         ["match", "requirements", "1"], seed=seed_matched),
+    Case("requirements-no-extraction", "get_requirements_coverage", {"job_id": 1},
+         ["match", "requirements", "1"], expect_error="not_found"),
+    Case("skill-questions", "get_skill_questions", {"job_id": 1}, ["match", "questions", "1"],
+         seed=seed_questions),
+    Case("skill-questions-no-extraction", "get_skill_questions", {"job_id": 1},
+         ["match", "questions", "1"], expect_error="not_found"),
+    Case("ask-skills", "ask_skills", {"job_id": 1}, ["prompts", "ask-skills", "1"],
+         seed=seed_questions),
+    _file_case("ask-skills-file", "ask_skills",
+               {"job_id": 1, "skills": ["Scala"], "doubts": ["¿ADF en Brétema, o Fabric?"]},
+               ["prompts", "ask-skills", "1"], "s.json",
+               {"skills": ["Scala"], "doubts": ["¿ADF en Brétema, o Fabric?"]},
+               seed=seed_questions),
+    _file_case("ask-skills-not-pending", "ask_skills", {"job_id": 1, "skills": ["Python"]},
+               ["prompts", "ask-skills", "1"], "s.json", {"skills": ["Python"]},
+               seed=seed_questions, expect_error="invalid_request"),
+    Case("ask-skills-nothing", "ask_skills", {"job_id": 1}, ["prompts", "ask-skills", "1"],
+         seed=seed_matched, expect_error="invalid_request"),
+    Case("mark-skill-gap", "mark_skill_gap", {"skill": "Kafka", "status": "gap"},
+         ["skills", "mark", "Kafka", "--status", "gap"]),
+    Case("mark-skill-gap-bad", "mark_skill_gap", {"skill": "Kafka", "status": "quizá"},
+         ["skills", "mark", "Kafka", "--status", "quizá"], expect_error="validation_error"),
     Case("assessment", "save_fit_assessment", {"job_id": 1, "assessment": ASSESSMENT},
          ["match", "save-assessment", "1", "--file", "{tmp}/a.json"],
          seed=seed_matched, files={"a.json": ASSESSMENT}),

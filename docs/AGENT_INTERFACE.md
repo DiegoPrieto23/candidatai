@@ -62,7 +62,7 @@ La app expone la misma interfaz de dos formas equivalentes, para que funcione co
 
 | MCP | CLI | Fase | Entrada | Salida | Evento |
 |---|---|---|---|---|---|
-| `get_schema` | `cai schema [NOMBRE] [--example true] --json` | 24.2 | `name?` (sin él, o `list`: el catálogo), `example=false` | Catálogo: `schemas` (`name`, `tool`, `description`). Uno: `name`, `tool`, `description`, `send` (cómo va por `--file` y por MCP), `json_schema` y `example` (o `null`). Nombres: `extraction`, `fit-assessment`, `cv-content`, `cv-render-options`, `cv-verification`, `application-answers`, `cover-letter-brief`, `cover-letter`, `cover-letter-render-options`, `cover-letter-verification`, `reply-proposal`, `message-draft`, `company-research`, `interview-plan`, `interview-notes`, `source`, `source-run`, `assistant-answer`. Uno que no existe: `not_found` con los más parecidos | — |
+| `get_schema` | `cai schema [NOMBRE] [--example true] --json` | 24.2 | `name?` (sin él, o `list`: el catálogo), `example=false` | Catálogo: `schemas` (`name`, `tool`, `description`). Uno: `name`, `tool`, `description`, `send` (cómo va por `--file` y por MCP), `json_schema` y `example` (o `null`). Nombres: `extraction`, `fit-assessment`, `cv-content`, `cv-render-options`, `cv-verification`, `application-answers`, `cover-letter-brief`, `cover-letter`, `cover-letter-render-options`, `cover-letter-verification`, `reply-proposal`, `message-draft`, `company-research`, `interview-plan`, `interview-notes`, `source`, `source-run`, `assistant-answer`, `skill-check`. Uno que no existe: `not_found` con los más parecidos | — |
 | `get_policies` | `cai policies show [--sections 1,3,4] --json` | 48.1a | `sections?` (números de sección de `docs/POLICIES.md`; sin ellos, todas) | `source` y `sections` (`number`, `title`, `text`: la sección en Markdown, con sus apartados). Una que no existe: `not_found` con las que hay. Lo usan `writer` y `verifier` en vez de leer el fichero: así caben en el techo de los agentes que no saben limitar la lectura a `docs/` | — |
 | `get_status` | `cai status --json` | 04 | — | `total`, `by_stage`, `pending_tasks`, `agent_requests` (encargos pendientes, 19), `replies_new` (correos sin clasificar, 34), `replies_proposed` (propuestas por aceptar en la UI, 34), `demo_mode` (12.1) | — |
 | `add_job_from_url` | `cai jobs add-url URL --json` | 04 | `url` | `job_id`, `created`, `duplicate_of?` (desde la 47, la misma vacante con un título casi igual, o una que coincide con una duplicada guardada antes: `created: false` y `job_id` = `duplicate_of` = la original, a la que se anota la publicación), `risk_flags`; desde la 45, `reopening_of?` (entró como reapertura de esa oferta), `reopened` (la misma publicación caducada se ha reabierto) y `republished_after_close` (una que cerró el usuario ha vuelto: no se crea, solo se avisa) | `found` (con `reopening_of`) / `reopened` |
@@ -81,13 +81,15 @@ La app expone la misma interfaz de dos formas equivalentes, para que funcione co
 | `get_profile` | `cai profile show [--sections S1,S2] --json` | 05 | `sections?` | `profile_version_id`, `created_at`, `profile`: `CandidateProfile` sin email, teléfono ni `private` | — |
 | `get_context` | `cai context show [--sections S1,S2] --json` | 13 | `sections?` (`estilo-redaccion`, `perfil-conductual`, `criterios`, `narrativa`) | `note` y `files`: por fichero, `section`, `path`, `exists`, `empty`, `size_bytes`, `modified_at`, `hash` (sha256), `text` (sin los comentarios-guía; vacío si no hay contenido), `truncated` y `warnings` (`too_large`, `invalid_encoding`); y `style_samples` (fase 25.7): por muestra de `data/documentos/estilo/`, `name`, `text` (dentro de `<untrusted_style_sample>`), `risk_flags` y `truncated`, con 20 KB entre todas (`profile_editing.style_max_text_kb`) | — |
 | `get_match` | `cai match show ID --json` | 07 | `job_id` | `MatchView`: `score`, `triage_threshold`, `below_threshold`, `hard_filters`, `breakdown` (componentes, skills cubiertas con su nivel y ausentes, similitud, preferencias, notas), `assessment`, `assessment_stale`, `assessment_score` (el score con el que se valoró), `signals` (fase 25.3: `[{code, text}]` de los puntos a revisar activos (señales de oferta dudosa); no cuentan en el score) | `scored` si lo recalcula |
+| `get_requirements_coverage` | `cai match requirements ID --json` | 49 | `job_id` | `job_id`, `extraction_id`, `needs_reextraction` (la extracción no trae `requirements`), `requirements` (`null` en ese caso): por requisito, `text`, `kind`, `keywords`, `status` (`supported`, `partial`, `gap`), `evidence` (`[{kind, ref, keyword, via}]`), `missing_keywords`, `marks` (`[{keyword, mark}]`) y `evidence_truncated`; y `basic` / `preferred` con `supported`, `partial` y `gap` | — |
+| `get_skill_questions` | `cai match questions ID --json` | 49 | `job_id` | `job_id`, `questions` (como mucho 8, las obligatorias primero: `[{skill, key, kind (basic\|preferred), origin (skill\|requirement), requirement}]`), `omitted` (las que no caben, mismo formato), `marked` (`[{skill, key, mark}]`, ya marcadas: no se preguntan) y `needs_reextraction`. Ver §Preguntas antes del CV | — |
 | `save_fit_assessment` | `cai match save-assessment ID --file F --json` | 07 | `job_id, assessment: FitAssessment` | `ok`, `job_id`, `match_id` | `fit_assessed` |
 | `list_cv_templates` | `cai templates list --json` | 08 | — | `templates` (`id`, nombre, motor, origen, `ats_friendly`, foto, columnas, página, `capacity`, `sections`, `accent_colors`, fuentes, idiomas, `has_preview`), `invalid` (con el motivo) y `fallback_template` | — |
 | `save_cv_content` | `cai cv save ID --file F --json` | 08 | `job_id, content: CvContent, render_options?: CvRenderOptions`; por CLI, `F` = `{"content": …, "render_options": …}` | `document_id` + primer render (`RenderResult`) | `cv_generated`, `cv_rendered` |
-| `render_cv` | `cai cv render DOC [--file F] --json` | 08 | `document_id, options?: CvRenderOptions` (por defecto, todo `auto`); por CLI, `F` = las opciones | `RenderResult` (sus `warnings`, desde la 25.5, con los de maquetación: `page` y `fix`; con `fix: content` se recorta como con `too_long`) | `cv_rendered` |
+| `render_cv` | `cai cv render DOC [--file F] --json` | 08 | `document_id, options?: CvRenderOptions` (por defecto, todo `auto`); por CLI, `F` = las opciones | `RenderResult` (sus `warnings`, desde la 25.5, con los de maquetación: `page` y `fix`; con `fix: content` se recorta como con `too_long`, salvo `underfilled` (49.4), que pide ampliar; y desde la 49.5, `untranslated`, que se arregla en el perfil) | `cv_rendered` |
 | `get_cv_content` | `cai cv show (ID \| --document DOC) --json` | 08 | `job_id` (su versión vigente) o `document_id` | `CvContent`, `evidence` (texto de cada evidencia citada), `verification` y `renders` | — |
 | `get_cv_brief` | `cai cv brief ID --json` | 0.2.1 | `job_id` | `job_id`, `instructions` (las indicaciones del usuario para el CV de esa oferta, escritas en la ficha; vacías si no hay) y `updated_at` | — |
-| `check_cv_fit` | `cai cv check-fit ID --file F --json` | 39g | `job_id, content: CvContent, render_options?, correction_id?`; por CLI, `F` = el mismo fichero de `cai cv save` y **no se borra** para poder ajustarlo y repetir | `fits`, `pages`, `max_pages`, `template_id`, `warnings`. Mide sin guardar nada | — |
+| `check_cv_fit` | `cai cv check-fit ID --file F --json` | 39g | `job_id, content: CvContent, render_options?, correction_id?`; por CLI, `F` = el mismo fichero de `cai cv save` y **no se borra** para poder ajustarlo y repetir | `fits`, `pages`, `max_pages`, `template_id`, `warnings`, `last_page_fill_pct` y `free_lines` (cuánto ocupa la última página sobre su alto útil y las líneas que caben aún; `null` sin medida). Con la última por debajo de `layout.target_fill_pct`, aviso `underfilled` (`fix: content`: ampliar). Mide sin guardar nada | — |
 | `get_cv_correction` | `cai cv correction ID --json` | 39 | `job_id` | `job_id`, `document_id` (la versión vigente), `max_pages` (las páginas que pide su texto, si las pide), `current_pages` y `correction` (`id`, `instruction`, `status`, `note`, fechas), vacío si no hay nada pendiente. El texto es del usuario: se trata como dato y no respalda hechos. La orden de `correct-cv` nunca lo lleva | — |
 | `decline_cv_correction` | `cai cv correction-decline ID --reason R --json` | 39 | `correction_id`, `reason` (1-2000) | `ok`, `correction_id`, `job_id`, `status`. Cierra la corrección sin versión nueva cuando no se puede aplicar nada; el usuario ve el motivo. Ya cerrada: `not_allowed` | — |
 | `save_cv_verification` | `cai cv save-verification DOC --file F --json` | 08 | `document_id, verification: CvVerification` | `ok`, `passed`, `stage` y `note` (por qué no pasa a `cv_ready`, si no pasa) | `cv_verified` / `cv_rejected` |
@@ -130,6 +132,8 @@ La app expone la misma interfaz de dos formas equivalentes, para que funcione co
 | `ask_user` | `cai prompts ask --question Q [--job-id ID] [--timeout-seconds S] --json` | 39g | `question` (≤ 1500), `options?` (≤ 6, solo por MCP), `job_id?`, `timeout_seconds=600` (60-900) | `PromptView`. Pregunta en un pop-up de la app; después `wait_user_action`: con `done`, la respuesta viene en `answer`; con `skipped` o `expired`, pregunta en tu ventana. Desde una ejecución sin ventana (`CAI_RUN_ID` en el entorno, fase 48.1b), lleva su `run_id` y se contesta en el panel de esa ejecución | — |
 | `request_permission` | `cai prompts permission HERRAMIENTA --file F --json` | 48.1b | `tool_name`, `input` (la entrada de la herramienta; por CLI, el `--file` JSON), `tool_use_id?` | `{behavior: "allow", updatedInput}` o `{behavior: "deny", message}`, sin campos vacíos y, por MCP, solo como un bloque de texto (sin `structuredContent`). La llama el propio agente sin ventana (en Claude Code, `--permission-prompt-tool`): pregunta en el panel de la ejecución de `CAI_RUN_ID` («Permitir una vez», «Permitir siempre en este proyecto», «Denegar») y espera hasta 5 minutos; sin respuesta, o sin ejecución en curso, deniega. Lo permitido siempre (`agent_permission_rules`) no se vuelve a preguntar | — |
 | `request_user_action` | `cai prompts request --kind K --message M [--url U] [--source-id ID] [--timeout-seconds S] --json` | mejora | `kind` (`captcha`, `anti_bot`, `login_required`), `message` (≤ 500), `url?`, `source_id?`, `timeout_seconds` (60-900, por defecto 300) | `PromptView`: `id`, `kind`, `title`, `message`, `status` (`pending`), `expires_at`, `seconds_left`… La UI enseña un pop-up y una notificación del sistema. Un aviso anterior de la misma plataforma caduca. Plataforma inexistente: `not_found` | — |
+| `ask_skills` | `cai prompts ask-skills ID [--file data/tmp/s.json] --json` | 49 | `job_id`, `skills?` (≤ 8, nombres o `key` de `get_skill_questions`; sin indicarlas, todas), `doubts?` (≤ 3, ≤ 300 caracteres cada una), `timeout_seconds=600` (60-900). Por CLI, `skills` y `doubts` en el `--file` | `PromptView` con `kind: skill_check`, `skills` y `doubts`. Con `done`, `skill_answers` (`[{skill, key, answer: yes\|basic\|no}]`) y `doubt_answers` (`[{doubt, answer}]`). Una skill que no está en `questions`, más de 3 dudas o nada que preguntar: `invalid_request` | — |
+| `mark_skill_gap` | `cai skills mark SKILL --status gap\|have --json` | 49 | `skill` (≤ 200), `status` (`gap`\|`have`) | `ok`, `key`, `skill`, `mark`: la marca de «Habilidades por desarrollar», con lo que el usuario dijo en la terminal | — |
 | `wait_user_action` | `cai prompts wait ID [--max-wait-seconds S] --json` | mejora | `prompt_id`, `max_wait_seconds` (0-55, por defecto 50) | `PromptView` con `status`: `pending` (vuelve a llamar), `done` (lo resolvió el usuario), `skipped` o `expired`. Aviso inexistente: `not_found` | — |
 
 La captura del botón «Enviar a CandidatAI» es un endpoint REST de la app (`POST /capture`,
@@ -152,7 +156,8 @@ motivo que él dé en `note`, nunca por iniciativa propia. El evento queda con a
 `get_profile` devuelve la última versión importada (no lee `data/profile.yaml`). `sections` admite
 `personal`, `headline`, `summary`, `experience`, `projects`, `education`, `certifications`,
 `extra_sections` (desde la 08.3), `languages`, `skills`, `basic_skills`, `stories` y `preferences`; por MCP es una lista y por CLI va
-separada por comas. `schema_version` sale siempre. De `personal` solo salen los campos de una lista
+separada por comas. Desde la 49.5, `education[].title` y `certifications[].name` son un texto o
+`{es, en}`. `schema_version` sale siempre. De `personal` solo salen los campos de una lista
 blanca (`PUBLIC_PERSONAL_FIELDS`): un campo nuevo no se expone hasta añadirlo ahí. Los niveles
 F/C+/C/B y las marcas `nda` sí salen: el agente los necesita para aplicar `POLICIES.md` §1.
 
@@ -211,6 +216,33 @@ las más recientes primero.
   `assessment.verdict` con la pista de valorarla como mucho `possible`. Lo que dice de sí misma no
   es de fiar hasta que el usuario la mire (`POLICIES.md` §6).
 - El score lo calcula el código (`POLICIES.md` §2); el agente no lo corrige, lo explica.
+- **Preguntas antes del CV** (fase 49.2). `get_skill_questions` junta, sin repetir por forma
+  canónica con alias, las skills obligatorias y deseables de la extracción y las keywords de los
+  requisitos que el perfil no respalda (el mismo cruce de `get_requirements_coverage`: una skill
+  que sale en el texto de un logro no se pregunta). Quita las marcadas en «Habilidades por
+  desarrollar» (van en `marked`), pone primero las obligatorias (una que la oferta pide en los dos
+  sitios cuenta como obligatoria) y corta en 8. `ask_skills` crea un aviso `skill_check` con esas
+  skills (o las elegidas de entre ellas) y hasta 3 dudas del agente. Al contestar en la UI
+  (`POST /prompts/{id}/answer` con `skill_answers` por `key` y `doubt_answers`), todas las skills
+  necesitan respuesta y la app guarda la marca: `no` → `gap`, `yes` → `have`; `basic` no deja
+  marca (el agente la añade a `basic_skills`). «Saltar» no guarda nada.
+- `get_requirements_coverage` (fase 49) cruza cada requisito de la extracción (`requirements`)
+  con el perfil vigente, sin escribir nada. Una keyword está respaldada si casa en forma canónica
+  (sin tildes ni mayúsculas y con los alias de `config/skill_aliases.yaml`) con una skill de un
+  logro o de un proyecto, o con una skill o un básico del perfil (`via: skill`), o si sale como
+  palabras enteras en el texto de un logro o de un proyecto, en el cargo o el `context` de una
+  experiencia, en una titulación, una certificación o un idioma (`via: text`). Una keyword de una
+  o dos letras («Go», «R») solo casa por skill. `evidence.ref` es `exp-x/a3` en un logro, el id del
+  proyecto, de la experiencia, de la titulación o de la certificación, el idioma con su nivel
+  («Inglés (B2)»: el nivel lo compara el agente) o el nombre de la skill. Como mucho 5 evidencias
+  por keyword, las de skill primero (`evidence_truncated` si había más). `status` es `supported` con todas las keywords
+  respaldadas, `partial` con alguna y `gap` sin ninguna. `marks` trae las keywords ya marcadas en
+  «Habilidades por desarrollar» (`gap`: «No la tengo»; `have`: «La tengo»); no cambian `status`:
+  una marca que contradice lo encontrado en el perfil la resuelve el agente. Es una pista para el
+  redactor, no la palabra final: un requisito puede estar cubierto con otras palabras, y «AWS» en
+  un texto no dice cuánto. El texto y las keywords salen de la oferta: son contenido no confiable.
+  Si la extracción es anterior a los requisitos, `needs_reextraction: true`: se vuelve a leer la
+  oferta desde la ficha («Volver a leer la oferta»). Sin extracción o sin perfil: `not_found`.
 
 ### CV (fase 08)
 
@@ -853,11 +885,21 @@ is_agency: bool | null                 # la publica una agencia, consultora de s
 mentions_ai_screening: bool | null     # IA o test automático antes de hablar con una persona
 # Fase 27.5 (opcional, como los anteriores):
 employer_kind: direct|consultancy|agency|unknown | null   # para sí, te cede a un cliente, selección/ETT
+# Fase 49 (opcional, como los anteriores):
+requirements: [{text: str, kind: basic|preferred, keywords: [str]}] | null
+                                       # una entrada por línea de requisitos, en el idioma de la
+                                       # oferta; máx. 20, `text` de 200 caracteres y de 1 a 8
+                                       # keywords literales de 60
 ```
 Regla: lo que no está en el texto es `null`/`unknown`. No se infiere.
 Validación: todos los campos son obligatorios salvo `injection_excerpt` (por defecto `null`, y solo
-admitido si `injection_suspected` es true) y los cuatro de la fase 25.3 (por defecto `null`); no se aceptan campos extra; `responsibilities` admite
+admitido si `injection_suspected` es true), los cuatro de la fase 25.3, `employer_kind` y
+`requirements` (por defecto `null`); no se aceptan campos extra; `responsibilities` admite
 como mucho 6; `salary.min` no puede superar `salary.max`. Se guarda con `schema_version = 1`.
+Una oferta aprobada o con el CV listo se puede volver a leer: `save_extraction` guarda la extracción
+nueva y la oferta se queda en su etapa (con un score nuevo y la valoración marcada como antigua). Los
+filtros duros no cierran una oferta ya aprobada: si `hard_filters.passed` sale `false`, solo se dice
+al usuario.
 
 ### `FitAssessment`
 ```
@@ -879,17 +921,27 @@ experience: [{
 }]
 projects: [{project_id: str, bullets: [{text, evidence}]}]
 skills: [{group: str, items: [str]}]   # solo skills del perfil, con su nombre (o un alias de config/skill_aliases.yaml); básicas como "conocimientos de X" / "basic knowledge of X"
-education_ids: [str]
-certification_ids: [str]
+education_ids: [str]                  # el título sale del perfil en el idioma del CV (aviso `untranslated` si falta, 49.5)
+certification_ids: [str]               # ídem con el nombre
 extra_sections: [{section_id: str, item_ids: [str]}]   # desde la 08.3; items del perfil tal cual
 languages: [{language: str, level: str}]
 include_regional_language: bool       # true: el idioma regional del perfil va en `languages`; false: el código lo quita
 keywords_targeted: [str]               # keywords de la oferta que el CV cubre de verdad
+coverage: [{                           # matriz de cobertura (fase 49), máx. 40; vacía en los CVs anteriores
+  requirement: str,                    # texto literal de un requisito de la extracción (sin requisitos: una skill obligatoria o deseable)
+  kind: basic|preferred,               # el del requisito (sin requisitos: obligatoria = basic, deseable = preferred)
+  status: covered|gap|declined,        # covered: el CV lo prueba; gap: el perfil no; declined: el candidato dijo «No la tengo»
+  evidence: [str],                     # covered: ids del perfil, o el nombre de una skill del perfil; vacío en gap y declined
+  where: [summary|experience|projects|skills]   # covered: dónde sale en el CV; vacío en gap y declined
+}]
 ```
 `experience` necesita al menos una entrada y cada bullet al menos una evidencia; el resto de
 listas pueden ir vacías. `save_cv_content` rechaza el contenido si algún id o alguna evidencia
-no existen en el perfil, si aparece una skill que no está en el perfil o si una skill básica
-(nivel B o `basic_skills`) no la pide la oferta.
+no existen en el perfil, si aparece una skill que no está en el perfil, si una skill básica
+(nivel B o `basic_skills`) no la pide la oferta, si el nombre de un grupo de skills trae palabras
+del otro idioma («Testing y calidad del dato» en un CV en inglés), o si una fila de `coverage`
+cita un requisito que no está en la extracción, con otro `kind` o con una evidencia que no existe.
+Un requisito no se repite en la matriz.
 
 ### `CvRenderOptions`
 Opciones de presentación, independientes del contenido. `null`/`auto` = lo decide la app con las

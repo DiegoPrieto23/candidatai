@@ -1548,6 +1548,119 @@
         }
       }
     },
+    "/jobs/{job_id}/requirements": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Get Job Requirements",
+        "description": "Cada requisito de la oferta cruzado con el perfil vigente (`get_requirements_coverage`).",
+        "operationId": "get_job_requirements",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequirementsCoverageView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/jobs/{job_id}/salary-gap": {
       "get": {
         "tags": [
@@ -25116,6 +25229,7 @@
               "process-jobs",
               "assess-fit",
               "assess-fit-job",
+              "reextract-job",
               "generate-cv",
               "correct-cv",
               "verify-cv",
@@ -26035,6 +26149,7 @@
               "process-jobs",
               "assess-fit",
               "assess-fit-job",
+              "reextract-job",
               "generate-cv",
               "correct-cv",
               "verify-cv",
@@ -26332,6 +26447,7 @@
               "process-jobs",
               "assess-fit",
               "assess-fit-job",
+              "reextract-job",
               "generate-cv",
               "correct-cv",
               "verify-cv",
@@ -26669,6 +26785,7 @@
               "process-jobs",
               "assess-fit",
               "assess-fit-job",
+              "reextract-job",
               "generate-cv",
               "correct-cv",
               "verify-cv",
@@ -27154,6 +27271,41 @@
               }
             ],
             "title": "Answer"
+          },
+          "skill_answers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "yes",
+                    "basic",
+                    "no"
+                  ]
+                },
+                "type": "object",
+                "maxProperties": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Answers"
+          },
+          "doubt_answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doubt Answers"
           }
         },
         "additionalProperties": false,
@@ -30212,6 +30364,29 @@
         ],
         "title": "CoverLetterView"
       },
+      "CoverageCounts": {
+        "properties": {
+          "supported": {
+            "type": "integer",
+            "title": "Supported"
+          },
+          "partial": {
+            "type": "integer",
+            "title": "Partial"
+          },
+          "gap": {
+            "type": "integer",
+            "title": "Gap"
+          }
+        },
+        "type": "object",
+        "required": [
+          "supported",
+          "partial",
+          "gap"
+        ],
+        "title": "CoverageCounts"
+      },
       "CoveredSkill": {
         "properties": {
           "skill": {
@@ -30429,6 +30604,15 @@
             "type": "array",
             "title": "Keywords Targeted",
             "default": []
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CvCoverageItem"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Coverage",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -30441,6 +30625,67 @@
         ],
         "title": "CvContent",
         "description": "Contenido de un CV, independiente de la plantilla (`docs/AGENT_INTERFACE.md`)."
+      },
+      "CvCoverageItem": {
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Requirement",
+            "description": "Texto literal de un requisito de la extracción (o una skill que pide)."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "preferred"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "covered",
+              "gap",
+              "declined"
+            ],
+            "title": "Status"
+          },
+          "evidence": {
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Evidence",
+            "description": "Ids del perfil que lo prueban.",
+            "default": []
+          },
+          "where": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "experience",
+                "projects",
+                "skills"
+              ]
+            },
+            "type": "array",
+            "title": "Where",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requirement",
+          "kind",
+          "status"
+        ],
+        "title": "CvCoverageItem",
+        "description": "Un requisito de la oferta y cómo lo responde el CV (fase 49): la matriz de cobertura.\n\n`covered`: el CV lo cubre con pruebas del perfil (`evidence`) en las secciones de `where`.\n`gap`: el perfil no tiene prueba. `declined`: el candidato ha dicho que no la tiene."
       },
       "CvEditInput": {
         "properties": {
@@ -30989,6 +31234,24 @@
         ],
         "title": "DocumentFolderInfo"
       },
+      "DoubtAnswer": {
+        "properties": {
+          "doubt": {
+            "type": "string",
+            "title": "Doubt"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doubt",
+          "answer"
+        ],
+        "title": "DoubtAnswer"
+      },
       "DraftActionResult": {
         "properties": {
           "ok": {
@@ -31407,6 +31670,7 @@
               "process-jobs",
               "assess-fit",
               "assess-fit-job",
+              "reextract-job",
               "generate-cv",
               "correct-cv",
               "verify-cv",
@@ -33701,6 +33965,21 @@
               }
             ],
             "title": "Employer Kind"
+          },
+          "requirements": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Requirement"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirements"
           }
         },
         "additionalProperties": false,
@@ -34533,6 +34812,28 @@
         "title": "KeywordCoverage",
         "description": "Keywords de la oferta (skills obligatorias y deseables) en el texto del PDF."
       },
+      "KeywordMark": {
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "title": "Keyword"
+          },
+          "mark": {
+            "type": "string",
+            "enum": [
+              "gap",
+              "have"
+            ],
+            "title": "Mark"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keyword",
+          "mark"
+        ],
+        "title": "KeywordMark"
+      },
       "LanguageBody": {
         "properties": {
           "lang": {
@@ -34604,6 +34905,7 @@
               "process-jobs",
               "assess-fit",
               "assess-fit-job",
+              "reextract-job",
               "generate-cv",
               "correct-cv",
               "verify-cv",
@@ -38505,6 +38807,7 @@
                 "process-jobs",
                 "assess-fit",
                 "assess-fit-job",
+                "reextract-job",
                 "generate-cv",
                 "correct-cv",
                 "verify-cv",
@@ -38993,7 +39296,8 @@
               "anti_bot",
               "login_required",
               "question",
-              "permission"
+              "permission",
+              "skill_check"
             ],
             "title": "Kind"
           },
@@ -39136,6 +39440,50 @@
               }
             ],
             "title": "Tool"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillAsk"
+            },
+            "type": "array",
+            "title": "Skills",
+            "default": []
+          },
+          "doubts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Doubts",
+            "default": []
+          },
+          "skill_answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SkillAnswer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Answers"
+          },
+          "doubt_answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DoubtAnswer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doubt Answers"
           }
         },
         "type": "object",
@@ -40729,6 +41077,7 @@
               "process-jobs",
               "assess-fit",
               "assess-fit-job",
+              "reextract-job",
               "generate-cv",
               "correct-cv",
               "verify-cv",
@@ -40816,6 +41165,200 @@
           "action"
         ],
         "title": "RequestBody"
+      },
+      "Requirement": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "preferred"
+            ],
+            "title": "Kind"
+          },
+          "keywords": {
+            "items": {
+              "type": "string",
+              "maxLength": 60,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Keywords"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "kind",
+          "keywords"
+        ],
+        "title": "Requirement",
+        "description": "Un requisito tal como lo pide la oferta (fase 49): uno por línea de «Basic/Preferred\nqualifications», «Requisitos» o «Se valorará», sin fundir ni inventar."
+      },
+      "RequirementCoverage": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "preferred"
+            ],
+            "title": "Kind"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "partial",
+              "gap"
+            ],
+            "title": "Status"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementEvidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "missing_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Keywords"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/KeywordMark"
+            },
+            "type": "array",
+            "title": "Marks"
+          },
+          "evidence_truncated": {
+            "type": "boolean",
+            "title": "Evidence Truncated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "kind",
+          "keywords",
+          "status",
+          "evidence",
+          "missing_keywords",
+          "marks",
+          "evidence_truncated"
+        ],
+        "title": "RequirementCoverage"
+      },
+      "RequirementEvidence": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "achievement",
+              "project",
+              "experience",
+              "education",
+              "certification",
+              "language",
+              "skill"
+            ],
+            "title": "Kind"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "keyword": {
+            "type": "string",
+            "title": "Keyword"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "skill",
+              "text"
+            ],
+            "title": "Via"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "ref",
+          "keyword",
+          "via"
+        ],
+        "title": "RequirementEvidence"
+      },
+      "RequirementsCoverageView": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id"
+          },
+          "extraction_id": {
+            "type": "integer",
+            "title": "Extraction Id"
+          },
+          "needs_reextraction": {
+            "type": "boolean",
+            "title": "Needs Reextraction"
+          },
+          "requirements": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RequirementCoverage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirements"
+          },
+          "basic": {
+            "$ref": "#/components/schemas/CoverageCounts"
+          },
+          "preferred": {
+            "$ref": "#/components/schemas/CoverageCounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "extraction_id",
+          "needs_reextraction",
+          "requirements",
+          "basic",
+          "preferred"
+        ],
+        "title": "RequirementsCoverageView"
       },
       "ResearchSource": {
         "properties": {
@@ -42485,6 +43028,73 @@
         "title": "SignalNote",
         "description": "Una señal activa, en texto para el agente y la CLI (la UI lo traduce por `code`)."
       },
+      "SkillAnswer": {
+        "properties": {
+          "skill": {
+            "type": "string",
+            "title": "Skill"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "answer": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "basic",
+              "no"
+            ],
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "skill",
+          "key",
+          "answer"
+        ],
+        "title": "SkillAnswer"
+      },
+      "SkillAsk": {
+        "properties": {
+          "skill": {
+            "type": "string",
+            "title": "Skill"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "preferred"
+            ],
+            "title": "Kind"
+          },
+          "requirement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "skill",
+          "key",
+          "kind"
+        ],
+        "title": "SkillAsk",
+        "description": "Una skill de la tanda, como la da `skill_check.get_skill_questions`."
+      },
       "SkillCoverage": {
         "properties": {
           "ratio": {
@@ -43943,6 +44553,7 @@
                 "process-jobs",
                 "assess-fit",
                 "assess-fit-job",
+                "reextract-job",
                 "generate-cv",
                 "correct-cv",
                 "verify-cv",
@@ -44011,6 +44622,7 @@
                 "process-jobs",
                 "assess-fit",
                 "assess-fit-job",
+                "reextract-job",
                 "generate-cv",
                 "correct-cv",
                 "verify-cv",
@@ -44087,6 +44699,7 @@
                 "process-jobs",
                 "assess-fit",
                 "assess-fit-job",
+                "reextract-job",
                 "generate-cv",
                 "correct-cv",
                 "verify-cv",

@@ -22,5 +22,31 @@
     "inTerminal": "Answer in the terminal",
     "send": "Send"
   },
-  "permissionDescription": "Its notice was closed, so the permission is shown here. Without an answer, it is denied."
+  "permissionDescription": "Its notice was closed, so the permission is shown here. Without an answer, it is denied.",
+  "skillCheck": {
+    "title": "Before writing the CV",
+    "description": "The job asks for these skills and the profile does not back them. The answers keep the CV from leaving out something the candidate has or including something they do not.",
+    "kind": {
+      "basic": "Required",
+      "preferred": "Preferred"
+    },
+    "fromRequirement": "From the requirement: {{text}}",
+    "answers": {
+      "yes": "Yes",
+      "basic": "Somewhat",
+      "no": "No"
+    },
+    "answered": {
+      "yes": "yes (to be added to the profile)",
+      "basic": "somewhat (to the profile basics)",
+      "no": "no (left out of the CV)"
+    },
+    "doubtsTitle": "The agent's doubts about the profile",
+    "doubtPlaceholder": "Answer (optional)…",
+    "marks": "“No” is marked as “I do not have it” on “Skills to develop” and is not asked again. “Yes” and “Somewhat” are added to the profile before writing.",
+    "missing_one": "{{count}} left to answer",
+    "missing_other": "{{count}} left to answer",
+    "send": "Send answers",
+    "inTerminal": "Answer in the terminal"
+  }
 }

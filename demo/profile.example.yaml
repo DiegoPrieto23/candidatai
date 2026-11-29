@@ -73,7 +73,11 @@ projects:
 
 education:
   - id: edu-grado
-    title: Grado en Ciencia e Ingeniería de Datos
+    # El título va en los idiomas en que haya CVs (`es`, `en`): cada CV usa el suyo y, si falta, sale
+    # el otro con un aviso. Si se escribe igual en los dos, basta un texto (como el nombre de abajo).
+    title:
+      es: Grado en Ciencia e Ingeniería de Datos
+      en: BSc in Data Science and Engineering
     center: Universidad ficticia de Galicia
     start: 2018-09
     end: 2022-06

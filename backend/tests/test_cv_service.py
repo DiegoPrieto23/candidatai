@@ -704,6 +704,18 @@ def test_get_content_resolves_evidence(session: Session, approved_job: Job) -> N
     assert [r.render_id for r in view.renders] == [saved.render.render_id]
 
 
+def test_get_content_resolves_coverage_evidence(session: Session, approved_job: Job) -> None:
+    coverage = [
+        {**COVERED, "evidence": ["exp-norteconsulting/a3", "Python"]},
+        {"requirement": "Docker", "kind": "preferred", "status": "declined"},
+    ]
+    service.save_content(session, approved_job.id, demo_content(coverage=coverage))
+    view = service.get_content(session, job_id=approved_job.id)
+    assert [c.status for c in view.content.coverage] == ["covered", "declined"]
+    assert view.evidence["exp-norteconsulting/a3"].startswith("Construí un asistente")
+    assert "Python" not in view.evidence  # una skill del perfil no se resuelve como id
+
+
 def test_get_content_errors(session: Session, approved_job: Job) -> None:
     with pytest.raises(service.DocumentNotFoundError, match="aún no tiene CV"):
         service.get_content(session, job_id=approved_job.id)
@@ -861,3 +873,148 @@ def test_template_without_extra_sections_warns(session: Session, approved_job: J
     )
     warning = next(w for w in saved.render.warnings if w.code == "section_not_supported")
     assert "extra_sections" in warning.message
+
+
+# --- Matriz de cobertura (fase 49.3) --------------------------------------------------------
+
+COVERED = {
+    "requirement": "Python y SQL avanzados",
+    "kind": "basic",
+    "status": "covered",
+    "evidence": ["exp-norteconsulting/a1"],
+    "where": ["experience", "skills"],
+}
+
+
+def test_coverage_is_optional_and_old_cvs_still_validate() -> None:
+    content = demo_content()
+    assert content.coverage == []
+    checks.validate_content(content, demo_profile(), demo_extraction())
+
+
+def test_coverage_accepts_requirements_of_the_extraction() -> None:
+    content = demo_content(
+        coverage=[
+            COVERED,
+            # Texto literal sin distinguir mayúsculas ni espacios de más.
+            {
+                "requirement": "power  bi",
+                "kind": "preferred",
+                "status": "covered",
+                "evidence": ["Power BI"],
+                "where": ["skills"],
+            },
+            {"requirement": "Docker", "kind": "preferred", "status": "declined"},
+            {"requirement": "Experiencia en retail", "kind": "preferred", "status": "gap"},
+        ]
+    )
+    checks.validate_content(content, demo_profile(), demo_extraction())
+
+
+@pytest.mark.parametrize(
+    ("item", "message"),
+    [
+        ({**COVERED, "evidence": []}, "necesita `evidence`"),
+        ({**COVERED, "where": []}, "necesita `evidence`"),
+        ({**COVERED, "status": "gap"}, "deja `evidence` y `where` vacíos"),
+        ({**COVERED, "where": ["header"]}, "where"),
+    ],
+)
+def test_coverage_item_must_be_consistent(item: dict[str, object], message: str) -> None:
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match=message):
+        demo_content(coverage=[item])
+
+
+def test_coverage_rejects_repeated_requirements() -> None:
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match="repite requisitos"):
+        demo_content(coverage=[COVERED, {**COVERED, "requirement": "python y SQL avanzados"}])
+
+
+def test_coverage_rejects_unknown_requirement_kind_and_evidence() -> None:
+    content = demo_content(
+        coverage=[
+            {**COVERED, "requirement": "Python avanzado"},
+            {**COVERED, "requirement": "Power BI", "kind": "basic"},
+            {**COVERED, "requirement": "Docker", "kind": "preferred", "evidence": ["exp-x/a9"]},
+        ]
+    )
+    with pytest.raises(checks.CvContentError) as exc:
+        checks.validate_content(content, demo_profile(), demo_extraction())
+    issues = exc.value.issues
+    assert [i.field for i in issues] == [
+        "coverage[0].requirement",
+        "coverage[1].kind",
+        "coverage[2].evidence[0]",
+    ]
+    assert "Python y SQL avanzados" in (issues[0].hint or "")
+    assert issues[1].expected == "preferred"
+
+
+def test_coverage_without_requirements_uses_the_skills() -> None:
+    extraction = demo_extraction(requirements=None)
+    ok = demo_content(coverage=[{**COVERED, "requirement": "Snowflake"}])
+    checks.validate_content(ok, demo_profile(), extraction)
+    wrong_kind = demo_content(coverage=[{**COVERED, "requirement": "Power BI"}])
+    with pytest.raises(checks.CvContentError, match="coverage"):
+        checks.validate_content(wrong_kind, demo_profile(), extraction)
+
+
+def test_coverage_without_extraction_is_rejected() -> None:
+    content = demo_content(coverage=[COVERED])
+    with pytest.raises(checks.CvContentError) as exc:
+        checks.validate_content(content, demo_profile(), None)
+    assert "deja `coverage` vacío" in (exc.value.issues[0].hint or "")
+
+
+# --- Un solo idioma en los grupos de skills (fase 49.3) -------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("language", "group"),
+    [("en", "Testing y calidad del dato"), ("en", "Bases de datos"), ("es", "Tools for the cloud")],
+)
+def test_rejects_skill_group_in_the_other_language(language: str, group: str) -> None:
+    content = demo_content(language=language, skills=[{"group": group, "items": ["Python"]}])
+    with pytest.raises(checks.CvContentError) as exc:
+        checks.validate_content(content, demo_profile(), demo_extraction())
+    assert [i.field for i in exc.value.issues] == ["skills[0].group"]
+
+
+@pytest.mark.parametrize(
+    ("language", "group"),
+    [
+        ("en", "Data modeling and quality"),
+        ("en", "Cloud & DevOps"),
+        ("en", "Testing y QA"),  # una sola palabra no basta: lo revisa el verificador
+        ("es", "Big Data y BI"),
+        ("es", "Cloud and DevOps"),
+    ],
+)
+def test_accepts_skill_group_in_the_cv_language(language: str, group: str) -> None:
+    content = demo_content(language=language, skills=[{"group": group, "items": ["Python"]}])
+    checks.validate_content(content, demo_profile(), demo_extraction())
+
+
+def test_english_alias_of_a_spanish_profile_skill_is_accepted() -> None:
+    # El perfil dice «Modelado dimensional»; en un CV en inglés vale su alias.
+    content = demo_content(
+        language="en", skills=[{"group": "Data", "items": ["Dimensional modeling", "Python"]}]
+    )
+    checks.validate_content(content, demo_profile(), demo_extraction())
+
+
+def test_coverage_has_a_cap() -> None:
+    from pydantic import ValidationError
+
+    from app.schemas.cv import MAX_COVERAGE
+
+    rows = [
+        {"requirement": f"Requisito {i}", "kind": "basic", "status": "gap"}
+        for i in range(MAX_COVERAGE + 1)
+    ]
+    with pytest.raises(ValidationError, match="coverage"):
+        demo_content(coverage=rows)

@@ -18,6 +18,9 @@ class AnswerBody(BaseModel):
 
     outcome: prompts.Outcome  # `done` («Ya está») o `skipped` («Saltar»)
     answer: str | None = Field(default=None, max_length=prompts.MAX_ANSWER)  # preguntas del agente
+    # Fase 49.2, la tanda de skills: la respuesta a cada skill (por su `key`) y a cada duda.
+    skill_answers: dict[str, prompts.SkillAnswerValue] | None = Field(default=None, max_length=20)
+    doubt_answers: list[str] | None = Field(default=None, max_length=10)
 
 
 @router.get("/pending", operation_id="list_pending_prompts")
@@ -33,4 +36,11 @@ def answer_prompt(session: SessionDep, prompt_id: int, body: AnswerBody) -> prom
     """«Ya está» o «Saltar». En una candidatura asistida, «Ya está» vuelve a rellenar la página.
     Solo desde la UI (fase 48.1b): ninguna otra web puede contestar un permiso. Que no lo conteste
     el propio agente lo garantiza su techo sin ventana: no tiene terminal ni web."""
-    return prompts.answer(session, prompt_id, body.outcome, body.answer)
+    return prompts.answer(
+        session,
+        prompt_id,
+        body.outcome,
+        body.answer,
+        skill_answers=body.skill_answers,
+        doubt_answers=body.doubt_answers,
+    )

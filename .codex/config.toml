@@ -50,6 +50,12 @@ approval_mode = "approve"
 [mcp_servers.candidatai.tools.get_match]
 approval_mode = "approve"
 
+[mcp_servers.candidatai.tools.get_requirements_coverage]
+approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.get_skill_questions]
+approval_mode = "approve"
+
 [mcp_servers.candidatai.tools.get_cv_content]
 approval_mode = "approve"
 
@@ -117,6 +123,12 @@ approval_mode = "approve"
 approval_mode = "approve"
 
 [mcp_servers.candidatai.tools.ask_user]
+approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.ask_skills]
+approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.mark_skill_gap]
 approval_mode = "approve"
 
 [mcp_servers.candidatai.tools.finish_task]

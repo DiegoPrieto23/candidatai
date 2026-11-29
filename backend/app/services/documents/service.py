@@ -100,7 +100,11 @@ class CvFitCheck(BaseModel):
     pages: int
     max_pages: int
     template_id: str
-    warnings: list[RenderWarning]  # `too_long` y los de maquetación, con su `fix`
+    warnings: list[RenderWarning]  # `too_long`, `underfilled` y los de maquetación, con su `fix`
+    # Fase 49.4: cuánto ocupa la última página (sobre su alto útil) y cuántas líneas caben aún.
+    # `None` si no se ha podido medir (maquetación apagada o PDF sin texto).
+    last_page_fill_pct: int | None = None
+    free_lines: int | None = None
 
 
 class CvTooLongError(ValueError):
@@ -300,6 +304,7 @@ class PreparedFiles(BaseModel):
     text: str
     fonts: list[str]
     layout_warnings: list[RenderWarning]
+    fill: layout.PageFill | None = None  # fase 49.4: la ocupación de la última página
 
 
 def prepare_files(
@@ -320,7 +325,7 @@ def prepare_files(
     )
     try:
         # Fase 25.5: maquetación del PDF (avisos con su página y cómo arreglarlo; no bloquean).
-        layout_warnings = layout.analyze(pdf_file, layout.expected_from_context(ctx))
+        report = layout.analyze(pdf_file, layout.expected_from_context(ctx))
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
         raise
@@ -331,8 +336,21 @@ def prepare_files(
         pages=info.pages,
         text=info.text,
         fonts=info.fonts,
-        layout_warnings=layout_warnings,
+        layout_warnings=report.warnings,
+        fill=report.fill,
     )
+
+
+def fill_warnings(
+    warnings: list[RenderWarning], fill: layout.PageFill | None
+) -> list[RenderWarning]:
+    """`underfilled` del CV (fase 49.4), salvo si ya hay que recortar: con `too_long` u otro aviso
+    que se arregla con el contenido (un título huérfano, una última página casi vacía), pedir que
+    amplíe contradiría el otro aviso. Tras recortar, la medida siguiente dirá si queda hueco."""
+    if any(w.code == "too_long" or w.fix == "content" for w in warnings):
+        return []
+    warning = layout.fill_warning(fill)
+    return [warning] if warning else []
 
 
 def place_files(prepared: PreparedFiles, out_dir: Path) -> tuple[Path | None, Path]:
@@ -369,6 +387,7 @@ class _PreparedRender(BaseModel):
     template_id: str
     template_hash: str
     files: PreparedFiles
+    untranslated: list[RenderWarning] = []  # fase 49.5: lo que sale del perfil en otro idioma
 
 
 def _prepare_render(
@@ -402,6 +421,7 @@ def _prepare_render(
             template_id=template.id,
             template_hash=template.file_hash(),
             files=files,
+            untranslated=checks.untranslated_warnings(content, profile),
         )
 
     resolved = options.resolve(
@@ -465,6 +485,8 @@ def _store_render(
             pdf.missing_fonts(template.meta.fonts, files.fonts),
         )
         warnings += files.layout_warnings
+        warnings += fill_warnings(warnings, files.fill)
+        warnings += prepared.untranslated
         coverage = checks.keyword_coverage(files.text, extraction)
         row.keyword_coverage = coverage.model_dump(mode="json")
         too_long = store_files(session, row, docx_file, pdf_file, files.pages, warnings)
@@ -655,6 +677,8 @@ def check_fit(
             pdf.missing_fonts(template.meta.fonts, files.fonts),
         )
         warnings += files.layout_warnings
+        warnings += fill_warnings(warnings, files.fill)
+        warnings += prepared.untranslated
         return CvFitCheck(
             job_id=job_id,
             fits=files.pages <= prepared.resolved.max_pages,
@@ -662,6 +686,8 @@ def check_fit(
             max_pages=prepared.resolved.max_pages,
             template_id=prepared.template_id,
             warnings=warnings,
+            last_page_fill_pct=files.fill.last_page_fill_pct if files.fill else None,
+            free_lines=files.fill.free_lines if files.fill else None,
         )
     finally:
         discard(files)
@@ -773,6 +799,8 @@ def get_content(
         for bullet in item.bullets
         for ref in bullet.evidence
     ]
+    # La matriz también cita ids (o nombres de skills del perfil, que no se resuelven aquí).
+    cited += [ref for item in content.coverage for ref in item.evidence if ref in refs]
     return CvView(
         job_id=doc.job_id,
         document_id=doc.id,

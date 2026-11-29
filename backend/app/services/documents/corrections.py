@@ -542,7 +542,9 @@ def _edit_warnings(
         checks.validate_content(new, profile, extraction)
     except checks.CvContentError as exc:
         for issue in exc.issues:
-            if issue.field.startswith("skills[") and issue.received not in old_skills:
+            # Solo las skills: el idioma del nombre de un grupo no es cosa de este aviso.
+            is_item = issue.field.startswith("skills[") and ".items[" in issue.field
+            if is_item and issue.received not in old_skills:
                 field = issue.field.replace("[", ".").replace("]", "")
                 warnings.append(EditWarning(code="skill", field=field, value=issue.received or ""))
     known_numbers = _numbers(" ".join(profile.evidence_refs().values()))

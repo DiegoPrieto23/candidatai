@@ -14,9 +14,9 @@ from pydantic import BaseModel
 
 from app.core.policies import get_skill_aliases
 from app.core.validation import quoted, similar
-from app.schemas.cv import CvContent
+from app.schemas.cv import CvContent, fold_key
 from app.schemas.llm_io import JobExtraction
-from app.schemas.profile import CandidateProfile
+from app.schemas.profile import CandidateProfile, LocalizedTitle, localized
 from app.services.documents.options import RenderWarning, ResolvedOptions
 from app.services.documents.templates import Template
 from app.services.matching.skills import alias_index, canonical
@@ -222,8 +222,161 @@ def validate_content(
                     )
                 )
 
+    issues += _group_language_issues(content)
+    issues += _coverage_issues(content, refs, set(levels) | basics, index, extraction)
+
     if issues:
         raise CvContentError(issues)
+
+
+# Palabras sueltas que delatan un nombre de grupo escrito en el otro idioma («Testing y calidad del
+# dato» en un CV en inglés). Solo palabras gramaticales: los nombres de skills no se traducen. Hacen
+# falta dos para rechazarlo: una sola puede ser parte de un nombre propio o una mezcla habitual
+# («Cloud and DevOps» en un CV en español); eso lo revisa el verificador.
+_FOREIGN_WORDS: dict[str, frozenset[str]] = {
+    "en": frozenset({"y", "de", "del", "la", "las", "los", "el", "para", "con", "datos"}),
+    "es": frozenset({"and", "of", "the", "for", "with"}),
+}
+
+
+MIN_FOREIGN_WORDS = 2
+
+
+def foreign_words(text: str, language: str) -> list[str]:
+    """Las palabras gramaticales del otro idioma que trae `text` (vacío si no hay o si el idioma
+    no tiene lista)."""
+    foreign = _FOREIGN_WORDS.get(language, frozenset())
+    return [w for w in re.split(r"[^\w]+", fold(text)) if w in foreign]
+
+
+_LANGUAGE_NAMES = {"es": "español", "en": "inglés"}
+
+
+def _in_cv_language(value: str | LocalizedTitle, language: str) -> bool:
+    """Si lo que saldría en el CV está en su idioma. Un texto sin idioma (`str`) se da por bueno
+    salvo que traiga palabras gramaticales del otro («Grado en Ciencia de Datos» en inglés)."""
+    text, own = localized(value, language)
+    if not own:
+        return False
+    if isinstance(value, LocalizedTitle):
+        return True
+    return len(foreign_words(text, language)) < MIN_FOREIGN_WORDS
+
+
+def untranslated_warnings(content: CvContent, profile: CandidateProfile) -> list[RenderWarning]:
+    """`untranslated` (fase 49.5): la formación o la certificación que sale tal cual del perfil no
+    tiene versión en el idioma del CV. Sale con la que hay: el render nunca traduce."""
+    language = content.language
+    education = {e.id: e for e in profile.education}
+    certifications = {c.id: c for c in profile.certifications}
+    missing = [
+        f"la formación «{localized(education[i].title, language)[0]}»"
+        for i in content.education_ids
+        if i in education and not _in_cv_language(education[i].title, language)
+    ]
+    missing += [
+        f"la certificación «{localized(certifications[i].name, language)[0]}»"
+        for i in content.certification_ids
+        if i in certifications and not _in_cv_language(certifications[i].name, language)
+    ]
+    if not missing:
+        return []
+    name = _LANGUAGE_NAMES.get(language, language)
+    return [
+        RenderWarning(
+            code="untranslated",
+            message=f"Sin versión en {name} en el perfil: {', '.join(missing)}. El CV la lleva "
+            f"como está; añade el título en {name} en «Mi perfil» y vuelve a generar el diseño.",
+        )
+    ]
+
+
+def _group_language_issues(content: CvContent) -> list[ContentIssue]:
+    issues: list[ContentIssue] = []
+    for g, group in enumerate(content.skills):
+        found = foreign_words(group.group, content.language)
+        if len(found) >= MIN_FOREIGN_WORDS:
+            issues.append(
+                ContentIssue(
+                    field=f"skills[{g}].group",
+                    received=group.group,
+                    reason=f"El nombre del grupo no está en el idioma del CV (`{content.language}`)"
+                    f": {quoted(found)}.",
+                    hint="Escribe el nombre del grupo en el idioma del CV; las skills, con su "
+                    "nombre del perfil o un alias.",
+                )
+            )
+    return issues
+
+
+def requirement_names(extraction: JobExtraction | None) -> dict[str, tuple[str, str]]:
+    """Lo que puede citar `coverage.requirement`, por clave: (texto literal, kind).
+
+    Los requisitos de la extracción; si es anterior a ellos, las skills obligatorias (`basic`) y
+    deseables (`preferred`).
+    """
+    if extraction is None:
+        return {}
+    names: dict[str, tuple[str, str]] = {}
+    if extraction.requirements:
+        for r in extraction.requirements:
+            names.setdefault(fold_key(r.text), (r.text, r.kind))
+        return names
+    for skill in extraction.must_have_skills:
+        names.setdefault(fold_key(skill), (skill, "basic"))
+    for skill in extraction.nice_to_have_skills:
+        names.setdefault(fold_key(skill), (skill, "preferred"))
+    return names
+
+
+def _coverage_issues(
+    content: CvContent,
+    refs: dict[str, str],
+    skills: set[str],
+    index: dict[str, str],
+    extraction: JobExtraction | None,
+) -> list[ContentIssue]:
+    """`coverage` cita requisitos de la extracción y pruebas del perfil: ids (`exp-x/a1`) o el
+    nombre de una skill del perfil, cuando solo la respalda la lista de skills."""
+    issues: list[ContentIssue] = []
+    names = requirement_names(extraction)
+    texts = [n for n, _ in names.values()]
+    for c, item in enumerate(content.coverage):
+        field = f"coverage[{c}]"
+        known = names.get(fold_key(item.requirement))
+        if known is None:
+            issues.append(
+                ContentIssue(
+                    field=f"{field}.requirement",
+                    received=item.requirement,
+                    reason="No es un requisito de la extracción de la oferta: copia su texto "
+                    "literal (o, sin requisitos, el nombre de una skill que pide).",
+                    hint=similar_hint(item.requirement, texts, "Requisitos")
+                    if names
+                    else "La oferta no tiene extracción: deja `coverage` vacío.",
+                )
+            )
+        elif known[1] != item.kind:
+            issues.append(
+                ContentIssue(
+                    field=f"{field}.kind",
+                    received=item.kind,
+                    reason="No coincide con el tipo del requisito en la extracción.",
+                    expected=known[1],
+                )
+            )
+        for e, ref in enumerate(item.evidence):
+            if ref not in refs and canonical(ref, index) not in skills:
+                issues.append(
+                    ContentIssue(
+                        field=f"{field}.evidence[{e}]",
+                        received=ref,
+                        reason="La evidencia no existe en el perfil: un id (`exp-acme/a2`) o el "
+                        "nombre de una skill del perfil.",
+                        hint=similar_hint(ref, refs, "Evidencias"),
+                    )
+                )
+    return issues
 
 
 # --- Tras el render -------------------------------------------------------------------------

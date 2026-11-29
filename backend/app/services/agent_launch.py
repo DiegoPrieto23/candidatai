@@ -917,12 +917,12 @@ BACKGROUND_NOTE_EN = (
 # Fase 14: con todas las obligatorias ausentes marcadas como «No la tengo», `generate-cv` no tiene
 # nada que preguntar. Los nombres de las skills salen de las ofertas: no van en la orden.
 GAPS_MARKED_NOTE = (
-    " Las skills obligatorias ausentes de esa oferta ya las he marcado como «No la tengo» en la "
-    "página «Habilidades por desarrollar»: no preguntes por ellas ni las pongas en el CV."
+    " Lo que esa oferta pide y el perfil no respalda ya lo he marcado como «No la tengo» en la "
+    "página «Habilidades por desarrollar»: no preguntes por ello ni lo pongas en el CV."
 )
 GAPS_MARKED_NOTE_EN = (
-    " I have already marked the missing required skills of that job as “I don't have it” on the "
-    "“Skills to develop” page: do not ask about them or put them in the CV."
+    " I have already marked what that job asks for and the profile does not back as “I do not "
+    "have it” on the “Skills to develop” page: do not ask about it or put it in the CV."
 )
 # El asistente del portal sí puede preguntar: con un aviso de la app, que el usuario tiene delante.
 ASSISTANT_NOTE = (

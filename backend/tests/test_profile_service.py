@@ -289,7 +289,8 @@ def test_a_minimal_profile_needs_its_fields(change: dict[str, Any]) -> None:
         ("exp-datagal", "Junior Data Engineer en DataGal (ficticia) (2023-01 – 2024-02)"),
         ("prj-tfg", "Detección de anomalías en consumo eléctrico (TFG): Modelo de detección de "
                     "anomalías sobre series temporales de consumo de 500 hogares."),
-        ("edu-grado", "Grado en Ciencia e Ingeniería de Datos, Universidad ficticia de Galicia"),
+        ("edu-grado", "Grado en Ciencia e Ingeniería de Datos / BSc in Data Science and "
+                      "Engineering, Universidad ficticia de Galicia"),
         ("cert-aws-ccp", "AWS Certified Cloud Practitioner (Amazon Web Services, 2024-05)"),
     ],
 )  # fmt: skip

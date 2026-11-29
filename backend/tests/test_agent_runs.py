@@ -114,6 +114,7 @@ def test_only_these_actions_run_in_background() -> None:
         "process-jobs",
         "assess-fit",
         "assess-fit-job",
+        "reextract-job",
         "generate-cv",
         "correct-cv",
         "verify-cv",
@@ -149,7 +150,13 @@ def test_background_tools_exist_and_are_minimal() -> None:
         if spec.background:
             assert "request_permission" in spec.background, action
             assert ("ask_user" in spec.background) == ("get_job" not in spec.background), action
-    # Solo process-jobs (su subagente extractor) lee el texto de las ofertas.
+    # Volver a leer una oferta (fase 49): solo lo del rol extractor.
+    assert set(ACTIONS["reextract-job"].background) == {
+        "get_job",
+        "save_extraction",
+        "request_permission",
+    }
+    # Solo process-jobs y volver a leer (su subagente extractor) leen el texto de las ofertas.
     assert "get_job" not in ACTIONS["assess-fit"].background
     assert "get_job" not in ACTIONS["assess-fit-job"].background
     assert "get_job" not in ACTIONS["generate-cv"].background

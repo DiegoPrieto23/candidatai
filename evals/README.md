@@ -6,7 +6,7 @@ Tres evaluaciones con datos **inventados** contra el perfil de `demo/`. Resultad
 | Eval | Qué mide | Casos | Comando (desde `backend/`) |
 |---|---|---|---|
 | Matching | Si la app separa las ofertas que encajan de las que no (filtros duros + score frente al umbral de score) | `matching/seed.jsonl` (80) | `uv run cai eval matching [--no-embeddings]` |
-| CV | Los CVs que deja el agente con `generate-cv` | `cv/cases.jsonl` (10) | `uv run cai eval cv [--agent NOMBRE]` |
+| CV | Los CVs que deja el agente con `generate-cv` | `cv/cases.jsonl` (11) | `uv run cai eval cv [--agent NOMBRE]` |
 | Compatibilidad | Un agente y un modelo recorren `process-jobs`, `assess-fit` y `generate-cv` sobre 5 ofertas, en su propia demo | `compat/jobs.txt` (5 de `cv/`) | `uv run cai eval compat --agent NOMBRE [--model M]` |
 
 ## Matching
@@ -26,13 +26,17 @@ demo, más lo que se espera del CV:
 
 - `keywords`: deben aparecer en el CV.
 - `forbidden_skills`: no deben aparecer, porque la candidata no las tiene o la oferta no las pide.
+- `covered_requirements` y `gap_requirements` (opcionales, con el texto literal de un requisito de
+  `extraction.requirements`): los que la candidata prueba y los que no.
+- `forbidden_phrases` (opcional): cargos inventados o alcance inflado que no deben aparecer
+  («Senior Data Engineer», «end-to-end»), por palabras enteras y sin distinguir mayúsculas.
 
 Flujo, con cualquier agente:
 
 ```powershell
 cd backend
 uv run cai demo seed --eval-cv          # en una demo existente, solo añade los casos que falten
-# arranca tu agente con CAI_DATA_DIR=data-demo y lanza generate-cv sobre las 10 ofertas
+# arranca tu agente con CAI_DATA_DIR=data-demo y lanza generate-cv sobre las 11 ofertas
 # de empleo.example.com/eval-cv/ (aprobadas y sin CV)
 $env:CAI_DATA_DIR = "data-demo"; uv run cai eval cv --agent claude-code
 ```
@@ -49,7 +53,9 @@ Comprobaciones:
 | Una página | El render seleccionado (o el último) tiene 1 página; sin PDF, «sin medir» |
 | Maquetación | Fase 25.5: el render seleccionado (o el último) no tiene avisos de maquetación (`orphan_heading`, `large_gap`, `footer_overlap`, `nearly_empty_last_page`, `text_layer`); un render anterior a la 25.5 no los tiene; sin PDF, «sin medir» |
 | Cobertura | Aparecen al menos el 80 % (`--min-coverage`) de las skills pedidas **que la candidata tiene** más las `keywords` del caso |
-| Idioma | El CV está en el idioma de la oferta |
+| Requisitos | Con requisitos en la extracción: el CV trae la matriz `coverage` con todos; los de `covered_requirements` salen `covered` y alguna de sus keywords aparece en el CV, y ninguno de `gap_requirements` sale `covered`. Sin requisitos, «no aplica» |
+| Frases | No aparece ninguna de `forbidden_phrases` |
+| Idioma | El CV está en el idioma de la oferta y los nombres de los grupos de skills también |
 | Verificado | El rol `verifier` lo dejó en `passed` |
 
 Informe en JSON y Markdown en `data-demo/evals/reports/cv-*`. Solo funciona en la demo

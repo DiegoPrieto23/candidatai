@@ -400,6 +400,45 @@ describe('Avisos de lo que lanzan los botones', () => {
         expect(screen.getByText(/no pide permisos al portal/)).toBeInTheDocument()
       })
 
+      it('la tanda de skills antes del CV se contesta en su tarjeta y queda resumida', async () => {
+        const check = prompt({
+          kind: 'skill_check',
+          title: 'Antes de redactar el CV',
+          message: 'Antes de redactar el CV',
+          options: [],
+          tool: null,
+          skills: [{ skill: 'Kafka', key: 'apache kafka', kind: 'basic', requirement: null }],
+          doubts: [],
+        })
+        const answered = {
+          ...check,
+          status: 'done' as const,
+          seconds_left: 0,
+          skill_answers: [{ skill: 'Kafka', key: 'apache kafka', answer: 'no' as const }],
+          doubt_answers: [],
+        }
+        const calls = mockApi(
+          routes([cv()], {
+            'GET /prompts/pending': { prompts: [check] },
+            'GET /agent/runs/11/events': { ...conversation(), prompts: [check] },
+            'GET /agent/agents': { agents: [] },
+            'POST /prompts/5/answer': answered,
+          }),
+        )
+        renderApp('/como-funciona')
+        await userEvent.click(await screen.findByRole('button', { name: 'Responder' }))
+        const card = await screen.findByRole('listitem', { name: 'Pregunta del agente' })
+        await userEvent.click(within(card).getByRole('radio', { name: 'No' }))
+        await userEvent.click(within(card).getByRole('button', { name: 'Enviar respuestas' }))
+        await waitFor(() =>
+          expect(calls.find((c) => c.path === '/prompts/5/answer')?.body).toEqual({
+            outcome: 'done',
+            skill_answers: { 'apache kafka': 'no' },
+            doubt_answers: [],
+          }),
+        )
+      })
+
       it('sin «siempre» donde la app no lo ofrece', async () => {
         const once = prompt({ options: ['once', 'deny'] })
         mockApi(

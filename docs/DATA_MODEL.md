@@ -162,7 +162,7 @@ Una fila por extracción; la vigente es la más reciente.
 | Columna | Tipo | Notas |
 |---|---|---|
 | id | int PK | |
-| data | JSON | Validado con `CandidateProfile`, importado desde `data/profile.yaml`. Desde la fase 27.5, `preferences` admite `min_years_required`, `discard_title_keywords`, `contract_types` (`permanent`, `fixed_term`, `freelance`), `employment_types` (`full_time`, `part_time`, `internship`) y `excluded_employer_kinds` (`consultancy`, `agency`), que vacíos no se vuelcan (mismo hash); `private.salary_floor_eur` es un entero > 0 o `null`. La extracción gana `employer_kind` (`direct`, `consultancy`, `agency`, `unknown`), opcional |
+| data | JSON | Validado con `CandidateProfile`, importado desde `data/profile.yaml`. Desde la fase 27.5, `preferences` admite `min_years_required`, `discard_title_keywords`, `contract_types` (`permanent`, `fixed_term`, `freelance`), `employment_types` (`full_time`, `part_time`, `internship`) y `excluded_employer_kinds` (`consultancy`, `agency`), que vacíos no se vuelcan (mismo hash); `private.salary_floor_eur` es un entero > 0 o `null`. Desde la fase 49.5, `education[].title` y `certifications[].name` son un texto o `{es, en}` (al menos uno), y el CV usa el de su idioma; `center` sigue siendo un texto. Sin migración ni cambio de `schema_version`. La extracción gana `employer_kind` (`direct`, `consultancy`, `agency`, `unknown`), opcional |
 | content_hash | str | sha256 del JSON canónico. Importar un contenido igual al de la versión vigente no crea versión; volver a uno anterior sí (índice, no único) |
 | origin | str, null | De dónde viene (migración 0040): `ui` (guardado en «Mi perfil»), `agent` (`cai profile import`), `undo`, `restore` («Volver a esta versión») o `demo`. Las versiones anteriores a la migración, `null` |
 | created_at | datetime | |
@@ -212,7 +212,7 @@ cambia `documents` ni necesita al agente.
 | docx_path / pdf_path | str? | Relativos a `data/` (`cvs/<job_id>/<document_id>/<render_id>/CV-<Nombre>.pdf`); `docx_path` vacío en el motor html |
 | pages | int | |
 | keyword_coverage | JSON | Keywords de la oferta presentes y ausentes en el PDF |
-| warnings | JSON | `[{code, message, page?, fix?}]`: `too_long`, `not_ats_friendly`, `font_substituted`…; desde la fase 25.5, los de maquetación del PDF (`orphan_heading`, `large_gap`, `footer_overlap`, `nearly_empty_last_page`, `text_layer`) con la página y cómo arreglarlo (`fix`: `template` o `content`). Los demás no llevan `page` ni `fix`. Sin migración |
+| warnings | JSON | `[{code, message, page?, fix?}]`: `too_long`, `not_ats_friendly`, `font_substituted`…; desde la fase 25.5, los de maquetación del PDF (`orphan_heading`, `large_gap`, `footer_overlap`, `nearly_empty_last_page`, `text_layer`) con la página y cómo arreglarlo (`fix`: `template` o `content`); desde la fase 49.4, `underfilled` del CV (la última página por debajo del 90 %, con `fix: content` y sin `page`). Los demás no llevan `page` ni `fix`. Sin migración |
 | selected | bool | El que se usará al enviar; como mucho uno por documento. El primer render sin `too_long` queda seleccionado; después lo cambias en la UI (`select_render`, sin evento: no cambia la etapa) |
 | created_at | datetime | |
 
@@ -295,7 +295,7 @@ Nunca guarda texto crudo de ofertas ni datos del perfil en `args_summary`.
 | `found` | system | `pending_extraction`, o `pending_detail` si `payload.detail_level = summary` (fase 09b) |
 | `detail_captured` | user / system | `pending_extraction` (fase 09b) |
 | `duplicate_detected` | system | `closed` |
-| `extracted` | agent | `pending_triage` (si pasa filtros duros) |
+| `extracted` | agent | `pending_triage` (si pasa filtros duros); en `approved` o `cv_ready` es volver a leer la oferta y se queda en su etapa |
 | `hard_filter_failed` | system | `closed` (reabrible); `payload.failures` |
 | `extraction_failed` | agent | se queda en `pending_extraction` |
 | `injection_suspected` | system / agent | sin cambio; aviso visible en la UI |
@@ -558,17 +558,21 @@ comprobación anti-bot o un login. Los crea el agente (`request_user_action`) al
 el worker cuando una candidatura asistida se para. También las preguntas del agente (`ask_user`,
 migración 0036). La UI los enseña en un pop-up. Desde la fase 48.1b (migración 0046), también los
 permisos que pide un agente sin ventana (`request_permission`); los de una ejecución que se sigue en
-el portal se contestan en su panel. Queda así registrado quién permitió qué y cuándo.
+el portal se contestan en su panel. Queda así registrado quién permitió qué y cuándo. Desde la fase
+49.2 (migración 0050), la tanda de skills antes del CV (`ask_skills`): al contestarla, la app guarda
+las marcas de `skill_gap_marks`.
 
 | Columna | Tipo | Notas |
 |---|---|---|
 | id | int PK | |
-| kind | str | `captcha`, `anti_bot`, `login_required`, `question`, `permission` |
+| kind | str | `captcha`, `anti_bot`, `login_required`, `question`, `permission`, `skill_check` |
 | options | JSON? | Pregunta: las respuestas para elegir |
 | answer | text? | Pregunta: lo que contestó el usuario. Permiso: `once`, `always` o `deny` («Saltar» = `deny`) |
 | job_id | int? | Pregunta: la oferta de la que va |
 | run_id | FK agent_runs? | La ejecución sin ventana que preguntó o pidió permiso (de `CAI_RUN_ID`) |
 | tool | str? | Permiso: la herramienta (`Bash`, `Read`…) |
+| items | JSON? | `skill_check`: `{skills: [{skill, key, kind, requirement}], doubts: [str]}` |
+| answers | JSON? | `skill_check` contestado: `{skills: [{skill, key, answer}], doubts: [{doubt, answer}]}` |
 | message | text | Qué hacer y dónde; en un permiso, lo que quiere hacer (el comando, el fichero…, hasta 500 caracteres) |
 | url | str? | La página afectada |
 | source_id | FK sources? | La plataforma (búsqueda con navegador) |
@@ -682,7 +686,9 @@ Un guardado del perfil que no cambia los datos (comentarios aparte) no crea vers
 
 ### `skill_gap_marks`
 Lo que el usuario dijo, en «Mi perfil → Habilidades por desarrollar», de una skill que piden las ofertas y su perfil no
-cubre (migración 0013). No es estado de una oferta: no lleva evento.
+cubre (migración 0013). No es estado de una oferta: no lleva evento. Desde la fase 49.2 también se
+guarda al contestar la tanda de antes del CV (`ask_skills`) o, si se contestó en la terminal, con
+`mark_skill_gap`; una skill marcada no se vuelve a preguntar.
 
 | Columna | Tipo | Notas |
 |---|---|---|

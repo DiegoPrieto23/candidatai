@@ -54,6 +54,51 @@ describe('Sección CV de la ficha', () => {
     expect(within(section).queryByRole('button', { name: 'Generar' })).not.toBeInTheDocument()
   })
 
+  it('propone volver a leer la oferta si su extracción no trae los requisitos uno a uno (fase 49)', async () => {
+    const counts = { supported: 0, partial: 0, gap: 0 }
+    const coverage = (needs: boolean) => ({
+      job_id: 1,
+      extraction_id: 3,
+      needs_reextraction: needs,
+      requirements: needs ? null : [],
+      basic: counts,
+      preferred: counts,
+    })
+    mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': approved,
+      'GET /jobs/1/cv': { job_id: 1, stage: 'approved', can_render: true, cv: null },
+      'GET /jobs/1/requirements': coverage(true),
+      'GET /templates': templateList(),
+    })
+    renderApp('/jobs/1?tab=application')
+    const section = await screen.findByRole('region', { name: 'CV' })
+    expect(await within(section).findByText('Requisitos sin leer uno a uno')).toBeInTheDocument()
+    expect(within(section).getByRole('button', { name: 'Volver a leer la oferta' })).toBeInTheDocument()
+  })
+
+  it('no propone volver a leer la oferta si ya tiene los requisitos', async () => {
+    const counts = { supported: 1, partial: 0, gap: 0 }
+    mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': approved,
+      'GET /jobs/1/cv': { job_id: 1, stage: 'approved', can_render: true, cv: null },
+      'GET /jobs/1/requirements': {
+        job_id: 1,
+        extraction_id: 3,
+        needs_reextraction: false,
+        requirements: [],
+        basic: counts,
+        preferred: counts,
+      },
+      'GET /templates': templateList(),
+    })
+    renderApp('/jobs/1?tab=application')
+    const section = await screen.findByRole('region', { name: 'CV' })
+    expect(await within(section).findByText('Aún sin CV')).toBeInTheDocument()
+    expect(within(section).queryByText('Requisitos sin leer uno a uno')).not.toBeInTheDocument()
+  })
+
   it('junto a «Generar CV», indicaciones para ese CV que se guardan al salir de la caja', async () => {
     const calls = mockApi({
       'GET /status': status(),
@@ -83,6 +128,7 @@ describe('Sección CV de la ficha', () => {
             { code: 'large_gap', message: 'Hay un hueco de un 20 % de la página 1 en medio del documento.', page: 1, fix: 'template' },
             { code: 'orphan_heading', message: '«Formación» queda al pie de la página 1.', page: 1, fix: 'content' },
             { code: 'pdf_only', message: 'Solo hay PDF.' },
+            { code: 'underfilled', message: 'La última página ocupa un 62 % y caben unas 18 líneas más.', fix: 'content' },
           ],
         }),
       ]),
@@ -94,6 +140,9 @@ describe('Sección CV de la ficha', () => {
     expect(within(render).getByText('Página 1 · Otra plantilla en «Diseño», sin agente.')).toBeInTheDocument()
     expect(within(render).getByText(/Página 1 · Hay que recortar contenido/)).toBeInTheDocument()
     expect(within(render).getAllByText(/^Página \d/)).toHaveLength(2) // `pdf_only` no lleva página
+    // `underfilled` también es `content`, pero se arregla ampliando, no recortando.
+    expect(within(render).getByText(/^Cabe más: «Generar CV» con el agente amplía/)).toBeInTheDocument()
+    expect(within(render).getAllByText(/Hay que recortar contenido/)).toHaveLength(1)
     expect(within(render).getByText('Para enviar')).toBeInTheDocument() // no bloquea la selección
   })
 
@@ -292,5 +341,47 @@ describe('Sección CV de la ficha', () => {
     expect(await within(section).findByText('El verificador encontró problemas')).toBeInTheDocument()
     expect(within(section).getByText('Bloqueante · experience[0].bullets[1]')).toBeInTheDocument()
     expect(within(section).getByText('Cifra que no está en el perfil.')).toBeInTheDocument()
+  })
+  it('enseña la matriz de cobertura del CV: cubiertos, huecos y «No la tengo» (fase 49)', async () => {
+    const base = jobCv([renderResult(1, { selected: true })]).cv!
+    const coverage = [
+      {
+        requirement: 'Python y SQL avanzados',
+        kind: 'basic' as const,
+        status: 'covered' as const,
+        evidence: ['exp-1/a1'],
+        where: ['experience' as const, 'skills' as const],
+      },
+      { requirement: 'Kafka', kind: 'preferred' as const, status: 'gap' as const, evidence: [], where: [] },
+      { requirement: 'Docker', kind: 'preferred' as const, status: 'declined' as const, evidence: [], where: [] },
+    ]
+    mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': cvReady,
+      'GET /jobs/1/cv': jobCv([renderResult(1, { selected: true })], { content: { ...base.content, coverage } }),
+      'GET /templates': templateList(),
+    })
+    renderApp('/jobs/1?tab=application')
+    await userEvent.click(await screen.findByRole('tab', { name: 'Diseño' }))
+    const matrix = await screen.findByLabelText('Requisitos de la oferta')
+    expect(within(matrix).getByText(/Cubre 1 de 3 requisitos/)).toBeInTheDocument()
+    expect(within(matrix).getByText('Sin prueba en el perfil: Kafka')).toBeInTheDocument()
+    expect(within(matrix).getByText('Marcados como «No la tengo»: Docker')).toBeInTheDocument()
+    await userEvent.click(within(matrix).getByRole('button', { name: 'Ver los requisitos uno a uno' }))
+    expect(within(matrix).getByText('Python y SQL avanzados')).toBeInTheDocument()
+    expect(within(matrix).getByText(/Dónde sale: Experiencia, Habilidades/)).toBeInTheDocument()
+  })
+
+  it('no enseña la matriz en un CV anterior a ella', async () => {
+    mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': cvReady,
+      'GET /jobs/1/cv': jobCv([renderResult(1, { selected: true })]),
+      'GET /templates': templateList(),
+    })
+    renderApp('/jobs/1?tab=application')
+    await userEvent.click(await screen.findByRole('tab', { name: 'Diseño' }))
+    await screen.findByRole('listitem', { name: /Diseño 1/ })
+    expect(screen.queryByLabelText('Requisitos de la oferta')).not.toBeInTheDocument()
   })
 })

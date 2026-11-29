@@ -14,6 +14,9 @@ que da la caja de cada línea de texto) se miran cinco cosas, con umbrales en `l
 - `text_layer`: el nombre, el correo y el teléfono no están en el texto del PDF tal cual (iconos o
   glifos rotos) o el nombre no sale antes que el primer título.
 
+Además, `measure` dice cuánto ocupa la última página (fase 49.4). El aviso `underfilled` que sale de
+esa medida solo es del CV, así que lo pone el servicio del CV (`fill_warning`), no `check`.
+
 Cada aviso lleva su página y, si se puede arreglar sin tocar el contenido, la opción de render
 que lo arregla (`fix`). `too_long` (`checks.py`) sigue siendo lo único que impide seleccionar.
 """
@@ -28,6 +31,8 @@ from app.core.policies import LayoutPolicy, get_policies
 from app.services.documents.options import RenderWarning
 from app.services.normalize import fold
 
+# Los de `check`. `underfilled` no está: es solo del CV y lo añade su servicio, y un CV corto que no
+# llena la hoja no es un fallo de maquetación (el eval `layout` no lo cuenta).
 CODES = frozenset(
     {"orphan_heading", "large_gap", "footer_overlap", "nearly_empty_last_page", "text_layer"}
 )
@@ -125,6 +130,55 @@ def _rows(lines: list[Line]) -> list[tuple[float, float]]:
         else:
             rows.append((line.top, line.bottom))
     return rows
+
+
+@dataclass(frozen=True)
+class PageFill:
+    """Cuánto ocupa la última página: porcentaje de su alto útil y líneas que caben aún."""
+
+    last_page_fill_pct: int
+    free_lines: int
+
+
+def measure(pages: list[Page], policy: LayoutPolicy | None = None) -> PageFill | None:
+    """La ocupación de la última página, sobre su alto útil.
+
+    La plantilla no expone sus márgenes: el de arriba es dónde empieza el texto (la franja más alta
+    de todas las páginas) y el de abajo se toma igual. Lo que cae por debajo (un número de página)
+    no cuenta, ni lo que entra en la zona del pie (`footer_zone_pct`). `free_lines` divide el hueco
+    entre el paso de línea típico de la página."""
+    policy = policy or get_policies().layout
+    with_text = [p for p in pages if p.lines]
+    if not pages or not pages[-1].lines:
+        return None
+    last = pages[-1]
+    top = min(_rows(p.lines)[0][0] for p in with_text)
+    bottom = min(last.height - top, last.height * (1 - policy.footer_zone_pct / 100))
+    if bottom <= top:
+        return None
+    rows = [r for r in _rows(last.lines) if r[0] < bottom]
+    if not rows:
+        return None
+    used = min(rows[-1][1], bottom) - top
+    pct = max(0, min(100, round(used / (bottom - top) * 100)))
+    steps = sorted(b[0] - a[0] for a, b in zip(rows, rows[1:], strict=False) if b[0] > a[0])
+    pitch = steps[len(steps) // 2] if steps else rows[-1][1] - rows[-1][0]
+    free = bottom - min(rows[-1][1], bottom)
+    return PageFill(last_page_fill_pct=pct, free_lines=int(free // pitch) if pitch > 0 else 0)
+
+
+def fill_warning(fill: PageFill | None, policy: LayoutPolicy | None = None) -> RenderWarning | None:
+    """`underfilled`: la última página del CV queda por debajo de `target_fill_pct`."""
+    policy = policy or get_policies().layout
+    if fill is None or fill.last_page_fill_pct >= policy.target_fill_pct:
+        return None
+    return RenderWarning(
+        code="underfilled",
+        message=f"La última página ocupa un {fill.last_page_fill_pct} % y caben unas "
+        f"{fill.free_lines} líneas más: amplía con contenido del perfil relevante para la oferta "
+        "(logros que faltan, más detalle, un proyecto) o, si el perfil no da para más, déjalo así.",
+        fix="content",
+    )
 
 
 def _squash(text: str) -> str:
@@ -301,8 +355,16 @@ def _text_layer(pages: list[Page], expected: Expected) -> list[RenderWarning]:
 ENABLED = True
 
 
-def analyze(path: Path, expected: Expected) -> list[RenderWarning]:
-    """Lee el PDF y devuelve sus avisos de maquetación (ninguno si está apagado)."""
+@dataclass
+class Report:
+    warnings: list[RenderWarning]
+    fill: PageFill | None
+
+
+def analyze(path: Path, expected: Expected) -> Report:
+    """Lee el PDF y devuelve sus avisos de maquetación y la ocupación de la última página (nada
+    si está apagado)."""
     if not ENABLED or not get_policies().layout.enabled:
-        return []
-    return check(read_pages(path), expected)
+        return Report([], None)
+    pages = read_pages(path)
+    return Report(check(pages, expected), measure(pages))

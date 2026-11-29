@@ -50,6 +50,8 @@ policy:
     - mcp:get_profile
     - mcp:get_context
     - mcp:get_match
+    - mcp:get_requirements_coverage
+    - mcp:get_skill_questions
     - mcp:get_cv_content
     - mcp:get_cv_brief
     - mcp:check_cv_fit
@@ -73,6 +75,8 @@ policy:
     - mcp:get_received_offer
     - mcp:wait_user_action
     - mcp:ask_user
+    - mcp:ask_skills
+    - mcp:mark_skill_gap
     - mcp:finish_task
     - mcp:finish_search
     - mcp:list_agent_requests

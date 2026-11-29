@@ -199,6 +199,7 @@ layout:                         # fase 25.5: maquetación del PDF del CV y la ca
   footer_zone_pct: 3              # `footer_overlap`: texto en el último 3 % de la página…
   edge_margin_pt: 14              # …o a menos de 14 pt de un borde
   last_page_min_pct: 15           # `nearly_empty_last_page`: la última página ocupa menos del 15 % (con más de una)
+  target_fill_pct: 90             # `underfilled` (solo el CV): la última página ocupa menos del 90 % de su alto útil
 
 profile_editing:                # fase 25.7: «Mi perfil» editable desde la UI
   history_keep: 20                # copias de data/profile.yaml en data/profile-history/ antes de cada guardado

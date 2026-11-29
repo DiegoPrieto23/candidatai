@@ -1143,3 +1143,56 @@ describe('Mi perfil › Historial', () => {
     expect(await within(row).findByRole('button', { name: /^Volver a esta versión/ })).toBeDisabled()
   })
 })
+
+describe('Formación y certificaciones por idioma (fase 49.5)', () => {
+  const WITH_EDUCATION = {
+    ...BASE,
+    'GET /profile/editable': {
+      ...EDITABLE,
+      profile: {
+        ...PROFILE,
+        education: [{ id: 'edu-grado', title: 'Grado en Ciencia de Datos', center: 'Universidad ficticia (UF)' }],
+        certifications: [{ id: 'cert-aws', name: { es: 'Certificado AWS', en: 'AWS Certificate' } }],
+      },
+    },
+  }
+
+  it('un título sin idioma sale en el del portal y, al completarlo, se guarda por idioma', async () => {
+    const calls = mockApi({ ...WITH_EDUCATION, 'PUT /profile/sections/education': saved('education') })
+    renderApp('/perfil')
+    await openTab('Experiencia y formación')
+    const block = await screen.findByRole('region', { name: 'Formación' })
+    await userEvent.click(within(block).getByRole('button', { name: 'Desplegar todo' }))
+    expect(within(block).getByLabelText('Título (español)')).toHaveValue('Grado en Ciencia de Datos')
+    expect(within(block).getByLabelText('Título (inglés)')).toHaveValue('')
+    await userEvent.type(within(block).getByLabelText('Título (inglés)'), 'BSc in Data Science')
+    await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true))
+    const body = calls.find((c) => c.method === 'PUT')?.body as { content: { title: unknown }[] }
+    expect(body.content[0].title).toEqual({ es: 'Grado en Ciencia de Datos', en: 'BSc in Data Science' })
+  })
+
+  it('una certificación por idioma se ve con las dos versiones', async () => {
+    mockApi(WITH_EDUCATION)
+    renderApp('/perfil')
+    await openTab('Experiencia y formación')
+    const block = await screen.findByRole('region', { name: 'Certificaciones' })
+    expect(within(block).getAllByText('Certificado AWS / AWS Certificate').length).toBeGreaterThan(0)
+    await userEvent.click(within(block).getByRole('button', { name: 'Desplegar todo' }))
+    expect(within(block).getByLabelText('Certificación (español)')).toHaveValue('Certificado AWS')
+    expect(within(block).getByLabelText('Certificación (inglés)')).toHaveValue('AWS Certificate')
+  })
+
+  it('un idioma que se vacía no se guarda', async () => {
+    const calls = mockApi({ ...WITH_EDUCATION, 'PUT /profile/sections/certifications': saved('certifications') })
+    renderApp('/perfil')
+    await openTab('Experiencia y formación')
+    const block = await screen.findByRole('region', { name: 'Certificaciones' })
+    await userEvent.click(within(block).getByRole('button', { name: 'Desplegar todo' }))
+    await userEvent.clear(within(block).getByLabelText('Certificación (inglés)'))
+    await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true))
+    const body = calls.find((c) => c.method === 'PUT')?.body as { content: { name: unknown }[] }
+    expect(body.content[0].name).toEqual({ es: 'Certificado AWS' })
+  })
+})

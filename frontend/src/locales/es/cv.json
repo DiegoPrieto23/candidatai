@@ -60,6 +60,11 @@
     "generate": "Generar CV",
     "never": "Esta oferta no llegó a tener CV."
   },
+  "reextract": {
+    "title": "Requisitos sin leer uno a uno",
+    "hint": "Esta oferta se leyó antes de que la app guardara sus requisitos uno a uno (básicos y deseables). Al volver a leerla, el CV puede cubrir cada requisito y el agente puede preguntar por lo que falte en el perfil.",
+    "action": "Volver a leer la oferta"
+  },
   "rewrite": "Volver a redactar",
   "warnings": {
     "too_long": "Demasiado largo",
@@ -75,13 +80,18 @@
     "large_gap": "Hueco grande",
     "footer_overlap": "Texto en el pie o el margen",
     "nearly_empty_last_page": "Última página casi vacía",
-    "text_layer": "Texto del PDF incompleto"
+    "text_layer": "Texto del PDF incompleto",
+    "underfilled": "Queda hueco en la hoja",
+    "untranslated": "Sin traducir"
   },
   "layout": {
     "page": "Página {{page}}",
     "fix": {
       "template": "Otra plantilla en «Diseño», sin agente.",
       "content": "Hay que recortar contenido: «Generar CV» con el agente recorta lo menos relevante para la oferta."
+    },
+    "fixByCode": {
+      "underfilled": "Cabe más: «Generar CV» con el agente amplía con contenido del perfil relevante para la oferta, nunca con relleno. Si el perfil no da para más, puede quedarse así."
     }
   },
   "brief": {
@@ -187,5 +197,22 @@
     "failed": "No se ha podido mostrar la vista previa. El PDF se abre con «Ver PDF».",
     "show": "Ver aquí",
     "others": "Otros diseños de este CV"
+  },
+  "coverage": {
+    "aria": "Requisitos de la oferta",
+    "summary": "Cubre {{covered}} de {{total}} requisitos de la oferta",
+    "gaps": "Sin prueba en el perfil: {{list}}",
+    "declined": "Marcados como «No la tengo»: {{list}}",
+    "show": "Ver los requisitos uno a uno",
+    "where": "Dónde sale: {{list}}",
+    "status": {
+      "covered": "Cubierto",
+      "gap": "Sin prueba",
+      "declined": "No la tengo"
+    },
+    "kind": {
+      "basic": "básico",
+      "preferred": "deseable"
+    }
   }
 }

@@ -50,6 +50,7 @@ La app nunca llama a un modelo y no depende de ningún proveedor.
 | `GET /jobs?stage=&q=&sort=&dir=&limit=&offset=` | Bandeja: filtro por etapa, búsqueda en título y empresa, orden por fecha de alta, score o salario anualizado (`sort`: `date`, `score` o `salary`; `dir`: `asc` o `desc`; sin el dato, al final), paginación con `total`; cada fila lleva `salary` |
 | `GET /jobs/{id}` | Ficha: metadatos, texto original, extracción vigente, eventos y aviso de inyección |
 | `GET /jobs/{id}/match` | Match vigente (lo recalcula si está desfasado), igual que `get_match` |
+| `GET /jobs/{id}/requirements` | Requisitos de la oferta cruzados con el perfil, igual que `get_requirements_coverage` |
 | `GET /triage` | Ofertas en `pending_triage` con extracción y match, mayor score primero; calcula los que falten |
 | `POST /jobs/url`, `POST /jobs/text` | Alta (mismos servicios que `add_job_from_url` y `add_job_from_text`) |
 | `POST /jobs/{id}/events` | Eventos del usuario (actor `user`): nota, aprobar, descartar con `reason` obligatorio, reabrir… |
