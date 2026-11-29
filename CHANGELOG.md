@@ -18,8 +18,9 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ### Cambiado
 
-- La barra lateral vuelve a la letra de antes en sus entradas (las páginas, «Cómo funciona»,
-  «Acerca de», el idioma y el tema); «Plegar el menú» sigue un punto más pequeño.
+- La barra lateral se lee mejor: las páginas van en letra más grande, igual que el logo de
+  CandidatAI; «Cómo funciona», «Acerca de», el idioma y el tema vuelven a la letra de antes, y
+  «Plegar el menú» sigue un punto más pequeño. Cabe igual que antes, sin scroll.
 
 ### Corregido
 
