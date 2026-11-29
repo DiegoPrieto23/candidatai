@@ -285,11 +285,54 @@ describe('Respuestas', () => {
     expect(within(dialog).getByRole('radio', { name: 'Entrevista' })).not.toHaveClass('text-destructive')
   })
 
-  it('sin ninguna respuesta, lleva a conectar el correo', async () => {
-    mockApi({ 'GET /status': status(), 'GET /replies': { replies: [], counts: {} } })
+  it('sin ninguna respuesta ni buzón, «Conectar el correo» abre aquí el alta con las respuestas activadas', async () => {
+    mockApi({
+      'GET /status': status(),
+      'GET /replies': { replies: [], counts: {} },
+      'GET /mail-sources': { sources: [], demo: false, can_store_passwords: true, keyring: true },
+    })
     renderApp('/respuestas')
-    expect(await screen.findByText('Aún no hay respuestas')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Conectar el correo' })).toHaveAttribute('href', '/fuentes/correo')
+    const empty = (await screen.findByText('Aún no hay respuestas')).closest('section') as HTMLElement
+    await userEvent.click(within(empty).getByRole('button', { name: 'Conectar el correo' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: 'Añadir buzón' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('switch', { name: 'Leer las respuestas de las empresas' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('con un buzón que aún no lee respuestas, «Conectar el correo» lo abre con ellas activadas', async () => {
+    const box = {
+      id: 1,
+      label: 'Principal',
+      kind: 'imap',
+      host: 'imap.gmail.com',
+      port: 993,
+      security: 'ssl',
+      user: 'ana@example.com',
+      folder: 'Alertas empleo',
+      replies_folders: ['INBOX'],
+      enabled: true,
+      read_replies: false,
+      allow_private: false,
+      from_env: false,
+      has_password: true,
+      secret_ref: null,
+      password_storage: 'keyring',
+      path: null,
+      last_polled_at: null,
+      last_error: null,
+    }
+    const calls = mockReplies([], {
+      'GET /mail-sources': { sources: [box], demo: false, can_store_passwords: true, keyring: true },
+      'PATCH /mail-sources/1': { status: 200, body: { source: { ...box, read_replies: true }, message: 'ok', env_line: null } },
+    })
+    renderApp('/respuestas')
+    expect(await screen.findByText('Aún no se leen las respuestas de ningún buzón.')).toBeInTheDocument()
+    await userEvent.click(screen.getAllByRole('button', { name: 'Conectar el correo' })[0])
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: 'Configurar «Principal»' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('switch', { name: 'Leer las respuestas de las empresas' })).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+    expect(calls.find((c) => c.method === 'PATCH')?.body).toMatchObject({ read_replies: true, replies_folders: ['INBOX'] })
   })
 
   it('con correos sin clasificar ofrece abrir tu agente y avisa del riesgo', async () => {
@@ -360,7 +403,7 @@ describe('Respuestas', () => {
     })
     renderApp('/respuestas')
     expect(await screen.findByText('Se leen: Principal · Bandeja de entrada y Procesos')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Cambiar' })).toHaveAttribute('href', '/fuentes/correo')
+    expect(screen.getByRole('button', { name: 'Configurar' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /Revisar correo ahora/ }))
     expect(
       await screen.findByText('Mirado: Principal · Bandeja de entrada y Principal · Procesos'),
@@ -370,7 +413,7 @@ describe('Respuestas', () => {
   it('sin ningún buzón que lea respuestas, lo dice', async () => {
     mockReplies([], { 'GET /mail-sources': { sources: [], demo: false, can_store_passwords: true } })
     renderApp('/respuestas')
-    expect(await screen.findByText(/No se lee ningún buzón/)).toBeInTheDocument()
+    expect(await screen.findByText('Aún no se leen las respuestas de ningún buzón.')).toBeInTheDocument()
   })
 })
 

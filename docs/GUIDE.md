@@ -295,7 +295,7 @@ folder) tells you which folder you are using. With the installer:
 To back it up, **close CandidatAI** (the database has to be idle) and copy that whole folder
 wherever you like: a zip, another disk or your cloud. To restore it, with the app closed, put the
 copy back in place. Keep the app's `.env` too if it holds your keys. Passwords in the system
-keychain are not in the copy: on another computer, type them again in each mailbox's **Edit**.
+keychain are not in the copy: on another computer, type them again in each mailbox's **Set up**.
 
 ## 5. Connect your agent
 

@@ -204,7 +204,7 @@ CAI_IMAP_USER=tu.correo@gmail.com
 CAI_IMAP_FOLDER="Alertas empleo"
 ```
 
-Reinicia la app para que lea el `.env` nuevo y escribe la contraseña en **Editar**: así va al llavero
+Reinicia la app para que lea el `.env` nuevo y escribe la contraseña en **Configurar**: así va al llavero
 y no al fichero. (Una línea `CAI_IMAP_PASSWORD=…` en `.env` también sirve, pero queda en claro.)
 
 ## Comprueba la conexión
@@ -218,9 +218,9 @@ y no al fichero. (Una línea `CAI_IMAP_PASSWORD=…` en `.env` también sirve, p
 | «caracteres que IMAP no admite» | La contraseña o el usuario llevan tildes o ñ: las contraseñas de aplicación no, genera una |
 | «rechazó abrir la carpeta…» | El nombre de la carpeta o etiqueta, letra por letra |
 | «No se pudo conectar con…» | El servidor y el puerto, tu conexión, o un cortafuegos o antivirus que bloquee el puerto |
-| «Falta la contraseña» | Escríbela en **Editar** (en Docker, ver [Docker](#docker)) |
+| «Falta la contraseña» | Escríbela en **Configurar** (en Docker, ver [Docker](#docker)) |
 | «dirección privada o local» | Si es tu propio servidor, marca **Servidor en mi equipo o mi red** |
-| «IMAP a medias» (`cai doctor`) | En la cuenta de `.env`, falta `CAI_IMAP_HOST`, `CAI_IMAP_USER` o la contraseña (escríbela en **Editar**) |
+| «IMAP a medias» (`cai doctor`) | En la cuenta de `.env`, falta `CAI_IMAP_HOST`, `CAI_IMAP_USER` o la contraseña (escríbela en **Configurar**) |
 | «Contraseñas: N en claro en `.env`» (`cai doctor`) | Muévelas al llavero con el aviso de Inicio o de «Alertas por correo», o con el botón de cada buzón |
 
 ## Primera lectura
@@ -246,8 +246,10 @@ y no al fichero. (Una línea `CAI_IMAP_PASSWORD=…` en `.env` también sirve, p
 
 ## Respuestas de las empresas
 
-**Está desactivado hasta que lo actives** en un buzón («Leer aquí también las respuestas de las
-empresas», también en la cuenta de `.env`). Entonces la app lee las **respuestas de las empresas** a
+**Está desactivado hasta que lo actives** en un buzón: el interruptor «Respuestas de las empresas» de
+**Configurar** (también en la cuenta de `.env`), o **Conectar el correo** en «Respuestas», que abre
+ahí mismo el buzón con las respuestas activadas para guardarlo. Por defecto se leen de la bandeja de
+entrada; **Cambiar carpetas** añade otras. Entonces la app lee las **respuestas de las empresas** a
 tus candidaturas (entrevista, prueba, oferta, rechazo) y las deja como propuesta en la ficha de la
 oferta. Tú decides: nada cambia de etapa hasta que pulsas «Aceptar».
 

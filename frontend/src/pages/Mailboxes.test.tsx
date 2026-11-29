@@ -62,8 +62,9 @@ describe('Buzones de las alertas (fase 27.4)', () => {
     )
     expect(within(dialog).getByRole('link', { name: /Guía completa/ }).getAttribute('href')).toMatch(/CONFIGURAR_CORREO\.md#gmail$/)
     await userEvent.type(within(dialog).getByLabelText('Correo electrónico'), 'ana@gmail.com')
-    // La explicación de leer las respuestas va en una ayuda junto a la casilla.
-    expect(within(dialog).getByRole('checkbox', { name: 'Leer aquí también las respuestas de las empresas' })).toBeInTheDocument()
+    // Leer las respuestas: un interruptor apagado, con lo que hace a la vista y el detalle en una ayuda.
+    expect(within(dialog).getByRole('switch', { name: 'Leer las respuestas de las empresas' })).toHaveAttribute('aria-checked', 'false')
+    expect(within(dialog).getByText(/los deja en «Respuestas» para revisarlos/)).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Qué correos lee' })).toBeInTheDocument()
     await userEvent.type(within(dialog).getByLabelText('Contraseña de aplicación'), 'abcd efgh')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Probar conexión' }))
@@ -271,7 +272,7 @@ describe('Buzones de las alertas (fase 27.4)', () => {
     )
     renderApp('/fuentes/correo')
     expect(screen.queryByRole('button', { name: 'Escribir la contraseña' })).not.toBeInTheDocument()
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar Principal' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Configurar Principal' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('Vacía, no cambia')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
@@ -320,12 +321,16 @@ describe('Buzones de las alertas (fase 27.4)', () => {
         }),
       )
       renderApp('/fuentes/correo')
-      await userEvent.click(await screen.findByRole('button', { name: 'Editar Principal' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Configurar Principal' }))
       const dialog = await screen.findByRole('dialog')
       // La carpeta de alertas de la cuenta de .env se ve, pero no se cambia aquí.
       expect(within(dialog).getByText(/Las alertas se leen de «Alertas empleo»/)).toBeInTheDocument()
       expect(within(dialog).queryByLabelText('Carpeta o etiqueta de las alertas')).not.toBeInTheDocument()
-      await userEvent.click(within(dialog).getByLabelText('Leer aquí también las respuestas de las empresas'))
+      await userEvent.click(within(dialog).getByRole('switch', { name: 'Leer las respuestas de las empresas' }))
+      // Con la bandeja de entrada basta casi siempre: las demás carpetas, a petición.
+      expect(within(dialog).getByText('Se leen de: Bandeja de entrada')).toBeInTheDocument()
+      expect(within(dialog).queryByRole('button', { name: 'Elegir del buzón' })).not.toBeInTheDocument()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Cambiar carpetas' }))
       await userEvent.click(within(dialog).getByRole('button', { name: 'Elegir del buzón' }))
       await userEvent.click(await within(dialog).findByRole('checkbox', { name: 'Procesos' }))
       // Marcar la de alertas avisa: las respuestas no suelen llegar ahí.
@@ -348,8 +353,9 @@ describe('Buzones de las alertas (fase 27.4)', () => {
         }),
       )
       renderApp('/fuentes/correo')
-      await userEvent.click(await screen.findByRole('button', { name: 'Editar Buzón 1' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Configurar Buzón 1' }))
       const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Cambiar carpetas' }))
       await userEvent.click(within(dialog).getByRole('button', { name: 'Elegir del buzón' }))
       expect(await within(dialog).findByText('El servidor IMAP rechazó el usuario.')).toBeInTheDocument()
       expect(within(dialog).getByLabelText('Otra carpeta o etiqueta')).toBeInTheDocument()

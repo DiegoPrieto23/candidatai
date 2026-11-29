@@ -104,7 +104,7 @@
     "unclassified_other": "{{count}} correos sin clasificar.",
     "filterAria": "Filtrar por estado",
     "noneTitle": "Aún no hay respuestas",
-    "noneBody": "Aquí llegan los correos de las empresas sobre las candidaturas, con el buzón donde llegan conectado.",
+    "noneBody": "Aquí llegan los correos de las empresas sobre las candidaturas, una vez conectado el buzón donde llegan.",
     "list": "Respuestas",
     "byReason": "({{stage}}; por {{reason}})",
     "connect": "Conectar el correo",
@@ -126,8 +126,9 @@
       "ignore": "ignorar"
     },
     "readFrom": "Se leen: {{where}}",
-    "readNothing": "No se lee ningún buzón: las respuestas se leen de un buzón con «Leer aquí también las respuestas de las empresas».",
-    "change": "Cambiar",
-    "readNow": "Mirado: {{where}}"
+    "readNothing": "Aún no se leen las respuestas de ningún buzón.",
+    "readNow": "Mirado: {{where}}",
+    "setUp": "Configurar",
+    "noneBodyReading": "Aquí llegan los correos de las empresas sobre las candidaturas. «Revisar correo ahora» los busca."
   }
 }

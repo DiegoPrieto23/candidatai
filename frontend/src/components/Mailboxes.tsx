@@ -3,7 +3,7 @@
  * para añadirlos, con una pestaña por proveedor. La contraseña solo va hacia el servidor: la API
  * nunca la devuelve, solo si está puesta.
  */
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import type { ParseKeys } from 'i18next'
 import { Trans, useTranslation } from 'react-i18next'
 import { ArrowSquareOutIcon, CaretDownIcon, CheckCircleIcon, EnvelopeSimpleIcon, FolderIcon, LockKeyIcon, WarningIcon, XIcon } from '@phosphor-icons/react'
@@ -412,8 +412,25 @@ function RepliesFolders({
   }
   const load = () => (editing && !form.password ? saved.mutate(editing.id) : fresh.mutate(draft()))
   const alerts = (editing?.from_env ? editing.folder : form.folder).trim().toLowerCase()
-  const same = chosen.some((f) => f.trim().toLowerCase() === alerts)
+  // Solo si las alertas tienen su propia carpeta: con las dos en la bandeja de entrada no hay nada que avisar.
+  const same = alerts !== 'inbox' && chosen.some((f) => f.trim().toLowerCase() === alerts)
   const offered = listing.data?.ok ? listing.data.folders : []
+  // Casi siempre basta con la bandeja de entrada: el selector solo se abre si se pide o si ya hay otras.
+  const [picking, setPicking] = useState(() => chosen.length !== 1 || chosen[0].toUpperCase() !== 'INBOX')
+  if (!picking && !same) {
+    return (
+      <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+        <span>{t('fields.repliesWhere', { folders: formatList(chosen.map(folderLabel)) })}</span>
+        <button
+          type="button"
+          className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
+          onClick={() => setPicking(true)}
+        >
+          {t('fields.changeFolders')}
+        </button>
+      </p>
+    )
+  }
   return (
     <div className="grid gap-2">
       <p className="text-sm font-medium">{t('fields.repliesFolders')}</p>
@@ -495,36 +512,26 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
   )
 }
 
-/** Con `hintLabel`, la explicación va en una ayuda (ⓘ) junto a la etiqueta en vez de en un párrafo. */
 function Check({
   id,
   label,
   hint,
-  hintLabel,
   checked,
   onChange,
 }: {
   id: string
   label: string
   hint: string
-  hintLabel?: string
   checked: boolean
   onChange: (v: boolean) => void
 }) {
   return (
     <div className="flex items-start gap-2">
       <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1" />
-      {hintLabel ? (
-        <div className="flex items-center gap-1.5">
-          <Label htmlFor={id}>{label}</Label>
-          <Hint text={hint} label={hintLabel} />
-        </div>
-      ) : (
-        <div>
-          <Label htmlFor={id}>{label}</Label>
-          <p className="text-xs text-muted-foreground">{hint}</p>
-        </div>
-      )}
+      <div>
+        <Label htmlFor={id}>{label}</Label>
+        <p className="text-xs text-muted-foreground">{hint}</p>
+      </div>
     </div>
   )
 }
@@ -582,11 +589,14 @@ function ImapFields({
   form,
   set,
   editing,
+  highlight = false,
 }: {
   provider: ProviderId
   form: Form
   set: (patch: Partial<Form>) => void
   editing?: MailSourceView
+  /** Se abrió para leer las respuestas (desde «Respuestas»): esa sección, resaltada. */
+  highlight?: boolean
 }) {
   const draft = () => bodyOf(provider === 'folder' ? 'imap' : provider, form)
   const { t } = useTranslation('mailboxes')
@@ -627,18 +637,23 @@ function ImapFields({
           </Field>
         )}
       </section>
-      <section aria-labelledby="mailbox-replies-title" className="grid gap-2 rounded-lg border px-3 py-2.5">
-        <h3 id="mailbox-replies-title" className="text-sm font-medium">
-          {t('fields.repliesBlock')}
-        </h3>
-        <Check
-          id="mailbox-replies"
-          label={t('fields.readReplies')}
-          hint={t('fields.readRepliesHint')}
-          hintLabel={t('fields.readRepliesHintAria')}
-          checked={form.readReplies}
-          onChange={(readReplies) => set({ readReplies })}
-        />
+      <section
+        id="mailbox-replies"
+        aria-labelledby="mailbox-replies-title"
+        className={cn('grid gap-2.5 rounded-lg border px-3 py-2.5 transition-colors', highlight && 'border-primary/50 bg-primary/5')}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="grid gap-0.5">
+            <div className="flex items-center gap-1.5">
+              <h3 id="mailbox-replies-title" className="text-sm font-medium">
+                {t('fields.repliesBlock')}
+              </h3>
+              <Hint text={t('fields.readRepliesHint')} label={t('fields.readRepliesHintAria')} />
+            </div>
+            <p className="text-xs text-muted-foreground">{t('fields.repliesIntro')}</p>
+          </div>
+          <Switch checked={form.readReplies} label={t('fields.readReplies')} onChange={(readReplies) => set({ readReplies })} />
+        </div>
         {form.readReplies && <RepliesFolders form={form} set={set} editing={editing} draft={draft} />}
       </section>
       {!fromEnv && (
@@ -705,10 +720,13 @@ function bodyOf(provider: ProviderId, form: Form): MailSourceInput {
 function MailboxForm({
   editing,
   initialProvider,
+  replies = false,
   onDone,
 }: {
   editing?: MailSourceView
   initialProvider: ProviderId
+  /** Viene de «Respuestas»: las respuestas, activadas y a la vista (falta guardar). */
+  replies?: boolean
   onDone: () => void
 }) {
   const { t } = useTranslation('mailboxes')
@@ -717,7 +735,10 @@ function MailboxForm({
   const test = useTestNewMailSource()
   const list = useMailSources().data
   const [provider, setProvider] = useState<ProviderId>(editing ? (editing.kind === 'folder' ? 'folder' : 'imap') : initialProvider)
-  const [form, setForm] = useState<Form>(() => initialForm(provider, editing))
+  const [form, setForm] = useState<Form>(() => ({ ...initialForm(provider, editing), ...(replies ? { readReplies: true } : {}) }))
+  useEffect(() => {
+    if (replies) document.getElementById('mailbox-replies')?.scrollIntoView?.({ block: 'center' })
+  }, [replies])
   const [envLine, setEnvLine] = useState<string | null>(null)
   const set = (patch: Partial<Form>) => {
     setForm((prev) => ({ ...prev, ...patch }))
@@ -786,7 +807,7 @@ function MailboxForm({
     body = (
       <div className="grid gap-3">
         {labelField}
-        {editing.kind === 'folder' ? folderFields : <ImapFields provider="imap" form={form} set={set} editing={editing} />}
+        {editing.kind === 'folder' ? folderFields : <ImapFields provider="imap" form={form} set={set} editing={editing} highlight={replies} />}
       </div>
     )
   } else {
@@ -810,7 +831,7 @@ function MailboxForm({
               <>
                 <ProviderGuide provider={id} />
                 {labelField}
-                {id === 'folder' ? folderFields : <ImapFields provider={id} form={form} set={set} />}
+                {id === 'folder' ? folderFields : <ImapFields provider={id} form={form} set={set} highlight={replies} />}
               </>
             )}
           </TabsContent>
@@ -911,7 +932,11 @@ function OutlookGuide({ onChoose, children }: { onChoose: (id: ProviderId) => vo
   )
 }
 
-export type MailboxDialogState = { mode: 'add'; provider?: ProviderId } | { mode: 'edit'; source: MailSourceView } | null
+/** `replies`: se abre para leer las respuestas de las empresas (desde «Respuestas»). */
+export type MailboxDialogState =
+  | { mode: 'add'; provider?: ProviderId; replies?: boolean }
+  | { mode: 'edit'; source: MailSourceView; replies?: boolean }
+  | null
 
 /** Diálogo para añadir (con pestañas por proveedor) o editar un buzón. */
 export function MailboxDialog({ state, onClose }: { state: MailboxDialogState; onClose: () => void }) {
@@ -923,6 +948,7 @@ export function MailboxDialog({ state, onClose }: { state: MailboxDialogState; o
             key={state.mode === 'edit' ? `edit-${state.source.id}` : 'add'}
             editing={state.mode === 'edit' ? state.source : undefined}
             initialProvider={state.mode === 'add' ? (state.provider ?? 'gmail') : 'imap'}
+            replies={state.replies}
             onDone={onClose}
           />
         )}
