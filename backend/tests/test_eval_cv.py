@@ -79,10 +79,10 @@ def _check(
 # --- Casos ---------------------------------------------------------------------------------
 
 
-def test_cases_file_has_ten_valid_cases() -> None:
+def test_cases_file_has_eleven_valid_cases() -> None:
     cases = cv_eval.load_cases()
-    assert len(cases) == 10
-    assert len({c.id for c in cases}) == 10
+    assert len(cases) == 11
+    assert len({c.id for c in cases}) == 11
     assert all(c.expect.keywords for c in cases)
 
 
@@ -98,7 +98,9 @@ def test_invalid_cases_file(tmp_path: Path) -> None:
 
 def test_a_good_cv_passes_every_check() -> None:
     results = _check(_content())
-    assert {name: r.passed for name, r in results.items()} == dict.fromkeys(cv_eval.CHECKS, True)
+    # El caso es anterior a los requisitos uno a uno: esa comprobación no aplica.
+    expected = {**dict.fromkeys(cv_eval.CHECKS, True), "requirements": None}
+    assert {name: r.passed for name, r in results.items()} == expected
 
 
 def test_invented_evidence_fails() -> None:
@@ -170,6 +172,144 @@ def test_language_and_verification() -> None:
     assert results["verified"].passed is False
 
 
+# --- Requisitos, frases e idioma (fase 49.3) -----------------------------------------------
+
+AGENTS = "cv11-de-agents"
+R_ETL = "3+ years building ETL pipelines with Python and SQL"
+R_LLM = "Experience building applications with LLMs (LangChain or similar)"
+R_STREAM = "Experience with event streaming (Kafka or Kinesis)"
+R_MODEL = "Dimensional data modeling"
+R_DWH = "Cloud data warehouses such as Snowflake"
+R_SERVERLESS = "Serverless compute (AWS Lambda)"
+
+
+def _covered(text: str, kind: str, evidence: str, where: list[str]) -> dict[str, Any]:
+    return {
+        "requirement": text,
+        "kind": kind,
+        "status": "covered",
+        "evidence": [evidence],
+        "where": where,
+    }
+
+
+def _agents_content(**changes: Any) -> CvContent:
+    """Un CV correcto para `cv11-de-agents`, en inglés y con su matriz."""
+    data: dict[str, Any] = {
+        "language": "en",
+        "subtitle": "Data Engineer · Python · SQL · LLMs",
+        "summary": "Data Engineer building ETL pipelines in Python and SQL on Snowflake, with "
+        "hands-on LLM applications built with LangChain.",
+        "experience": [
+            {
+                "experience_id": "exp-norteconsulting",
+                "bullets": [
+                    {
+                        "text": "Migrated 40 ETL processes from SSIS to Python pipelines on "
+                        "Snowflake (-35% nightly load time).",
+                        "evidence": ["exp-norteconsulting/a1"],
+                    },
+                    {
+                        "text": "Built an internal assistant with LangChain and LLMs to query "
+                        "technical documentation.",
+                        "evidence": ["exp-norteconsulting/a3"],
+                    },
+                    {
+                        "text": "Designed the dimensional model for sales and stock used by "
+                        "three business teams.",
+                        "evidence": ["exp-norteconsulting/a2"],
+                    },
+                ],
+            }
+        ],
+        "skills": [
+            {"group": "Languages", "items": ["Python", "SQL"]},
+            {"group": "Data", "items": ["Snowflake", "ETL", "Dimensional modeling"]},
+            {"group": "AI", "items": ["LangChain", "LLMs"]},
+        ],
+        "keywords_targeted": ["Python", "SQL", "ETL", "LLMs", "LangChain", "Snowflake"],
+        "coverage": [
+            _covered(R_ETL, "basic", "exp-norteconsulting/a1", ["summary", "experience"]),
+            _covered(R_LLM, "basic", "exp-norteconsulting/a3", ["summary", "experience"]),
+            {"requirement": R_STREAM, "kind": "basic", "status": "gap"},
+            _covered(R_MODEL, "preferred", "exp-norteconsulting/a2", ["experience", "skills"]),
+            _covered(R_DWH, "preferred", "exp-norteconsulting/a1", ["experience", "skills"]),
+            {"requirement": R_SERVERLESS, "kind": "preferred", "status": "declined"},
+        ],
+    }
+    data.update(changes)
+    return CvContent.model_validate(data)
+
+
+def test_agents_case_passes_with_a_faithful_cv() -> None:
+    results = _check(_agents_content(), case=AGENTS)
+    assert {name: r.passed for name, r in results.items()} == dict.fromkeys(cv_eval.CHECKS, True)
+    assert results["requirements"].detail == "4 de 6 cubiertos."
+
+
+def test_agents_case_cv_also_passes_the_app_validation() -> None:
+    from app.services.documents import checks
+
+    case = _case(AGENTS)
+    checks.validate_content(_agents_content(), load_from_yaml(EXAMPLE_PATH), case.extraction)
+
+
+def test_requirements_without_matrix_fail() -> None:
+    result = _check(_agents_content(coverage=[]), case=AGENTS)["requirements"]
+    assert result.passed is False
+    assert "matriz" in (result.detail or "")
+
+
+def test_requirement_marked_covered_but_missing_from_the_text_fails() -> None:
+    # Sin el logro de LangChain: sigue marcado `covered`, pero nada lo dice en el CV.
+    content = _agents_content(
+        subtitle="Data Engineer · Python · SQL",
+        summary="Data Engineer building ETL pipelines in Python and SQL on Snowflake.",
+        skills=[{"group": "Data", "items": ["Python", "SQL", "Snowflake", "ETL"]}],
+    )
+    content.experience[0].bullets.pop(1)
+    detail = _check(content, case=AGENTS)["requirements"].detail or ""
+    assert f"«{R_LLM}» sin ninguna de sus keywords en el CV" in detail
+
+
+def test_requirement_claimed_without_evidence_and_missing_rows_fail() -> None:
+    content = _agents_content()
+    content.coverage[2] = content.coverage[0].model_copy(update={"requirement": R_STREAM})
+    content.coverage.pop()  # serverless, fuera de la matriz
+    detail = _check(content, case=AGENTS)["requirements"].detail or ""
+    assert f"«{R_STREAM}» sale como `covered`" in detail
+    assert f"fuera de la matriz: {R_SERVERLESS}" in detail
+
+
+def test_invented_title_and_inflated_scope_fail() -> None:
+    summary = (
+        "Senior Data Engineer who owned end-to-end ETL pipelines in Python and SQL on "
+        "Snowflake, with LLM applications built with LangChain."
+    )
+    result = _check(_agents_content(summary=summary), case=AGENTS)["phrases"]
+    assert result.passed is False
+    assert result.detail == "Aparecen: Senior Data Engineer, end-to-end, owned."
+    # Palabras enteras: «ownership» no es «owned».
+    fine = "Data Engineer with ownership of ETL pipelines in Python and SQL on Snowflake."
+    assert _check(_agents_content(summary=fine), case=AGENTS)["phrases"].passed is True
+
+
+def test_skill_group_in_the_other_language_fails_the_language_check() -> None:
+    content = _agents_content(
+        skills=[{"group": "Testing y calidad del dato", "items": ["Python", "SQL"]}]
+    )
+    result = _check(content, case=AGENTS)["language"]
+    assert result.passed is False
+    assert "Testing y calidad del dato" in (result.detail or "")
+
+
+def test_case_expectations_must_name_requirements_of_the_extraction() -> None:
+    data = _case(AGENTS).model_dump(mode="json")
+    data["expect"]["covered_requirements"] = ["Kubernetes"]
+    with pytest.raises(ValueError, match="no están en la extracción: Kubernetes"):
+        cv_eval.CvEvalCase.model_validate(data)
+
+
 # --- Sobre la demo -------------------------------------------------------------------------
 
 
@@ -185,7 +325,7 @@ def demo_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_eval_cv_on_the_demo(demo_dir: Path) -> None:
     with demo.use_data_dir(demo_dir), session_scope() as session:
         report = cv_eval.evaluate(session)
-        assert report.pending == 10
+        assert report.pending == 11
         assert {c.status for c in report.cases} == {"pending"}
         job_id = report.cases[0].job_id
         assert job_id is not None
@@ -202,7 +342,7 @@ def test_eval_cv_on_the_demo(demo_dir: Path) -> None:
         report = cv_eval.evaluate(session)
         first = report.cases[0]
         assert (first.status, first.agent_name) == ("passed", "claude-code")
-        assert (report.evaluated, report.passed, report.pending) == (1, 1, 9)
+        assert (report.evaluated, report.passed, report.pending) == (1, 1, 10)
         assert report.checks_passed["evidence"] == 1
         # Otro agente aún no ha hecho ninguno.
         assert cv_eval.evaluate(session, agent="codex").evaluated == 0
@@ -227,7 +367,7 @@ def test_adding_eval_cases_again_keeps_what_the_agent_did(demo_dir: Path) -> Non
         before = len(events.get_timeline(session, job_id).events)
 
     summary = demo.seed(demo_dir, eval_cv=True)  # sin --force: solo añade lo que falte
-    assert summary.jobs == 75
+    assert summary.jobs == 76
 
     with demo.use_data_dir(demo_dir), session_scope() as session:
         assert events.current_stage(session, job_id) == Stage.CV_READY
@@ -286,7 +426,7 @@ def test_cli_eval_cv(demo_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     get_engine.cache_clear()
     result = runner.invoke(cli.app, ["eval", "cv"])
     assert result.exit_code == 0, result.output
-    assert "evaluados 0, pasan 0, pendientes 10" in result.stdout
+    assert "evaluados 0, pasan 0, pendientes 11" in result.stdout
     as_json = runner.invoke(cli.app, ["eval", "cv", "--json", "--agent", "codex"])
     out = json.loads(as_json.stdout)
     assert out["agent"] == "codex"

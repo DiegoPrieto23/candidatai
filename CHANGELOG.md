@@ -24,9 +24,18 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   sitio para sus dudas sobre tu perfil (una skill que no casa con un logro, un cargo). Un «No»
   queda marcado como «No la tengo» en «Habilidades por desarrollar»: no vuelve a preguntarse ni
   sale en el CV. Un «Sí» o un «Por encima» pasa a tu perfil antes de redactar.
+- El CV a medida se guarda con su matriz de requisitos, y la sección CV de la ficha la enseña:
+  «Cubre 9 de 11 requisitos de la oferta», con los que no tienen prueba en tu perfil, los que
+  marcaste como «No la tengo» y, al desplegarlo, dónde sale cada uno en el CV.
 
 ### Cambiado
 
+- El CV a medida responde mejor a la oferta: cada requisito que tu perfil prueba tiene que salir en
+  el CV con el término de la oferta, la experiencia va antes que un proyecto que cuente lo mismo, el
+  cargo es el de tu perfil y todo va en el idioma del CV, también los nombres de los grupos de
+  skills (la app rechaza uno con palabras del otro idioma). El verificador para los cargos
+  inventados, el alcance que tu perfil no dice («end-to-end», «owned») y lo que salga en otro
+  idioma, y avisa de los requisitos con prueba que se quedan fuera.
 - La barra lateral es algo más compacta (letra y entradas un poco más pequeñas): con el zoom al 100 %
   cabe entera sin barra de desplazamiento en la mayoría de pantallas.
 - Leer las respuestas de las empresas es más fácil de activar. En «Respuestas», «Conectar el correo»

@@ -29,6 +29,7 @@ import { useJobCv, useJobRequirements, useRenderCv, useSelectRender, useTemplate
 import { AgentButton } from '@/components/AgentButton'
 import { CvBrief } from '@/components/CvBrief'
 import { CvCorrection } from '@/components/CvCorrection'
+import { CvCoverage } from '@/components/CvCoverage'
 import { CvInlineEditor } from '@/components/CvInlineEditor'
 import { CvVersions } from '@/components/CvVersions'
 import { ClosedHint } from '@/components/JobSignals'
@@ -713,6 +714,7 @@ function CvWorkspace({
   const main = (
     <div className="min-w-0 space-y-4">
       <Verification cv={cv} jobId={jobId} canVerify={canEdit} />
+      <CvCoverage coverage={cv.content.coverage} />
       <ul>{card(shown, true)}</ul>
       <CvPreview key={shown.render_id} render={shown} />
     </div>

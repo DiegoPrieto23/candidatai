@@ -332,6 +332,7 @@ ACTIONS: dict[ActionId, Action] = {
             "decline_cv_correction",
             "get_cv_content",
             "get_extraction",
+            "get_requirements_coverage",  # la usa el rol `verifier`
             "get_profile",
             "get_context",
             "check_cv_fit",
@@ -359,6 +360,7 @@ ACTIONS: dict[ActionId, Action] = {
         background=(
             "get_cv_content",
             "get_extraction",
+            "get_requirements_coverage",  # la usa el rol `verifier`
             "get_profile",
             "get_context",
             "save_cv_verification",
@@ -383,6 +385,7 @@ ACTIONS: dict[ActionId, Action] = {
             "get_cover_letter",
             "save_cover_letter_brief",
             "get_extraction",
+            "get_requirements_coverage",  # la usa el rol `verifier`
             "get_profile",
             "get_cv_content",
             "get_context",

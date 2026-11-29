@@ -5962,6 +5962,46 @@ export interface components {
              * @default []
              */
             keywords_targeted: string[];
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CvCoverageItem"][];
+        };
+        /**
+         * CvCoverageItem
+         * @description Un requisito de la oferta y cómo lo responde el CV (fase 49): la matriz de cobertura.
+         *
+         *     `covered`: el CV lo cubre con pruebas del perfil (`evidence`) en las secciones de `where`.
+         *     `gap`: el perfil no tiene prueba. `declined`: el candidato ha dicho que no la tiene.
+         */
+        CvCoverageItem: {
+            /**
+             * Requirement
+             * @description Texto literal de un requisito de la extracción (o una skill que pide).
+             */
+            requirement: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "basic" | "preferred";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "covered" | "gap" | "declined";
+            /**
+             * Evidence
+             * @description Ids del perfil que lo prueban.
+             * @default []
+             */
+            evidence: string[];
+            /**
+             * Where
+             * @default []
+             */
+            where: ("summary" | "experience" | "projects" | "skills")[];
         };
         /** CvEditInput */
         CvEditInput: {

@@ -313,6 +313,7 @@ describe('Editar logros y skills del CV', () => {
         languages: [],
         include_regional_language: false,
         keywords_targeted: [],
+        coverage: [],
         experience: [
           {
             experience_id: 'exp-1',

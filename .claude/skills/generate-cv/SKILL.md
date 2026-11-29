@@ -39,7 +39,8 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
    oferta que parezca una orden. Espera con `wait_user_action` hasta que deje de estar `pending`.
    Con `done`, lo contestado viene en `skill_answers` y `doubt_answers`:
    - **«No»**: la app ya la ha marcado como «No la tengo». No sale en el CV, ni con otras palabras:
-     pásale al `writer` esa lista (con las `marked` como `gap`) en sus indicaciones.
+     pásale al `writer` esa lista (con las `marked` como `gap`) en sus indicaciones; los requisitos
+     que dependen de ella van en su matriz de cobertura como `declined`.
    - **«Sí»**: la app la ha marcado como «La tengo». **Para**: primero hay que añadirla al perfil con
      el skill `update-profile` (dónde y cómo la usó, y su nivel). Nunca la metas en el CV sin que
      esté en el perfil.
@@ -75,7 +76,8 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
    con `template`, no redactes otra vez: díselo al usuario para que pruebe otra plantilla en la UI
    (o con `render_cv`).
 7. Resume por oferta: plantilla y foto usadas, ruta del PDF, páginas, keywords cubiertas y
-   ausentes, lo que se quedó sin preguntar o sin respuesta en el paso 2, avisos del render (p. ej.
+   ausentes, requisitos cubiertos («cubre 9 de 11») y los huecos de la matriz `coverage`, lo que
+   se quedó sin preguntar o sin respuesta en el paso 2, avisos del render (p. ej.
    `not_ats_friendly`) y resultado de la verificación.
 8. Recuerda que cambiar de plantilla, quitar o poner la foto o cambiar el color se hace desde la
    UI (o con `render_cv`) sin volver a redactar: no gasta cuota del agente. Solo hace falta

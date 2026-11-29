@@ -926,11 +926,21 @@ extra_sections: [{section_id: str, item_ids: [str]}]   # desde la 08.3; items de
 languages: [{language: str, level: str}]
 include_regional_language: bool       # true: el idioma regional del perfil va en `languages`; false: el código lo quita
 keywords_targeted: [str]               # keywords de la oferta que el CV cubre de verdad
+coverage: [{                           # matriz de cobertura (fase 49), máx. 40; vacía en los CVs anteriores
+  requirement: str,                    # texto literal de un requisito de la extracción (sin requisitos: una skill obligatoria o deseable)
+  kind: basic|preferred,               # el del requisito (sin requisitos: obligatoria = basic, deseable = preferred)
+  status: covered|gap|declined,        # covered: el CV lo prueba; gap: el perfil no; declined: el candidato dijo «No la tengo»
+  evidence: [str],                     # covered: ids del perfil, o el nombre de una skill del perfil; vacío en gap y declined
+  where: [summary|experience|projects|skills]   # covered: dónde sale en el CV; vacío en gap y declined
+}]
 ```
 `experience` necesita al menos una entrada y cada bullet al menos una evidencia; el resto de
 listas pueden ir vacías. `save_cv_content` rechaza el contenido si algún id o alguna evidencia
-no existen en el perfil, si aparece una skill que no está en el perfil o si una skill básica
-(nivel B o `basic_skills`) no la pide la oferta.
+no existen en el perfil, si aparece una skill que no está en el perfil, si una skill básica
+(nivel B o `basic_skills`) no la pide la oferta, si el nombre de un grupo de skills trae palabras
+del otro idioma («Testing y calidad del dato» en un CV en inglés), o si una fila de `coverage`
+cita un requisito que no está en la extracción, con otro `kind` o con una evidencia que no existe.
+Un requisito no se repite en la matriz.
 
 ### `CvRenderOptions`
 Opciones de presentación, independientes del contenido. `null`/`auto` = lo decide la app con las

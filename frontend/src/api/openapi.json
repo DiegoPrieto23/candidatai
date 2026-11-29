@@ -30604,6 +30604,15 @@
             "type": "array",
             "title": "Keywords Targeted",
             "default": []
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CvCoverageItem"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Coverage",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -30616,6 +30625,67 @@
         ],
         "title": "CvContent",
         "description": "Contenido de un CV, independiente de la plantilla (`docs/AGENT_INTERFACE.md`)."
+      },
+      "CvCoverageItem": {
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Requirement",
+            "description": "Texto literal de un requisito de la extracción (o una skill que pide)."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "preferred"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "covered",
+              "gap",
+              "declined"
+            ],
+            "title": "Status"
+          },
+          "evidence": {
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": "array",
+            "title": "Evidence",
+            "description": "Ids del perfil que lo prueban.",
+            "default": []
+          },
+          "where": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "experience",
+                "projects",
+                "skills"
+              ]
+            },
+            "type": "array",
+            "title": "Where",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requirement",
+          "kind",
+          "status"
+        ],
+        "title": "CvCoverageItem",
+        "description": "Un requisito de la oferta y cómo lo responde el CV (fase 49): la matriz de cobertura.\n\n`covered`: el CV lo cubre con pruebas del perfil (`evidence`) en las secciones de `where`.\n`gap`: el perfil no tiene prueba. `declined`: el candidato ha dicho que no la tiene."
       },
       "CvEditInput": {
         "properties": {

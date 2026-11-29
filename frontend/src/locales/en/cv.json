@@ -192,5 +192,22 @@
     "failed": "The preview could not be shown. You can open the PDF with “View PDF”.",
     "show": "Show here",
     "others": "Other designs of this CV"
+  },
+  "coverage": {
+    "aria": "Job requirements",
+    "summary": "Covers {{covered}} of {{total}} job requirements",
+    "gaps": "No evidence in the profile: {{list}}",
+    "declined": "Marked as «I do not have it»: {{list}}",
+    "show": "See each requirement",
+    "where": "Where it appears: {{list}}",
+    "status": {
+      "covered": "Covered",
+      "gap": "No evidence",
+      "declined": "I do not have it"
+    },
+    "kind": {
+      "basic": "basic",
+      "preferred": "preferred"
+    }
   }
 }

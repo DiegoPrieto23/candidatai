@@ -192,5 +192,22 @@
     "failed": "No se ha podido mostrar la vista previa. El PDF se abre con «Ver PDF».",
     "show": "Ver aquí",
     "others": "Otros diseños de este CV"
+  },
+  "coverage": {
+    "aria": "Requisitos de la oferta",
+    "summary": "Cubre {{covered}} de {{total}} requisitos de la oferta",
+    "gaps": "Sin prueba en el perfil: {{list}}",
+    "declined": "Marcados como «No la tengo»: {{list}}",
+    "show": "Ver los requisitos uno a uno",
+    "where": "Dónde sale: {{list}}",
+    "status": {
+      "covered": "Cubierto",
+      "gap": "Sin prueba",
+      "declined": "No la tengo"
+    },
+    "kind": {
+      "basic": "básico",
+      "preferred": "deseable"
+    }
   }
 }

@@ -773,6 +773,8 @@ def get_content(
         for bullet in item.bullets
         for ref in bullet.evidence
     ]
+    # La matriz también cita ids (o nombres de skills del perfil, que no se resuelven aquí).
+    cited += [ref for item in content.coverage for ref in item.evidence if ref in refs]
     return CvView(
         job_id=doc.job_id,
         document_id=doc.id,

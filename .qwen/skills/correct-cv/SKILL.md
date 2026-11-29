@@ -18,6 +18,10 @@ Sigue `docs/POLICIES.md` §1, §3 y §4. Trabajas con la oferta de los argumento
    - Lo nuevo sale del perfil, con sus `evidence`.
    - Lo que el perfil no respalda **no se inventa** aunque lo pida: déjalo fuera y anótalo. Si quiere
      añadirlo, primero va a su perfil con `update-profile`.
+   - La matriz `coverage` se copia igual, salvo las filas que cambia lo pedido: si quitas lo único
+     que cubría un requisito, pasa a `gap` (sin `evidence` ni `where`); si lo mueves de sección,
+     ajusta su `where`. Si la app la rechaza porque un requisito ya no está en la extracción (se
+     volvió a leer la oferta), rehaz la matriz con `get_requirements_coverage` sin tocar el texto.
 4. Si no se puede aplicar nada, `decline_cv_correction(correction_id, reason)` con el motivo y
    termina: no crees una versión igual a la anterior.
 5. **Mide antes de guardar: lo que guardas es lo que ve el usuario.**

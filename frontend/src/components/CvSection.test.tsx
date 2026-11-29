@@ -338,4 +338,46 @@ describe('Sección CV de la ficha', () => {
     expect(within(section).getByText('Bloqueante · experience[0].bullets[1]')).toBeInTheDocument()
     expect(within(section).getByText('Cifra que no está en el perfil.')).toBeInTheDocument()
   })
+  it('enseña la matriz de cobertura del CV: cubiertos, huecos y «No la tengo» (fase 49)', async () => {
+    const base = jobCv([renderResult(1, { selected: true })]).cv!
+    const coverage = [
+      {
+        requirement: 'Python y SQL avanzados',
+        kind: 'basic' as const,
+        status: 'covered' as const,
+        evidence: ['exp-1/a1'],
+        where: ['experience' as const, 'skills' as const],
+      },
+      { requirement: 'Kafka', kind: 'preferred' as const, status: 'gap' as const, evidence: [], where: [] },
+      { requirement: 'Docker', kind: 'preferred' as const, status: 'declined' as const, evidence: [], where: [] },
+    ]
+    mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': cvReady,
+      'GET /jobs/1/cv': jobCv([renderResult(1, { selected: true })], { content: { ...base.content, coverage } }),
+      'GET /templates': templateList(),
+    })
+    renderApp('/jobs/1?tab=application')
+    await userEvent.click(await screen.findByRole('tab', { name: 'Diseño' }))
+    const matrix = await screen.findByLabelText('Requisitos de la oferta')
+    expect(within(matrix).getByText(/Cubre 1 de 3 requisitos/)).toBeInTheDocument()
+    expect(within(matrix).getByText('Sin prueba en el perfil: Kafka')).toBeInTheDocument()
+    expect(within(matrix).getByText('Marcados como «No la tengo»: Docker')).toBeInTheDocument()
+    await userEvent.click(within(matrix).getByRole('button', { name: 'Ver los requisitos uno a uno' }))
+    expect(within(matrix).getByText('Python y SQL avanzados')).toBeInTheDocument()
+    expect(within(matrix).getByText(/Dónde sale: Experiencia, Habilidades/)).toBeInTheDocument()
+  })
+
+  it('no enseña la matriz en un CV anterior a ella', async () => {
+    mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': cvReady,
+      'GET /jobs/1/cv': jobCv([renderResult(1, { selected: true })]),
+      'GET /templates': templateList(),
+    })
+    renderApp('/jobs/1?tab=application')
+    await userEvent.click(await screen.findByRole('tab', { name: 'Diseño' }))
+    await screen.findByRole('listitem', { name: /Diseño 1/ })
+    expect(screen.queryByLabelText('Requisitos de la oferta')).not.toBeInTheDocument()
+  })
 })

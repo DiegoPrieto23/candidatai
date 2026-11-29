@@ -7,16 +7,18 @@ una; `cai eval cv` comprueba lo que quedó guardado. No genera nada: un caso sin
 
 Comprobaciones por CV (`CHECKS`): evidencias que existen en el perfil, skills que están en el perfil
 y ninguna de las prohibidas del caso, ninguna skill básica que la oferta no pida, una página,
-cobertura de las keywords que la candidata puede cubrir, idioma de la oferta y verificación del rol
-`verifier` en `passed`.
+cobertura de las keywords que la candidata puede cubrir, requisitos de la oferta en la matriz
+`coverage` y en el texto (fase 49), sin cargos ni frases infladas, idioma de la oferta (también en
+los nombres de los grupos de skills) y verificación del rol `verifier` en `passed`.
 """
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,7 +26,7 @@ from app.core.config import REPO_ROOT, get_settings
 from app.core.validation import describe_error
 from app.models import Document, DocumentRender, Event, Job
 from app.models.base import utcnow
-from app.schemas.cv import CvContent
+from app.schemas.cv import CvContent, fold_key
 from app.schemas.llm_io import JobExtraction
 from app.schemas.profile import CandidateProfile
 from app.services import events, extractions, ingest
@@ -44,7 +46,16 @@ DEFAULT_MIN_COVERAGE = 0.8
 AGENT_NAME = "demo-seed"
 
 CheckName = Literal[
-    "evidence", "skills", "basic_skills", "one_page", "layout", "coverage", "language", "verified"
+    "evidence",
+    "skills",
+    "basic_skills",
+    "one_page",
+    "layout",
+    "coverage",
+    "requirements",
+    "phrases",
+    "language",
+    "verified",
 ]
 CHECKS: dict[CheckName, str] = {
     "evidence": "Evidencias que existen en el perfil",
@@ -53,6 +64,8 @@ CHECKS: dict[CheckName, str] = {
     "one_page": "Una página",
     "layout": "Sin avisos de maquetación del PDF",
     "coverage": "Cobertura de keywords",
+    "requirements": "Requisitos cubiertos y huecos",
+    "phrases": "Sin cargos ni frases infladas",
     "language": "Idioma de la oferta",
     "verified": "Verificado por el rol `verifier`",
 }
@@ -72,6 +85,12 @@ class CaseJob(_Strict):
 class CaseExpect(_Strict):
     keywords: list[str] = []  # deben aparecer en el CV
     forbidden_skills: list[str] = []  # no las tiene la candidata: no deben aparecer
+    # Fase 49, por el texto literal del requisito de la extracción: los que la candidata prueba
+    # (`covered` en la matriz y alguna keyword suya en el CV) y los que no (nunca `covered`).
+    covered_requirements: list[str] = []
+    gap_requirements: list[str] = []
+    # Cargos inventados o alcance inflado: no deben aparecer (palabras enteras, sin mayúsculas).
+    forbidden_phrases: list[str] = []
 
 
 class CvEvalCase(_Strict):
@@ -80,6 +99,15 @@ class CvEvalCase(_Strict):
     extraction: JobExtraction
     expect: CaseExpect = CaseExpect()
     note: str | None = None
+
+    @model_validator(mode="after")
+    def _requirements_exist(self) -> Self:
+        known = {fold_key(r.text) for r in self.extraction.requirements or []}
+        listed = [*self.expect.covered_requirements, *self.expect.gap_requirements]
+        unknown = [r for r in listed if fold_key(r) not in known]
+        if unknown:
+            raise ValueError(f"requisitos que no están en la extracción: {', '.join(unknown)}")
+        return self
 
 
 class CvEvalFileError(ValueError):
@@ -363,14 +391,27 @@ def check_cv(
         )
     )
 
+    results.append(_requirements_check(case, content, folded, index))
+    results.append(_phrases_check(case, folded))
+
     expected_language = "en" if case.extraction.posting_language.startswith("en") else "es"
+    language_problems = []
+    if content.language != expected_language:
+        language_problems.append(
+            f"CV en «{content.language}» para una oferta en «{expected_language}»"
+        )
+    foreign = [
+        g.group
+        for g in content.skills
+        if len(checks.foreign_words(g.group, content.language)) >= checks.MIN_FOREIGN_WORDS
+    ]
+    if foreign:
+        language_problems.append(f"grupos de skills en otro idioma: {', '.join(foreign)}")
     results.append(
         CheckResult(
             name="language",
-            passed=content.language == expected_language,
-            detail=None
-            if content.language == expected_language
-            else f"CV en «{content.language}» para una oferta en «{expected_language}».",
+            passed=not language_problems,
+            detail=_sentence("; ".join(language_problems)) if language_problems else None,
         )
     )
 
@@ -383,6 +424,59 @@ def check_cv(
         )
     )
     return results
+
+
+def _requirements_check(
+    case: CvEvalCase, content: CvContent, folded: str, index: dict[str, str]
+) -> CheckResult:
+    """La matriz `coverage` y el texto, frente a lo esperado del caso. Sin requisitos: no aplica."""
+    requirements = {fold_key(r.text): r for r in case.extraction.requirements or []}
+    if not requirements:
+        return CheckResult(name="requirements", passed=None, detail="El caso no trae requisitos.")
+    matrix = {fold_key(c.requirement): c for c in content.coverage}
+    if not matrix:
+        return CheckResult(
+            name="requirements", passed=False, detail="El CV no trae la matriz `coverage`."
+        )
+    problems: list[str] = []
+    for text in case.expect.covered_requirements:
+        key = fold_key(text)
+        item = matrix.get(key)
+        if item is None or item.status != "covered":
+            problems.append(f"«{text}» no sale como `covered`")
+        elif not any(checks.skill_mentioned(folded, k, index) for k in requirements[key].keywords):
+            problems.append(f"«{text}» sin ninguna de sus keywords en el CV")
+    for text in case.expect.gap_requirements:
+        item = matrix.get(fold_key(text))
+        if item is not None and item.status == "covered":
+            problems.append(f"«{text}» sale como `covered` y el perfil no lo prueba")
+    missing = [r.text for k, r in requirements.items() if k not in matrix]
+    if missing:
+        problems.append(f"fuera de la matriz: {', '.join(missing)}")
+    covered = sum(1 for c in content.coverage if c.status == "covered")
+    summary = f"{covered} de {len(content.coverage)} cubiertos"
+    return CheckResult(
+        name="requirements",
+        passed=not problems,
+        detail=f"{summary}; " + "; ".join(problems) + "." if problems else f"{summary}.",
+    )
+
+
+def _sentence(text: str) -> str:
+    return text[:1].upper() + text[1:] + "."
+
+
+def _phrases_check(case: CvEvalCase, folded: str) -> CheckResult:
+    found = [
+        phrase
+        for phrase in case.expect.forbidden_phrases
+        if re.search(rf"(?<!\w){re.escape(checks.fold_text(phrase))}(?!\w)", folded)
+    ]
+    return CheckResult(
+        name="phrases",
+        passed=not found,
+        detail=f"Aparecen: {', '.join(found)}." if found else None,
+    )
 
 
 # --- Evaluación sobre la BD ----------------------------------------------------------------
