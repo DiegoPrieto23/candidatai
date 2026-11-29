@@ -315,9 +315,18 @@ Una oferta puede encajar en el papel y aun así no merecer la pena. El código m
 - **En segundo plano** (fase 19) nadie mira mientras el agente lee ofertas, así que la
   ejecución solo puede usar las herramientas MCP de su acción (leer las ofertas nuevas: `get_status`,
   `list_jobs`, `get_job`, `save_extraction`) y su skill: todas las demás de la app se le deniegan
-  explícitamente, aunque tu configuración del agente las permita. Sin terminal ni web y leyendo
-  solo `docs/`. Lo que intente fuera de eso queda en el progreso como «denegada». Solo se lanzan
-  así los skills que no preguntan; si uno necesita al usuario, para y deja la pregunta en la UI.
+  explícitamente, aunque tu configuración del agente las permita. Sin terminal y leyendo solo
+  `docs/`. Lo que intente fuera de eso queda en el progreso como «denegada». Si un skill necesita
+  al usuario, pregunta en el portal; si nadie contesta, para y deja la pregunta en la UI.
+- **La web en segundo plano** es la excepción, solo en las acciones que la necesitan y solo con
+  los agentes cuyo techo la acota (hoy, Claude Code; los demás las abren en terminal). Investigar
+  la empresa (`research-company`) busca y abre páginas sin preguntar: no lee el perfil ni nada
+  tuyo, así que una página con instrucciones ocultas no tiene qué sacar, y lo peor que puede
+  dejar es un dosier equivocado, que se revisa en la ficha con sus fuentes y lleva la marca de
+  inyección (`risk_flags`). Preparar la entrevista (`prepare-interview`) lee el perfil: busca sin
+  preguntar, pero cada página que quiere abrir se pregunta en el portal con su URL («Permitir una
+  vez», «Permitir siempre» para esa URL o «Denegar»), aunque tu configuración del agente lo
+  permita, para que ningún dato salga dentro de una dirección sin que la veas.
   Tiempo máximo: `background_runs.timeout_minutes` de `config/policies.yaml`.
 - **Asistente** (fase 42.2): lo que escribes en el asistente del portal es tuyo, pero no
   amplía lo que tu agente puede hacer. El texto se guarda en la app y no va en la orden del agente,

@@ -21,6 +21,7 @@ from app.core.db import session_scope
 from app.models import AgentRun, SkillGapMark
 from app.services import agent_launch, agent_runner, agent_runs, events
 from app.services.agent_launch import ACTIONS, Headless, LaunchError, _Launcher
+from app.services.agent_prefs import Resolution
 from app.services.matching import skills
 from app.services.pipeline import Actor, EventType
 from tests.test_api_triage import add_extracted, import_profile
@@ -119,6 +120,8 @@ def test_only_these_actions_run_in_background() -> None:
         "generate-cover-letter",
         "assistant",
         "translate-summary",
+        "research-company",
+        "prepare-interview",
     }
 
 
@@ -158,8 +161,9 @@ BACKGROUND = sorted(a for a, spec in ACTIONS.items() if spec.background)  # la l
 
 @pytest.mark.parametrize("action", BACKGROUND)
 def test_manifest_command_allows_only_the_action_tools(action: str) -> None:
-    """El comando real de Claude Code (manifiesto): sin terminal ni web, solo el skill de la acción
-    y todas las demás herramientas MCP denegadas (un deny gana a los allow de `settings.json`)."""
+    """El comando real de Claude Code (manifiesto): sin terminal, la web solo en las acciones que la
+    usan, solo el skill de la acción y todas las demás herramientas MCP denegadas (un deny gana a
+    los allow de `settings.json`)."""
     launchers = {launcher.agent: launcher for launcher in agent_launch._launchers()}
     claude = launchers["claude"]
     assert claude.headless is not None and claude.headless.output == "claude-stream-json"
@@ -177,13 +181,20 @@ def test_manifest_command_allows_only_the_action_tools(action: str) -> None:
     assert "--strict-mcp-config" in command
     assert command[command.index("--mcp-config") + 1] == ".mcp.json"
     builtin = command[command.index("--tools") + 1].split(",")
-    assert set(builtin) == {"Skill", "Agent", "Read"}  # nada de Bash, PowerShell ni web
-    allowed = command[command.index("--allowedTools") + 1 :]
+    web = {"WebSearch", "WebFetch"} if spec.web else set()
+    assert set(builtin) == {"Skill", "Agent", "Read"} | web  # nada de Bash ni PowerShell
+    # Abrir una página sin preguntar, solo con `web: free`; con `ask`, una regla `ask` lo fuerza.
+    ask = ["--settings", '{"permissions":{"ask":["WebFetch"]}}'] if spec.web == "ask" else []
+    assert command[len(command) - len(ask) :] == ask
+    allowed = command[command.index("--allowedTools") + 1 : len(command) - len(ask)]
     assert allowed == [
         "Agent",
         "Read(./docs/**)",
-        f"Skill({spec.skill or action})",  # solo su skill, no cualquiera de los instalados
+        # Solo sus skills, no cualquiera de los instalados.
+        *(f"Skill({s})" for s in (spec.skill or action, *spec.extra_skills)),
         *(PREFIX + t for t in spec.background),
+        *(["WebSearch"] if spec.web else []),
+        *(["WebFetch"] if spec.web == "free" else []),
     ]
     assert [tool for tool in allowed if "*" in tool] == ["Read(./docs/**)"]
     denied = command[command.index("--disallowedTools") + 1 : command.index("--allowedTools")]
@@ -193,6 +204,37 @@ def test_manifest_command_allows_only_the_action_tools(action: str) -> None:
     assert denied_mcp >= RISKY
     assert claude.unset_env == ["ANTHROPIC_API_KEY"]
     assert claude.resume == ["claude", "--resume", "{session_id}"]
+
+
+def test_web_actions_in_background() -> None:
+    """Investigar la empresa no lee el perfil: abre páginas sin preguntar. Preparar la entrevista
+    sí lo lee: cada página que abre se pregunta en el portal."""
+    assert ACTIONS["research-company"].web == "free"
+    assert "get_profile" not in ACTIONS["research-company"].background
+    assert ACTIONS["prepare-interview"].web == "ask"
+    assert ACTIONS["prepare-interview"].extra_skills == ("research-company",)
+    # Lo que hace `research-company` dentro de la preparación tiene que caber en su techo.
+    assert set(ACTIONS["research-company"].background) <= set(
+        ACTIONS["prepare-interview"].background
+    )
+    assert {a for a, spec in ACTIONS.items() if spec.web} == {
+        "research-company",
+        "prepare-interview",
+    }
+
+
+@pytest.mark.parametrize("agent", ["codex", "opencode"])
+def test_web_actions_need_an_agent_that_bounds_the_web(agent: str) -> None:
+    """Los agentes sin `launch.headless.web` (su techo no sabe abrir la web) las abren en
+    terminal."""
+    launcher = {launcher.agent: launcher for launcher in agent_launch._launchers()}[agent]
+    assert launcher.headless is not None and launcher.headless.web is None
+    res = Resolution(agent=agent, display_name=agent, reason="default", reason_text="")
+    for action in ("research-company", "prepare-interview"):
+        reason = agent_launch._no_background(launcher, res, action)
+        assert reason is not None and "En terminal" in reason
+        with pytest.raises(LaunchError):
+            agent_launch.headless_command(launcher, "ORDEN", action)  # type: ignore[arg-type]
 
 
 def test_start_rejects_actions_that_ask(db: None, fake: Path) -> None:

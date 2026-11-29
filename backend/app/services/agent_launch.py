@@ -77,12 +77,14 @@ from app.services.agent_actions import (  # noqa: F401 - se reexportan
 )
 from app.services.agent_prefs import Preferences, Resolution
 from app.services.agent_registry import (
+    BUILTIN_PLACEHOLDER,
     DENIED_PLACEHOLDER,
     MODEL_PLACEHOLDER,
     PROMPT_PLACEHOLDER,
     SESSION_PLACEHOLDER,
     SKILL_PLACEHOLDER,
     TOOLS_PLACEHOLDER,
+    HeadlessWebSpec,
     RunConfigSpec,
 )
 from app.services.documents import uploads
@@ -140,6 +142,10 @@ class Headless:
     # Fase 48.1c: retomar sin ventana (`resume_args` detrás de `resume_after`); vacío: no se puede.
     resume_after: str | None = None
     resume_args: tuple[str, ...] = ()
+    # Las herramientas propias del agente (`{builtin_tools}`) y su web, si la acota (`Action.web`).
+    builtin: tuple[str, ...] = ()
+    web: HeadlessWebSpec | None = None
+    asks_permissions: bool = False
 
 
 @dataclass(frozen=True)
@@ -327,6 +333,9 @@ def _headless(spec: agent_registry.AgentSpec) -> Headless | None:
         tuple(headless.actions) if headless.actions is not None else None,
         headless.resume_after if headless.can_resume else None,
         tuple(headless.resume_args) if headless.can_resume else (),
+        tuple(headless.builtin),
+        headless.web,
+        headless.asks_permissions,
     )
 
 
@@ -434,6 +443,15 @@ def _no_background(launcher: _Launcher, res: Resolution, action: str | None) -> 
         return (
             f"Con {res.display_name}, «{ACTIONS[action].label}» todavía no va en segundo plano "  # type: ignore[index]
             "(solo lo comprobado): hay que usar «En terminal» o elegir otro agente."
+        )
+    web = ACTIONS[action].web if action in ACTIONS else None  # type: ignore[index]
+    if web is not None and (
+        launcher.headless.web is None or (web == "ask" and not launcher.headless.asks_permissions)
+    ):
+        return (
+            f"«{ACTIONS[action].label}» busca en la web, y {res.display_name} todavía no puede "  # type: ignore[index]
+            "hacerlo en segundo plano con un límite comprobado: hay que usar «En terminal» o "
+            "elegir otro agente."
         )
     if launcher.headless.ceiling == "config" and action in ACTIONS:
         return agent_run_config.ceiling_problem(action)  # type: ignore[arg-type]
@@ -1017,17 +1035,28 @@ def headless_command(launcher: _Launcher, prompt: str, action: ActionId) -> list
         # La orden va como argumento: empezando por `-`, el agente la leería como una opción.
         raise LaunchError("invalid_request", "La orden no puede empezar por «-».")
     headless = launcher.headless
+    web = headless.web if spec.web is not None else None
+    if spec.web is not None and web is None:
+        raise LaunchError("unavailable", "Este agente no busca en la web en segundo plano.")
     if headless.ceiling == "config":
         if (problem := agent_run_config.ceiling_problem(action)) is not None:
             raise LaunchError("unavailable", problem)
         parts = _with_model(headless.command, [])  # sin modelo elegido, `{model}` sobra
         return [prompt if part == PROMPT_PLACEHOLDER else part for part in parts]
     prefix = headless.mcp_prefix
+    skills = [spec.skill or action, *spec.extra_skills]
     allowed = [
         *headless.allow,
-        headless.skill_rule.replace(SKILL_PLACEHOLDER, spec.skill or action),
+        *(headless.skill_rule.replace(SKILL_PLACEHOLDER, skill) for skill in skills),
         *(prefix + tool for tool in spec.background),
     ]
+    builtin = list(headless.builtin)
+    extra_args: list[str] = []
+    if web is not None:
+        # Buscar, siempre; abrir una página, sin preguntar solo con `free`.
+        builtin += [*web.search, *web.fetch]
+        allowed += [*web.search, *(web.fetch if spec.web == "free" else [])]
+        extra_args = list(web.ask_args) if spec.web == "ask" else []
     denied = [prefix + tool for tool in all_mcp_tools() if tool not in spec.background]
     command: list[str] = []
     for part in _with_model(headless.command, []):
@@ -1037,9 +1066,11 @@ def headless_command(launcher: _Launcher, prompt: str, action: ActionId) -> list
             command.extend(allowed)
         elif part == DENIED_PLACEHOLDER:
             command.extend(denied)
+        elif part == BUILTIN_PLACEHOLDER:
+            command.append(",".join(builtin))
         else:
             command.append(part)
-    return command
+    return [*command, *extra_args]
 
 
 def headless_resume_command(

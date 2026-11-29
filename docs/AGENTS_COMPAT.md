@@ -377,6 +377,16 @@ con sus URLs (`save_company_research` rechaza un apartado sin fuente). Sin web, 
 para; `prepare-interview` trabaja entonces con el dosier que haya. Probado solo con los tests de
 sus herramientas; pendiente de la prueba manual con Claude Code.
 
+**La web en segundo plano.** `research-company` y `prepare-interview` (`web` en su acción) van sin
+ventana solo con un agente que tenga `launch.headless.web` en el manifiesto: hoy, Claude Code. Su
+orden añade `WebSearch` y `WebFetch` a `--tools`; `WebSearch` va siempre en `--allowedTools`, y
+`WebFetch` solo en `research-company`, que no lee el perfil. En `prepare-interview`, `ask_args`
+(`--settings` con una regla `ask` para `WebFetch`, que gana a cualquier `allow` de tu
+configuración) hace que cada página se pregunte en el portal con `--permission-prompt-tool`.
+Comprobado con `claude` 2.1.332: con esa regla y sin herramienta de permisos, `WebFetch` se deniega
+aunque esté en `--allowedTools`. Codex y OpenCode ponen el techo en una configuración que aún no
+sabe abrir la web: con ellos, esas dos acciones se abren en terminal.
+
 ### Skills que editan el perfil
 `broaden-search` (fase 16) añade los títulos que aceptas a `preferences.roles` editando
 `data/profile.yaml` y ejecutando `cai profile validate` e `import`, como `update-profile`: hace
@@ -428,11 +438,12 @@ portal sigue siendo lo que hacen con la app (las herramientas que llaman).
 
 ### En segundo plano y cola de encargos (fase 19; varios agentes en la 24.5)
 El desplegable de cada botón ofrece **«En segundo plano»** en `process-jobs`, `assess-fit`,
-`generate-cv`, `correct-cv`, `verify-cv`, `generate-cover-letter` y `translate-summary` (en Codex,
-todas salvo `process-jobs`): el worker lanza tu agente sin ventana y un aviso
+`generate-cv`, `correct-cv`, `verify-cv`, `generate-cover-letter`, `translate-summary`,
+`research-company` y `prepare-interview` (en Codex, las de su lista `actions`; las dos últimas,
+solo con Claude Code): el worker lanza tu agente sin ventana y un aviso
 dice cuándo termina; la sección «Coste» de la página «Agente» suma lo que gasta. Sale de `launch.headless`
 del manifiesto, con el mismo `unset_env`. La garantía es el **techo de herramientas**: la
-ejecución solo tiene las herramientas MCP de su acción, sin terminal, edición ni web, y sus
+ejecución solo tiene las herramientas MCP de su acción, sin terminal ni edición, y sus
 subagentes no tienen más. Hay dos formas de ponerlo (`ceiling`):
 
 - `args` (Claude Code): en la orden, con `{allowed_tools}` (las de `allow`, el skill de la acción y
@@ -504,7 +515,7 @@ OpenCode y generar un CV con Claude Code.
 
 | | Claude Code | OpenCode | Codex | Qwen Code | Otros |
 |---|---|---|---|---|---|
-| En segundo plano | Sí: `claude -p` con `stream-json`, `--tools Skill,Agent,Read`, `dontAsk`, `--allowedTools` con las herramientas MCP de la acción, `Skill(<su skill>)` y `Read(./docs/**)`, y `--disallowedTools` con todas las demás MCP de la app. Comprobado con `claude` 2.1.296 (ver abajo); el recorrido completo, pendiente de una prueba manual | Sí: `opencode run --format json --pure --agent cai-run [-m <modelo>] "<orden>"` con la configuración de la ejecución en `OPENCODE_CONFIG_CONTENT`. Desde la 48.1a, también el CV y la carta: `writer` y `verifier` ya no leen ficheros (piden las políticas con `get_policies`). Comprobado con OpenCode 1.19.3 (ver abajo); con un modelo, y el CV y la carta, pendiente de una prueba manual | Todas salvo `process-jobs`: `codex exec --json -p cai-run-<id>` con el techo en un perfil propio de la ejecución (lista blanca `enabled_tools`, sin terminal ni web). Lee el skill sin terminal. Comprobado con codex-cli 0.163.0 el 2026-11-19 (el asistente) y el 2026-11-27 (salida y `resume`); las demás, pendientes de una prueba manual | No, de momento: tiene `--core-tools` (lista blanca), `--allowed-mcp-server-names`, `--exclude-tools` y `-o stream-json`, pero no tiene forma de comprobar el techo sin un modelo (no tiene `debug`). Revisado con Qwen Code 0.25.2 el 2026-10-16; pendiente de comprobarlo con un modelo local | No (Antigravity no imprime nada sin terminal) |
+| En segundo plano | Sí: `claude -p` con `stream-json`, `--tools Skill,Agent,Read` (más `WebSearch` y `WebFetch` en las acciones con web), `dontAsk`, `--allowedTools` con las herramientas MCP de la acción, `Skill(<su skill>)` y `Read(./docs/**)`, y `--disallowedTools` con todas las demás MCP de la app. Comprobado con `claude` 2.1.296 (ver abajo); el recorrido completo, pendiente de una prueba manual | Sí: `opencode run --format json --pure --agent cai-run [-m <modelo>] "<orden>"` con la configuración de la ejecución en `OPENCODE_CONFIG_CONTENT`. Desde la 48.1a, también el CV y la carta: `writer` y `verifier` ya no leen ficheros (piden las políticas con `get_policies`). Comprobado con OpenCode 1.19.3 (ver abajo); con un modelo, y el CV y la carta, pendiente de una prueba manual | Todas salvo `process-jobs`: `codex exec --json -p cai-run-<id>` con el techo en un perfil propio de la ejecución (lista blanca `enabled_tools`, sin terminal ni web). Lee el skill sin terminal. Comprobado con codex-cli 0.163.0 el 2026-11-19 (el asistente) y el 2026-11-27 (salida y `resume`); las demás, pendientes de una prueba manual | No, de momento: tiene `--core-tools` (lista blanca), `--allowed-mcp-server-names`, `--exclude-tools` y `-o stream-json`, pero no tiene forma de comprobar el techo sin un modelo (no tiene `debug`). Revisado con Qwen Code 0.25.2 el 2026-10-16; pendiente de comprobarlo con un modelo local | No (Antigravity no imprime nada sin terminal) |
 | Cola de encargos | Sí (`list_agent_requests`, `complete_agent_request`, skill `handle-requests`) | Sí | Sí (mismas herramientas o `cai requests … --json`) | Sí | Sí, con MCP o CLI |
 
 Comprobado con `claude` 2.1.296 (2026-10-12, modelo haiku, sin datos):

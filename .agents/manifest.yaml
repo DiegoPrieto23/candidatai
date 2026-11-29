@@ -124,7 +124,8 @@ targets:
       # preguntan. {allowed_tools}: `allow`, el skill de la acción (`skill_rule`) y sus herramientas
       # MCP; {denied_tools}: TODAS las demás herramientas MCP de la app, porque un deny gana a
       # cualquier allow de .claude/settings.json y las quita también a los subagentes. Una por
-      # argumento, con tools.mcp_prefix. Sin terminal ni web (--tools); Read, sin data/ ni .env.
+      # argumento, con tools.mcp_prefix. Sin terminal (--tools); Read, sin data/ ni .env. La web,
+      # solo en las acciones que la usan (`web`): buscar siempre y abrir páginas según la acción.
       # Fase 48.1b: lo que necesitaría permiso se pregunta en el portal (--permission-prompt-tool,
       # que solo actúa en el modo `default`: con `dontAsk` se deniega sin preguntar). Comprobado
       # con Claude Code 2.1.332: recibe {tool_name, input, tool_use_id}, espera la respuesta (más
@@ -149,7 +150,7 @@ targets:
           - --mcp-config
           - .mcp.json
           - --tools
-          - Skill,Agent,Read
+          - "{builtin_tools}"
           - --disallowedTools
           - Read(./.env)
           - Read(./.env.*)
@@ -160,6 +161,13 @@ targets:
           - "{allowed_tools}"
         allow: [Agent, "Read(./docs/**)"]
         skill_rule: "Skill({skill})"   # solo el skill de la acción, no cualquiera de los instalados
+        builtin: [Skill, Agent, Read]
+        # Con `web: ask`, una regla `ask` (manda sobre cualquier `allow` de tu configuración) hace
+        # que cada página se pregunte en el portal con --permission-prompt-tool.
+        web:
+          search: [WebSearch]
+          fetch: [WebFetch]
+          ask_args: [--settings, '{"permissions":{"ask":["WebFetch"]}}']
         output: claude-stream-json     # formato de la salida que lee el worker
     tools:                        # herramientas lógicas → nombres nativos
       mcp_prefix: "mcp__candidatai__"

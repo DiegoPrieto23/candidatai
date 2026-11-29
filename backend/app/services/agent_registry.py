@@ -39,6 +39,9 @@ DENIED_PLACEHOLDER = "{denied_tools}"
 SKILL_PLACEHOLDER = "{skill}"
 SESSION_PLACEHOLDER = "{session_id}"
 MODEL_PLACEHOLDER = "{model}"
+# Las herramientas propias del agente que tiene una ejecución sin ventana (`HeadlessSpec.builtin`,
+# más las de la web si la acción la usa), en un solo argumento separado por comas.
+BUILTIN_PLACEHOLDER = "{builtin_tools}"
 # Fase 46: el id de la ejecución, para nombrar su configuración (un perfil de Codex por ejecución).
 RUN_ID_PLACEHOLDER = "{run_id}"
 # Formatos de salida en segundo plano que sabe leer `agent_output.py`.
@@ -175,6 +178,17 @@ class RunConfigSpec(_Strict):
         return self.agent.replace(RUN_ID_PLACEHOLDER, str(run_id))
 
 
+class HeadlessWebSpec(_Strict):
+    """`launch.headless.web`: la web en segundo plano, solo en las acciones que la usan
+    (`Action.web`). `search` se permite siempre; `fetch` (abrir una página), también con
+    `web: free`, y con `web: ask` se pregunta en el portal cada vez: `ask_args` lo fuerza aunque la
+    configuración del usuario lo permita."""
+
+    search: list[str] = Field(min_length=1)
+    fetch: list[str] = Field(min_length=1)
+    ask_args: list[str] = []
+
+
 class HeadlessSpec(_Strict):
     """`launch.headless`: cómo se lanza sin ventana (fase 19).
 
@@ -199,6 +213,10 @@ class HeadlessSpec(_Strict):
     # ellos, no se retoma sin ventana (se ofrece «Abrir en una ventana»).
     resume_after: str | None = None
     resume_args: list[str] = []
+    # Las herramientas propias del agente (`{builtin_tools}` en `command`) y, para las acciones que
+    # usan la web, las de buscar y leer páginas. Sin `web`, esas acciones van en terminal.
+    builtin: list[str] = []
+    web: HeadlessWebSpec | None = None
 
     @property
     def can_resume(self) -> bool:
@@ -217,6 +235,8 @@ class HeadlessSpec(_Strict):
             return False
         if APPROVE_ALL_FLAGS & set(self.command):
             return False
+        if (BUILTIN_PLACEHOLDER in self.command) != bool(self.builtin):
+            return False
         if self.ceiling == "args":
             return (
                 TOOLS_PLACEHOLDER in self.command
@@ -230,6 +250,7 @@ class HeadlessSpec(_Strict):
             and config.format in RUN_CONFIG_FORMATS
             and config.agent in self.command
             and not self.allow  # lo que se permite lo decide la configuración, no el manifiesto
+            and self.web is None  # la configuración de la ejecución no sabe abrir la web
             and TOOLS_PLACEHOLDER not in self.command
             and DENIED_PLACEHOLDER not in self.command
         )
