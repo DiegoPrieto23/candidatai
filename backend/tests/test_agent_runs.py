@@ -240,10 +240,15 @@ def test_generate_cv_in_background_needs_no_questions(db: None, fake: Path) -> N
     assert "No la tengo" not in row.prompt
 
 
-def test_generate_cv_with_unmarked_missing_skills_goes_to_terminal(db: None, fake: Path) -> None:
+def test_generate_cv_with_unmarked_missing_skills_asks_in_the_portal(db: None, fake: Path) -> None:
     job_id = _approved_job(must_have_skills=["Python", "Kafka", "Scala"])
-    with session_scope() as session, pytest.raises(LaunchError, match="2 skills obligatorias"):
-        agent_runs.start(session, "generate-cv", job_id)
+    # Sin marcar: se lanza igual y el skill pregunta con un aviso del portal.
+    asked_id = start("generate-cv", job_id)
+    asked = run_row(asked_id)
+    assert {"ask_user", "wait_user_action"} <= set(ACTIONS["generate-cv"].background)
+    assert "ask_user" in asked.prompt and "No la tengo" not in asked.prompt
+    with session_scope() as session:  # deja libre la acción para el segundo lanzamiento
+        session.get_one(AgentRun, asked_id).status = "succeeded"
 
     # Marcadas como «No la tengo» en la página Skills: ya no hay nada que preguntar.
     index = skills.alias_index()
