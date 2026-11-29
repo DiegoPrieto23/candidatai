@@ -86,7 +86,7 @@ La app expone la misma interfaz de dos formas equivalentes, para que funcione co
 | `save_fit_assessment` | `cai match save-assessment ID --file F --json` | 07 | `job_id, assessment: FitAssessment` | `ok`, `job_id`, `match_id` | `fit_assessed` |
 | `list_cv_templates` | `cai templates list --json` | 08 | — | `templates` (`id`, nombre, motor, origen, `ats_friendly`, foto, columnas, página, `capacity`, `sections`, `accent_colors`, fuentes, idiomas, `has_preview`), `invalid` (con el motivo) y `fallback_template` | — |
 | `save_cv_content` | `cai cv save ID --file F --json` | 08 | `job_id, content: CvContent, render_options?: CvRenderOptions`; por CLI, `F` = `{"content": …, "render_options": …}` | `document_id` + primer render (`RenderResult`) | `cv_generated`, `cv_rendered` |
-| `render_cv` | `cai cv render DOC [--file F] --json` | 08 | `document_id, options?: CvRenderOptions` (por defecto, todo `auto`); por CLI, `F` = las opciones | `RenderResult` (sus `warnings`, desde la 25.5, con los de maquetación: `page` y `fix`; con `fix: content` se recorta como con `too_long`) | `cv_rendered` |
+| `render_cv` | `cai cv render DOC [--file F] --json` | 08 | `document_id, options?: CvRenderOptions` (por defecto, todo `auto`); por CLI, `F` = las opciones | `RenderResult` (sus `warnings`, desde la 25.5, con los de maquetación: `page` y `fix`; con `fix: content` se recorta como con `too_long`, salvo `underfilled` (49.4), que pide ampliar; y desde la 49.5, `untranslated`, que se arregla en el perfil) | `cv_rendered` |
 | `get_cv_content` | `cai cv show (ID \| --document DOC) --json` | 08 | `job_id` (su versión vigente) o `document_id` | `CvContent`, `evidence` (texto de cada evidencia citada), `verification` y `renders` | — |
 | `get_cv_brief` | `cai cv brief ID --json` | 0.2.1 | `job_id` | `job_id`, `instructions` (las indicaciones del usuario para el CV de esa oferta, escritas en la ficha; vacías si no hay) y `updated_at` | — |
 | `check_cv_fit` | `cai cv check-fit ID --file F --json` | 39g | `job_id, content: CvContent, render_options?, correction_id?`; por CLI, `F` = el mismo fichero de `cai cv save` y **no se borra** para poder ajustarlo y repetir | `fits`, `pages`, `max_pages`, `template_id`, `warnings`, `last_page_fill_pct` y `free_lines` (cuánto ocupa la última página sobre su alto útil y las líneas que caben aún; `null` sin medida). Con la última por debajo de `layout.target_fill_pct`, aviso `underfilled` (`fix: content`: ampliar). Mide sin guardar nada | — |
@@ -156,7 +156,8 @@ motivo que él dé en `note`, nunca por iniciativa propia. El evento queda con a
 `get_profile` devuelve la última versión importada (no lee `data/profile.yaml`). `sections` admite
 `personal`, `headline`, `summary`, `experience`, `projects`, `education`, `certifications`,
 `extra_sections` (desde la 08.3), `languages`, `skills`, `basic_skills`, `stories` y `preferences`; por MCP es una lista y por CLI va
-separada por comas. `schema_version` sale siempre. De `personal` solo salen los campos de una lista
+separada por comas. Desde la 49.5, `education[].title` y `certifications[].name` son un texto o
+`{es, en}`. `schema_version` sale siempre. De `personal` solo salen los campos de una lista
 blanca (`PUBLIC_PERSONAL_FIELDS`): un campo nuevo no se expone hasta añadirlo ahí. Los niveles
 F/C+/C/B y las marcas `nda` sí salen: el agente los necesita para aplicar `POLICIES.md` §1.
 
@@ -920,8 +921,8 @@ experience: [{
 }]
 projects: [{project_id: str, bullets: [{text, evidence}]}]
 skills: [{group: str, items: [str]}]   # solo skills del perfil, con su nombre (o un alias de config/skill_aliases.yaml); básicas como "conocimientos de X" / "basic knowledge of X"
-education_ids: [str]
-certification_ids: [str]
+education_ids: [str]                  # el título sale del perfil en el idioma del CV (aviso `untranslated` si falta, 49.5)
+certification_ids: [str]               # ídem con el nombre
 extra_sections: [{section_id: str, item_ids: [str]}]   # desde la 08.3; items del perfil tal cual
 languages: [{language: str, level: str}]
 include_regional_language: bool       # true: el idioma regional del perfil va en `languages`; false: el código lo quita

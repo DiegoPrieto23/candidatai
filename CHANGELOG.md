@@ -37,6 +37,8 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   falta la versión del idioma del CV, sale la que haya y el CV avisa con «Sin traducir» para que la
   añadas en tu perfil; la app nunca traduce. Los títulos que ya tenías siguen valiendo tal cual. El
   agente, al crear o mejorar tu perfil, te pide la versión que falte.
+- En la ayuda del portal, qué significan «Cubre X de Y requisitos», «Queda hueco en la hoja» y «Sin
+  traducir» en el CV.
 
 ### Cambiado
 

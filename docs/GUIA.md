@@ -420,7 +420,9 @@ El worker ejecuta las fuentes automáticas cada día a la hora de `connectors.da
    `D` para descartar (con motivo) y `O` para abrir la ficha. Un descarte se deshace en el aviso;
    una aprobación, con «Reabrir» en la ficha.
 4. **CV:** `generate-cv 42` redacta el contenido, el código lo valida y lo genera y el rol
-   `verifier` lo revisa. En la ficha, la pestaña «Candidatura» muestra el CV a tamaño de lectura y,
+   `verifier` lo revisa. Antes de redactar pregunta de una vez por lo que pide la oferta y el perfil
+   no respalda. El CV cubre cada requisito que el perfil prueba (la sección CV dice «Cubre 9 de 11
+   requisitos» y cuáles faltan), llena la página sin relleno y va entero en el idioma de la oferta. En la ficha, la pestaña «Candidatura» muestra el CV a tamaño de lectura y,
    a su lado, un panel con:
    - **Pedir cambios:** se escribe qué cambiar («el resumen más corto», «quita el proyecto X») y el
      agente (`correct-cv`) toca solo eso, sin inventar nada, y lo verifica. Si se pide que ocupe una

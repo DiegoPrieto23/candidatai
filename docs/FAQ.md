@@ -192,6 +192,12 @@ On the job's page, next to the CV: “Ask for changes” so your agent touches o
 
 Where: “Job inbox”.
 
+### What do “Covers X of Y requirements”, “Room left on the page” and “Not translated” mean?
+
+“Covers X of Y requirements” counts the job requirements that the CV proves with your profile; the missing ones are gaps in your profile or skills marked “I do not have it”. “Room left on the page” means that the profile has no more relevant content to fill the page: you can add to your profile and generate the CV again, or leave it as it is. “Not translated” means that an education or certification entry has no version in the CV language: add it in My profile and generate the design again, since the app does not translate.
+
+Where: “Job inbox”.
+
 ### Can I use the design of my own CV?
 
 Yes. In “CV templates”, upload a CV with the design you like, as Word, PDF or an image, and press “Turn into a template”.

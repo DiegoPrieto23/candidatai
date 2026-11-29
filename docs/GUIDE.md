@@ -421,7 +421,10 @@ The worker runs the automatic sources every day at `connectors.daily_at`
    and `O` to open the job page. A discard can be undone from the notice; an approval, with
    **Reopen** on the job page.
 4. **CV:** `generate-cv 42` writes the content, the code validates and renders it, and the
-   `verifier` role reviews it. On the job page, the **Application** tab shows the CV at reading size
+   `verifier` role reviews it. Before writing, it asks at once about what the job asks for and your
+   profile does not back. The CV covers every requirement your profile proves (the CV section says
+   “Covers 9 of 11 requirements” and which ones are missing), fills the page without filler and is
+   entirely in the job's language. On the job page, the **Application** tab shows the CV at reading size
    with a panel beside it:
    - **Ask for changes:** write what to change ("a shorter summary", "drop project X") and your
      agent (`correct-cv`) changes only that, without inventing anything, and verifies it. If you
