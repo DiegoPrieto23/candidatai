@@ -178,7 +178,7 @@ function NavEntry({ entry, collapsed, onNavigate }: { entry: Entry; collapsed: b
       }
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-          'relative flex items-center gap-2.5 rounded-md text-sm transition-colors',
+          'relative flex items-center gap-2.5 rounded-md text-[15px] transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed ? 'size-8 justify-center' : 'h-7 px-2.5',
           isActive
@@ -279,8 +279,8 @@ export function BrandMark({ className }: { className?: string }) {
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight whitespace-nowrap">
-      <BrandMark className="size-7 shrink-0" />
+    <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight whitespace-nowrap">
+      <BrandMark className="size-8 shrink-0" />
       <span className={cn(compact && 'sr-only')}>CandidatAI</span>
     </Link>
   )
