@@ -135,6 +135,10 @@ def test_always_is_remembered_and_not_asked_again(run_id: int) -> None:
     [
         ("Read", {"file_path": "C:/x.txt"}, True),
         ("Skill", {"skill": "generate-cv"}, True),
+        # Abrir una página: «siempre» para esa URL; qué buscar en ella no cambia a dónde va.
+        ("WebFetch", {"url": "https://acme.example/about", "prompt": "Qué hace"}, True),
+        ("WebFetch", {"url": "https://acme.example/about", "headers": {"X": "1"}}, False),
+        ("Read", {"file_path": "C:/x.txt", "prompt": "x"}, False),  # solo en WebFetch
         # Fuera del techo sin ventana (una petición inventada, p. ej.): solo una vez.
         ("Bash", {"command": "ls"}, False),
         ("Edit", {"file_path": "C:/x.txt", "old_string": "a", "new_string": "b"}, False),
@@ -260,7 +264,8 @@ def test_api_lists_and_removes_always_rules(client: TestClient) -> None:
 
 def test_only_the_ui_answers_a_permission(client: TestClient, run_id: int) -> None:
     """Otra web no. Un proceso local sí podría (las cabeceras se falsean): lo que lo impide es que
-    sin ventana el agente no tiene terminal ni web (`--tools Skill,Agent,Read`)."""
+    sin ventana el agente no tiene terminal (`--tools`), y la web de las acciones que la usan solo
+    lee páginas (GET), sin cabeceras ni cuerpo."""
     with session_scope() as session:
         prompt = UserPrompt(
             kind="permission",

@@ -9,6 +9,14 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- «Investigar empresa» y «Preparar» (entrevista) van en segundo plano con Claude Code, como
+  «Generar CV»: sin ventana de terminal, con un aviso en el portal y la conversación a la vista.
+  Investigar la empresa busca y abre páginas sin preguntar (no lee tu perfil). Preparar la
+  entrevista sí lo lee, así que te pregunta en el portal antes de abrir cada página, y ahí también
+  contestas sus preguntas. Con Codex y OpenCode siguen abriéndose en terminal.
+
 ## [1.0.0] - 2026-11-28
 
 Primera versión de CandidatAI: una app local para llevar la búsqueda de empleo de principio a fin

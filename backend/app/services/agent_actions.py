@@ -125,6 +125,13 @@ class Action:
     hidden: bool = False
     # Los pasos que enseña el aviso del portal. Vacío: solo la actividad (la última herramienta).
     steps: tuple[Step, ...] = ()
+    # La web en segundo plano, solo con los agentes que la acotan (`launch.headless.web`): `free`
+    # busca y abre páginas; `ask` busca, y cada página que abre se pregunta en el portal (la sesión
+    # lee el perfil: así ninguna URL sale sin que la vea el usuario). Sin web, solo terminal.
+    web: Literal["free", "ask"] | None = None
+    # Otros skills que puede usar en segundo plano, además del suyo (p. ej. investigar la empresa
+    # antes de preparar la entrevista).
+    extra_skills: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         background = self.background
@@ -470,6 +477,25 @@ ACTIONS: dict[ActionId, Action] = {
         "oferta {job_id}.",
         needs_job=True,
         milestone="upcoming",
+        # Pregunta lo que falta y pide el OK del plan en el portal. Si no hay dosier de la empresa,
+        # lo hace antes con `research-company`.
+        background=(
+            "get_interviews",
+            "get_interview_guide",
+            "get_extraction",
+            "get_profile",
+            "get_context",
+            "get_timeline",
+            "get_company_research",
+            "save_company_research",
+            "get_application_answers",
+            "get_cv_content",
+            "get_cover_letter",
+            "save_interview_plan",
+            "save_interview_guide",
+        ),
+        web="ask",
+        extra_skills=("research-company",),
     ),
     # Aplica lo que el usuario pidió en la ficha, sin rehacer la guía. La orden no lleva su texto.
     "correct-interview-guide": Action(
@@ -508,6 +534,9 @@ ACTIONS: dict[ActionId, Action] = {
         needs_job=True,
         stages=RESEARCH_STAGES,
         wrong_stage="Solo para una oferta ya extraída y sin cerrar.",
+        # No pregunta nada y no lee el perfil: busca y abre páginas sin pedir permiso.
+        background=("get_company_research", "get_extraction", "save_company_research"),
+        web="free",
     ),
     # Panel «Agente» (fase 19): la cola de encargos que dejaste para tu próxima sesión.
     "handle-requests": Action(

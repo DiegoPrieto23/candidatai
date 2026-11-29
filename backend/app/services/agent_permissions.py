@@ -40,10 +40,15 @@ DETAIL_CHARS = 500
 _POLL_SECONDS = 1.0
 # El campo de la entrada que dice qué quiere hacer, en las herramientas conocidas.
 _KEY_FIELDS = ("command", "file_path", "path", "url", "skill", "pattern", "subagent_type", "query")
-# Las herramientas que puede tener una ejecución sin ventana (`--tools Skill,Agent,Read`): las
-# únicas en las que se ofrece «Permitir siempre». Una petición inventada con otro nombre (el agente
-# también puede llamar a `request_permission`) solo se puede permitir una vez.
-ALWAYS_TOOLS = frozenset({"Read", "Skill", "Agent"})
+# Las herramientas que puede tener una ejecución sin ventana (`--tools Skill,Agent,Read` y, en las
+# acciones con web, `WebFetch`): las únicas en las que se ofrece «Permitir siempre». Una petición
+# inventada con otro nombre (el agente también puede llamar a `request_permission`) solo se puede
+# permitir una vez.
+ALWAYS_TOOLS = frozenset({"Read", "Skill", "Agent", "WebFetch"})
+# Campos que no cambian lo que hace: la descripción y, al abrir una página, qué buscar en ella (la
+# URL es lo único que sale).
+_IGNORED_FIELDS = {"description"}
+_IGNORED_BY_TOOL = {"WebFetch": {"prompt"}}
 
 Behavior = Literal["allow", "deny"]
 
@@ -94,7 +99,7 @@ def can_always(tool_name: str, tool_input: dict[str, Any]) -> bool:
     if tool_name not in ALWAYS_TOOLS:
         return False
     keys = [key for key in _KEY_FIELDS if isinstance(tool_input.get(key), str)]
-    extra = set(tool_input) - set(keys) - {"description"}  # la descripción no cambia lo que hace
+    extra = set(tool_input) - set(keys) - _IGNORED_FIELDS - _IGNORED_BY_TOOL.get(tool_name, set())
     detail = _full_detail(tool_input)
     return len(keys) == 1 and not extra and 0 < len(detail) <= DETAIL_CHARS
 
