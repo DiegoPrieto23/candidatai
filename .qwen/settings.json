@@ -33,6 +33,7 @@
       "mcp__candidatai__get_profile",
       "mcp__candidatai__get_context",
       "mcp__candidatai__get_match",
+      "mcp__candidatai__get_requirements_coverage",
       "mcp__candidatai__get_cv_content",
       "mcp__candidatai__get_cv_brief",
       "mcp__candidatai__check_cv_fit",

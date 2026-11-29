@@ -107,8 +107,10 @@ TRANSITIONS: dict[EventType, Transition] = {
         frozenset({Stage.PENDING_DETAIL, Stage.PENDING_EXTRACTION, Stage.PENDING_TRIAGE}),
         Stage.CLOSED,
     ),
+    # En `approved` y `cv_ready` es volver a leer la oferta («Volver a leer la oferta», fase 49):
+    # se queda en su etapa (ver `apply_event`).
     EventType.EXTRACTED: Transition(
-        frozenset({Stage.PENDING_EXTRACTION, Stage.PENDING_TRIAGE}),
+        frozenset({Stage.PENDING_EXTRACTION, Stage.PENDING_TRIAGE}) | CV_STAGES,
         Stage.PENDING_TRIAGE,
         hint="Si la oferta ya no está pendiente de extraer (p. ej. se descartó mientras la "
         "procesabas), sáltala: no hace falta extraerla.",
@@ -249,6 +251,8 @@ def apply_event(state: ProjectionState | None, event: EventLike) -> ProjectionSt
     target = transition.to
     if event_type == EventType.REOPENED:
         target = state.stage_before_close or Stage.PENDING_EXTRACTION
+    elif event_type == EventType.EXTRACTED and state.stage in CV_STAGES:
+        target = None  # volver a leer una oferta aprobada no la devuelve a «Por revisar»
     elif event_type in (EventType.CV_VERIFIED, EventType.CV_RENDERED):
         new = _track_cv(new, event_type, payload)
         document_id = payload.get("document_id")

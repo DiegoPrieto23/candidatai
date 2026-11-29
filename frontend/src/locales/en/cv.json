@@ -60,6 +60,11 @@
     "generate": "Generate CV",
     "never": "This job never had a CV."
   },
+  "reextract": {
+    "title": "Requirements not read one by one",
+    "hint": "This job was read before the app stored its requirements one by one (basic and preferred). Once it is read again, the CV can cover each requirement and the agent can ask about anything missing from the profile.",
+    "action": "Read the job again"
+  },
   "rewrite": "Rewrite",
   "warnings": {
     "too_long": "Too long",

@@ -20,5 +20,16 @@
   "application_deadline": "2026-10-31",
   "red_flags": [],
   "injection_suspected": false,
-  "injection_excerpt": null
+  "injection_excerpt": null,
+  "requirements": [
+    {"text": "2 años o más de experiencia como Data Engineer o similar", "kind": "basic",
+     "keywords": ["Data Engineer"]},
+    {"text": "Python y SQL avanzados", "kind": "basic", "keywords": ["Python", "SQL"]},
+    {"text": "Experiencia con Snowflake y dbt", "kind": "basic", "keywords": ["Snowflake", "dbt"]},
+    {"text": "Inglés B2 para documentación y reuniones puntuales", "kind": "basic",
+     "keywords": ["Inglés"]},
+    {"text": "Power BI", "kind": "preferred", "keywords": ["Power BI"]},
+    {"text": "Experiencia en retail", "kind": "preferred", "keywords": ["retail"]},
+    {"text": "Docker", "kind": "preferred", "keywords": ["Docker"]}
+  ]
 }

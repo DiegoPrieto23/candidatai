@@ -295,7 +295,7 @@ Nunca guarda texto crudo de ofertas ni datos del perfil en `args_summary`.
 | `found` | system | `pending_extraction`, o `pending_detail` si `payload.detail_level = summary` (fase 09b) |
 | `detail_captured` | user / system | `pending_extraction` (fase 09b) |
 | `duplicate_detected` | system | `closed` |
-| `extracted` | agent | `pending_triage` (si pasa filtros duros) |
+| `extracted` | agent | `pending_triage` (si pasa filtros duros); en `approved` o `cv_ready` es volver a leer la oferta y se queda en su etapa |
 | `hard_filter_failed` | system | `closed` (reabrible); `payload.failures` |
 | `extraction_failed` | agent | se queda en `pending_extraction` |
 | `injection_suspected` | system / agent | sin cambio; aviso visible en la UI |

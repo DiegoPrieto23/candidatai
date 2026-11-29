@@ -23,6 +23,7 @@ def test_all_documented_fields_and_nothing_else() -> None:
         "is_agency",
         "mentions_ai_screening",
         "employer_kind",
+        "requirements",
     ]
     assert list(JobExtraction.model_fields) == [*EXTRACTION, *optional]
     assert all(not JobExtraction.model_fields[name].is_required() for name in optional)
@@ -84,3 +85,40 @@ def test_received_value_is_truncated() -> None:
     (detail,) = from_validation_error(exc_info.value).info.details
     assert len(detail.received) == 80
     assert detail.received.endswith("…")
+
+
+REQUIREMENT = {"text": "Experience with Python", "kind": "basic", "keywords": ["Python"]}
+
+
+def test_requirements_are_optional_and_not_dumped_when_missing() -> None:
+    # Las extracciones anteriores a la fase 49 no traen `requirements` y siguen valiendo igual.
+    model = JobExtraction.model_validate(EXTRACTION)
+    assert model.requirements is None
+    assert "requirements" not in model.model_dump(mode="json")
+
+
+def test_requirements_round_trip() -> None:
+    data = extraction(requirements=[REQUIREMENT, {**REQUIREMENT, "kind": "preferred"}])
+    model = JobExtraction.model_validate(data)
+    assert model.requirements is not None
+    assert [r.kind for r in model.requirements] == ["basic", "preferred"]
+    assert model.model_dump(mode="json") == data
+
+
+@pytest.mark.parametrize(
+    ("requirements", "field", "reason"),
+    [
+        ([REQUIREMENT] * 21, "requirements", "máximo 20"),
+        ([{**REQUIREMENT, "text": "x" * 201}], "requirements.0.text", "máximo 200"),
+        ([{**REQUIREMENT, "kind": "must"}], "requirements.0.kind", "basic, preferred"),
+        ([{**REQUIREMENT, "keywords": []}], "requirements.0.keywords", ""),
+        ([{**REQUIREMENT, "keywords": ["k"] * 9}], "requirements.0.keywords", "máximo 8"),
+        ([{**REQUIREMENT, "keywords": ["x" * 61]}], "requirements.0.keywords.0", "máximo 60"),
+    ],
+)  # fmt: skip
+def test_invalid_requirements(requirements: object, field: str, reason: str) -> None:
+    with pytest.raises(ValidationError) as exc_info:
+        JobExtraction.model_validate(extraction(requirements=requirements))
+    details = from_validation_error(exc_info.value).info.details
+    assert [d.field for d in details] == [field]
+    assert reason in details[0].reason

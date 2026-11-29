@@ -9,6 +9,16 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Al leer una oferta, el agente guarda también sus requisitos uno a uno, básicos y deseables, tal
+  como los escribe la oferta. Así se guardan también los que no son una skill («code reviews»,
+  «observability»…). La app los cruza con tu perfil y dice cuáles respalda algún logro, proyecto o
+  skill y cuáles no. Es el primer paso para que el CV a medida responda a la oferta entera.
+- «Volver a leer la oferta», en la sección CV de una oferta aprobada que se leyó antes de este
+  cambio: vuelve a leerla para guardar sus requisitos, sin moverla de su etapa. Al generar el CV, el
+  agente también lo propone si faltan.
+
 ### Cambiado
 
 - La barra lateral es algo más compacta (letra y entradas un poco más pequeñas): con el zoom al 100 %
@@ -18,9 +28,6 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   configuración del buzón es un interruptor que explica qué hace, y las carpetas se cambian solo si
   hace falta («Cambiar carpetas»; por defecto, la bandeja de entrada). «Editar» un buzón pasa a
   llamarse «Configurar».
-
-### Cambiado
-
 - «Investigar empresa» y «Preparar» (entrevista) van en segundo plano con Claude Code, como
   «Generar CV»: sin ventana de terminal, con un aviso en el portal y la conversación a la vista.
   Investigar la empresa busca y abre páginas sin preguntar (no lee tu perfil). Preparar la

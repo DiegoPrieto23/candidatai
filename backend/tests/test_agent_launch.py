@@ -81,6 +81,10 @@ def test_followup_prompts() -> None:
     )
     assert "vuelve a valorarla" in agent_launch.prompt_for("assess-fit-job", 7)
     assert agent_launch.ACTIONS["assess-fit-job"].stages == agent_launch.RESEARCH_STAGES
+    # Fase 49: volver a leer una oferta aprobada, con el modo de process-jobs y sin valorarla.
+    reread = agent_launch.prompt_for("reextract-job", 7)
+    assert "process-jobs" in reread and "oferta 7" in reread and "no la valores" in reread
+    assert agent_launch.ACTIONS["reextract-job"].stages == agent_launch.CV_STAGES
 
 
 def test_outreach_and_research_prompts() -> None:
@@ -201,6 +205,7 @@ def test_get_lists_agent_and_actions(client: TestClient, opened: list[tuple[str,
         "search-jobs",
         "process-jobs",
         "assess-fit-job",
+        "reextract-job",
         "generate-cv",
         "correct-cv",
         "verify-cv",

@@ -14,6 +14,7 @@ from app.services import (
     liveness,
     reopenings,
 )
+from app.services.matching import requirements as job_requirements
 from app.services.matching import service as matching
 from app.services.pipeline import EventType, Stage
 
@@ -198,6 +199,14 @@ def get_job_costs(session: SessionDep, job_id: int) -> agent_costs.JobCost:
 def get_job_match(session: SessionDep, job_id: int) -> matching.MatchView:
     """Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados)."""
     return matching.get_match(session, job_id)
+
+
+@router.get("/{job_id}/requirements", operation_id="get_job_requirements")
+def get_job_requirements(
+    session: SessionDep, job_id: int
+) -> job_requirements.RequirementsCoverageView:
+    """Cada requisito de la oferta cruzado con el perfil vigente (`get_requirements_coverage`)."""
+    return job_requirements.get_requirements_coverage(session, job_id)
 
 
 @router.get(

@@ -14,9 +14,17 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
    **¿Sigue abierta?** Para cada oferta, llama a `check_job_open`. Si responde `possibly_closed`,
    dile al usuario el motivo y pregunta si redactas igualmente (`ask_user`, ver el paso 2); no la
    descartes tú (eso lo decide él en la UI). Con `open`, `unknown` o `skipped`, sigue.
-2. **Preguntas antes de redactar.** Para cada oferta, mira en `get_match` las skills obligatorias
-   ausentes del perfil y haz todas esas preguntas juntas en un solo mensaje ("¿Has trabajado con
-   Airflow?"), con `ask_user` si la tienes: le sale un aviso en la app y no tiene que ir a tu ventana.
+2. **Preguntas antes de redactar.** Para cada oferta, llama a `get_requirements_coverage`: los
+   requisitos uno a uno, con lo que los respalda en el perfil o sin respaldo (una pista, no la palabra
+   final). Si dice `needs_reextraction: true`, la extracción es anterior a los requisitos: propón
+   volver a leer la oferta antes de redactar, en la misma tanda de preguntas. En tu ventana y con
+   el rol `extractor` disponible, si dice que sí, sigue el skill `process-jobs` en su modo «volver a
+   leer» y continúa; si no (p. ej. en segundo plano), dile que lo haga desde la ficha con «Volver a
+   leer la oferta». Si no quiere o no se puede, sigue sin los requisitos y dilo en el resumen.
+
+   Mira también en `get_match` las skills obligatorias ausentes del perfil y haz todas esas
+   preguntas juntas en un solo mensaje ("¿Has trabajado con Airflow?"), con `ask_user` si la
+   tienes: le sale un aviso en la app y no tiene que ir a tu ventana.
    Espera con `wait_user_action` hasta que deje de estar `pending`; con `skipped` o `expired`,
    pregúntaselo aquí. Si alguna respuesta es sí, para: primero hay que añadirla al perfil con el skill
    `update-profile`. Nunca la metas en el CV sin que esté en el perfil.

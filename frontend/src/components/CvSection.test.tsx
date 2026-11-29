@@ -54,6 +54,51 @@ describe('Sección CV de la ficha', () => {
     expect(within(section).queryByRole('button', { name: 'Generar' })).not.toBeInTheDocument()
   })
 
+  it('propone volver a leer la oferta si su extracción no trae los requisitos uno a uno (fase 49)', async () => {
+    const counts = { supported: 0, partial: 0, gap: 0 }
+    const coverage = (needs: boolean) => ({
+      job_id: 1,
+      extraction_id: 3,
+      needs_reextraction: needs,
+      requirements: needs ? null : [],
+      basic: counts,
+      preferred: counts,
+    })
+    mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': approved,
+      'GET /jobs/1/cv': { job_id: 1, stage: 'approved', can_render: true, cv: null },
+      'GET /jobs/1/requirements': coverage(true),
+      'GET /templates': templateList(),
+    })
+    renderApp('/jobs/1?tab=application')
+    const section = await screen.findByRole('region', { name: 'CV' })
+    expect(await within(section).findByText('Requisitos sin leer uno a uno')).toBeInTheDocument()
+    expect(within(section).getByRole('button', { name: 'Volver a leer la oferta' })).toBeInTheDocument()
+  })
+
+  it('no propone volver a leer la oferta si ya tiene los requisitos', async () => {
+    const counts = { supported: 1, partial: 0, gap: 0 }
+    mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': approved,
+      'GET /jobs/1/cv': { job_id: 1, stage: 'approved', can_render: true, cv: null },
+      'GET /jobs/1/requirements': {
+        job_id: 1,
+        extraction_id: 3,
+        needs_reextraction: false,
+        requirements: [],
+        basic: counts,
+        preferred: counts,
+      },
+      'GET /templates': templateList(),
+    })
+    renderApp('/jobs/1?tab=application')
+    const section = await screen.findByRole('region', { name: 'CV' })
+    expect(await within(section).findByText('Aún sin CV')).toBeInTheDocument()
+    expect(within(section).queryByText('Requisitos sin leer uno a uno')).not.toBeInTheDocument()
+  })
+
   it('junto a «Generar CV», indicaciones para ese CV que se guardan al salir de la caja', async () => {
     const calls = mockApi({
       'GET /status': status(),

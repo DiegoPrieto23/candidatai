@@ -123,6 +123,17 @@ def seed_matched_injection() -> None:
     )
 
 
+def seed_requirements() -> None:
+    """Como `seed_matched`, con requisitos uno a uno en la extracción (fase 49)."""
+    _seed_profile_and_extract(
+        locations=["Vigo"],
+        requirements=[
+            {"text": "Python y SQL", "kind": "basic", "keywords": ["Python", "SQL"]},
+            {"text": "Kafka", "kind": "preferred", "keywords": ["Kafka"]},
+        ],
+    )
+
+
 def seed_filtered() -> None:
     """Perfil de demo y oferta 1 extraída en Bilbao (fuera de zona): cerrada por los filtros."""
     _seed_profile_and_extract()
@@ -808,6 +819,12 @@ CASES = [
          expect_error="not_found"),
     Case("match-no-profile", "get_match", {"job_id": 1}, ["match", "show", "1"],
          seed=seed_extracted, expect_error="not_found"),
+    Case("requirements", "get_requirements_coverage", {"job_id": 1},
+         ["match", "requirements", "1"], seed=seed_requirements),
+    Case("requirements-old", "get_requirements_coverage", {"job_id": 1},
+         ["match", "requirements", "1"], seed=seed_matched),
+    Case("requirements-no-extraction", "get_requirements_coverage", {"job_id": 1},
+         ["match", "requirements", "1"], expect_error="not_found"),
     Case("assessment", "save_fit_assessment", {"job_id": 1, "assessment": ASSESSMENT},
          ["match", "save-assessment", "1", "--file", "{tmp}/a.json"],
          seed=seed_matched, files={"a.json": ASSESSMENT}),

@@ -69,6 +69,7 @@ TRACKED: dict[ActionId, _Track] = {
     "process-jobs": _Track(("save_extraction", "save_fit_assessment"), batch=True),
     "assess-fit": _Track(("save_fit_assessment",), batch=True),
     "assess-fit-job": _Track(("save_fit_assessment",)),
+    "reextract-job": _Track(("save_extraction",)),
     "review-replies": _Track(("save_reply_proposal",), batch=True),
     "generate-cv": _Track(("save_cv_verification",)),
     "correct-cv": _Track(("save_cv_verification",), stop_tools=("decline_cv_correction",)),

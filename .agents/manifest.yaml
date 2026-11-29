@@ -50,6 +50,7 @@ policy:
     - mcp:get_profile
     - mcp:get_context
     - mcp:get_match
+    - mcp:get_requirements_coverage
     - mcp:get_cv_content
     - mcp:get_cv_brief
     - mcp:check_cv_fit

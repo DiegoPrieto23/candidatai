@@ -33,6 +33,7 @@
     "candidatai_get_profile": "allow",
     "candidatai_get_context": "allow",
     "candidatai_get_match": "allow",
+    "candidatai_get_requirements_coverage": "allow",
     "candidatai_get_cv_content": "allow",
     "candidatai_get_cv_brief": "allow",
     "candidatai_check_cv_fit": "allow",

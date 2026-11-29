@@ -16,6 +16,7 @@ export type StatusReport = Schemas['StatusReport']
 export type AddJobResult = Schemas['AddJobResult']
 export type ErrorDetail = Schemas['ErrorDetail']
 export type MatchView = Schemas['MatchView']
+export type RequirementsCoverageView = Schemas['RequirementsCoverageView']
 export type TriageItem = Schemas['TriageItem']
 export type TriageQueue = Schemas['TriageQueue']
 export type DiscardReason = NonNullable<Schemas['AddUserEventBody']['reason']>

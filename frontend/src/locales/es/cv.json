@@ -60,6 +60,11 @@
     "generate": "Generar CV",
     "never": "Esta oferta no llegó a tener CV."
   },
+  "reextract": {
+    "title": "Requisitos sin leer uno a uno",
+    "hint": "Esta oferta se leyó antes de que la app guardara sus requisitos uno a uno (básicos y deseables). Al volver a leerla, el CV puede cubrir cada requisito y el agente puede preguntar por lo que falte en el perfil.",
+    "action": "Volver a leer la oferta"
+  },
   "rewrite": "Volver a redactar",
   "warnings": {
     "too_long": "Demasiado largo",

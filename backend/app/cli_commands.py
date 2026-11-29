@@ -317,6 +317,36 @@ def _render_match(view: Any) -> None:
         typer.echo(view.assessment.rationale)
 
 
+_COVERAGE_MARK = {"supported": "✓", "partial": "~", "gap": "✗"}
+
+
+def _render_requirements(view: Any) -> None:
+    if view.needs_reextraction:
+        typer.secho(
+            f"La extracción de la oferta {view.job_id} es anterior a los requisitos: vuelve a "
+            "leerla («Volver a leer la oferta» en la ficha).",
+            fg="yellow",
+        )
+        return
+    for label, kind, counts in (
+        ("Básicos", "basic", view.basic),
+        ("Deseables", "preferred", view.preferred),
+    ):
+        typer.echo(
+            f"{label}: {counts.supported} respaldados, {counts.partial} en parte, "
+            f"{counts.gap} sin respaldo"
+        )
+        for req in (r for r in view.requirements if r.kind == kind):
+            typer.echo(f"  {_COVERAGE_MARK[req.status]} {req.text}")
+            refs = sorted({e.ref for e in req.evidence})
+            if refs:
+                typer.echo(f"      con: {', '.join(refs)}")
+            if req.missing_keywords:
+                typer.echo(f"      falta: {', '.join(req.missing_keywords)}")
+            for mark in req.marks:
+                typer.echo(f"      marca: {mark.keyword} → {mark.mark}")
+
+
 def _render_saved_assessment(result: Any) -> None:
     typer.echo(f"Valoración guardada para la oferta {result.job_id} (match {result.match_id}).")
 
@@ -2647,6 +2677,7 @@ register_tools(
         "get_profile": _render_profile,
         "get_context": _render_context,
         "get_match": _render_match,
+        "get_requirements_coverage": _render_requirements,
         "save_fit_assessment": _render_saved_assessment,
         "list_cv_templates": _render_templates,
         "save_cv_content": _render_cv_saved,

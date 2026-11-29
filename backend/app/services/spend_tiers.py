@@ -41,6 +41,7 @@ TIER_LABELS: dict[Tier, str] = {
 CLOSED_ACTIONS: tuple[ActionId, ...] = (
     "process-jobs",
     "assess-fit-job",
+    "reextract-job",
     "review-replies",
 )
 WRITING_ACTIONS: tuple[ActionId, ...] = ("generate-cv", "generate-cover-letter")

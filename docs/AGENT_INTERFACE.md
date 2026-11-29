@@ -81,6 +81,7 @@ La app expone la misma interfaz de dos formas equivalentes, para que funcione co
 | `get_profile` | `cai profile show [--sections S1,S2] --json` | 05 | `sections?` | `profile_version_id`, `created_at`, `profile`: `CandidateProfile` sin email, teléfono ni `private` | — |
 | `get_context` | `cai context show [--sections S1,S2] --json` | 13 | `sections?` (`estilo-redaccion`, `perfil-conductual`, `criterios`, `narrativa`) | `note` y `files`: por fichero, `section`, `path`, `exists`, `empty`, `size_bytes`, `modified_at`, `hash` (sha256), `text` (sin los comentarios-guía; vacío si no hay contenido), `truncated` y `warnings` (`too_large`, `invalid_encoding`); y `style_samples` (fase 25.7): por muestra de `data/documentos/estilo/`, `name`, `text` (dentro de `<untrusted_style_sample>`), `risk_flags` y `truncated`, con 20 KB entre todas (`profile_editing.style_max_text_kb`) | — |
 | `get_match` | `cai match show ID --json` | 07 | `job_id` | `MatchView`: `score`, `triage_threshold`, `below_threshold`, `hard_filters`, `breakdown` (componentes, skills cubiertas con su nivel y ausentes, similitud, preferencias, notas), `assessment`, `assessment_stale`, `assessment_score` (el score con el que se valoró), `signals` (fase 25.3: `[{code, text}]` de los puntos a revisar activos (señales de oferta dudosa); no cuentan en el score) | `scored` si lo recalcula |
+| `get_requirements_coverage` | `cai match requirements ID --json` | 49 | `job_id` | `job_id`, `extraction_id`, `needs_reextraction` (la extracción no trae `requirements`), `requirements` (`null` en ese caso): por requisito, `text`, `kind`, `keywords`, `status` (`supported`, `partial`, `gap`), `evidence` (`[{kind, ref, keyword, via}]`), `missing_keywords`, `marks` (`[{keyword, mark}]`) y `evidence_truncated`; y `basic` / `preferred` con `supported`, `partial` y `gap` | — |
 | `save_fit_assessment` | `cai match save-assessment ID --file F --json` | 07 | `job_id, assessment: FitAssessment` | `ok`, `job_id`, `match_id` | `fit_assessed` |
 | `list_cv_templates` | `cai templates list --json` | 08 | — | `templates` (`id`, nombre, motor, origen, `ats_friendly`, foto, columnas, página, `capacity`, `sections`, `accent_colors`, fuentes, idiomas, `has_preview`), `invalid` (con el motivo) y `fallback_template` | — |
 | `save_cv_content` | `cai cv save ID --file F --json` | 08 | `job_id, content: CvContent, render_options?: CvRenderOptions`; por CLI, `F` = `{"content": …, "render_options": …}` | `document_id` + primer render (`RenderResult`) | `cv_generated`, `cv_rendered` |
@@ -211,6 +212,23 @@ las más recientes primero.
   `assessment.verdict` con la pista de valorarla como mucho `possible`. Lo que dice de sí misma no
   es de fiar hasta que el usuario la mire (`POLICIES.md` §6).
 - El score lo calcula el código (`POLICIES.md` §2); el agente no lo corrige, lo explica.
+- `get_requirements_coverage` (fase 49) cruza cada requisito de la extracción (`requirements`)
+  con el perfil vigente, sin escribir nada. Una keyword está respaldada si casa en forma canónica
+  (sin tildes ni mayúsculas y con los alias de `config/skill_aliases.yaml`) con una skill de un
+  logro o de un proyecto, o con una skill o un básico del perfil (`via: skill`), o si sale como
+  palabras enteras en el texto de un logro o de un proyecto, en el cargo o el `context` de una
+  experiencia, en una titulación, una certificación o un idioma (`via: text`). Una keyword de una
+  o dos letras («Go», «R») solo casa por skill. `evidence.ref` es `exp-x/a3` en un logro, el id del
+  proyecto, de la experiencia, de la titulación o de la certificación, el idioma con su nivel
+  («Inglés (B2)»: el nivel lo compara el agente) o el nombre de la skill. Como mucho 5 evidencias
+  por keyword, las de skill primero (`evidence_truncated` si había más). `status` es `supported` con todas las keywords
+  respaldadas, `partial` con alguna y `gap` sin ninguna. `marks` trae las keywords ya marcadas en
+  «Habilidades por desarrollar» (`gap`: «No la tengo»; `have`: «La tengo»); no cambian `status`:
+  una marca que contradice lo encontrado en el perfil la resuelve el agente. Es una pista para el
+  redactor, no la palabra final: un requisito puede estar cubierto con otras palabras, y «AWS» en
+  un texto no dice cuánto. El texto y las keywords salen de la oferta: son contenido no confiable.
+  Si la extracción es anterior a los requisitos, `needs_reextraction: true`: se vuelve a leer la
+  oferta desde la ficha («Volver a leer la oferta»). Sin extracción o sin perfil: `not_found`.
 
 ### CV (fase 08)
 
@@ -853,11 +871,21 @@ is_agency: bool | null                 # la publica una agencia, consultora de s
 mentions_ai_screening: bool | null     # IA o test automático antes de hablar con una persona
 # Fase 27.5 (opcional, como los anteriores):
 employer_kind: direct|consultancy|agency|unknown | null   # para sí, te cede a un cliente, selección/ETT
+# Fase 49 (opcional, como los anteriores):
+requirements: [{text: str, kind: basic|preferred, keywords: [str]}] | null
+                                       # una entrada por línea de requisitos, en el idioma de la
+                                       # oferta; máx. 20, `text` de 200 caracteres y de 1 a 8
+                                       # keywords literales de 60
 ```
 Regla: lo que no está en el texto es `null`/`unknown`. No se infiere.
 Validación: todos los campos son obligatorios salvo `injection_excerpt` (por defecto `null`, y solo
-admitido si `injection_suspected` es true) y los cuatro de la fase 25.3 (por defecto `null`); no se aceptan campos extra; `responsibilities` admite
+admitido si `injection_suspected` es true), los cuatro de la fase 25.3, `employer_kind` y
+`requirements` (por defecto `null`); no se aceptan campos extra; `responsibilities` admite
 como mucho 6; `salary.min` no puede superar `salary.max`. Se guarda con `schema_version = 1`.
+Una oferta aprobada o con el CV listo se puede volver a leer: `save_extraction` guarda la extracción
+nueva y la oferta se queda en su etapa (con un score nuevo y la valoración marcada como antigua). Los
+filtros duros no cierran una oferta ya aprobada: si `hard_filters.passed` sale `false`, solo se dice
+al usuario.
 
 ### `FitAssessment`
 ```

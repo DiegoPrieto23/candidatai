@@ -50,6 +50,9 @@ approval_mode = "approve"
 [mcp_servers.candidatai.tools.get_match]
 approval_mode = "approve"
 
+[mcp_servers.candidatai.tools.get_requirements_coverage]
+approval_mode = "approve"
+
 [mcp_servers.candidatai.tools.get_cv_content]
 approval_mode = "approve"
 

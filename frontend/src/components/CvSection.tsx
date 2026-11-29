@@ -7,6 +7,7 @@ import {
   EyeIcon,
   FilePdfIcon,
   ImageIcon,
+  ListChecksIcon,
   PaperPlaneTiltIcon,
   SealCheckIcon,
   SealWarningIcon,
@@ -24,7 +25,7 @@ import {
   type Stage,
   type TemplateInfo,
 } from '@/api/client'
-import { useJobCv, useRenderCv, useSelectRender, useTemplates } from '@/api/queries'
+import { useJobCv, useJobRequirements, useRenderCv, useSelectRender, useTemplates } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
 import { CvBrief } from '@/components/CvBrief'
 import { CvCorrection } from '@/components/CvCorrection'
@@ -808,6 +809,31 @@ function CvBody({
   )
 }
 
+/** Etapas en que se puede volver a leer la oferta (como `CV_STAGES` del servidor). */
+const REEXTRACT_STAGES = new Set<Stage>(['approved', 'cv_ready'])
+
+/**
+ * Una extracción anterior a los requisitos uno a uno (fase 49): el CV no puede cubrirlos uno a uno
+ * hasta volver a leer la oferta.
+ */
+function ReextractHint({ jobId }: { jobId: number }) {
+  const { t } = useTranslation('cv')
+  const requirements = useJobRequirements(jobId)
+  if (!requirements.data?.needs_reextraction) return null
+  return (
+    <div className="mb-5 flex items-start gap-3 rounded-lg border border-warning-border bg-warning p-4 text-warning-foreground">
+      <ListChecksIcon className="mt-0.5 size-5 shrink-0" weight="duotone" />
+      <div className="text-sm leading-relaxed">
+        <p className="font-semibold">{t('reextract.title')}</p>
+        <p className="mt-1">{t('reextract.hint')}</p>
+        <AgentButton action="reextract-job" jobId={jobId} className="mt-3">
+          {t('reextract.action')}
+        </AgentButton>
+      </div>
+    </div>
+  )
+}
+
 export function CvSection({ job }: { job: JobView }) {
   const { t } = useTranslation('cv')
   const relevant = job.stage !== null && CV_SECTION_STAGES.has(job.stage)
@@ -818,6 +844,7 @@ export function CvSection({ job }: { job: JobView }) {
   return (
     <section id="cv" aria-label={t('title')} className="scroll-mt-6 rounded-xl border bg-card p-5 sm:p-6">
       <h2 className="mb-5 text-base font-semibold tracking-tight">{t('title')}</h2>
+      {job.stage !== null && REEXTRACT_STAGES.has(job.stage) && <ReextractHint jobId={job.id} />}
       {cvQuery.isPending ? (
         <Skeleton className="h-48" />
       ) : cvQuery.isError ? (

@@ -16,6 +16,7 @@ ActionId = Literal[
     "process-jobs",
     "assess-fit",
     "assess-fit-job",
+    "reextract-job",
     "generate-cv",
     "correct-cv",
     "verify-cv",
@@ -80,7 +81,16 @@ class Step:
 # Los pasos de «Generar CV»: la oferta, el perfil, redactar (medir con `check_cv_fit`), el PDF (lo
 # hace `save_cv_content`), la verificación y listo.
 CV_STEPS: tuple[Step, ...] = (
-    Step("job", ("check_job_open", "get_cv_brief", "get_extraction", "get_match")),
+    Step(
+        "job",
+        (
+            "check_job_open",
+            "get_cv_brief",
+            "get_extraction",
+            "get_match",
+            "get_requirements_coverage",
+        ),
+    ),
     Step("profile", ("get_profile", "get_context", "list_cv_templates")),
     Step("write", ("check_cv_fit",)),
     Step("pdf", ("save_cv_content",)),
@@ -265,6 +275,19 @@ ACTIONS: dict[ActionId, Action] = {
         ),
         skill="assess-fit",
     ),
+    # Fase 49: volver a leer una oferta ya aprobada cuya extracción es anterior a los requisitos
+    # uno a uno. La sesión solo delega en el rol `extractor`; no la valora otra vez.
+    "reextract-job": Action(
+        "Volver a leer la oferta",
+        "Usa el skill process-jobs de CandidatAI para volver a leer la oferta {job_id}: delega "
+        "en el rol extractor solo esa oferta y no la valores.",
+        needs_job=True,
+        stages=CV_STAGES,
+        wrong_stage="Solo se vuelve a leer una oferta aprobada.",
+        background=("get_job", "save_extraction"),
+        skill="process-jobs",
+        roles=("extractor",),
+    ),
     "generate-cv": Action(
         "Generar CV",
         "Usa el skill generate-cv de CandidatAI para la oferta {job_id}.",
@@ -277,6 +300,7 @@ ACTIONS: dict[ActionId, Action] = {
             "check_job_open",
             "get_cv_brief",
             "get_match",
+            "get_requirements_coverage",
             "get_extraction",
             "get_profile",
             "get_context",
@@ -609,6 +633,11 @@ ENGLISH: dict[ActionId, tuple[str, str]] = {
         "Assess this job",
         "Use the CandidatAI assess-fit skill for job {job_id}. If it already has an assessment, "
         "assess it again.",
+    ),
+    "reextract-job": (
+        "Read the job again",
+        "Use the CandidatAI process-jobs skill to read job {job_id} again: delegate only that job "
+        "to the extractor role and do not assess it.",
     ),
     "generate-cv": ("Generate CV", "Use the CandidatAI generate-cv skill for job {job_id}."),
     "correct-cv": ("Correct CV", "Use the CandidatAI correct-cv skill for job {job_id}."),

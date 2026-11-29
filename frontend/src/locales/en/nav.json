@@ -152,6 +152,10 @@
         "running": "Assessing the job…",
         "done": "Job assessed"
       },
+      "reextract-job": {
+        "running": "Reading the job again…",
+        "done": "Job read again"
+      },
       "review-replies": {
         "running": "Reviewing the replies…",
         "done": "Replies reviewed"
