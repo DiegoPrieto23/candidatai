@@ -3,6 +3,7 @@
 import json
 from datetime import UTC, datetime
 
+from sqlalchemy import text
 from typer.testing import CliRunner
 
 from app import cli
@@ -62,6 +63,35 @@ def test_db_upgrade_text() -> None:
     result = runner.invoke(cli.app, ["db", "upgrade"])
     assert result.exit_code == 0
     assert f"vacía -> {migrations.head_revision()}" in result.stdout
+
+
+def _make_data_newer() -> None:
+    runner.invoke(cli.app, ["db", "upgrade"])
+    with session_scope() as session:
+        session.execute(text("UPDATE alembic_version SET version_num = '9999'"))
+
+
+def test_db_upgrade_refuses_data_from_a_newer_version() -> None:
+    _make_data_newer()
+    result = runner.invoke(cli.app, ["db", "upgrade", "--json"])
+    assert result.exit_code == 1
+    error = json.loads(result.stdout)["error"]
+    assert error["type"] == "database_not_ready" and "más nueva" in error["message"]
+    assert migrations.current_revision() == "9999"  # sin tocar
+
+    result = runner.invoke(cli.app, ["db", "upgrade"])
+    assert result.exit_code == 1 and "más nueva" in result.stderr
+
+
+def test_serve_exits_with_its_own_code_on_data_from_a_newer_version() -> None:
+    """`cai start` lo reconoce por el código y lo explica en la terminal (ver test_start)."""
+    from app.services.launcher import EXIT_DATA_TOO_NEW
+
+    _make_data_newer()
+    result = runner.invoke(cli.app, ["serve", "--migrate"])
+    assert result.exit_code == EXIT_DATA_TOO_NEW
+    assert "más nueva" in result.stderr
+    assert migrations.current_revision() == "9999"
 
 
 def test_status() -> None:

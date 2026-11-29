@@ -9,6 +9,23 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Antes de aplicar cambios a la base de datos al actualizar, la app guarda una copia en
+  `data/backups/` (las 5 últimas).
+
+### Cambiado
+
+- La barra lateral vuelve a la letra de antes en sus entradas (las páginas, «Cómo funciona»,
+  «Acerca de», el idioma y el tema); «Plegar el menú» sigue un punto más pequeño.
+
+### Corregido
+
+- Con unos datos que ya ha puesto al día una versión más nueva, una versión anterior de la app ya
+  no se cierra con un error que manda a leer el log: la terminal explica que los datos son de una
+  versión más nueva, que no se ha cambiado nada y que hay que instalar la más reciente. Los
+  instaladores tampoco ponen una versión anterior encima de esos datos.
+
 ## [1.0.1] - 2026-11-29
 
 ### Añadido

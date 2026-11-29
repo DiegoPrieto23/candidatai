@@ -165,7 +165,10 @@ def doctor(
 def db_upgrade(as_json: bool = JSON_OPTION) -> None:
     """Aplica las migraciones pendientes (crea la BD si no existe)."""
     before = migrations.current_revision()
-    migrations.upgrade()
+    try:
+        migrations.upgrade()
+    except migrations.DatabaseTooNewError as exc:  # sale con 1 y no toca nada
+        _profile_fail(exc, as_json)
     after = migrations.current_revision()
     if as_json:
         typer.echo(dump_json({"ok": True, "from": before, "to": after}))

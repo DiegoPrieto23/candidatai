@@ -655,6 +655,12 @@ siguiente.
 **Con el instalador, a mano:** se vuelve a ejecutar la misma línea de la instalación; los datos
 (`%LOCALAPPDATA%\CandidatAI\data`) no se tocan y las migraciones se aplican solas.
 
+**Copias y versiones anteriores.** Antes de aplicar cambios a la base de datos, la app guarda una
+copia en `data/backups/` (`antes-de-migrar-….db`, las 5 últimas). Una versión anterior no puede
+abrir unos datos que ya ha puesto al día otra más nueva: el instalador no la instala encima, y si
+llega a arrancar, la app lo dice y no toca nada. Para probar una versión anterior, hay que
+instalarla en otra carpeta con `-InstallDir` (`--install-dir` en macOS y Linux).
+
 **Desde el repositorio**, con el agente **cerrado** (su servidor MCP bloquea el entorno de Python):
 
 ```powershell

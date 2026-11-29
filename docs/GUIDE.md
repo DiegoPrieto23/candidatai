@@ -656,6 +656,12 @@ request carries none of your data (only the app's version). It does not ask in t
 **With the installer, by hand:** run the same installation line again; your data
 (`%LOCALAPPDATA%\CandidatAI\data`) is not touched and migrations apply by themselves.
 
+**Backups and older versions.** Before applying changes to the database, the app saves a copy in
+`data/backups/` (`antes-de-migrar-….db`, the latest 5). An older version cannot open data that a
+newer one has already brought up to date: the installer does not install it over that data, and if
+it does get to start, the app says so and touches nothing. To try an older version, install it in
+another folder with `-InstallDir` (`--install-dir` on macOS and Linux).
+
 **From the repository**, with your agent **closed** (its MCP server locks the Python environment):
 
 ```powershell

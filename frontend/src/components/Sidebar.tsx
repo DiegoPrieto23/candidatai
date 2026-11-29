@@ -178,7 +178,7 @@ function NavEntry({ entry, collapsed, onNavigate }: { entry: Entry; collapsed: b
       }
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-          'relative flex items-center gap-2.5 rounded-md text-[13px] transition-colors',
+          'relative flex items-center gap-2.5 rounded-md text-sm transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed ? 'size-8 justify-center' : 'h-7 px-2.5',
           isActive
@@ -493,7 +493,8 @@ function SidebarButton({ collapsed, onClick }: { collapsed: boolean; onClick: ()
       onClick={onClick}
       aria-label={collapsed ? label : undefined}
       aria-expanded={!collapsed}
-      className={collapsed ? SIDEBAR_ICON : SIDEBAR_ITEM}
+      // «Plegar el menú», un punto más pequeño que el resto: es un ajuste, no una función.
+      className={collapsed ? SIDEBAR_ICON : cn(SIDEBAR_ITEM, 'text-[13px]')}
     >
       <SidebarSimpleIcon className="size-[18px]" />
       {!collapsed && label}

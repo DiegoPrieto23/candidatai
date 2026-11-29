@@ -94,6 +94,7 @@ $texts = @{
     badZip = "El zip no tiene la carpeta candidatai\: no parece una release de CandidatAI."
     notCandidatai = "Lo descargado no parece CandidatAI (falta backend\pyproject.toml)."
     appOpen = "No se puede sustituir la app: ¿está CandidatAI abierta? Cierra su ventana y vuelve a ejecutar el instalador."
+    dataTooNew = "Tus datos de {0} son de una versión de CandidatAI más nueva que la que se iba a instalar (base de datos en la versión {1}): esta no podría abrirlos. No se ha instalado nada y tus datos no se han tocado. Instala la versión más reciente o, para probar otra, usa una carpeta propia con -InstallDir."
     installed = "App en {0}; datos en {1}"
     step4 = "4/5 · Preparar el entorno (puede tardar unos minutos la primera vez)"
     doPrepare = "uv sync, Chromium de Playwright y base de datos"
@@ -151,6 +152,7 @@ $texts = @{
     badZip = "The zip has no candidatai\ folder: it does not look like a CandidatAI release."
     notCandidatai = "The download does not look like CandidatAI (backend\pyproject.toml is missing)."
     appOpen = "The app cannot be replaced: is CandidatAI open? Close its window and run the installer again."
+    dataTooNew = "Your data in {0} comes from a newer version of CandidatAI than the one being installed (database at version {1}): this one could not open it. Nothing has been installed and your data has not been touched. Install the latest version or, to try another one, use a folder of its own with -InstallDir."
     installed = "App in {0}; data in {1}"
     step4 = "4/5 · Prepare the environment (the first time it can take a few minutes)"
     doPrepare = "uv sync, Playwright Chromium and database"
@@ -237,6 +239,54 @@ function Test-OwnShortcut([string]$Path) {
   if ([string]::IsNullOrWhiteSpace($workingDir)) { return $false }
   $backend = Join-Path $AppDir "backend"
   return [IO.Path]::GetFullPath($workingDir).TrimEnd('\') -eq [IO.Path]::GetFullPath($backend).TrimEnd('\')
+}
+
+# La versión de la base de datos de tus datos, si la app que se va a instalar no la conoce (la dejó
+# así una versión más nueva); si la conoce, o no hay datos, nada. Solo lee: nunca la cambia. El
+# mismo código va en install.sh.
+$DataVersionCheck = @'
+# >>> data-version-check
+import re
+import sqlite3
+import sys
+from contextlib import closing
+from pathlib import Path
+
+db, versions = Path(sys.argv[1]), Path(sys.argv[2])
+if not db.is_file():
+    sys.exit(0)
+try:
+    with closing(sqlite3.connect(f"{db.resolve().as_uri()}?mode=ro", uri=True)) as con:
+        row = con.execute("SELECT version_num FROM alembic_version").fetchone()
+except sqlite3.Error:
+    sys.exit(0)
+pattern = re.compile(r"^revision(?:\s*:\s*str)?\s*=\s*[\"']([^\"']+)[\"']", re.M)
+known = set()
+for path in versions.glob("*.py"):
+    known.update(pattern.findall(path.read_text(encoding="utf-8")))
+if row is None or not known or row[0] in known:
+    sys.exit(0)
+print(row[0])
+sys.exit(3)
+# <<< data-version-check
+'@
+
+function Get-NewerDataVersion([string]$App) {
+  $db = Join-Path $DataDir "candidatai.db"
+  if (-not (Test-Path $db)) { return $null }
+  $script = Join-Path $env:TEMP "candidatai-$([guid]::NewGuid().ToString('N')).py"
+  [IO.File]::WriteAllText($script, $DataVersionCheck, (New-Object Text.UTF8Encoding $false))
+  $saved = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try {
+    $found = & uv run --no-project --python 3.12 python -I $script $db (Join-Path $App "backend\alembic\versions") 2>$null
+    $code = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $saved
+    Remove-Item $script -Force -ErrorAction SilentlyContinue
+  }
+  if ($code -eq 3) { return "$found".Trim() }
+  return $null
 }
 
 function Remove-Tree([string]$Path) {
@@ -367,6 +417,11 @@ if (($zip -or $folder) -and $PSCmdlet.ShouldProcess($AppDir, ($t.doInstall -f $D
     }
     if (-not (Test-CandidatAIApp $staging)) {
       throw $t.notCandidatai
+    }
+    # Una versión anterior a la que dejó tus datos no podría abrirlos: no se instala.
+    $newer = Get-NewerDataVersion $staging
+    if ($newer) {
+      throw ($t.dataTooNew -f $DataDir, $newer)
     }
     # Tu .env de la app se conserva; solo se fija dónde están tus datos.
     $envLines = @()

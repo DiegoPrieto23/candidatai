@@ -433,6 +433,46 @@ write_env() { # Tu .env de la app se conserva; solo se fija dónde están tus da
   printf 'CAI_DATA_DIR="%s"\n' "$DATA_DIR" >>"$new"
 }
 
+# La versión de la base de datos de tus datos, si la app que se va a instalar no la conoce (la dejó
+# así una versión más nueva); si la conoce, o no hay datos, nada. Solo lee: nunca la cambia. El
+# mismo código va en install.ps1.
+newer_data_version() { # newer_data_version <carpeta de la app>
+  local db="$DATA_DIR/candidatai.db" found code
+  [ -f "$db" ] || return 0
+  set +e
+  found="$("$UV" run --no-project --python 3.12 python -I - "$db" "$1/backend/alembic/versions" \
+    2>/dev/null <<'PY'
+# >>> data-version-check
+import re
+import sqlite3
+import sys
+from contextlib import closing
+from pathlib import Path
+
+db, versions = Path(sys.argv[1]), Path(sys.argv[2])
+if not db.is_file():
+    sys.exit(0)
+try:
+    with closing(sqlite3.connect(f"{db.resolve().as_uri()}?mode=ro", uri=True)) as con:
+        row = con.execute("SELECT version_num FROM alembic_version").fetchone()
+except sqlite3.Error:
+    sys.exit(0)
+pattern = re.compile(r"^revision(?:\s*:\s*str)?\s*=\s*[\"']([^\"']+)[\"']", re.M)
+known = set()
+for path in versions.glob("*.py"):
+    known.update(pattern.findall(path.read_text(encoding="utf-8")))
+if row is None or not known or row[0] in known:
+    sys.exit(0)
+print(row[0])
+sys.exit(3)
+# <<< data-version-check
+PY
+)"
+  code=$?
+  set -e
+  [ "$code" != 3 ] || printf '%s' "$found"
+}
+
 step_copy() {
   step "3/5 · Copiar la app"
   if ! can_install_here; then
@@ -465,6 +505,10 @@ step_copy() {
   fi
   is_candidatai_app "$STAGING" || fail "Lo descargado no parece CandidatAI (falta backend/pyproject.toml)."
   [ ! -f "$STAGING/install.sh" ] || chmod +x "$STAGING/install.sh" # `python -m zipfile` no lo conserva
+  # Una versión anterior a la que dejó tus datos no podría abrirlos: no se instala.
+  local newer
+  newer="$(newer_data_version "$STAGING")"
+  [ -z "$newer" ] || fail "Tus datos de $DATA_DIR son de una versión de CandidatAI más nueva que la que se iba a instalar (base de datos en la versión $newer): esta no podría abrirlos. No se ha instalado nada y tus datos no se han tocado. Instala la versión más reciente o, para probar otra, usa una carpeta propia con --install-dir."
   write_env "$STAGING"
   if [ -d "$APP_DIR" ]; then
     rm -rf -- "$INSTALL_DIR/app.old"
