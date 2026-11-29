@@ -180,13 +180,17 @@ function NavEntry({ entry, collapsed, onNavigate }: { entry: Entry; collapsed: b
       className={cn(
           'relative flex items-center gap-2.5 rounded-md text-[15px] transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          collapsed ? 'size-8 justify-center' : 'h-7 px-2.5',
+          collapsed ? 'size-8 justify-center' : 'h-7 px-2.5 tall:h-8 tall:text-base',
           isActive
             ? 'bg-foreground/[0.07] font-medium text-foreground dark:bg-foreground/10'
             : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground',
       )}
     >
-      <Icon className="size-[18px] shrink-0" weight={isActive ? 'fill' : 'regular'} aria-hidden />
+      <Icon
+        className={cn('size-[18px] shrink-0', !collapsed && 'tall:size-5')}
+        weight={isActive ? 'fill' : 'regular'}
+        aria-hidden
+      />
           {collapsed ? (
             (count.value > 0 || signal) && (
               <span
@@ -222,7 +226,7 @@ function NavEntry({ entry, collapsed, onNavigate }: { entry: Entry; collapsed: b
 export function NavLinks({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const { t } = useTranslation('nav')
   return (
-    <nav aria-label={t('mainNav')} className="grid gap-3">
+    <nav aria-label={t('mainNav')} className="grid gap-3 tall:gap-3.5">
       {NAV_GROUPS.map((group) => (
         <div key={group.title ?? 'inicio'} className="grid gap-0.5">
           {group.title &&
@@ -232,7 +236,7 @@ export function NavLinks({ collapsed = false, onNavigate }: { collapsed?: boolea
               // Etiqueta de la lista, no un encabezado: no compite con el título de cada página.
               <span
                 aria-hidden
-                className="px-2.5 pb-0.5 text-[0.65rem] font-semibold tracking-wider text-muted-foreground/80 uppercase"
+                className="px-2.5 pb-0.5 text-[0.65rem] font-semibold tall:text-[0.72rem] tracking-wider text-muted-foreground/80 uppercase"
               >
                 {t(`groups.${group.title}`)}
               </span>
@@ -279,8 +283,8 @@ export function BrandMark({ className }: { className?: string }) {
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight whitespace-nowrap">
-      <BrandMark className="size-8 shrink-0" />
+    <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight whitespace-nowrap tall:text-xl">
+      <BrandMark className="size-8 shrink-0 tall:size-9" />
       <span className={cn(compact && 'sr-only')}>CandidatAI</span>
     </Link>
   )
@@ -395,10 +399,10 @@ export function Sidebar() {
       aria-label={t('sidebar')}
       className={cn(
         'sidebar-ink sticky top-0 hidden h-[100dvh] shrink-0 flex-col border-r transition-[width] duration-200 lg:flex',
-        collapsed ? 'w-16 items-center px-2' : 'w-60 px-3',
+        collapsed ? 'w-16 items-center px-2' : 'w-60 px-3 tall:w-[264px]',
       )}
     >
-      <div className={cn('flex h-12 shrink-0 items-center', collapsed ? 'justify-center' : 'px-1.5')}>
+      <div className={cn('flex h-12 shrink-0 items-center tall:h-[52px]', collapsed ? 'justify-center' : 'px-1.5')}>
         <Brand compact={collapsed} />
       </div>
       <NewJobButton collapsed={collapsed} />
@@ -426,7 +430,7 @@ function NewJobButton({ collapsed }: { collapsed: boolean }) {
     <Button
       asChild
       size={collapsed ? 'icon' : 'sm'}
-      className={cn('mb-2 shrink-0', !collapsed && 'w-full', here && 'ring-2 ring-ring/60 ring-offset-2 ring-offset-card')}
+      className={cn('mb-2 shrink-0', !collapsed && 'w-full tall:h-9 tall:text-[15px]', here && 'ring-2 ring-ring/60 ring-offset-2 ring-offset-card')}
     >
       <Link
         to="/nueva"
@@ -494,7 +498,7 @@ function SidebarButton({ collapsed, onClick }: { collapsed: boolean; onClick: ()
       aria-label={collapsed ? label : undefined}
       aria-expanded={!collapsed}
       // «Plegar el menú», un punto más pequeño que el resto: es un ajuste, no una función.
-      className={collapsed ? SIDEBAR_ICON : cn(SIDEBAR_ITEM, 'text-[13px]')}
+      className={collapsed ? SIDEBAR_ICON : cn(SIDEBAR_ITEM, 'text-[13px] tall:text-sm')}
     >
       <SidebarSimpleIcon className="size-[18px]" />
       {!collapsed && label}

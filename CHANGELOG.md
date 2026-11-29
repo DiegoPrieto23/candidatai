@@ -20,7 +20,9 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 - La barra lateral se lee mejor: las páginas van en letra más grande, igual que el logo de
   CandidatAI; «Cómo funciona», «Acerca de», el idioma y el tema vuelven a la letra de antes, y
-  «Plegar el menú» sigue un punto más pequeño. Cabe igual que antes, sin scroll.
+  «Plegar el menú» sigue un punto más pequeño. Con la ventana alta (desde 760 px), toda la barra
+  es un 10 % más grande y ocupa el alto sin dejar hueco; en una más baja cabe igual que antes, sin
+  scroll.
 
 ### Corregido
 

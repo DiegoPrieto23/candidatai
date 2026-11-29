@@ -4,6 +4,8 @@
 
 /* Tema: la clase `dark` en <html> la pone `lib/theme.ts` (sistema por defecto, o elección guardada). */
 @custom-variant dark (&:is(.dark *));
+/* Ventana alta: la barra lateral, un 10 % más grande (cabe sin scroll desde unos 740 px). */
+@custom-variant tall (@media (min-height: 760px));
 
 /*
  * Sistema visual de CandidatAI
