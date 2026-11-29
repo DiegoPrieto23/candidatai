@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
+import { SIDEBAR_ICON, SIDEBAR_ITEM } from '@/lib/sidebar'
 
 const REPO = 'https://github.com/DiegoPrieto23/candidatai'
 const LINK = 'inline-flex items-center gap-1 text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary'
@@ -71,7 +71,7 @@ export function AboutButton({ collapsed = false }: { collapsed?: boolean }) {
       size={collapsed ? 'icon' : 'sm'}
       onClick={() => setOpen(true)}
       aria-label={collapsed ? label : undefined}
-      className={cn(!collapsed && 'w-full justify-start gap-2.5 px-2.5 font-normal text-muted-foreground')}
+      className={collapsed ? SIDEBAR_ICON : SIDEBAR_ITEM}
     >
       <InfoIcon className="size-[18px]" />
       {!collapsed && label}

@@ -286,7 +286,7 @@ Para hacer una copia de seguridad, **se cierra CandidatAI** (la base de datos ti
 quieta) y se copia esa carpeta entera a otro sitio: un zip, otro disco o la nube. Para restaurarla,
 con la app cerrada, se pone la copia en su sitio. Conviene guardar también el `.env` de la app si
 tiene claves propias. Las contraseñas del llavero del sistema no van en la copia: en otro equipo, se
-vuelven a escribir en «Editar» de cada buzón.
+vuelven a escribir en «Configurar» de cada buzón.
 
 En «Mi perfil», cada logro y cada historia tienen **«Mejorar con el agente»**: el agente propone una
 versión más clara, pregunta los números que falten (nunca los inventa) y solo escribe con

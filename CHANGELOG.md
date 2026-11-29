@@ -11,6 +11,16 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ### Cambiado
 
+- La barra lateral es algo más compacta (letra y entradas un poco más pequeñas): con el zoom al 100 %
+  cabe entera sin barra de desplazamiento en la mayoría de pantallas.
+- Leer las respuestas de las empresas es más fácil de activar. En «Respuestas», «Conectar el correo»
+  abre ahí mismo tu buzón con las respuestas ya activadas (o el alta de uno nuevo). En la
+  configuración del buzón es un interruptor que explica qué hace, y las carpetas se cambian solo si
+  hace falta («Cambiar carpetas»; por defecto, la bandeja de entrada). «Editar» un buzón pasa a
+  llamarse «Configurar».
+
+### Cambiado
+
 - «Investigar empresa» y «Preparar» (entrevista) van en segundo plano con Claude Code, como
   «Generar CV»: sin ventana de terminal, con un aviso en el portal y la conversación a la vista.
   Investigar la empresa busca y abre páginas sin preguntar (no lee tu perfil). Preparar la

@@ -13,14 +13,14 @@
   "row": {
     "folderKind": "Emails saved in a folder",
     "readsReplies": "Reads replies",
-    "noPassword": "This mailbox's app password is missing: enter it in “Edit” to read its alerts.",
+    "noPassword": "This mailbox's app password is missing: enter it in “Set up” to read its alerts.",
     "lastPolled": "Read {{when}}",
     "never": "Not read yet",
     "lastError": "It could not be read last time.",
     "switch": "Read {{name}}",
     "test": "Test",
     "testing": "Testing…",
-    "edit": "Edit",
+    "edit": "Set up",
     "remove": "Remove",
     "confirmRemove": "Remove? Yes",
     "cancelRemove": "No",
@@ -44,7 +44,7 @@
   },
   "dialog": {
     "addTitle": "Add mailbox",
-    "editTitle": "Edit “{{name}}”",
+    "editTitle": "Set up “{{name}}”",
     "description": "The app only reads: your emails stay as they are. The password is stored encrypted in the system keychain.",
     "provider": "Provider",
     "guide": "Full guide",
@@ -78,12 +78,12 @@
     "folderHint": "INBOX is the inbox. In Gmail, the label name exactly as it is.",
     "folderName": "Folder name",
     "folderNameHint": "It is created in {{path}}. Put the .eml or .mbox files there.",
-    "readReplies": "Also read company replies here",
-    "readRepliesHint": "The app checks the sender, date and subject of the emails in your inbox since your oldest open application, and saves only those from the companies you applied to. It only reads and sends nothing; a job changes stage when you accept the proposal.",
+    "readReplies": "Read replies from companies",
+    "readRepliesHint": "The app checks the sender, date and subject of the emails in those folders since your oldest open application, and saves only those from the companies you applied to. A job changes stage only when you accept the proposal.",
     "allowPrivate": "Server on my computer or network",
     "allowPrivateHint": "Only for your own server: for safety, the app does not connect to local addresses unless you tick this.",
     "readRepliesHintAria": "Which emails it reads",
-    "alertsBlock": "Jobs (alerts)",
+    "alertsBlock": "Job alerts",
     "alertsFromEnv": "Alerts are read from “{{folder}}”. That folder is changed in the installation settings, as the email guide explains.",
     "repliesBlock": "Replies from companies",
     "repliesFolders": "Folders for replies",
@@ -93,7 +93,10 @@
     "loadingFolders": "Looking for the folders…",
     "typeFolder": "Another folder or label",
     "addFolder": "Add",
-    "mailboxFolders": "Mailbox folders"
+    "mailboxFolders": "Mailbox folders",
+    "repliesIntro": "Finds the emails from the companies you applied to (interviews, tests, rejections…) and puts them in “Replies” for you to review. It only reads and sends nothing.",
+    "repliesWhere": "Read from: {{folders}}",
+    "changeFolders": "Change folders"
   },
   "providers": {
     "gmail": {
@@ -151,7 +154,7 @@
     "host_not_allowed": "It is an address on your computer or network. If it is your own server, tick “Server on my computer or network”.",
     "no_password": "Enter your email's app password.",
     "demo": "You are in the demo: no real mailbox is read.",
-    "inbox_error": "That folder no longer exists: create it again with «Edit» or remove the mailbox.",
+    "inbox_error": "That folder no longer exists: create it again with “Set up” or remove the mailbox.",
     "time_budget": "There was not time in this round: it will be read in the next one.",
     "imap_error": "The server replied with an error. Try again later."
   },

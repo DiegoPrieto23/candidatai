@@ -40,6 +40,7 @@ import { preloadRoute } from '@/lib/pages'
 import { useProfileUnsaved } from '@/lib/profileUnsaved'
 import { useTheme, type ThemeChoice } from '@/lib/theme'
 import { languageName } from '@/locales'
+import { SIDEBAR_ICON, SIDEBAR_ITEM } from '@/lib/sidebar'
 import { cn } from '@/lib/utils'
 
 // --- Recuentos --------------------------------------------------------------------------------
@@ -177,9 +178,9 @@ function NavEntry({ entry, collapsed, onNavigate }: { entry: Entry; collapsed: b
       }
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-          'relative flex items-center gap-2.5 rounded-md text-sm transition-colors',
+          'relative flex items-center gap-2.5 rounded-md text-[13px] transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          collapsed ? 'size-9 justify-center' : 'h-8 px-2.5',
+          collapsed ? 'size-8 justify-center' : 'h-7 px-2.5',
           isActive
             ? 'bg-foreground/[0.07] font-medium text-foreground dark:bg-foreground/10'
             : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground',
@@ -191,7 +192,7 @@ function NavEntry({ entry, collapsed, onNavigate }: { entry: Entry; collapsed: b
               <span
                 aria-hidden
                 className={cn(
-                  'absolute top-1.5 right-1.5 size-2 rounded-full',
+                  'absolute top-1 right-1 size-2 rounded-full',
                   count.strong || signal ? 'bg-primary' : 'bg-foreground/40',
                 )}
               />
@@ -221,7 +222,7 @@ function NavEntry({ entry, collapsed, onNavigate }: { entry: Entry; collapsed: b
 export function NavLinks({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const { t } = useTranslation('nav')
   return (
-    <nav aria-label={t('mainNav')} className="grid gap-4">
+    <nav aria-label={t('mainNav')} className="grid gap-3">
       {NAV_GROUPS.map((group) => (
         <div key={group.title ?? 'inicio'} className="grid gap-0.5">
           {group.title &&
@@ -231,7 +232,7 @@ export function NavLinks({ collapsed = false, onNavigate }: { collapsed?: boolea
               // Etiqueta de la lista, no un encabezado: no compite con el título de cada página.
               <span
                 aria-hidden
-                className="px-2.5 pb-1 text-[0.7rem] font-semibold tracking-wider text-muted-foreground/80 uppercase"
+                className="px-2.5 pb-0.5 text-[0.65rem] font-semibold tracking-wider text-muted-foreground/80 uppercase"
               >
                 {t(`groups.${group.title}`)}
               </span>
@@ -298,7 +299,7 @@ export function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
       size={withLabel ? 'sm' : 'icon'}
       onClick={cycle}
       aria-label={withLabel ? undefined : label}
-      className={cn(withLabel && 'w-full justify-start gap-2.5 px-2.5 font-normal text-muted-foreground')}
+      className={withLabel ? SIDEBAR_ITEM : SIDEBAR_ICON}
     >
       <Icon className="size-[18px]" />
       {withLabel && label}
@@ -324,7 +325,7 @@ export function LanguageMenu({ withLabel = false }: { withLabel?: boolean }) {
       variant="ghost"
       size={withLabel ? 'sm' : 'icon'}
       aria-label={label}
-      className={cn(withLabel && 'w-full justify-start gap-2.5 px-2.5 font-normal text-muted-foreground')}
+      className={withLabel ? SIDEBAR_ITEM : SIDEBAR_ICON}
     >
       <GlobeIcon className="size-[18px]" />
       {withLabel && (
@@ -397,14 +398,14 @@ export function Sidebar() {
         collapsed ? 'w-16 items-center px-2' : 'w-60 px-3',
       )}
     >
-      <div className={cn('flex h-14 shrink-0 items-center', collapsed ? 'justify-center' : 'px-1.5')}>
+      <div className={cn('flex h-12 shrink-0 items-center', collapsed ? 'justify-center' : 'px-1.5')}>
         <Brand compact={collapsed} />
       </div>
       <NewJobButton collapsed={collapsed} />
       <div className="-mx-1 flex-1 overflow-y-auto px-1 py-2">
         <NavLinks collapsed={collapsed} />
       </div>
-      <div className={cn('grid shrink-0 gap-0.5 border-t py-3', collapsed ? 'justify-items-center' : '')}>
+      <div className={cn('grid shrink-0 gap-0.5 border-t py-2', collapsed ? 'justify-items-center' : '')}>
         <HelpLink collapsed={collapsed} />
         <AboutButton collapsed={collapsed} />
         <LanguageMenu withLabel={!collapsed} />
@@ -458,7 +459,7 @@ function HelpLink({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
       asChild
       variant="ghost"
       size={collapsed ? 'icon' : 'sm'}
-      className={cn(!collapsed && 'w-full justify-start gap-2.5 px-2.5 font-normal text-muted-foreground', here && 'text-foreground')}
+      className={cn(collapsed ? SIDEBAR_ICON : SIDEBAR_ITEM, here && 'text-foreground')}
     >
       <Link
         to="/como-funciona"
@@ -492,7 +493,7 @@ function SidebarButton({ collapsed, onClick }: { collapsed: boolean; onClick: ()
       onClick={onClick}
       aria-label={collapsed ? label : undefined}
       aria-expanded={!collapsed}
-      className={cn(!collapsed && 'w-full justify-start gap-2.5 px-2.5 font-normal text-muted-foreground')}
+      className={collapsed ? SIDEBAR_ICON : SIDEBAR_ITEM}
     >
       <SidebarSimpleIcon className="size-[18px]" />
       {!collapsed && label}

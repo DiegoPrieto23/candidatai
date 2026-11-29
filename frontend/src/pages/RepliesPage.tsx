@@ -5,12 +5,14 @@ import { ArrowsClockwiseIcon, CaretRightIcon, CheckCircleIcon, EnvelopeSimpleIco
 import type { RepliesPollResult, ReplyInboxItem } from '@/api/client'
 import { useMailSources, usePollReplies, useReplies, useReply, useUnignoreReply, type ReplyStatus } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
+import { MailboxDialog, type MailboxDialogState } from '@/components/Mailboxes'
 import { Kbd } from '@/components/Kbd'
 import { ReplyProposalCard, type ReplyResolved } from '@/components/ReplyDecision'
 import { EmptyState, ErrorState } from '@/components/States'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatList, i18n } from '@/lib/i18n'
+import { repliesDialog } from '@/lib/mailboxDialog'
 import { folderLabel } from '@/lib/mailFolders'
 import { formatRelative, STAGE_LABEL } from '@/lib/labels'
 import { MATCH_REASON_LABEL, REPLY_EVENT_LABEL } from '@/lib/replies'
@@ -45,21 +47,32 @@ function readPlace(place: string): string {
   return folder === undefined ? place : `${box} · ${folderLabel(folder)}`
 }
 
-/** Fase 48.3: de qué buzones y carpetas se leen las respuestas, con el enlace para cambiarlo. */
-function ReadFrom() {
-  const { t } = useTranslation('replies', { keyPrefix: 'page' })
+/** Los buzones de los que se leen las respuestas (sin los del modo demo). */
+function useReadingReplies() {
   const { data } = useMailSources()
-  if (!data) return null
-  const reading = data.demo
-    ? []
-    : data.sources.filter((s) => s.kind === 'imap' && s.enabled && s.read_replies)
+  const reading = data && !data.demo ? data.sources.filter((s) => s.kind === 'imap' && s.enabled && s.read_replies) : []
+  return { sources: data?.sources ?? [], reading, loaded: data !== undefined }
+}
+
+/**
+ * Fase 48.3: de qué buzones y carpetas se leen las respuestas. «Configurar» (o «Conectar el
+ * correo» si no se lee ninguno) abre aquí mismo el buzón con las respuestas a la vista.
+ */
+function ReadFrom({ onSetUp }: { onSetUp: (state: MailboxDialogState) => void }) {
+  const { t } = useTranslation('replies', { keyPrefix: 'page' })
+  const { sources, reading, loaded } = useReadingReplies()
+  if (!loaded) return null
   const where = formatList(reading.map((s) => `${s.label} · ${formatList(s.replies_folders.map(folderLabel))}`))
   return (
     <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
       <span>{reading.length > 0 ? t('readFrom', { where }) : t('readNothing')}</span>
-      <Link to="/fuentes/correo" className="font-medium text-foreground underline underline-offset-2">
-        {t('change')}
-      </Link>
+      <button
+        type="button"
+        className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
+        onClick={() => onSetUp(reading.length > 0 ? { mode: 'edit', source: reading[0], replies: true } : repliesDialog(sources))}
+      >
+        {reading.length > 0 ? t('setUp') : t('connect')}
+      </button>
     </p>
   )
 }
@@ -374,6 +387,8 @@ export function RepliesPage() {
   // `?correo=ID`: el enlace «Ver el correo» de la ficha de la oferta.
   const [selectedId, setSelectedId] = useState<number | null>(() => Number(params.get('correo')) || null)
   const [resolved, setResolved] = useState<ReplyResolved | null>(null)
+  const [mailDialog, setMailDialog] = useState<MailboxDialogState>(null)
+  const mail = useReadingReplies()
 
   const statuses = FILTERS.find((f) => f.value === filter)!.statuses
   // En el orden en que se ven: cada candidatura con sus correos seguidos (J/K los recorren así).
@@ -423,7 +438,7 @@ export function RepliesPage() {
           <p className="max-w-prose text-sm text-muted-foreground">
             {t('intro')}
           </p>
-          <ReadFrom />
+          <ReadFrom onSetUp={setMailDialog} />
         </div>
         <div className="flex shrink-0 flex-wrap items-start gap-2">
           {unclassified > 0 && (
@@ -507,12 +522,12 @@ export function RepliesPage() {
             icon={<EnvelopeSimpleIcon className="size-6" weight="duotone" />}
             title={t('noneTitle')}
             action={
-              <Button asChild>
-                <Link to="/fuentes/correo">{t('connect')}</Link>
-              </Button>
+              mail.reading.length === 0 && (
+                <Button onClick={() => setMailDialog(repliesDialog(mail.sources))}>{t('connect')}</Button>
+              )
             }
           >
-            {t('noneBody')}
+            {mail.reading.length > 0 ? t('noneBodyReading') : t('noneBody')}
           </EmptyState>
         </section>
       ) : items.length === 0 ? (
@@ -534,6 +549,7 @@ export function RepliesPage() {
           {selected && <ReplyDetail key={selected.reply_id} item={selected} onResolved={setResolved} />}
         </div>
       )}
+      <MailboxDialog state={mailDialog} onClose={() => setMailDialog(null)} />
     </div>
   )
 }
