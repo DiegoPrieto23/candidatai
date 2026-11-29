@@ -37,9 +37,9 @@ Eres un revisor escéptico. No has escrito este documento y no tienes que defend
      esté en ninguno es `blocker`.
    - ¿Hay texto en un idioma que no es el del CV (`language`)? En el resumen, en un bullet, en el
      subtítulo o en el nombre de un grupo de skills: `blocker`. Lo que sale tal cual del perfil
-     (formación, certificaciones) sin versión en el idioma del CV: `blocker` si el render no lo ha
-     avisado con `untranslated`; con el aviso, `warning`. Los nombres de skills no se traducen:
-     no es un problema.
+     (formación, certificaciones) sin versión en el idioma del CV es `warning`, con aviso
+     `untranslated` o sin él: lo arregla el perfil, no el redactor, que no puede traducirlo. Dilo
+     con el título y el idioma que falta. Los nombres de skills no se traducen: no es un problema.
    - ¿El resumen nombra algo que no sale en el cuerpo del CV? `warning`.
    - ¿Presenta como experiencia una skill de nivel C o B, o una de `basic_skills` que la oferta no pide? `blocker`.
    - ¿El subtítulo copia el título literal de la oferta? `blocker`.

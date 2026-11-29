@@ -59,6 +59,30 @@ def test_a_field_change_says_before_and_after_in_its_block() -> None:
     assert paths[("city",)] == (old["personal"]["city"], "Vigo")
 
 
+def test_an_education_title_by_language_is_named_by_its_text() -> None:
+    """Fase 49.5: el título por idioma no sale como diccionario en el nombre del elemento."""
+    old, new = _base(), _base()
+    new["education"][0]["title"]["en"] = "BSc in Data Engineering"
+    [change] = _changes(old, new)
+    label = "Grado en Ciencia e Ingeniería de Datos · Universidad ficticia de Galicia"
+    assert change["label"] == label
+    assert change["fields"] == [
+        {
+            "path": ["title", "en"],
+            "before": "BSc in Data Science and Engineering",
+            "after": "BSc in Data Engineering",
+        }
+    ]
+
+
+def test_a_plain_title_that_gets_its_two_languages_is_one_change() -> None:
+    old, new = _base(), _base()
+    old["education"][0]["title"] = "Grado en Ciencia e Ingeniería de Datos"
+    [change] = _changes(old, new)
+    assert change["kind"] == "changed" and "{" not in change["label"]
+    assert ["title", "en"] in [f["path"] for f in change["fields"]]
+
+
 def test_skills_are_matched_by_name_added_removed_and_changed() -> None:
     old, new = _base(), _base()
     first, second = old["skills"][0], old["skills"][1]

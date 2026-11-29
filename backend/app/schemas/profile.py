@@ -11,7 +11,16 @@ from pathlib import PureWindowsPath
 from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Discriminator,
+    Field,
+    Tag,
+    model_validator,
+)
 
 PROFILE_SCHEMA_VERSION = 1
 
@@ -163,9 +172,56 @@ class Project(_Strict):
     source: Source = _source_field()
 
 
+class LocalizedTitle(_Strict):
+    es: str | None = None
+    en: str | None = None
+
+    @model_validator(mode="after")
+    def _at_least_one(self) -> Self:
+        if not ((self.es or "").strip() or (self.en or "").strip()):
+            raise ValueError("Hace falta el título en al menos un idioma (`es` o `en`).")
+        return self
+
+
+# Fase 49.5: lo que sale tal cual del perfil en el CV (el título de una formación, el nombre de
+# una certificación) va en un idioma (`str`, el de siempre) o por idioma (`{es, en}`): el CV usa
+# el de su idioma y nunca se traduce al renderizar.
+# Tags de las dos formas: con ellas, un error dice solo el campo (`education[0].title`) y una vez,
+# no una por cada forma. `services.profile.field_path` las quita de la ruta.
+TEXT_TAG, LOCALIZED_TAG = "plain-text", "by-language"
+LOCALIZED_TAGS = frozenset({TEXT_TAG, LOCALIZED_TAG})
+LocalizedText = Annotated[
+    Annotated[Text, Tag(TEXT_TAG)] | Annotated[LocalizedTitle, Tag(LOCALIZED_TAG)],
+    Discriminator(lambda v: LOCALIZED_TAG if isinstance(v, dict | LocalizedTitle) else TEXT_TAG),
+]
+
+
+def localized(value: str | LocalizedTitle, language: str) -> tuple[str, bool]:
+    """El texto en `language` y si está en ese idioma (`False`: es el del otro idioma, a falta del
+    suyo). Un `str` no dice su idioma: se da por bueno."""
+    if isinstance(value, str):
+        return value, True
+    own = (getattr(value, language, None) or "").strip()
+    if own:
+        return own, True
+    return (value.es or "").strip() or (value.en or "").strip(), False
+
+
+def localized_texts(value: str | LocalizedTitle) -> list[str]:
+    """Todas sus versiones (para buscar en ellas)."""
+    if isinstance(value, str):
+        return [value]
+    return [v.strip() for v in (value.es, value.en) if v and v.strip()]
+
+
+def localized_label(value: str | LocalizedTitle) -> str:
+    """Para describirlo fuera del CV: las dos versiones, «es / en», si las hay."""
+    return " / ".join(dict.fromkeys(localized_texts(value)))
+
+
 class Education(_Strict):
     id: Id
-    title: Text
+    title: LocalizedText
     center: Text
     start: YearMonth | None = None
     end: YearMonthOrPresent | None = None
@@ -179,21 +235,10 @@ class Education(_Strict):
 
 class Certification(_Strict):
     id: Id
-    name: Text
+    name: LocalizedText
     issuer: str | None = None
     date: YearMonth | None = None
     source: Source = _source_field()  # enlace de verificación
-
-
-class LocalizedTitle(_Strict):
-    es: str | None = None
-    en: str | None = None
-
-    @model_validator(mode="after")
-    def _at_least_one(self) -> Self:
-        if not (self.es or self.en):
-            raise ValueError("Hace falta el título en al menos un idioma (`es` o `en`).")
-        return self
 
 
 class ExtraItem(_Strict):
@@ -400,10 +445,10 @@ class CandidateProfile(_Strict):
         for prj in self.projects:
             refs[prj.id] = f"{prj.name}: {prj.text}" + (" [NDA]" if prj.nda else "")
         for edu in self.education:
-            refs[edu.id] = f"{edu.title}, {edu.center}"
+            refs[edu.id] = f"{localized_label(edu.title)}, {edu.center}"
         for cert in self.certifications:
             details = ", ".join(part for part in (cert.issuer, cert.date) if part)
-            refs[cert.id] = cert.name + (f" ({details})" if details else "")
+            refs[cert.id] = localized_label(cert.name) + (f" ({details})" if details else "")
         for section in self.extra_sections:
             for item in section.items:
                 refs[f"{section.id}/{item.id}"] = item.text

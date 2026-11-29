@@ -110,6 +110,10 @@ Después, aplícalo en cada sección:
   `config/skill_aliases.yaml`), también en un CV en otro idioma: no las traduzcas. Si el nombre
   del perfil está en otro idioma, usa su alias en el idioma del CV si lo hay («Dimensional
   modeling» para «Modelado dimensional») o cubre la keyword en un bullet.
+- **Formación y certificaciones** (`education_ids`, `certification_ids`): salen del perfil tal cual,
+  y la app pone la versión del idioma del CV (`title` o `name` con `{es, en}`). Si falta, sale la
+  otra y el render avisa con `untranslated`: no la traduzcas tú en el resumen ni en otro sitio, y
+  dilo en tu respuesta para que el candidato la añada al perfil.
 - **NDA**: proyectos con `nda: true`, a alto nivel y sin nombrar al cliente.
 - **Enlaces**: el `url` de un proyecto y el contacto los pone la plantilla, con enlace. No
   escribas URLs en los bullets ni en el resumen.

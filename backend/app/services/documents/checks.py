@@ -16,7 +16,7 @@ from app.core.policies import get_skill_aliases
 from app.core.validation import quoted, similar
 from app.schemas.cv import CvContent, fold_key
 from app.schemas.llm_io import JobExtraction
-from app.schemas.profile import CandidateProfile
+from app.schemas.profile import CandidateProfile, LocalizedTitle, localized
 from app.services.documents.options import RenderWarning, ResolvedOptions
 from app.services.documents.templates import Template
 from app.services.matching.skills import alias_index, canonical
@@ -247,6 +247,48 @@ def foreign_words(text: str, language: str) -> list[str]:
     no tiene lista)."""
     foreign = _FOREIGN_WORDS.get(language, frozenset())
     return [w for w in re.split(r"[^\w]+", fold(text)) if w in foreign]
+
+
+_LANGUAGE_NAMES = {"es": "español", "en": "inglés"}
+
+
+def _in_cv_language(value: str | LocalizedTitle, language: str) -> bool:
+    """Si lo que saldría en el CV está en su idioma. Un texto sin idioma (`str`) se da por bueno
+    salvo que traiga palabras gramaticales del otro («Grado en Ciencia de Datos» en inglés)."""
+    text, own = localized(value, language)
+    if not own:
+        return False
+    if isinstance(value, LocalizedTitle):
+        return True
+    return len(foreign_words(text, language)) < MIN_FOREIGN_WORDS
+
+
+def untranslated_warnings(content: CvContent, profile: CandidateProfile) -> list[RenderWarning]:
+    """`untranslated` (fase 49.5): la formación o la certificación que sale tal cual del perfil no
+    tiene versión en el idioma del CV. Sale con la que hay: el render nunca traduce."""
+    language = content.language
+    education = {e.id: e for e in profile.education}
+    certifications = {c.id: c for c in profile.certifications}
+    missing = [
+        f"la formación «{localized(education[i].title, language)[0]}»"
+        for i in content.education_ids
+        if i in education and not _in_cv_language(education[i].title, language)
+    ]
+    missing += [
+        f"la certificación «{localized(certifications[i].name, language)[0]}»"
+        for i in content.certification_ids
+        if i in certifications and not _in_cv_language(certifications[i].name, language)
+    ]
+    if not missing:
+        return []
+    name = _LANGUAGE_NAMES.get(language, language)
+    return [
+        RenderWarning(
+            code="untranslated",
+            message=f"Sin versión en {name} en el perfil: {', '.join(missing)}. El CV la lleva "
+            f"como está; añade el título en {name} en «Mi perfil» y vuelve a generar el diseño.",
+        )
+    ]
 
 
 def _group_language_issues(content: CvContent) -> list[ContentIssue]:

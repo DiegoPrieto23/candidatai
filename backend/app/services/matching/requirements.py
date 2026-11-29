@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from app.core.policies import get_skill_aliases
 from app.models import Job, SkillGapMark
 from app.schemas.llm_io import JobExtraction, Requirement
-from app.schemas.profile import CandidateProfile
+from app.schemas.profile import CandidateProfile, localized_texts
 from app.services import extractions
 from app.services import profile as profiles
 from app.services.events import JobNotFoundError
@@ -150,9 +150,13 @@ def _sources(profile: CandidateProfile, index: Mapping[str, str]) -> list[_Sourc
             _Source("project", project.id, project.skills, (project.name, project.text), index)
         )
     for edu in profile.education:
-        sources.append(_Source("education", edu.id, (), (edu.title, edu.center), index))
+        sources.append(
+            _Source("education", edu.id, (), (*localized_texts(edu.title), edu.center), index)
+        )
     for cert in profile.certifications:
-        sources.append(_Source("certification", cert.id, (), (cert.name, cert.issuer), index))
+        sources.append(
+            _Source("certification", cert.id, (), (*localized_texts(cert.name), cert.issuer), index)
+        )
     for lang in profile.languages:
         ref = f"{lang.language} ({lang.level})"
         sources.append(_Source("language", ref, (), (lang.language,), index))

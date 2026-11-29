@@ -387,6 +387,7 @@ class _PreparedRender(BaseModel):
     template_id: str
     template_hash: str
     files: PreparedFiles
+    untranslated: list[RenderWarning] = []  # fase 49.5: lo que sale del perfil en otro idioma
 
 
 def _prepare_render(
@@ -420,6 +421,7 @@ def _prepare_render(
             template_id=template.id,
             template_hash=template.file_hash(),
             files=files,
+            untranslated=checks.untranslated_warnings(content, profile),
         )
 
     resolved = options.resolve(
@@ -484,6 +486,7 @@ def _store_render(
         )
         warnings += files.layout_warnings
         warnings += fill_warnings(warnings, files.fill)
+        warnings += prepared.untranslated
         coverage = checks.keyword_coverage(files.text, extraction)
         row.keyword_coverage = coverage.model_dump(mode="json")
         too_long = store_files(session, row, docx_file, pdf_file, files.pages, warnings)
@@ -675,6 +678,7 @@ def check_fit(
         )
         warnings += files.layout_warnings
         warnings += fill_warnings(warnings, files.fill)
+        warnings += prepared.untranslated
         return CvFitCheck(
             job_id=job_id,
             fits=files.pages <= prepared.resolved.max_pages,

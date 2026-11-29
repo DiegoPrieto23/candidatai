@@ -109,8 +109,8 @@ Lo que recibe cualquier plantilla, en los dos motores:
 | `photo` | Imagen ya recortada con la forma de `photo.shape`, o vacío si esta vez no lleva foto |
 | `experience[]` | `role`, `company`, `city`, `start`, `end`, `bullets[]` |
 | `projects[]` | `name`, `date`, `url` (enlace del proyecto, vacío si no tiene), `bullets[]` |
-| `education[]` | `title`, `center`, `start`, `end`, `detail` |
-| `certifications[]` | `name`, `issuer`, `date` |
+| `education[]` | `title` (en el idioma del CV, desde la 49.5), `center`, `start`, `end`, `detail` |
+| `certifications[]` | `name` (en el idioma del CV, desde la 49.5), `issuer`, `date` |
 | `skills[]` | `group`, `items[]` (objetos, no diccionarios: `{{ s.items }}` funciona) |
 | `extra_sections[]` | `title` (en el idioma del CV), `items[]` con `text` y `date` (desde la 08.3) |
 | `languages[]` | `language`, `level` |
@@ -327,6 +327,7 @@ El render nunca se bloquea en silencio: devuelve avisos que ves en la UI y recib
 | `not_ats_friendly` | La oferta usa un ATS conocido y la plantilla no es `ats_friendly` |
 | `photo_excluded` | Pediste foto pero la plantilla no la admite o no hay foto |
 | `section_not_supported` | El contenido tiene una sección que la plantilla no muestra |
+| `untranslated` | Una formación o una certificación del CV no tiene versión en su idioma en el perfil y sale con la que hay (el render nunca traduce). Un título sin idioma (un texto) solo avisa si se lee como del otro idioma: dos o más palabras como «de», «en», «datos» en un CV en inglés |
 | `font_substituted` | Falta una fuente de la plantilla y el PDF usa otra |
 | `pdf_only` | Motor html: no hay DOCX |
 | `letter_fallback` | Carta: la plantilla elegida no tiene diseño de carta y se usa `carta-simple` con su color |

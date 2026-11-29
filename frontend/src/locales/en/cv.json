@@ -81,7 +81,8 @@
     "footer_overlap": "Text in the footer or margin",
     "nearly_empty_last_page": "Nearly empty last page",
     "text_layer": "Incomplete PDF text",
-    "underfilled": "Room left on the page"
+    "underfilled": "Room left on the page",
+    "untranslated": "Not translated"
   },
   "layout": {
     "page": "Page {{page}}",

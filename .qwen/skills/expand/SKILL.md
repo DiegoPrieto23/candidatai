@@ -22,6 +22,10 @@ para solo revisar el perfil.
   - textos largos, con relleno o repetidos (titular, resumen, descripciones);
   - experiencias sin logros, proyectos sin `skills` ni `url`, secciones vacías (idiomas,
     formación, certificaciones);
+  - formaciones y certificaciones sin la versión de un idioma de `preferences.languages_for_work`
+    (un `title` o un `name` que es solo un texto en otro idioma, o un `{es, en}` al que le falta
+    uno): pregunta por la versión que falta, nunca la traduzcas tú. Lo que se escribe igual en los
+    dos (un nombre propio) no hace falta;
   - skills que salen en experiencias o proyectos y no están declaradas, y skills sin nivel;
   - fechas que se solapan o no cuadran, y duplicados (el mismo proyecto o la misma skill con
     otro nombre).

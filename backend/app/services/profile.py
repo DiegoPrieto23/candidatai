@@ -20,7 +20,13 @@ from sqlalchemy.orm import Session
 from app.core.config import REPO_ROOT, get_settings
 from app.core.validation import describe_error
 from app.models import ProfileVersion
-from app.schemas.profile import CandidateProfile, ProfileConsistencyError, RemoteMode, Seniority
+from app.schemas.profile import (
+    LOCALIZED_TAGS,
+    CandidateProfile,
+    ProfileConsistencyError,
+    RemoteMode,
+    Seniority,
+)
 from app.services import tasks
 
 EXAMPLE_PATH = REPO_ROOT / "demo" / "profile.example.yaml"
@@ -125,6 +131,8 @@ def field_path(loc: tuple[str | int, ...]) -> str:
     out = ""
     for part in loc:
         if part == "[key]":  # Pydantic lo añade cuando falla la clave de un diccionario
+            continue
+        if part in LOCALIZED_TAGS:  # la forma de un título por idioma (`str` o `{es, en}`)
             continue
         out += f"[{part}]" if isinstance(part, int) else (f".{part}" if out else str(part))
     return out or "(perfil)"

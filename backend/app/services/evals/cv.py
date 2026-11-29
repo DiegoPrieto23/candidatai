@@ -28,7 +28,7 @@ from app.models import Document, DocumentRender, Event, Job
 from app.models.base import utcnow
 from app.schemas.cv import CvContent, fold_key
 from app.schemas.llm_io import JobExtraction
-from app.schemas.profile import CandidateProfile
+from app.schemas.profile import CandidateProfile, localized
 from app.services import events, extractions, ingest
 from app.services import profile as profile_service
 from app.services.demo_text import posting_text
@@ -266,8 +266,15 @@ def _content_text(content: CvContent, profile: CandidateProfile) -> str:
         if prj.project_id in projects:
             parts.append(projects[prj.project_id].name)
         parts += [b.text for b in prj.bullets]
-    parts += [education[i].title for i in content.education_ids if i in education]
-    parts += [certifications[i].name for i in content.certification_ids if i in certifications]
+    lang = content.language
+    parts += [
+        localized(education[i].title, lang)[0] for i in content.education_ids if i in education
+    ]
+    parts += [
+        localized(certifications[i].name, lang)[0]
+        for i in content.certification_ids
+        if i in certifications
+    ]
     for group in content.skills:
         parts += [group.group, *group.items]
     return "\n".join(parts)

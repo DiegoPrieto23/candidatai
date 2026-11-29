@@ -28,6 +28,25 @@ export interface Localized {
   [key: string]: unknown
 }
 
+/** Lo que sale tal cual en el CV (el título de una formación, el nombre de una certificación): un
+ * texto sin idioma, el de siempre, o uno por idioma. Cada CV usa el suyo y nunca se traduce. */
+export type LocalizedText = string | Localized
+
+/** Para enseñarlo fuera del CV: las dos versiones, «es / en», si las hay. */
+export function localizedLabel(value: LocalizedText | null | undefined): string {
+  if (!value) return ''
+  if (typeof value === 'string') return value
+  return [...new Set([value.es, value.en].filter((v): v is string => !!v))].join(' / ')
+}
+
+/** Sus dos versiones para editarlas. Un texto sin idioma va al campo del idioma del portal: el de
+ * quien lo escribió, casi siempre. */
+export function splitLocalized(value: LocalizedText | null | undefined, uiLang: 'es' | 'en'): { es: string; en: string } {
+  if (!value) return { es: '', en: '' }
+  if (typeof value === 'string') return uiLang === 'es' ? { es: value, en: '' } : { es: '', en: value }
+  return { es: value.es ?? '', en: value.en ?? '' }
+}
+
 export interface Achievement {
   id?: string
   text: string
@@ -64,7 +83,7 @@ export interface Project {
 
 export interface Education {
   id?: string
-  title: string
+  title: LocalizedText
   center: string
   start?: string | null
   end?: string | null
@@ -73,7 +92,7 @@ export interface Education {
 
 export interface Certification {
   id?: string
-  name: string
+  name: LocalizedText
   issuer?: string | null
   date?: string | null
   source?: string | null
@@ -200,8 +219,8 @@ export function evidenceOptions(profile: ProfileData): { ref: string; label: str
     }
   }
   for (const prj of profile.projects ?? []) if (prj.id) out.push({ ref: prj.id, label: prj.name, group: 'projects' })
-  for (const edu of profile.education ?? []) if (edu.id) out.push({ ref: edu.id, label: `${edu.title}, ${edu.center}`, group: 'education' })
-  for (const cert of profile.certifications ?? []) if (cert.id) out.push({ ref: cert.id, label: cert.name, group: 'certifications' })
+  for (const edu of profile.education ?? []) if (edu.id) out.push({ ref: edu.id, label: `${localizedLabel(edu.title)}, ${edu.center}`, group: 'education' })
+  for (const cert of profile.certifications ?? []) if (cert.id) out.push({ ref: cert.id, label: localizedLabel(cert.name), group: 'certifications' })
   for (const sec of profile.extra_sections ?? []) {
     for (const item of sec.items ?? []) {
       if (sec.id && item.id) out.push({ ref: `${sec.id}/${item.id}`, label: item.text, group: sec.title.es ?? sec.title.en ?? sec.id })

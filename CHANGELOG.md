@@ -32,6 +32,11 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   los que ya están, un proyecto más, skills), nunca con relleno. Si tu perfil no da para más, el CV
   se queda así y la ficha lo avisa con «Queda hueco en la hoja». Al corregir un CV no amplía: solo
   hace lo que pides. El umbral es `target_fill_pct` en `layout` de `config/policies.yaml`.
+- La formación y las certificaciones de «Mi perfil» se escriben en español y en inglés (dos
+  campos), y cada CV usa la versión de su idioma: un CV en inglés ya no sale con «Grado en…». Si
+  falta la versión del idioma del CV, sale la que haya y el CV avisa con «Sin traducir» para que la
+  añadas en tu perfil; la app nunca traduce. Los títulos que ya tenías siguen valiendo tal cual. El
+  agente, al crear o mejorar tu perfil, te pide la versión que falte.
 
 ### Cambiado
 

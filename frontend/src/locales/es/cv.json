@@ -81,7 +81,8 @@
     "footer_overlap": "Texto en el pie o el margen",
     "nearly_empty_last_page": "Última página casi vacía",
     "text_layer": "Texto del PDF incompleto",
-    "underfilled": "Queda hueco en la hoja"
+    "underfilled": "Queda hueco en la hoja",
+    "untranslated": "Sin traducir"
   },
   "layout": {
     "page": "Página {{page}}",
