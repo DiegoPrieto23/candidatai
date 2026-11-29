@@ -846,7 +846,7 @@ el agente (los roles: solo los campos de `field`, como mucho dos veces); la app 
 | `linkedin_url` | `add_job_from_url` con una URL de LinkedIn, que nunca se descarga: que la persona pulse el botón «Enviar a CandidatAI» con la oferta abierta en su navegador, o da de alta su texto con `add_job_from_text` |
 | `page_unavailable` | `add_job_from_url` no pudo abrir la página (sin red, login, bloqueo o JavaScript): da de alta su texto con `add_job_from_text` |
 | `not_allowed` | La búsqueda con navegador no está permitida ahí: activar LinkedIn desde el agente, o anotar ofertas o recorridos de una plataforma desactivada (403 en la API) |
-| `database_not_ready` | Falta `cai db upgrade` |
+| `database_not_ready` | Falta `cai db upgrade`, o los datos son de una versión de la app más nueva que la instalada (no se tocan: hay que instalar la más reciente) |
 | `pdf_unavailable` | No hay LibreOffice ni Word para convertir a PDF (`cai doctor`) |
 | `pdf_failed` | La conversión a PDF falló o superó `cv.pdf_timeout_seconds` |
 | `invalid_file` | Solo CLI: `--file` fuera de `data/tmp/`, ilegible, sin ningún JSON reconocible (ni en un bloque de código) o con claves que no se esperan |

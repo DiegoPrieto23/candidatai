@@ -374,6 +374,21 @@ def test_wait_ready_fails_with_the_name_of_the_child_that_died(tmp_path: Path) -
         launcher.stop(launch)
 
 
+def test_wait_ready_explains_data_from_a_newer_version(tmp_path: Path) -> None:
+    """La API sale con `EXIT_DATA_TOO_NEW` si los datos son de una versión más nueva: se dice eso
+    (y que no se ha tocado nada), no un «se ha cerrado» que manda a leer el log."""
+    code = f"import sys; sys.exit({launcher.EXIT_DATA_TOO_NEW})"
+    launch = launcher.Launch(url="http://x", children=[_child("api", code, tmp_path)])
+    launcher._spawn(launch.children[0], tmp_path / "logs")
+    launch.children[0].process.wait()  # type: ignore[union-attr]
+    try:
+        with pytest.raises(launcher.LaunchError, match="versión de CandidatAI más nueva") as exc:
+            launcher.wait_ready("http://127.0.0.1:1", launch, timeout=5, sleep=lambda _s: None)
+    finally:
+        launcher.stop(launch)
+    assert "No se ha cambiado nada" in str(exc.value) and "newer version" in str(exc.value)
+
+
 def test_start_when_already_running_just_opens_the_browser(
     ui_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

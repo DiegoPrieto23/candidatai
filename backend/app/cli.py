@@ -151,10 +151,16 @@ def serve(
     from app.core.config import get_settings
     from app.services import container
 
-    if migrate:
-        migrations.upgrade()  # `cai start` no migra: lo hace aquí, que ya carga SQLAlchemy
-    else:
-        migrations.ensure_current()  # mejor fallar aquí que en cada petición
+    try:
+        if migrate:
+            migrations.upgrade()  # `cai start` no migra: lo hace aquí, que ya carga SQLAlchemy
+        else:
+            migrations.ensure_current()  # mejor fallar aquí que en cada petición
+    except migrations.DatabaseTooNewError as exc:
+        from app.services.launcher import EXIT_DATA_TOO_NEW
+
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=EXIT_DATA_TOO_NEW) from exc
     # En Docker, en todas las interfaces del contenedor: el compose la publica solo en 127.0.0.1.
     host = container.listen_host(get_settings())
     uvicorn.run("app.api.main:app", host=host, port=port, reload=reload)

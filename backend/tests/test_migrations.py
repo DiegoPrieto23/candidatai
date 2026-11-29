@@ -1,13 +1,15 @@
 """La migración crea exactamente el esquema de los modelos y se deshace limpia."""
 
 import json
+import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, make_url
 from sqlalchemy.exc import IntegrityError
 
 from app.core import migrations
@@ -36,6 +38,52 @@ def test_upgrade_at_head_skips_alembic(db_url: str, monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(command, "upgrade", lambda *_a: pytest.fail("no debía migrar"))
     migrations.upgrade(db_url)
     assert migrations.current_revision(db_url) == migrations.head_revision()
+
+
+def _set_revision(url: str, revision: str) -> None:
+    with closing(sqlite3.connect(make_url(url).database or "")) as con, con:
+        con.execute("UPDATE alembic_version SET version_num = ?", (revision,))
+
+
+def test_data_from_a_newer_version_is_left_untouched(db_url: str) -> None:
+    """Una app anterior con datos que dejó una posterior: no arranca y no cambia ni un byte."""
+    migrations.upgrade(db_url)
+    _set_revision(db_url, "9999")
+    database = Path(make_url(db_url).database or "")
+    before = database.read_bytes()
+
+    with pytest.raises(migrations.DatabaseTooNewError, match="más nueva") as exc:
+        migrations.upgrade(db_url)
+    assert exc.value.revision == "9999"
+    # Lo mismo donde solo se comprueba (la API, la CLI, el MCP): es un `DatabaseNotReadyError`.
+    with pytest.raises(migrations.DatabaseNotReadyError, match="más nueva"):
+        migrations.ensure_current(db_url)
+    assert database.read_bytes() == before
+    assert not (database.parent / "backups").exists()
+
+
+def test_upgrade_with_pending_migrations_backs_up_the_data_first(db_url: str) -> None:
+    migrations.upgrade(db_url, "0049")
+    migrations.upgrade(db_url)
+    database = Path(make_url(db_url).database or "")
+    (copy,) = (database.parent / "backups").glob(f"{migrations.BACKUP_PREFIX}*.db")
+    with closing(sqlite3.connect(copy)) as con:
+        assert con.execute("SELECT version_num FROM alembic_version").fetchone() == ("0049",)
+    assert migrations.current_revision(db_url) == migrations.head_revision()
+
+
+def test_a_new_database_needs_no_backup(db_url: str) -> None:
+    migrations.upgrade(db_url)
+    assert not (Path(make_url(db_url).database or "").parent / "backups").exists()
+
+
+def test_only_the_latest_backups_before_migrating_are_kept(db_url: str) -> None:
+    migrations.upgrade(db_url)
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    for minute in range(migrations.BACKUPS_KEPT + 2):
+        migrations.backup_before_migrating(db_url, now=start + timedelta(minutes=minute))
+    folder = Path(make_url(db_url).database or "").parent / "backups"
+    assert len(list(folder.glob(f"{migrations.BACKUP_PREFIX}*.db"))) == migrations.BACKUPS_KEPT
 
 
 def test_upgrade_creates_all_tables_and_downgrade_empties(db_url: str) -> None:

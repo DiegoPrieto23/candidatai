@@ -4,6 +4,9 @@ Alembic se importa dentro de cada función: cargarlo cuesta ~0,3 s y este módul
 servidor MCP y la CLI al arrancar, aunque la comprobación solo se hace al llamar a una herramienta.
 """
 
+import sqlite3
+from contextlib import closing
+from datetime import datetime
 from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -31,13 +34,77 @@ def alembic_config(url: str | None = None) -> "Config":
     return config
 
 
+class DatabaseNotReadyError(RuntimeError):
+    pass
+
+
+class DatabaseTooNewError(DatabaseNotReadyError):
+    """La base de datos es de una versión de la app más nueva que esta: no se toca."""
+
+    def __init__(self, revision: str) -> None:
+        self.revision = revision
+        super().__init__(
+            f"Los datos son de una versión de CandidatAI más nueva que esta (base de datos en la "
+            f"versión {revision}, que esta app no conoce; la última que conoce es la "
+            f"{head_revision()}). No se ha cambiado nada: hay que instalar la versión más reciente "
+            "de CandidatAI."
+        )
+
+
+def known_revisions() -> frozenset[str]:
+    """Todas las versiones de la base de datos que trae esta app."""
+    from alembic.script import ScriptDirectory
+
+    script = ScriptDirectory.from_config(alembic_config())
+    return frozenset(rev.revision for rev in script.walk_revisions())
+
+
+def check_not_newer(url: str | None = None) -> str | None:
+    """La versión de la base de datos; `DatabaseTooNewError` si esta app no la conoce (la dejó así
+    una versión más nueva). Una app anterior no sabe deshacer lo que hizo otra posterior, y seguir
+    con esos datos los estropearía: mejor no arrancar."""
+    current = current_revision(url)
+    if current is not None and current != head_revision() and current not in known_revisions():
+        raise DatabaseTooNewError(current)
+    return current
+
+
+BACKUPS_KEPT = 5
+BACKUP_PREFIX = "antes-de-migrar-"
+
+
+def backup_before_migrating(url: str | None = None, now: datetime | None = None) -> Path | None:
+    """Copia coherente de la base de datos SQLite antes de aplicarle migraciones, en `backups/`
+    junto a ella. Guarda las `BACKUPS_KEPT` más recientes. Sin fichero (o sin SQLite), nada."""
+    db_url = make_url(url or get_settings().db_url or "")
+    database = db_url.database
+    if db_url.get_backend_name() != "sqlite" or not database or database == ":memory:":
+        return None
+    source = Path(database)
+    if not source.is_file():
+        return None
+    folder = source.parent / "backups"
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = (now or datetime.now()).strftime("%Y%m%d-%H%M%S-%f")
+    target = folder / f"{BACKUP_PREFIX}{stamp}.db"
+    with closing(sqlite3.connect(source)) as src, closing(sqlite3.connect(target)) as dst:
+        src.backup(dst)
+    for old in sorted(folder.glob(f"{BACKUP_PREFIX}*.db"))[:-BACKUPS_KEPT]:
+        old.unlink(missing_ok=True)
+    return target
+
+
 def upgrade(url: str | None = None, revision: str = "head") -> None:
     # Ya al día (lo normal al arrancar): sin cargar el entorno de Alembic, que cuesta en cada
     # `cai start` y es lo que tarda en un equipo lento.
-    if revision == "head" and current_revision(url) == head_revision():
+    current = current_revision(url)
+    if revision == "head" and current == head_revision():
         return
+    check_not_newer(url)
     from alembic import command
 
+    if current is not None:  # con datos: si una migración falla a medias, queda la copia
+        backup_before_migrating(url)
     command.upgrade(alembic_config(url), revision)
 
 
@@ -71,13 +138,9 @@ def head_revision() -> str | None:
     return ScriptDirectory.from_config(alembic_config()).get_current_head()
 
 
-class DatabaseNotReadyError(RuntimeError):
-    pass
-
-
 def ensure_current(url: str | None = None) -> None:
     """Falla con un mensaje claro si la BD no existe o le faltan migraciones."""
-    current, head = current_revision(url), head_revision()
+    current, head = check_not_newer(url), head_revision()
     if current != head:
         raise DatabaseNotReadyError(
             f"La base de datos no está al día (versión {current or 'vacía'}, última {head}). "

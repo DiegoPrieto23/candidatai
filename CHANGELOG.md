@@ -9,6 +9,25 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.0.2] - 2026-11-30
+
+### Añadido
+
+- Antes de aplicar cambios a la base de datos al actualizar, la app guarda una copia en
+  `data/backups/` (las 5 últimas).
+
+### Cambiado
+
+- La barra lateral vuelve a la letra de antes en sus entradas (las páginas, «Cómo funciona»,
+  «Acerca de», el idioma y el tema); «Plegar el menú» sigue un punto más pequeño.
+
+### Corregido
+
+- Con unos datos que ya ha puesto al día una versión más nueva, una versión anterior de la app ya
+  no se cierra con un error que manda a leer el log: la terminal explica que los datos son de una
+  versión más nueva, que no se ha cambiado nada y que hay que instalar la más reciente. Los
+  instaladores tampoco ponen una versión anterior encima de esos datos.
+
 ## [1.0.1] - 2026-11-29
 
 ### Añadido
@@ -189,6 +208,7 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.1...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/DiegoPrieto23/candidatai/releases/tag/v1.0.0

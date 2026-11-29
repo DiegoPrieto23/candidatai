@@ -55,6 +55,8 @@ PortState = Literal["free", "candidatai", "other"]
 # entonces se cierra el resto y `cai start` termina sin error, para que su ventana se cierre.
 SUPERVISOR_PID_ENV = "CAI_SUPERVISOR_PID"
 EXIT_FOR_UPDATE = 75
+# La API sale con este código si los datos son de una versión de la app más nueva (no los toca).
+EXIT_DATA_TOO_NEW = 76
 
 
 # Lo que se ve en la terminal: cada mensaje en los dos idiomas, primero en el del portal
@@ -107,6 +109,14 @@ MESSAGES: dict[str, dict[Lang, str]] = {
         "es": "«{name}» se ha cerrado al arrancar (código {code}). "
         "Detalles en data/logs/start-{name}.log.",
         "en": "“{name}” stopped while starting (code {code}). See data/logs/start-{name}.log.",
+    },
+    "data_too_new": {
+        "es": "Los datos de {data_dir} son de una versión de CandidatAI más nueva que la "
+        "instalada, así que esta no puede abrirlos. No se ha cambiado nada en ellos. Hay que "
+        "instalar la versión más reciente con la orden de la guía de instalación.",
+        "en": "The data in {data_dir} comes from a newer version of CandidatAI than the one "
+        "installed, so this one cannot open it. Nothing in it has been changed. Install the "
+        "latest version with the command in the installation guide.",
     },
     "timeout": {
         "es": "La API no respondió en {seconds:g} s. Detalles en data/logs/start-api.log.",
@@ -366,12 +376,15 @@ def wait_ready(
     timeout: float = READY_TIMEOUT,
     sleep: Callable[[float], None] = time.sleep,
 ) -> None:
-    """Espera a que la API responda. Si un hijo muere antes, falla con su nombre."""
+    """Espera a que la API responda. Si un hijo muere antes, falla con su nombre (o, si la API
+    no arranca porque los datos son de una versión más nueva, lo dice así)."""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         for child in launch.children:
             if child.process is not None and child.process.poll() is not None:
                 code = child.process.returncode
+                if child.name == "api" and code == EXIT_DATA_TOO_NEW:
+                    raise LaunchError(message("data_too_new", data_dir=get_settings().data_dir))
                 raise LaunchError(message("child_died", name=child.name, code=code))
         try:
             if fetch(f"{url}/status", 2.0)[0] == 200:
