@@ -9,6 +9,12 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Corregido
+
+- En un Mac con chip de Apple (M1 a M5), abrir «CandidatAI» ya no pide instalar Rosetta. El
+  instalador de macOS crea la app en el propio Mac como una app nativa (para chips de Apple y para
+  Intel) en lugar de un script. Para tenerla, vuelve a ejecutar el instalador: tus datos no se tocan.
+
 ## [1.0.2] - 2026-11-30
 
 ### Añadido

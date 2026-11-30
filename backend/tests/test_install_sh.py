@@ -6,6 +6,7 @@ todos los sistemas."""
 
 import hashlib
 import os
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,21 @@ INSTALLER = REPO_ROOT / "install.sh"
 unix_only = pytest.mark.skipif(
     sys.platform == "win32" or shutil.which("bash") is None, reason="necesita macOS o Linux"
 )
+
+
+def assert_native_mac_app(app_bundle: Path, launcher: Path) -> None:
+    """Fase 50: la .app se compila en el Mac y su ejecutable es nativo (arm64 incluido), así que
+    un Mac con chip de Apple no pide Rosetta; va firmada ad hoc y apunta al lanzador."""
+    info = plistlib.loads((app_bundle / "Contents" / "Info.plist").read_bytes())
+    assert info["CFBundleIdentifier"] == "local.candidatai.launcher"
+    assert info["CandidatAILauncher"] == str(launcher)
+    executable = app_bundle / "Contents" / "MacOS" / info["CFBundleExecutable"]
+    assert os.access(executable, os.X_OK)
+    archs = subprocess.run(
+        ["lipo", "-archs", str(executable)], capture_output=True, text=True, check=True
+    ).stdout.split()
+    assert "arm64" in archs, archs
+    subprocess.run(["codesign", "--verify", "--deep", str(app_bundle)], check=True)
 
 
 @pytest.fixture
@@ -89,10 +105,8 @@ def test_reinstall_keeps_data_and_env_and_creates_the_shortcut(home: Path, relea
     assert [line for line in env_lines if "DATA_DIR" in line] == [f'CAI_DATA_DIR="{data}"']
     assert not (install_dir() / "app.new").exists() and not (install_dir() / "app.old").exists()
     if sys.platform == "darwin":
-        bundle = home / "Applications" / "CandidatAI.app" / "Contents"
-        assert (bundle / "Info.plist").is_file()
-        assert os.access(bundle / "MacOS" / "CandidatAI", os.X_OK)
         launcher = install_dir() / "CandidatAI.command"
+        assert_native_mac_app(home / "Applications" / "CandidatAI.app", launcher)
     else:
         desktop = (home / ".local/share/applications/candidatai.desktop").read_text("utf-8")
         launcher = install_dir() / "candidatai-start"

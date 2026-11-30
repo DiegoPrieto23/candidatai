@@ -36,6 +36,8 @@ UV_INSTALLER="https://astral.sh/uv/install.sh"
 GUIDE="https://github.com/DiegoPrieto23/candidatai/blob/main/docs/GUIA.md"
 MARKER=".candidatai" # en la carpeta de instalación: es de CandidatAI
 BUNDLE_ID="local.candidatai.launcher"
+LAUNCHER_KEY="CandidatAILauncher" # en el Info.plist de la .app: el lanzador que abre
+PLISTBUDDY="/usr/libexec/PlistBuddy"
 
 say() { printf '  %s\n' "$*"; }
 step() { printf '\n» %s\n' "$*"; }
@@ -198,6 +200,11 @@ is_our_mac_app() {
 # prueba, otra instalación) no borra los accesos de la tuya.
 mac_app_opens_launcher() {
   local launcher
+  # La .app guarda su lanzador en el Info.plist (fase 50); las de antes, en su script.
+  if [ -x "$PLISTBUDDY" ]; then
+    launcher="$("$PLISTBUDDY" -c "Print :$LAUNCHER_KEY" "$1/Contents/Info.plist" 2>/dev/null)" || launcher=""
+    [ "$launcher" = "$LAUNCHER" ] && return 0
+  fi
   printf -v launcher '%q' "$LAUNCHER"
   grep -qxF -- "exec open -a Terminal $launcher" "$1/Contents/MacOS/CandidatAI" 2>/dev/null
 }
@@ -600,13 +607,53 @@ EOF
 }
 
 write_mac_app() {
-  # Una .app mínima con el icono que abre el lanzador en Terminal, donde se ve (y se cierra) la app.
-  local contents="$MAC_APP/Contents" launcher
-  printf -v launcher '%q' "$LAUNCHER"
   if [ -e "$MAC_APP" ]; then
     is_our_mac_app "$MAC_APP" || fail "$MAC_APP ya existe y no la creó este instalador: no se toca."
     rm -rf -- "$MAC_APP"
   fi
+  mkdir -p -- "$(dirname -- "$MAC_APP")"
+  if command -v osacompile >/dev/null 2>&1 && command -v plutil >/dev/null 2>&1; then
+    write_mac_applet
+  else
+    write_mac_script_app
+  fi
+  touch -- "$MAC_APP" # para que el Finder vea el icono
+}
+
+# La .app se compila aquí, en el Mac, con osacompile (fase 50): su ejecutable es nativo y universal
+# (arm64 y x86_64), así que en un Mac con chip de Apple no pide instalar Rosetta. Una .app cuyo
+# ejecutable es un script de bash sí la pide: macOS no sabe para qué procesador es.
+write_mac_applet() {
+  local contents="$MAC_APP/Contents" literal plist
+  # El lanzador, como texto de AppleScript: barras y comillas escapadas.
+  literal="${LAUNCHER//\\/\\\\}"
+  literal="${literal//\"/\\\"}"
+  quiet osacompile -o "$MAC_APP" -e "do shell script \"open -a Terminal \" & quoted form of \"$literal\"" ||
+    fail "No se pudo crear $MAC_APP con osacompile."
+  plist="$contents/Info.plist"
+  # plutil recibe cada valor como un argumento: así no se rompe con los espacios de la ruta.
+  plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$plist"
+  plutil -replace CFBundleName -string CandidatAI "$plist"
+  plutil -replace CFBundleDisplayName -string CandidatAI "$plist"
+  plutil -replace "$LAUNCHER_KEY" -string "$LAUNCHER" "$plist"
+  if [ -f "$APP_DIR/frontend/public/candidatai.icns" ]; then
+    # El icono del applet va en Assets.car (CFBundleIconName); sin él, macOS usa applet.icns.
+    plutil -remove CFBundleIconName "$plist" >/dev/null 2>&1 || true
+    rm -f -- "$contents/Resources/Assets.car"
+    cp -- "$APP_DIR/frontend/public/candidatai.icns" "$contents/Resources/applet.icns"
+  fi
+  plutil -convert xml1 "$plist" # is_our_mac_app lo lee como texto
+  # Tocar el Info.plist invalida la firma ad hoc de osacompile, y en un Mac con chip de Apple el
+  # código sin firma válida no arranca: se vuelve a firmar, también ad hoc.
+  if command -v codesign >/dev/null 2>&1; then
+    quiet codesign --force --deep --sign - "$MAC_APP" || fail "No se pudo firmar $MAC_APP."
+  fi
+}
+
+# Sin osacompile (no debería pasar en macOS): la .app de antes, con un script de bash.
+write_mac_script_app() {
+  local contents="$MAC_APP/Contents" launcher
+  printf -v launcher '%q' "$LAUNCHER"
   mkdir -p -- "$contents/MacOS" "$contents/Resources"
   cat >"$contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -620,6 +667,7 @@ write_mac_app() {
   <key>CFBundleIconFile</key><string>candidatai</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>1</string>
+  <key>LSArchitecturePriority</key><array><string>arm64</string><string>x86_64</string></array>
 </dict>
 </plist>
 EOF
@@ -631,7 +679,6 @@ EOF
   if [ -f "$APP_DIR/frontend/public/candidatai.icns" ]; then
     cp -- "$APP_DIR/frontend/public/candidatai.icns" "$contents/Resources/candidatai.icns"
   fi
-  touch -- "$MAC_APP" # para que el Finder vea el icono
 }
 
 step_shortcuts() {
