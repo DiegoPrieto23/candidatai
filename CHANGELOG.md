@@ -9,6 +9,8 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-11-30
+
 ### Añadido
 
 - «Crear el perfil desde un CV» ya no abre una terminal: el agente trabaja en el panel del portal,
@@ -258,7 +260,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.3...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.0...v1.0.1
