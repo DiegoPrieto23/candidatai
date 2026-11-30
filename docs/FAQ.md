@@ -76,7 +76,7 @@ Where: “Agent”.
 
 ### Where do I see what my agent is doing?
 
-In the notice at the bottom right, which appears on every page with what it has done so far (the current step and the time, if it runs with no window) and changes when it finishes. “View conversation” opens a side panel with every tool your agent uses and what it writes. You can write to it there: midway, it gets your message at its next step and, once finished, it continues the same conversation. The “Terminal” tab shows it as a console, and each job's conversations can be opened again from its “History”.
+In the notice at the bottom right, which appears on every page with what it has done so far (the current step and the time, if it runs with no window) and changes when it finishes. “View conversation” opens a side panel with every tool your agent uses and what it writes, with its formatting and, if it keeps one, its task list. If it asks something, it shows there in a card (sometimes several questions together, with explained options and a field to write something else) that you send with “Send”. You can write to it there: midway, it gets your message at its next step and, once finished, it continues the same conversation. The “Terminal” tab shows it as a console, and each job's conversations can be opened again from its “History”.
 
 Where: “Agent”.
 

@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 import type { PromptView } from '@/api/client'
 import { useAgentTasks, useAnswerPrompt, usePendingPrompts } from '@/api/queries'
 import { PromptCard } from '@/components/PromptCard'
+import { QuestionForm } from '@/components/QuestionForm'
 import { SkillCheckForm } from '@/components/SkillCheckForm'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
 import {
   Dialog,
@@ -88,55 +88,30 @@ function EnableNotifications() {
  */
 function QuestionPrompt({ prompt, left }: { prompt: PromptView; left: number }) {
   const { t } = useTranslation('prompts', { keyPrefix: 'question' })
-  const answer = useAnswerPrompt()
-  const [text, setText] = useState('')
   const [open, setOpen] = useState(true)
-  const send = (value: string) => answer.mutate({ promptId: prompt.id, outcome: 'done', answer: value })
+  const batch = (prompt.questions ?? []).length > 0
+  // Fase 51.1: de una ejecución sin ventana no hay terminal a la que volver.
+  const noWindow = prompt.run_id != null
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent className={batch ? 'sm:max-w-xl' : undefined}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <RobotIcon className="size-5 text-primary" weight="duotone" />
               {prompt.title}
             </DialogTitle>
-            <DialogDescription>{t('description')}</DialogDescription>
+            <DialogDescription>{noWindow ? t('descriptionNoWindow') : t('description')}</DialogDescription>
           </DialogHeader>
-          <p className="max-h-72 overflow-y-auto text-sm break-words whitespace-pre-line">{prompt.message}</p>
-          {prompt.options.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {prompt.options.map((option) => (
-                <Button key={option} type="button" variant="outline" size="sm" disabled={answer.isPending} onClick={() => send(option)}>
-                  {option}
-                </Button>
-              ))}
-            </div>
-          )}
-          <Textarea
-            aria-label={t('label')}
-            placeholder={prompt.options.length > 0 ? t('placeholderOther') : t('placeholder')}
-            value={text}
-            maxLength={2000}
-            rows={3}
-            onChange={(event) => setText(event.target.value)}
-          />
+          <div className="max-h-[60vh] space-y-3 overflow-y-auto">
+            {!batch && <p className="text-sm break-words whitespace-pre-line">{prompt.message}</p>}
+            <QuestionForm key={prompt.id} prompt={prompt} showQuestion={false} skipLabel={noWindow ? undefined : t('inTerminal')} />
+          </div>
           <p role="timer" aria-live="off" className="text-sm text-muted-foreground">
-            {left > 0 ? t('expires', { time: clock(left) }) : t('timeUp')}
+            {left > 0
+              ? t(noWindow ? 'expiresNoWindow' : 'expires', { time: clock(left) })
+              : t(noWindow ? 'timeUpNoWindow' : 'timeUp')}
           </p>
-          {answer.error && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(answer.error)}
-            </p>
-          )}
-          <DialogFooter className="flex-wrap gap-2 sm:justify-between">
-            <Button type="button" variant="ghost" disabled={answer.isPending} onClick={() => answer.mutate({ promptId: prompt.id, outcome: 'skipped' })}>
-              {t('inTerminal')}
-            </Button>
-            <Button type="button" disabled={answer.isPending || !text.trim()} onClick={() => send(text)}>
-              {t('send')}
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
       {!open && (

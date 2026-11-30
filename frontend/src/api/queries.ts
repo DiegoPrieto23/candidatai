@@ -750,6 +750,7 @@ export function useAnswerPrompt() {
       answer,
       skillAnswers,
       doubtAnswers,
+      questionAnswers,
     }: {
       promptId: number
       outcome: 'done' | 'skipped'
@@ -757,11 +758,19 @@ export function useAnswerPrompt() {
       // Fase 49.2: la tanda de skills antes del CV.
       skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
       doubtAnswers?: string[]
+      // Fase 51.1: una tanda de `ask_user`, una respuesta por pregunta.
+      questionAnswers?: { selected: string[]; text: string }[]
     }) =>
       unwrap(
         api.POST('/prompts/{prompt_id}/answer', {
           params: { path: { prompt_id: promptId } },
-          body: { outcome, answer, skill_answers: skillAnswers, doubt_answers: doubtAnswers },
+          body: {
+            outcome,
+            answer,
+            skill_answers: skillAnswers,
+            doubt_answers: doubtAnswers,
+            question_answers: questionAnswers,
+          },
         }),
       ),
     onSettled: () =>

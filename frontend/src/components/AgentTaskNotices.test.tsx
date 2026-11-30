@@ -290,6 +290,34 @@ describe('Avisos de lo que lanzan los botones', () => {
       expect(await screen.findByText('Guardando la valoración')).toBeInTheDocument()
     })
 
+    it('la lista de tareas del agente y el detalle de cada herramienta, como en la terminal (fase 51.1)', async () => {
+      seq = 0
+      const todos = (statuses: string[]) =>
+        JSON.stringify(['Leer el CV', 'Preguntar', 'Guardar'].map((text, i) => ({ text, status: statuses[i] })))
+      const events = {
+        run_id: 11,
+        status: 'running',
+        last_seq: 4,
+        events: [
+          event('system', { text: 'started' }),
+          event('todo', { text: todos(['in_progress', 'pending', 'pending']) }),
+          event('tool_start', { tool: 'Read', text: 'docs/POLICIES.md' }),
+          event('todo', { text: todos(['completed', 'in_progress', 'pending']) }),
+        ],
+      }
+      mockApi(routes([cv()], { 'GET /agent/runs/11/events': events, 'GET /agent/agents': { agents: [] } }))
+      renderApp('/como-funciona')
+      await userEvent.click(await screen.findByRole('button', { name: 'Ver conversación' }))
+      const panel = await screen.findByRole('complementary', { name: 'Generando el CV…' })
+      // La anterior, en una línea; la última, entera.
+      expect(await within(panel).findByText('Tareas actualizadas: 0 de 3 hechas')).toBeInTheDocument()
+      const list = within(panel).getByRole('listitem', { name: 'Tareas del agente' })
+      expect(within(list).getByText('1/3')).toBeInTheDocument()
+      expect(within(list).getByLabelText('Hecha')).toBeInTheDocument()
+      expect(within(list).getByLabelText('En curso')).toBeInTheDocument()
+      expect(within(panel).getByText('Read(docs/POLICIES.md)')).toBeInTheDocument()
+    })
+
     it('«Ver conversación» abre el panel con lo que hace y escribe el agente, como texto plano', async () => {
       const calls = mockApi(routes([cv()], { 'GET /agent/runs/11/events': conversation(), 'GET /agent/agents': { agents: [] } }))
       renderApp('/como-funciona')
@@ -298,10 +326,11 @@ describe('Avisos de lo que lanzan los botones', () => {
       expect(within(panel).getByText('Leyendo el perfil')).toBeInTheDocument()
       expect(within(panel).getByText('Subagente writer')).toBeInTheDocument()
       expect(within(panel).getByText('(subagente)')).toBeInTheDocument()
-      // El texto del agente sale tal cual: ni HTML ni saltos de línea perdidos.
+      // El texto del agente sale con su markdown, pero nunca como HTML, y con sus saltos de línea.
       const said = within(panel).getByText(/El perfil cubre dbt\./)
-      expect(said.textContent).toBe('El perfil cubre dbt.\n<b>no es HTML</b>')
+      expect(said.textContent).toBe('El perfil cubre dbt.<b>no es HTML</b>')
       expect(said.querySelector('b')).toBeNull()
+      expect(said.querySelector('br')).not.toBeNull()
       expect(within(panel).getByRole('list', { name: 'Pasos' })).toBeInTheDocument()
       expect(calls.find((c) => c.path === '/agent/runs/11/events')?.search.get('after')).toBe('0')
 

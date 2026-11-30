@@ -4470,7 +4470,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "system" | "tool_start" | "tool_result" | "text" | "user" | "question" | "permission" | "result" | "error";
+            kind: "system" | "tool_start" | "tool_result" | "text" | "user" | "question" | "permission" | "result" | "error" | "todo";
             /** Tool */
             tool: string | null;
             /** Text */
@@ -4776,6 +4776,8 @@ export interface components {
             } | null;
             /** Doubt Answers */
             doubt_answers?: string[] | null;
+            /** Question Answers */
+            question_answers?: components["schemas"]["QuestionAnswerIn"][] | null;
         };
         /** AnswersView */
         AnswersView: {
@@ -8893,6 +8895,95 @@ export interface components {
             skill_answers?: components["schemas"]["SkillAnswer"][] | null;
             /** Doubt Answers */
             doubt_answers?: components["schemas"]["DoubtAnswer"][] | null;
+            /**
+             * Questions
+             * @default []
+             */
+            questions: components["schemas"]["Question"][];
+            /** Question Answers */
+            question_answers?: components["schemas"]["QuestionAnswer"][] | null;
+        };
+        /**
+         * Question
+         * @description Una pregunta de la tanda (`ask_user` con `questions`).
+         */
+        Question: {
+            /**
+             * Question
+             * @description La pregunta.
+             */
+            question: string;
+            /**
+             * Header
+             * @description Etiqueta corta de la pregunta («Seniority», «Nivel de SQL»…).
+             */
+            header?: string | null;
+            /**
+             * Options
+             * @description Respuestas para elegir. Sin opciones, solo se contesta con texto; con ellas, también puede escribir otra cosa.
+             */
+            options?: components["schemas"]["QuestionOption"][];
+            /**
+             * Multi Select
+             * @description Se puede elegir más de una opción (p. ej. varios niveles).
+             * @default false
+             */
+            multi_select: boolean;
+        };
+        /**
+         * QuestionAnswer
+         * @description Lo contestado a una pregunta de la tanda: las opciones elegidas y, si escribió, su texto.
+         */
+        QuestionAnswer: {
+            /** Question */
+            question: string;
+            /** Header */
+            header?: string | null;
+            /**
+             * Selected
+             * @default []
+             */
+            selected: string[];
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
+        /**
+         * QuestionAnswerIn
+         * @description Lo que manda la UI por cada pregunta, en orden.
+         */
+        QuestionAnswerIn: {
+            /** Selected */
+            selected?: string[];
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
+        /**
+         * QuestionOption
+         * @description Una respuesta para elegir de una pregunta de la tanda.
+         */
+        QuestionOption: {
+            /**
+             * Label
+             * @description Lo que se elige (corto).
+             */
+            label: string;
+            /**
+             * Description
+             * @description Una línea con lo que implica elegirla, si no es evidente.
+             */
+            description?: string | null;
+            /**
+             * Recommended
+             * @description La que recomiendas (como mucho una).
+             * @default false
+             */
+            recommended: boolean;
         };
         /** QueuedResult */
         QueuedResult: {

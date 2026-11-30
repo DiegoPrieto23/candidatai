@@ -26298,7 +26298,8 @@
               "question",
               "permission",
               "result",
-              "error"
+              "error",
+              "todo"
             ],
             "title": "Kind"
           },
@@ -27306,6 +27307,21 @@
               }
             ],
             "title": "Doubt Answers"
+          },
+          "question_answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/QuestionAnswerIn"
+                },
+                "type": "array",
+                "maxItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Answers"
           }
         },
         "additionalProperties": false,
@@ -39484,6 +39500,28 @@
               }
             ],
             "title": "Doubt Answers"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "type": "array",
+            "title": "Questions",
+            "default": []
+          },
+          "question_answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/QuestionAnswer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Answers"
           }
         },
         "type": "object",
@@ -39503,6 +39541,147 @@
           "seconds_left"
         ],
         "title": "PromptView"
+      },
+      "Question": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question",
+            "description": "La pregunta."
+          },
+          "header": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Header",
+            "description": "Etiqueta corta de la pregunta («Seniority», «Nivel de SQL»…)."
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionOption"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Options",
+            "description": "Respuestas para elegir. Sin opciones, solo se contesta con texto; con ellas, también puede escribir otra cosa."
+          },
+          "multi_select": {
+            "type": "boolean",
+            "title": "Multi Select",
+            "description": "Se puede elegir más de una opción (p. ej. varios niveles).",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "Question",
+        "description": "Una pregunta de la tanda (`ask_user` con `questions`)."
+      },
+      "QuestionAnswer": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "header": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Header"
+          },
+          "selected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Selected",
+            "default": []
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "QuestionAnswer",
+        "description": "Lo contestado a una pregunta de la tanda: las opciones elegidas y, si escribió, su texto."
+      },
+      "QuestionAnswerIn": {
+        "properties": {
+          "selected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Selected"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Text",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "QuestionAnswerIn",
+        "description": "Lo que manda la UI por cada pregunta, en orden."
+      },
+      "QuestionOption": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Label",
+            "description": "Lo que se elige (corto)."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Una línea con lo que implica elegirla, si no es evidente."
+          },
+          "recommended": {
+            "type": "boolean",
+            "title": "Recommended",
+            "description": "La que recomiendas (como mucho una).",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "QuestionOption",
+        "description": "Una respuesta para elegir de una pregunta de la tanda."
       },
       "QueuedResult": {
         "properties": {

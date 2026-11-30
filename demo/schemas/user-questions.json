@@ -1,0 +1,27 @@
+{
+  "questions": [
+    {
+      "question": "¿A qué niveles de puesto se presentaría?",
+      "header": "Seniority",
+      "options": [
+        {"label": "Junior", "description": "Hasta 2 años de experiencia en el puesto."},
+        {"label": "Mid", "recommended": true},
+        {"label": "Senior"}
+      ],
+      "multi_select": true
+    },
+    {
+      "question": "¿Qué nivel tiene en SQL?",
+      "header": "SQL",
+      "options": [
+        {"label": "F", "description": "Fuerte: lo usa a diario y podría enseñarlo."},
+        {"label": "C", "description": "Cómodo: lo usa con soltura."},
+        {"label": "B", "description": "Básico: lo ha usado alguna vez."}
+      ]
+    },
+    {
+      "question": "¿Cuántas personas había en el equipo de Brétema Analytics?",
+      "header": "Equipo"
+    }
+  ]
+}

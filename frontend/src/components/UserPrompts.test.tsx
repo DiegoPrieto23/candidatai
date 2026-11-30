@@ -24,6 +24,7 @@ function prompt(changes: Partial<PromptView> = {}): PromptView {
     job_id: null,
     skills: [],
     doubts: [],
+    questions: [],
     ...changes,
   }
 }
@@ -104,7 +105,7 @@ describe('Avisos al usuario (captcha)', () => {
       const dialog = await screen.findByRole('dialog')
       const send = within(dialog).getByRole('button', { name: 'Enviar' })
       expect(send).toBeDisabled()
-      await userEvent.type(within(dialog).getByRole('textbox', { name: 'Respuesta' }), 'Dos años')
+      await userEvent.type(within(dialog).getByRole('textbox', { name: 'Respuesta para el agente' }), 'Dos años')
       await userEvent.click(send)
       await waitFor(() =>
         expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({ outcome: 'done', answer: 'Dos años' }),
@@ -118,6 +119,75 @@ describe('Avisos al usuario (captcha)', () => {
       await userEvent.click(within(dialog).getByRole('button', { name: 'Contestar en la terminal' }))
       await waitFor(() =>
         expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({ outcome: 'skipped' }),
+      )
+    })
+  })
+
+  describe('tanda de preguntas del agente (fase 51.1)', () => {
+    const batch = prompt({
+      kind: 'question',
+      title: 'Tu agente te pregunta',
+      message: '1. ¿A qué niveles?\n2. ¿Nivel de SQL?\n3. ¿Cuántas personas?',
+      url: null,
+      source_id: null,
+      source_name: null,
+      run_id: 11,
+      questions: [
+        {
+          question: '¿A qué niveles se presentaría?',
+          header: 'Seniority',
+          options: [
+            { label: 'Junior', description: 'Hasta 2 años.', recommended: false },
+            { label: 'Mid', description: null, recommended: true },
+            { label: 'Senior', description: null, recommended: false },
+          ],
+          multi_select: true,
+        },
+        {
+          question: '¿Qué nivel tiene en SQL?',
+          header: 'SQL',
+          options: [
+            { label: 'F', description: 'Fuerte', recommended: false },
+            { label: 'C', description: 'Cómodo', recommended: false },
+          ],
+          multi_select: false,
+        },
+        { question: '¿Cuántas personas había en el equipo?', header: null, options: [], multi_select: false },
+      ],
+    })
+
+    it('cada pregunta con sus opciones descritas, varias respuestas y texto libre; un solo «Enviar»', async () => {
+      const calls = mockApi(routes([batch]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('Hasta 2 años.')).toBeInTheDocument()
+      expect(within(dialog).getByText('Recomendada')).toBeInTheDocument()
+      // Sin ventana a la que volver, saltar no dice «en la terminal».
+      expect(within(dialog).queryByRole('button', { name: 'Contestar en la terminal' })).not.toBeInTheDocument()
+      const send = within(dialog).getByRole('button', { name: 'Enviar' })
+      expect(send).toBeDisabled()
+      expect(within(dialog).getByText('Faltan 3 por contestar')).toBeInTheDocument()
+
+      const levels = within(dialog).getByRole('group', { name: 'Seniority' })
+      await userEvent.click(within(levels).getByRole('checkbox', { name: /Senior/ }))
+      await userEvent.click(within(levels).getByRole('checkbox', { name: /Mid/ }))
+      const sql = within(dialog).getByRole('radiogroup', { name: 'SQL' })
+      await userEvent.click(within(sql).getByRole('radio', { name: /^F/ }))
+      await userEvent.click(within(sql).getByRole('radio', { name: /^C/ }))
+      expect(within(sql).getByRole('radio', { name: /^F/ })).not.toBeChecked()
+      await userEvent.type(within(dialog).getByRole('textbox', { name: 'Otra respuesta a «SQL»' }), 'a diario')
+      expect(send).toBeDisabled()
+      // Intro en el último campo envía cuando ya está todo contestado.
+      await userEvent.type(within(dialog).getByRole('textbox', { name: 'Otra respuesta a «3»' }), '6{Enter}')
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({
+          outcome: 'done',
+          question_answers: [
+            { selected: ['Senior', 'Mid'], text: '' },
+            { selected: ['C'], text: 'a diario' },
+            { selected: [], text: '6' },
+          ],
+        }),
       )
     })
   })

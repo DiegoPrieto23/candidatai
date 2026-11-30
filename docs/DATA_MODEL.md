@@ -571,8 +571,8 @@ las marcas de `skill_gap_marks`.
 | job_id | int? | Pregunta: la oferta de la que va |
 | run_id | FK agent_runs? | La ejecución sin ventana que preguntó o pidió permiso (de `CAI_RUN_ID`) |
 | tool | str? | Permiso: la herramienta (`Bash`, `Read`…) |
-| items | JSON? | `skill_check`: `{skills: [{skill, key, kind, requirement}], doubts: [str]}` |
-| answers | JSON? | `skill_check` contestado: `{skills: [{skill, key, answer}], doubts: [{doubt, answer}]}` |
+| items | JSON? | `skill_check`: `{skills: [{skill, key, kind, requirement}], doubts: [str]}`. Pregunta en tanda (fase 51.1): `{questions: [{question, header, options: [{label, description, recommended}], multi_select}]}` |
+| answers | JSON? | `skill_check` contestado: `{skills: [{skill, key, answer}], doubts: [{doubt, answer}]}`. Tanda contestada: `{questions: [{question, header, selected: [str], text}]}` (y `answer`, en texto, una línea por pregunta) |
 | message | text | Qué hacer y dónde; en un permiso, lo que quiere hacer (el comando, el fichero…, hasta 500 caracteres) |
 | url | str? | La página afectada |
 | source_id | FK sources? | La plataforma (búsqueda con navegador) |
@@ -904,7 +904,7 @@ La conversación de una ejecución en segundo plano, en orden, para seguirla en 
 | run_id | FK agent_runs | |
 | seq | int | Orden dentro de la ejecución (único con `run_id`) |
 | at | datetime | Cuándo lo guardó el runner |
-| kind | str | `system` (arranque), `tool_start`, `tool_result`, `text` (lo que escribe el agente principal), `result`, `error`; reservados: `user`, `question`, `permission` |
+| kind | str | `system` (arranque), `tool_start`, `tool_result`, `text` (lo que escribe el agente principal), `result`, `error`, `todo` (fase 51.1: la lista de tareas del agente, entera, cada vez que cambia; `text` es JSON `[{text, status}]` con `status` `pending`, `in_progress` o `completed`, hasta 30 tareas de 200 caracteres); reservados: `user`, `question`, `permission`. En `tool_start`, `text` es el detalle corto (skill, subagente, fichero y, desde la 51.1, la búsqueda de `WebSearch` o la URL de `WebFetch`, hasta 120 caracteres): lo redacta el agente y se pinta solo como texto |
 | tool | str? | La herramienta, sin prefijo MCP (`get_profile`, `Skill`, `command_execution`…) |
 | text | text? | El texto del agente (hasta 8 000 caracteres, con sus saltos de línea), el resultado si no repite el último mensaje, el error o, en una herramienta, un detalle corto: el skill, el subagente o el fichero. `denied` en un `tool_result` que el techo de la acción no permitió. Nunca la entrada ni la salida de una herramienta |
 | ok | bool? | En `tool_result` y `result`: si fue bien |

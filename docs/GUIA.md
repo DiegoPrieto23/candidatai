@@ -533,7 +533,10 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
   elegido (ver más abajo), el botón principal la lanza sin abrir ninguna ventana. El aviso de abajo a
   la derecha dice en qué paso va («3/6 · Redactar» en «Generar CV») o qué herramienta usa, y el
   tiempo que lleva; **Ver conversación** abre un panel lateral con cada herramienta que usa el agente
-  y lo que escribe (en pantallas anchas, la página se aparta para dejarle sitio). Si falla, el aviso
+  (con lo que usa, como en la terminal: `Read(docs/POLICIES.md)`) y lo que escribe, con su formato
+  (listas, negritas, código, tablas); las herramientas seguidas ya terminadas se pliegan en una
+  línea y, si el agente lleva una lista de tareas, se ve al día (en pantallas anchas, la página se
+  aparta para dejarle sitio). Si falla, el aviso
   ofrece **Abrir en una ventana**, que retoma la misma sesión. Con **Abrir en una ventana** activado
   en la página «Agente», el botón principal vuelve a abrir la ventana del agente.
   En el panel se le puede **escribir**: mientras trabaja, se le pasa en su siguiente paso; cuando
@@ -554,7 +557,9 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
   `data/entrevistas/`.
 - **El agente pregunta en la app:** si necesita un dato para escribir un CV, una carta o una guía,
   un aviso permite contestar ahí mismo. Sin ventana, el aviso se pone ámbar con **Responder** y la
-  pregunta sale en el panel de su conversación, con las opciones o un texto libre. Si Claude Code
+  pregunta sale en el panel de su conversación. Puede preguntar varias cosas a la vez en una sola
+  tarjeta: cada opción con una línea que explica lo que implica, la recomendada marcada, algunas con
+  varias respuestas y siempre un campo para escribir otra cosa; se envía todo con **Enviar**. Si Claude Code
   necesita **permiso** para algo que la acción no tiene permitido de antemano, lo pide en el mismo
   panel: «Permitir una vez», «Permitir siempre en este proyecto» o «Denegar»; sin respuesta en 5
   minutos, se deniega. Lo permitido siempre se ve y se quita en la página «Agente». Un permiso nunca

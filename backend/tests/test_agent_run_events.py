@@ -133,6 +133,113 @@ def test_claude_subagents_tool_details_and_denials() -> None:
     assert "TEXTO DE LA OFERTA" not in json.dumps([e.text for e in events])
 
 
+def todos_of(parser: StreamParser) -> list[list[dict[str, str]]]:
+    return [json.loads(e.text or "[]") for e in parser.state.events if e.kind == "todo"]
+
+
+def test_claude_todo_list_and_web_details() -> None:
+    """Fase 51.1: la lista de tareas, entera y solo cuando cambia, sin su llamada ni su resultado;
+    la búsqueda y la página web, como detalle."""
+    parser = ClaudeStreamParser()
+    todo = {
+        "todos": [
+            {"content": "Leer el CV", "status": "completed", "activeForm": "Leyendo"},
+            {"content": "Preguntar", "status": "in_progress"},
+            {"content": "  ", "status": "pending"},
+        ]
+    }
+    lines = [
+        {"type": "system", "subtype": "init", "session_id": "s-1", "mcp_servers": []},
+        {
+            "type": "assistant",
+            "message": {
+                "content": [
+                    {"type": "tool_use", "id": "t1", "name": "TodoWrite", "input": todo},
+                    {"type": "tool_use", "id": "t2", "name": "TodoWrite", "input": todo},
+                    {
+                        "type": "tool_use",
+                        "id": "w1",
+                        "name": "WebSearch",
+                        "input": {"query": "Acme data platform"},
+                    },
+                    {
+                        "type": "tool_use",
+                        "id": "w2",
+                        "name": "WebFetch",
+                        "input": {"url": "https://acme.example/blog", "prompt": "resume"},
+                    },
+                ]
+            },
+        },
+        {
+            "type": "user",
+            "message": {
+                "content": [
+                    {"type": "tool_result", "tool_use_id": "t1", "content": "ok"},
+                    {"type": "tool_result", "tool_use_id": "w1", "content": "ok"},
+                ]
+            },
+        },
+    ]
+    for line in lines:
+        parser.feed(json.dumps(line))
+    assert kinds(parser) == [
+        ("system", None),
+        ("todo", None),
+        ("tool_start", "WebSearch"),
+        ("tool_start", "WebFetch"),
+        ("tool_result", "WebSearch"),
+    ]
+    assert todos_of(parser) == [
+        [
+            {"text": "Leer el CV", "status": "completed"},
+            {"text": "Preguntar", "status": "in_progress"},
+        ]
+    ]
+    events = parser.state.events
+    assert (events[2].text, events[3].text) == ("Acme data platform", "https://acme.example/blog")
+    assert "resume" not in json.dumps([e.text for e in events])
+
+
+def test_codex_and_opencode_todo_lists() -> None:
+    codex = CodexJsonParser()
+    for kind, done in (("item.started", False), ("item.updated", True), ("item.completed", True)):
+        codex.feed(
+            json.dumps(
+                {
+                    "type": kind,
+                    "item": {
+                        "id": "item_1",
+                        "type": "todo_list",
+                        "items": [{"text": "Leer", "completed": done}, {"text": "Guardar"}],
+                    },
+                }
+            )
+        )
+    assert todos_of(codex) == [
+        [{"text": "Leer", "status": "pending"}, {"text": "Guardar", "status": "pending"}],
+        [{"text": "Leer", "status": "completed"}, {"text": "Guardar", "status": "pending"}],
+    ]
+    opencode = OpenCodeJsonParser()
+    for line in (
+        {"type": "step_start", "sessionID": "ses_principal1", "part": {}},
+        {
+            "type": "tool_use",
+            "sessionID": "ses_principal1",
+            "part": {
+                "tool": "todowrite",
+                "state": {
+                    "status": "completed",
+                    "input": {"todos": [{"content": "Leer", "status": "in_progress"}]},
+                },
+            },
+        },
+    ):
+        opencode.feed(json.dumps(line))
+    assert kinds(opencode) == [("system", None), ("todo", None)]
+    assert todos_of(opencode) == [[{"text": "Leer", "status": "in_progress"}]]
+
+
 def test_long_agent_text_is_clipped_but_keeps_lines() -> None:
     parser = ClaudeStreamParser()
     text = "Primera línea\n\n" + "x" * (EVENT_TEXT_CHARS * 2)

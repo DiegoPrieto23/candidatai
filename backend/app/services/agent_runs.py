@@ -55,6 +55,7 @@ EventKind = Literal[
     "permission",
     "result",
     "error",
+    "todo",  # fase 51.1: la lista de tareas del agente, entera, en `text` (JSON)
 ]
 INTERRUPTED = "El worker se cerró mientras se ejecutaba. No se repite: se puede lanzar otra vez."
 

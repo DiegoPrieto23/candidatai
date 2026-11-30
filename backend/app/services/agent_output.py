@@ -9,8 +9,15 @@ Uso (fase 25.4): todos los lectores rellenan `usage` con las mismas claves
 
 Conversación: además del progreso resumido, cada lector deja en `events` lo que pasa en orden
 (arranque, herramientas, texto del agente, resultado) para verlo en el portal. De una herramienta,
-solo el nombre, un detalle corto (el skill, el subagente, el fichero) y si fue bien: nunca su
-entrada ni su salida, que pueden llevar texto de una oferta.
+solo el nombre, un detalle corto (el skill, el subagente, el fichero, la búsqueda o la página web,
+hasta `DETAIL_CHARS`) y si fue bien: nunca el resto de su entrada ni su salida, que pueden llevar
+texto de una oferta. La búsqueda, la URL y la lista de tareas las redacta el agente, como su texto:
+se guardan recortadas y la UI las pinta como texto, nunca como HTML.
+
+Fase 51.1: la lista de tareas del agente (`todo_list` en Codex, `TodoWrite` en Claude Code si la da,
+`todowrite` en OpenCode) se guarda como un evento `todo` cada vez que cambia, con la lista entera
+en `text` (JSON: `[{"text", "status"}]`, `status` en `pending`, `in_progress` o `completed`),
+para verla en el portal como en la terminal.
 """
 
 import json
@@ -29,6 +36,9 @@ RESULT_CHARS = 20_000
 DENIED = "denied"  # `text` de un `tool_result` que el techo de la acción no permitió
 # Estados del servidor MCP en el arranque que no tienen arreglo durante la ejecución.
 MCP_BROKEN = frozenset({"failed", "needs-auth", "missing", "disabled"})
+TODO_ITEMS = 30  # tareas de una lista que se guardan
+TODO_CHARS = 200  # de cada una
+TODO_STATUSES = frozenset({"pending", "in_progress", "completed"})
 
 
 def short(text: str, limit: int = TEXT_CHARS) -> str:
@@ -92,6 +102,28 @@ class _Recorder:
     ) -> None:
         self.state.events.append(RunEvent(kind, text, tool, ok, sub))
 
+    def _todos(self, items: object) -> None:
+        """La lista de tareas del agente, entera, cada vez que cambia (si cambia)."""
+        todos: list[dict[str, str]] = []
+        for item in items if isinstance(items, list) else []:
+            if not isinstance(item, dict):
+                continue
+            text = str(item.get("content") or item.get("text") or "").strip()
+            if not text:
+                continue
+            status = item.get("status")
+            if status not in TODO_STATUSES:
+                status = "completed" if item.get("completed") is True else "pending"
+            todos.append({"text": short(text, TODO_CHARS), "status": str(status)})
+            if len(todos) == TODO_ITEMS:
+                break
+        if not todos:
+            return
+        text = json.dumps(todos, ensure_ascii=False)
+        last = next((e for e in reversed(self.state.events) if e.kind == "todo"), None)
+        if last is None or last.text != text:
+            self._event("todo", text)
+
     def _said(self, text: str) -> None:
         """Lo que escribe el agente principal."""
         self._add("text", text)
@@ -119,6 +151,7 @@ class ClaudeStreamParser(_Recorder):
         self.state = StreamState()
         self.prefix = mcp_prefix
         self._tools: dict[str, tuple[str, bool]] = {}  # id de la llamada → (nombre, subagente)
+        self._todo_ids: set[str] = set()  # llamadas a `TodoWrite`: su resultado no se enseña
 
     def feed(self, line: str) -> None:
         line = line.strip()
@@ -154,7 +187,12 @@ class ClaudeStreamParser(_Recorder):
         for block in (event.get("message") or {}).get("content") or []:
             if not isinstance(block, dict):
                 continue
-            if block.get("type") == "tool_use":
+            if block.get("type") == "tool_use" and block.get("name") == "TodoWrite":
+                self._todo_ids.add(str(block.get("id")))
+                if main:
+                    data = block.get("input") if isinstance(block.get("input"), dict) else {}
+                    self._todos(data.get("todos"))
+            elif block.get("type") == "tool_use":
                 name = self._name(block)
                 self._tools[str(block.get("id"))] = (name, not main)
                 self._add("tool", ("" if main else "↳ ") + self._describe(name, block))
@@ -176,6 +214,10 @@ class ClaudeStreamParser(_Recorder):
             return _detail(data.get("skill") or data.get("command"))
         if name == "Read":
             return _detail(data.get("file_path"))
+        if name == "WebSearch":
+            return _detail(data.get("query"))
+        if name == "WebFetch":
+            return _detail(data.get("url"))
         return None
 
     def _describe(self, name: str, block: dict[str, Any]) -> str:
@@ -186,6 +228,10 @@ class ClaudeStreamParser(_Recorder):
             return f"Skill «{short(detail, 40)}»"
         if name == "Read":
             return f"Lee {short(detail, 80)}"
+        if name == "WebSearch":
+            return f"Busca «{short(detail, 60)}»"
+        if name == "WebFetch":
+            return f"Abre {short(detail, 80)}"
         return short(name, 60)
 
     def _tool_results(self, event: dict[str, Any]) -> None:
@@ -193,6 +239,8 @@ class ClaudeStreamParser(_Recorder):
         le pasó (texto de una oferta)."""
         for block in (event.get("message") or {}).get("content") or []:
             if not isinstance(block, dict) or block.get("type") != "tool_result":
+                continue
+            if str(block.get("tool_use_id")) in self._todo_ids:
                 continue
             name, sub = self._tools.get(str(block.get("tool_use_id")), ("?", False))
             if not block.get("is_error"):
@@ -305,6 +353,10 @@ class OpenCodeJsonParser(_Recorder):
         name = self._name(part)
         tool_state = part.get("state") if isinstance(part.get("state"), dict) else {}
         data = tool_state.get("input") if isinstance(tool_state.get("input"), dict) else {}
+        if name == "todowrite":
+            if main:
+                self._todos(data.get("todos"))
+            return
         detail = (
             _detail(data.get("subagent_type"))
             if name == "task"
@@ -419,6 +471,12 @@ class CodexJsonParser(_Recorder):
                 self.state.session_id = sid
             self._add("info", "Agente arrancado.")
             self._event("system", "started")
+        elif item.get("type") == "todo_list" and kind in (
+            "item.started",
+            "item.updated",
+            "item.completed",
+        ):
+            self._todos(item.get("items"))
         elif kind == "item.started":
             self._started(item)
         elif kind == "item.completed":

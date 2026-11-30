@@ -140,3 +140,156 @@ def test_skipping_a_question_sends_it_back_to_the_terminal(session: Session) -> 
     asked = prompts.ask(session, "¿Con foto?")
     skipped = prompts.answer(session, asked.id, "skipped")
     assert (skipped.status, skipped.answer) == ("skipped", None)
+
+
+# --- Fase 51.1: la tanda de `ask_user` ---------------------------------------------------------
+
+BATCH = [
+    prompts.Question(
+        question="¿A qué niveles se presentaría?",
+        header="Seniority",
+        options=[
+            prompts.QuestionOption(label="Junior", description="Hasta 2 años."),
+            prompts.QuestionOption(label="Mid", recommended=True),
+            prompts.QuestionOption(label="Senior"),
+        ],
+        multi_select=True,
+    ),
+    prompts.Question(
+        question="¿Qué nivel tiene en SQL?",
+        header="SQL",
+        options=[prompts.QuestionOption(label="F"), prompts.QuestionOption(label="C")],
+    ),
+    prompts.Question(question="¿Cuántas personas había en el equipo?"),
+]
+
+
+def test_a_batch_of_questions_is_answered_one_by_one(session: Session) -> None:
+    asked = prompts.ask(session, questions=BATCH)
+    assert asked.kind == "question" and asked.options == []
+    assert [q.header for q in asked.questions] == ["Seniority", "SQL", None]
+    assert asked.message.startswith("1. ¿A qué niveles") and "\n3. ¿Cuántas" in asked.message
+    answered = prompts.answer(
+        session,
+        asked.id,
+        "done",
+        question_answers=[
+            prompts.QuestionAnswerIn(selected=["Senior", "Mid"]),
+            prompts.QuestionAnswerIn(selected=["C"], text="lo uso a diario"),
+            prompts.QuestionAnswerIn(text=" 6 "),
+        ],
+    )
+    assert answered.question_answers is not None
+    # Las elegidas, en el orden de las opciones; el texto, limpio.
+    assert [(a.selected, a.text) for a in answered.question_answers] == [
+        (["Mid", "Senior"], ""),
+        (["C"], "lo uso a diario"),
+        ([], "6"),
+    ]
+    assert answered.answer == "Seniority: Mid; Senior\nSQL: C; lo uso a diario\nPregunta 3: 6"
+    again = prompts.get(session, asked.id)
+    assert again.question_answers == answered.question_answers
+
+
+@pytest.mark.parametrize(
+    ("given", "error"),
+    [
+        ([prompts.QuestionAnswerIn(selected=["Mid"])], "falta contestar"),
+        (
+            [
+                prompts.QuestionAnswerIn(selected=["Mid"]),
+                prompts.QuestionAnswerIn(selected=["F", "C"]),
+                prompts.QuestionAnswerIn(text="6"),
+            ],
+            "una sola opción",
+        ),
+        (
+            [
+                prompts.QuestionAnswerIn(selected=["Lead"]),
+                prompts.QuestionAnswerIn(selected=["F"]),
+                prompts.QuestionAnswerIn(text="6"),
+            ],
+            "no tiene la opción «Lead»",
+        ),
+        (
+            [
+                prompts.QuestionAnswerIn(selected=["Mid"]),
+                prompts.QuestionAnswerIn(selected=["F"]),
+                prompts.QuestionAnswerIn(text="  "),
+            ],
+            "Falta contestar la pregunta 3",
+        ),
+    ],
+)
+def test_a_batch_answer_is_checked(
+    session: Session, given: list[prompts.QuestionAnswerIn], error: str
+) -> None:
+    asked = prompts.ask(session, questions=BATCH)
+    with pytest.raises(ValueError, match=error):
+        prompts.answer(session, asked.id, "done", question_answers=given)
+    assert prompts.get(session, asked.id).status == "pending"
+
+
+def test_a_long_batch_answer_keeps_one_line_per_question(session: Session) -> None:
+    asked = prompts.ask(session, questions=BATCH)
+    answered = prompts.answer(
+        session,
+        asked.id,
+        "done",
+        question_answers=[
+            prompts.QuestionAnswerIn(selected=["Mid"], text="x" * 2000),
+            prompts.QuestionAnswerIn(selected=["F"], text="y\n" * 900),
+            prompts.QuestionAnswerIn(text="6"),
+        ],
+    )
+    lines = (answered.answer or "").split("\n")
+    assert len(lines) == 3 and lines[2] == "Pregunta 3: 6"
+    assert len(answered.answer or "") <= prompts.MAX_ANSWER
+    assert answered.question_answers and len(answered.question_answers[0].text) == 2000
+
+
+def test_a_question_needs_one_form(session: Session) -> None:
+    with pytest.raises(ValueError, match="no los dos"):
+        prompts.ask(session, "¿Con foto?", questions=BATCH)
+    with pytest.raises(ValueError, match="Falta la pregunta"):
+        prompts.ask(session)
+    with pytest.raises(ValueError, match="vacío"):
+        prompts.ask(session, questions=[])
+    with pytest.raises(ValueError, match="recomendada"):
+        prompts.Question(
+            question="¿Sí?",
+            options=[
+                prompts.QuestionOption(label="Sí", recommended=True),
+                prompts.QuestionOption(label="No", recommended=True),
+            ],
+        )
+    with pytest.raises(ValueError, match="repetirse"):
+        prompts.Question(
+            question="¿Sí?",
+            options=[prompts.QuestionOption(label="Sí"), prompts.QuestionOption(label="Sí")],
+        )
+
+
+def test_api_answers_a_batch(db: None) -> None:
+    with session_scope() as session:
+        prompt_id = prompts.ask(session, questions=BATCH).id
+    with TestClient(create_app()) as client:
+        pending = client.get("/prompts/pending").json()["prompts"]
+        assert pending[0]["questions"][0]["options"][1] == {
+            "label": "Mid",
+            "description": None,
+            "recommended": True,
+        }
+        answered = client.post(
+            f"/prompts/{prompt_id}/answer",
+            json={
+                "outcome": "done",
+                "question_answers": [
+                    {"selected": ["Junior"]},
+                    {"selected": ["F"]},
+                    {"text": "4"},
+                ],
+            },
+        )
+        assert answered.status_code == 200
+        assert answered.json()["answer"] == "Seniority: Junior\nSQL: F\nPregunta 3: 4"

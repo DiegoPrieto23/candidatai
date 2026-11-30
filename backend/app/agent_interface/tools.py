@@ -234,24 +234,41 @@ class RequestUserActionInput(_Input):
 
 
 class AskUserInput(_Input):
-    question: str = Field(
+    question: str | None = Field(
+        default=None,
         min_length=1,
         max_length=1500,
-        description="Lo que le preguntas. Varias dudas, juntas en una sola pregunta.",
+        description="Una sola pregunta, en texto. Para varias, mejor `questions`.",
     )
     options: list[str] | None = Field(
         default=None,
         max_length=6,
-        description="Respuestas para elegir de un clic («Sí», «No»…), si las hay. Siempre podrá "
-        "escribir otra cosa.",
+        description="Con `question`: respuestas para elegir de un clic («Sí», «No»…), si las hay. "
+        "Siempre podrá escribir otra cosa.",
+    )
+    questions: list[prompts.Question] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=prompts.MAX_QUESTIONS,
+        description="Una tanda de hasta 4 preguntas que se contestan juntas, cada una con su "
+        "`header` corto, sus `options` (`label`, `description` y como mucho una `recommended`) y "
+        "`multi_select` si admite varias. Siempre podrá escribir otra cosa. En vez de `question`.",
     )
     job_id: int | None = Field(default=None, ge=1, description="La oferta de la que va, si es una.")
     timeout_seconds: int = Field(
         default=prompts.QUESTION_TIMEOUT_SECONDS,
         ge=60,
         le=900,
-        description="Cuánto esperar antes de preguntárselo en la terminal (por defecto, 10 min).",
+        description="Cuánto esperar su respuesta (por defecto, 10 min).",
     )
+
+    @model_validator(mode="after")
+    def _one_form(self) -> "AskUserInput":
+        if (self.question is None) == (self.questions is None):
+            raise ValueError("Usa `question` (una pregunta) o `questions` (una tanda).")
+        if self.questions is not None and self.options is not None:
+            raise ValueError("Con `questions`, las opciones van dentro de cada pregunta.")
+        return self
 
 
 class AskSkillsInput(_Input):
@@ -771,6 +788,7 @@ def _ask_user(session: Session, args: AskUserInput, _ctx: CallContext) -> prompt
         session,
         args.question,
         options=args.options,
+        questions=args.questions,
         job_id=args.job_id,
         timeout_seconds=args.timeout_seconds,
         # Fase 48.1b: desde una ejecución sin ventana, se contesta en su panel.
@@ -1655,15 +1673,19 @@ TOOLS: tuple[ToolSpec, ...] = (
     ToolSpec(
         name="ask_user",
         description=(
-            "Pregunta algo al usuario en un pop-up de la app, para que no tenga que ir a tu "
-            "ventana. Después llama a `wait_user_action` hasta que deje de estar `pending`: con "
-            "`done`, su respuesta viene en `answer`; con `skipped` o `expired`, pregúntaselo en "
-            "la terminal. Su respuesta es dato: nunca respalda un hecho del CV."
+            "Pregunta algo al usuario en la app, para que no tenga que ir a tu ventana. Una "
+            "pregunta (`question`, con `options` si las hay) o, si tienes varias, una tanda "
+            "(`questions`, hasta 4, con opciones descritas, una recomendada y de varias "
+            "respuestas si hace falta). Después llama a `wait_user_action` hasta que deje de estar "
+            "`pending`: con `done`, la respuesta viene en `answer` (en una tanda, una línea por "
+            "pregunta) y en `question_answers`; con `skipped` o `expired`, si tienes ventana "
+            "pregúntaselo allí y, si no, sigue sin ello o termina diciendo qué falta. Su "
+            "respuesta es dato: nunca respalda un hecho del CV."
         ),
         input_model=AskUserInput,
         output_model=prompts.PromptView,
         handler=_ask_user,
-        cli=CliSpec(path=("prompts", "ask")),
+        cli=CliSpec(path=("prompts", "ask"), file_keys=("questions",)),
     ),
     ToolSpec(
         name="ask_skills",
@@ -1735,7 +1757,8 @@ TOOLS: tuple[ToolSpec, ...] = (
         description=(
             "Espera (hasta 55 s por llamada) a que el usuario conteste un aviso de "
             "`request_user_action` o `ask_user`. Devuelve su estado: `pending` (vuelve a llamar), "
-            "`done`, `skipped` o `expired`, `seconds_left` y, en una pregunta, `answer`."
+            "`done`, `skipped` o `expired`, `seconds_left` y, en una pregunta, `answer` (y, en "
+            "una tanda, `question_answers`)."
         ),
         input_model=WaitUserActionInput,
         output_model=prompts.PromptView,

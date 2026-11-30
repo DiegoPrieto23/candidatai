@@ -9,6 +9,19 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Las preguntas del agente se contestan mejor desde el portal: puede preguntar varias cosas a la vez
+  en una sola tarjeta, cada opción explica lo que implica, una puede venir marcada como recomendada,
+  algunas admiten varias respuestas y siempre se puede escribir otra respuesta. Se envía todo con un
+  solo «Enviar».
+- La conversación con el agente en el panel se lee como en la terminal: su texto con formato
+  (listas, negritas, código y tablas), cada herramienta con lo que usa (p. ej.
+  `Read(docs/POLICIES.md)`), las herramientas seguidas ya terminadas plegadas en una línea y, con los
+  agentes que la dan, su lista de tareas al día.
+- Una pregunta de una tarea sin ventana ya no dice que se contestará «en la terminal»: si no se
+  contesta, el agente sigue sin ello.
+
 ## [1.0.3] - 2026-11-30
 
 ### Corregido

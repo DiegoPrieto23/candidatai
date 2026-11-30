@@ -535,7 +535,10 @@ Many pages have buttons that launch your agent with the instruction already writ
   chosen agent (see below), the main button starts it without opening any window. The notice at
   the bottom right says which step it is on ("3/6 · Write" in **Generate CV**) or which tool it is
   using, and how long it has taken; **View conversation** opens a side panel with every tool your
-  agent uses and what it writes (on wide screens the page moves aside to make room for it). If it
+  agent uses (with what it uses, as in the terminal: `Read(docs/POLICIES.md)`) and what it writes,
+  with its formatting (lists, bold, code, tables); several tools in a row that have finished fold
+  into one line and, if your agent keeps a task list, you see it up to date (on wide screens the
+  page moves aside to make room for it). If it
   fails, the notice offers **Open in a window**, which continues the same session. With **Open in a
   window** turned on in the **Agent** page, the main button opens your agent's window again.
   You can **write** to your agent in the panel: while it works, it gets your message at its next
@@ -556,7 +559,9 @@ Many pages have buttons that launch your agent with the instruction already writ
   saved in `data/cvs/` and the guide in `data/entrevistas/`.
 - **Your agent asks you in the app:** if it needs to know something to write a CV, a cover letter
   or a guide, a notice lets you answer right there. With no window, the notice turns amber with
-  **Respond** and the question shows in its conversation panel, with the options or free text. If
+  **Respond** and the question shows in its conversation panel. It can ask several things at once in
+  a single card: each option with a line explaining what it means, the recommended one marked, some
+  with several answers and always a field to write something else; you send it all with **Send**. If
   Claude Code needs **permission** for something the action does not allow beforehand, it asks in
   the same panel: "Allow once", "Always allow in this project" or "Deny"; with no answer in 5
   minutes, it is denied. What is always allowed is listed, and can be removed, on the **Agent** page.
