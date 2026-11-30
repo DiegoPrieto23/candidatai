@@ -227,6 +227,22 @@ def claim_next(
     return None
 
 
+def _close_request(request_id: int, result: object, agent: str) -> None:
+    """Fase 51.4: el encargo que atendía la ejecución, cerrado con su resultado. Un fallo aquí no
+    tumba la ejecución: el encargo sigue pendiente y se cierra a mano."""
+    from app.services import agent_requests
+
+    def work() -> None:
+        with session_scope() as session:
+            text = result if isinstance(result, str) else None
+            agent_requests.close_from_run(session, request_id, text, agent)
+
+    try:
+        _retry_locked(work)
+    except Exception:
+        logger.warning("No se pudo cerrar el encargo %s", request_id, exc_info=True)
+
+
 def _save(run_id: int, **values: Any) -> bool:
     """Guarda en la fila mientras sigue `running` y devuelve si han pedido cancelar (o si ya no
     está en curso, que para el caso es lo mismo)."""
@@ -367,6 +383,8 @@ def _execute(run: AgentRun, timeout: float | None, poll: float) -> AgentRunOutco
         values = {"progress": list(progress), "finished_at": utcnow(), **values}
         _save_events(run.id, events, seen_events, stored_events)
         _save(run.id, status=status, error=error, **values)
+        if status == "done" and run.request_id is not None:
+            _close_request(run.request_id, values.get("result"), run.agent)
         questions = len(values.get("questions") or [])
         return AgentRunOutcome(
             run_id=run.id, action=run.action, status=status, error=error, questions=questions

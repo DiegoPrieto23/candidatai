@@ -498,6 +498,14 @@ subagentes no tienen más. Hay dos formas de ponerlo (`ceiling`):
   queda en la conversación, y las búsquedas nuevas de una plataforma se dan para añadirlas en
   «Dónde buscar». Siguen en ventana `search-jobs`, `configure-platforms`, `import-cv-template` y
   `handle-requests`.
+- **Fase 51.4**: Codex lanza sin ventana también las acciones del perfil, las conversacionales y los
+  borradores (`launch.headless.actions`), salvo las que usan la web (no puede preguntar cada
+  página) y `review-replies` (su subagente lee correos y Codex no acota los subagentes). Sin probar
+  con un modelo real. Los encargos se atienden sin ventana uno a uno («Atender sin ventana»,
+  `POST /agent/requests/launch`): cada uno es su propia ejecución con `request_id` y el runner lo
+  cierra al terminar bien; `handle-requests` queda para la ventana. Siguen solo en ventana
+  `search-jobs` y `configure-platforms` (el navegador del usuario) e `import-cv-template` (ve las
+  imágenes del CV y trabaja con ficheros de `data/`), y su botón lo dice antes de pulsarlo.
 - **Escribirle al agente** (fase 48.1c): mientras trabaja, el mensaje llega con la respuesta MCP de
   su siguiente herramienta (`user_messages`), igual con todos los agentes. Al terminar, se retoma
   la misma sesión sin ventana con `launch.headless.resume_after` + `resume_args`: Claude Code

@@ -548,8 +548,8 @@ Many pages have buttons that launch your agent with the instruction already writ
   conversations can be opened again from its page, under **History**.
 - **In a separate window:** opens a window with your agent; you see and approve what it does. It
   is what the main button does for actions that use the browser (searching for jobs, choosing your
-  platforms), for **Turn into a template** and for **Handle requests**, and an option in the menu
-  for the rest. Since phase 51, everything else runs with no window with Claude Code: the mock
+  platforms) and for **Turn into a template**, and an option in the menu for the rest. Those
+  buttons say so before you click them, in their tooltip, with the reason. Since phase 51, everything else runs with no window with Claude Code: the mock
   interview too (you answer each question in a card in the panel), the debrief, the negotiation,
   the training plan, message drafts and whatever changes your profile. If a button cannot open your agent, it shows the whole command
   in a box with **Copy** and says where to paste it.
@@ -585,8 +585,10 @@ Many pages have buttons that launch your agent with the instruction already writ
   - **Several at once:** one at a time by default. With `background_runs.max_parallel` (up to 4)
     in `config/policies.yaml` several run at once, never two for the same job; with
     `per_agent: {opencode: 1}` you cap a local model.
-- **Leave for my next session**: stores the request;
-  `handle-requests` does it when you open your agent, or press **Handle requests** on the Agent page.
+- **Leave for my next session**: stores the request. On the Agent page, **Handle with no window**
+  starts each request as its own task, with its notice and panel, and closes it by itself when it
+  is done; those that need a window (searching for jobs, templates) stay pending and it says so.
+  **In a window** opens your agent with `handle-requests`, which does them all in a row.
 
 **Which agent opens.** The **Agent** page starts with your agent and whether it is ready (or how to
 install one). **Configure agents** opens the agents you have, what each one can do and how to

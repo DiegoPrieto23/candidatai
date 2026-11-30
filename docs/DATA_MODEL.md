@@ -887,6 +887,7 @@ Ejecuciones del agente en segundo plano. Es su propia cola: la llena la UI
 | cancel_requested | bool | La UI lo pide; el worker para el proceso en ≤ 2 s |
 | pid | int? | |
 | created_at / started_at / finished_at | datetime | |
+| request_id | FK agent_requests? | Fase 51.4: el encargo que atiende sin ventana; al terminar en `done`, el runner lo cierra con el resultado (migración 0051) |
 
 Reclamar es un `UPDATE` condicionado a que no haya otra `running`: una sola a la vez, también
 entre procesos. Cancelar y terminar también van condicionados al estado. Si el worker se para, la

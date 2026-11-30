@@ -773,3 +773,100 @@ def test_the_longest_resume_fits_the_windows_command_line() -> None:
         if spec.background
     )
     assert worst < 32_767
+
+
+def test_improving_a_profile_item_without_a_window(db: None, fake: Path) -> None:  # noqa: F811
+    """Fase 51.4: «Mejorar con el agente» sin ventana lleva el id del elemento y, con otro
+    elemento, es otra ejecución."""
+    from tests.test_api_triage import import_profile
+
+    import_profile()
+    with session_scope() as session:
+        first = agent_runs.start(
+            session, "improve-profile-item", profile_item="exp-norteconsulting/a1"
+        )
+        again = agent_runs.start(
+            session, "improve-profile-item", profile_item="exp-norteconsulting/a1"
+        )
+        other = agent_runs.start(session, "improve-profile-item", profile_item="st-migracion")
+    assert again.id == first.id and other.id != first.id
+    assert "exp-norteconsulting/a1" in run_row(first.id).prompt
+    assert "st-migracion" in run_row(other.id).prompt
+    with session_scope() as session, pytest.raises(LaunchError):
+        agent_runs.start(session, "improve-profile-item")
+
+
+# --- Fase 51.4: encargos atendidos sin ventana ------------------------------------------------
+
+
+def test_pending_requests_run_without_a_window_and_close_themselves(
+    db: None,  # noqa: F811
+    fake: Path,
+) -> None:
+    from app.models import AgentRequest
+    from app.services import agent_requests
+
+    with session_scope() as session:
+        portal = agent_requests.create(session, "review-search").id
+        window = agent_requests.create(session, "configure-platforms").id
+        result = agent_requests.launch_pending(session)
+    assert [item.request_id for item in result.launched] == [portal]
+    assert [(item.request_id, "ventana" in item.reason) for item in result.kept] == [(window, True)]
+    run_id = result.launched[0].run_id
+    assert run_row(run_id).request_id == portal
+    # Otra vez: no duplica la ejecución que ya está en cola.
+    with session_scope() as session:
+        again = agent_requests.launch_pending(session)
+    assert [item.run_id for item in again.launched] == [run_id]
+
+    assert run_now().status == "done"
+    with session_scope() as session:
+        closed = session.get(AgentRequest, portal)
+        assert closed is not None and closed.status == "done" and closed.summary
+        assert closed.agent_name == "claude"
+        still = session.get(AgentRequest, window)
+        assert still is not None and still.status == "pending"
+
+
+def test_api_launches_pending_requests(db: None, fake: Path) -> None:  # noqa: F811
+    from fastapi.testclient import TestClient
+
+    from app.api.main import create_app
+    from app.services import agent_requests
+
+    with session_scope() as session:
+        agent_requests.create(session, "review-search")
+    with TestClient(create_app()) as client:
+        sent = client.post(
+            "/agent/requests/launch", json={}, headers={"Content-Type": "application/json"}
+        )
+        assert sent.status_code == 202, sent.text
+        assert len(sent.json()["launched"]) == 1
+
+
+def test_twin_requests_close_with_the_run_that_handled_them(
+    db: None,  # noqa: F811
+    fake: Path,
+) -> None:
+    """Dos encargos de lo mismo se juntan en una ejecución: al terminar, se cierran los dos."""
+    from app.models import AgentRequest
+    from app.services import agent_requests
+
+    with session_scope() as session:
+        first = agent_requests.create(session, "review-search").id
+        session.add(
+            AgentRequest(action="review-search", prompt="Otra orden igual.", status="pending")
+        )
+        session.flush()
+        twin = (
+            session.scalars(select(AgentRequest).where(AgentRequest.prompt == "Otra orden igual."))
+            .one()
+            .id
+        )
+        result = agent_requests.launch_pending(session)
+    assert {item.run_id for item in result.launched} == {result.launched[0].run_id}
+    assert run_now().status == "done"
+    with session_scope() as session:
+        for request_id in (first, twin):
+            row = session.get(AgentRequest, request_id)
+            assert row is not None and row.status == "done"

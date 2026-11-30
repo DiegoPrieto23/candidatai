@@ -41,7 +41,6 @@
   "remove": "Quitar",
   "noRequests": "No hay encargos. En cualquier botón del agente, el desplegable ofrece «Dejar para la próxima sesión».",
   "pendingRequests": "Encargos pendientes",
-  "handle": "Atender encargos",
   "recentlyClosed": "Cerrados recientemente",
   "title": "Agente",
   "intro": "Los agentes y lo que queda para su próxima sesión. Usan la suscripción del agente: sin pago aparte por cada ejecución.",
@@ -120,5 +119,11 @@
     "body": "Lo que se ha permitido «siempre en este proyecto» desde el panel del agente. Al quitarlo, la próxima vez se vuelve a preguntar.",
     "remove": "Quitar el permiso de {{tool}}: {{detail}}",
     "removeShort": "Quitar"
-  }
+  },
+  "handlePortal": "Atender sin ventana",
+  "handleWindow": "En una ventana",
+  "launched_one": "Se ha lanzado {{count}} encargo: se sigue en el aviso de abajo a la derecha y se cierra solo al terminar.",
+  "launched_other": "Se han lanzado {{count}} encargos: se siguen en los avisos de abajo a la derecha y se cierran solos al terminar.",
+  "launchedNone": "Ninguno puede ir sin ventana.",
+  "kept": "«{{label}}» sigue pendiente: {{reason}}"
 }

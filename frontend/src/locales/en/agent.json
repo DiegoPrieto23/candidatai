@@ -41,7 +41,6 @@
   "remove": "Remove",
   "noRequests": "No requests. On any agent button, the dropdown offers “Leave for my next session”.",
   "pendingRequests": "Pending requests",
-  "handle": "Handle requests",
   "recentlyClosed": "Recently closed",
   "title": "Agent",
   "intro": "Your agents and what you have left for their next session. They use your subscription: you do not pay extra per run.",
@@ -120,5 +119,11 @@
     "body": "What has been allowed “always in this project” from the agent panel. Once removed, it is asked again next time.",
     "remove": "Remove the permission for {{tool}}: {{detail}}",
     "removeShort": "Remove"
-  }
+  },
+  "handlePortal": "Handle with no window",
+  "handleWindow": "In a window",
+  "launched_one": "{{count}} request started: follow it in the notice at the bottom right; it closes itself when done.",
+  "launched_other": "{{count}} requests started: follow them in the notices at the bottom right; they close themselves when done.",
+  "launchedNone": "None of them can run with no window.",
+  "kept": "“{{label}}” is still pending: {{reason}}"
 }

@@ -17885,6 +17885,118 @@
         }
       }
     },
+    "/agent/requests/launch": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Launch Agent Requests",
+        "description": "Fase 51.4: cada encargo pendiente que pueda ir sin ventana, como su propia ejecución (la\nejecuta `cai worker`); al terminar bien, se cierra solo. Los demás siguen pendientes.",
+        "operationId": "launch_agent_requests",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaunchPendingResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/agent/assistant": {
       "get": {
         "tags": [
@@ -34815,6 +34927,29 @@
         ],
         "title": "JobView"
       },
+      "KeptRequest": {
+        "properties": {
+          "request_id": {
+            "type": "integer",
+            "title": "Request Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "label",
+          "reason"
+        ],
+        "title": "KeptRequest"
+      },
       "KeywordCoverage": {
         "properties": {
           "present": {
@@ -35083,6 +35218,31 @@
         "title": "LaunchBody",
         "description": "Fase 24.4: `agent`, `model` y `preset` eligen agente y modelo solo para esta ejecución."
       },
+      "LaunchPendingResult": {
+        "properties": {
+          "launched": {
+            "items": {
+              "$ref": "#/components/schemas/LaunchedRequest"
+            },
+            "type": "array",
+            "title": "Launched"
+          },
+          "kept": {
+            "items": {
+              "$ref": "#/components/schemas/KeptRequest"
+            },
+            "type": "array",
+            "title": "Kept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "launched",
+          "kept"
+        ],
+        "title": "LaunchPendingResult",
+        "description": "Lo que se ha lanzado sin ventana y lo que sigue pendiente, con el motivo."
+      },
       "LaunchResult": {
         "properties": {
           "ok": {
@@ -35143,6 +35303,24 @@
           "message"
         ],
         "title": "LaunchResult"
+      },
+      "LaunchedRequest": {
+        "properties": {
+          "request_id": {
+            "type": "integer",
+            "title": "Request Id"
+          },
+          "run_id": {
+            "type": "integer",
+            "title": "Run Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "run_id"
+        ],
+        "title": "LaunchedRequest"
       },
       "LetterParagraph": {
         "properties": {

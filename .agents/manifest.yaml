@@ -344,6 +344,24 @@ targets:
           - correct-cv
           - verify-cv
           - generate-cover-letter
+          # Fase 51.4: las del perfil, las conversacionales y los borradores (sin web: Codex no
+          # pregunta cada página; sin `review-replies`: su subagente lee correos y Codex no acota
+          # los subagentes, como con `process-jobs`). Sin probar con un modelo real (PENDIENTES).
+          - add-skills
+          - create-profile
+          - import-profile-from-cv
+          - improve-profile-item
+          - propose-stories
+          - mock-interview
+          - debrief-interview
+          - offer-questions
+          - prepare-negotiation
+          - correct-interview-guide
+          - review-search
+          - broaden-search
+          - draft-follow-ups
+          - draft-follow-up
+          - draft-message
     tools:                        # herramientas lógicas → nombres nativos (solo `mcp_prefix`)
       mcp_prefix: "mcp__candidatai__"
     # Codex no permite limitar herramientas por subagente: se aplica sandbox_mode del rol.

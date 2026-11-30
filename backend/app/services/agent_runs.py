@@ -21,7 +21,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app.models import AgentRun, AgentRunEvent, AssistantRequest, UserPrompt
+from app.models import AgentRequest, AgentRun, AgentRunEvent, AssistantRequest, UserPrompt
 from app.models.base import utcnow
 from app.services import (
     agent_launch,
@@ -225,11 +225,16 @@ def start(
     preset: str | None = None,
     min_score: int | None = None,
     assistant_id: int | None = None,
+    profile_item: str | None = None,
+    request: AgentRequest | None = None,
 ) -> AgentRunView:
     """Deja en cola una ejecución en segundo plano. Si ya hay una igual en cola o en curso,
     devuelve esa en vez de duplicarla. `agent`, `model` y `preset`: la elección puntual (si no, las
     preferencias de `agent_prefs`). `min_score`: el umbral de `assess-fit` solo esta vez.
-    `assistant_id`: la petición de «Asistente»; cada una es una ejecución distinta."""
+    `assistant_id`: la petición de «Asistente»; cada una es una ejecución distinta. `profile_item`
+    (fase 51.4): el logro o la historia de «Mejorar con el agente». `request` (51.4): un encargo
+    que se atiende sin ventana; su orden es la que compuso la app al dejarlo, la oferta o el hito
+    se vuelven a comprobar, y al terminar bien el runner lo cierra."""
     spec = ACTIONS[action]
     if not spec.background:
         raise LaunchError(
@@ -238,12 +243,18 @@ def start(
             "web): hay que usar «En terminal».",
         )
     prompt, job_id, milestone_id = agent_launch.check_target(
-        session, action, job_id, milestone_id, assistant_id=assistant_id
+        session, action, job_id, milestone_id, profile_item, assistant_id=assistant_id
     )
+    if request is not None:
+        prompt = request.prompt
     picked = agent_launch.pick(
         session, action, prompt, agent=agent, model=model, preset=preset, mode="background"
     )
-    if not spec.assistant and (existing := _active(session, action, job_id)) is not None:
+    existing = None if spec.assistant else _active(session, action, job_id)
+    # Mejorar otro logro u otra historia es otra ejecución, aunque la acción sea la misma.
+    if existing is not None and (not spec.profile_item or existing.prompt.startswith(prompt)):
+        if request is not None and existing.request_id is None:
+            existing.request_id = request.id  # ya estaba en marcha: lo cierra esa
         return view(existing)
     if action == "assess-fit":  # fase 25.4: umbral antes de gastar
         prompt = _assess_prompt(session, min_score)
@@ -274,6 +285,7 @@ def start(
         progress=[],
         questions=[],
         cancel_requested=False,
+        request_id=request.id if request is not None else None,
     )
     session.add(row)
     session.flush()

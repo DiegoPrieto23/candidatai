@@ -16,6 +16,7 @@ import {
   useAgentsOverview,
   useAgentRequests,
   useCancelAgentRequest,
+  useLaunchAgentRequests,
 } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
 import { AgentLogo } from '@/components/AgentLogo'
@@ -83,6 +84,45 @@ function RequestRow({ request }: { request: AgentRequestView }) {
   )
 }
 
+/**
+ * Fase 51.4: «Atender sin ventana» lanza cada encargo como su propia ejecución, con su aviso y su
+ * panel; al terminar bien se cierra solo. Lo que no puede ir sin ventana sigue pendiente, con el
+ * motivo, y se atiende con «En una ventana».
+ */
+function HandleRequests() {
+  const { t } = useTranslation('agent')
+  const launch = useLaunchAgentRequests()
+  const result = launch.data
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={() => launch.mutate()} disabled={launch.isPending}>
+          <SparkleIcon />
+          {t('handlePortal')}
+        </Button>
+        <AgentButton action="handle-requests">{t('handleWindow')}</AgentButton>
+      </div>
+      {launch.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage(launch.error)}
+        </p>
+      )}
+      {result && (
+        <div role="status" className="space-y-1 text-sm text-muted-foreground">
+          <p>{result.launched.length > 0 ? t('launched', { count: result.launched.length }) : t('launchedNone')}</p>
+          {result.kept.length > 0 && (
+            <ul className="list-disc pl-5">
+              {result.kept.map((item) => (
+                <li key={item.request_id}>{t('kept', { label: item.label, reason: item.reason })}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Requests() {
   const { t } = useTranslation('agent')
   const { data, isPending, isError, error, refetch } = useAgentRequests()
@@ -103,9 +143,7 @@ function Requests() {
               <RequestRow key={r.id} request={r} />
             ))}
           </ul>
-          <AgentButton action="handle-requests" primary>
-            {t('handle')}
-          </AgentButton>
+          <HandleRequests />
         </>
       )}
       {closed.length > 0 && (

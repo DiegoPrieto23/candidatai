@@ -436,6 +436,7 @@ def start_agent_run(session: SessionDep, body: LaunchBody) -> agent_runs.AgentRu
             agent=body.agent,
             model=body.model,
             preset=body.preset,
+            profile_item=body.profile_item,
         )
     except LaunchError as exc:
         _raise(exc)
@@ -574,6 +575,20 @@ def cancel_agent_request(
         raise ToolError("not_found", str(exc)) from exc
     except agent_requests.RequestClosedError as exc:
         raise ToolError("invalid_request", str(exc)) from exc
+
+
+@router.post(
+    "/requests/launch",
+    operation_id="launch_agent_requests",
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(require_ui)],
+)
+def launch_agent_requests(
+    session: SessionDep, body: EmptyBody
+) -> agent_requests.LaunchPendingResult:
+    """Fase 51.4: cada encargo pendiente que pueda ir sin ventana, como su propia ejecución (la
+    ejecuta `cai worker`); al terminar bien, se cierra solo. Los demás siguen pendientes."""
+    return agent_requests.launch_pending(session)
 
 
 # --- «Asistente», en la ayuda del portal -----------------------------------------------

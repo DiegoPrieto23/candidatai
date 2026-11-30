@@ -1769,6 +1769,21 @@ export function useCancelAgentRequest() {
   })
 }
 
+/** Fase 51.4: cada encargo pendiente que pueda ir sin ventana, como su propia ejecución. */
+export function useLaunchAgentRequests() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/agent/requests/launch', { body: {} })),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.agentRequests }),
+        client.invalidateQueries({ queryKey: keys.agentRuns }),
+        client.invalidateQueries({ queryKey: keys.agentTasks }),
+        client.invalidateQueries({ queryKey: keys.status }),
+      ]),
+  })
+}
+
 // --- Mi perfil: contexto y documentos (fase 13) ---------------------------------------------
 
 export type FolderKind = Schemas['OpenFolderBody']['folder']

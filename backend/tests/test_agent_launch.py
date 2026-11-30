@@ -503,13 +503,13 @@ def test_improve_rejects_what_is_not_an_item(
     assert opened == []
 
 
-def test_improve_cannot_be_left_for_later_or_run_in_background(client: TestClient) -> None:
-    """La cola de encargos y el segundo plano no guardan el id: solo en terminal."""
+def test_improve_cannot_be_left_for_later(client: TestClient) -> None:
+    """La cola de encargos no guarda el id. Sin ventana sí va desde la fase 51.4 (con el id en la
+    orden: `test_improving_a_profile_item_without_a_window`)."""
     import_profile()
     body = {"action": "improve-profile-item", "profile_item": "st-migracion"}
-    for url in ("/agent/requests", "/agent/runs"):
-        response = client.post(url, json=body, headers=JSON)
-        assert response.status_code == 422, (url, response.text)
+    response = client.post("/agent/requests", json=body, headers=JSON)
+    assert response.status_code == 422, response.text
 
 
 # --- Plantillas: «Convertir en plantilla» ---------------------------------------------------------

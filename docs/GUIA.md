@@ -546,8 +546,8 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
   abrir desde su ficha, en «Historial».
 - **En una ventana aparte:** abre una ventana con el agente, donde se ve y se aprueba lo que hace.
   Es lo que hace el botón principal en las acciones que usan el navegador (buscar ofertas, elegir
-  las plataformas), en «Convertir en plantilla» y en «Atender encargos», y una opción del
-  desplegable en las demás. Desde la fase 51, todo lo demás va sin ventana con Claude Code: también
+  las plataformas) y en «Convertir en plantilla», y una opción del desplegable en las demás. Esos
+  botones lo dicen antes de pulsarlos, en su globo, con el porqué. Desde la fase 51, todo lo demás va sin ventana con Claude Code: también
   el simulacro de entrevista (cada pregunta se contesta en una tarjeta del panel), el repaso, la
   negociación, el plan de formación, los borradores de mensajes y lo que cambia el perfil. Si un botón no puede abrir el agente, muestra la orden
   entera en un recuadro con «Copiar» e indica dónde pegarla.
@@ -583,8 +583,10 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
   - **Varias a la vez:** por defecto, de una en una. Con `background_runs.max_parallel` (hasta 4)
     en `config/policies.yaml` van varias a la vez, nunca dos de la misma oferta; con
     `per_agent: {opencode: 1}` se limita un modelo local.
-- **Dejar para la próxima sesión:** guarda el encargo; `handle-requests` lo hace al abrir el
-  agente, o con «Atender encargos» en la página «Agente».
+- **Dejar para la próxima sesión:** guarda el encargo. En la página «Agente», **Atender sin
+  ventana** lanza cada encargo como su propia tarea, con su aviso y su panel, y lo cierra solo al
+  terminar; los que necesitan una ventana (buscar ofertas, plantillas) siguen pendientes y lo dice.
+  **En una ventana** abre el agente con `handle-requests`, que los hace todos seguidos.
 
 **Qué agente se abre.** La página «Agente» empieza por el agente y si está listo (o cómo instalar
 uno). «Configurar agentes» muestra los agentes instalados, qué sabe hacer cada uno y cómo instalar

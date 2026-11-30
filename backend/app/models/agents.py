@@ -45,6 +45,8 @@ class AgentRun(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     started_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # Fase 51.4: el encargo que atiende; al terminar bien, se cierra con su resultado.
+    request_id: Mapped[int | None] = mapped_column(ForeignKey("agent_requests.id"))
 
 
 class AgentRunEvent(Base):

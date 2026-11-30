@@ -40,5 +40,9 @@
   "pasteWhere": "Copiar esta orden y pegarla en el agente, en la ventana donde se usa, abierto en la carpeta de CandidatAI.",
   "promptLabel": "Orden para el agente",
   "howToInstall": "Cómo se instala uno, en «Agente»",
-  "closePrompt": "Cerrar"
+  "closePrompt": "Cerrar",
+  "windowWhy": {
+    "browser": "Va en una ventana porque usa el navegador, con las sesiones abiertas.",
+    "files": "Va en una ventana porque tiene que ver las imágenes del CV y trabajar con sus ficheros."
+  }
 }

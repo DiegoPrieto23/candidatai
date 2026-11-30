@@ -43,6 +43,13 @@ type Feedback = {
   link?: boolean
 } | null
 
+/** Las acciones que solo pueden ir en una ventana (fase 51.4) y por qué. */
+const WINDOW_ONLY: Partial<Record<string, 'browser' | 'files'>> = {
+  'search-jobs': 'browser',
+  'configure-platforms': 'browser',
+  'import-cv-template': 'files',
+}
+
 /**
  * Botón que abre tu agente en una terminal con la orden de un skill ya escrita. Lo que
  * haga el agente lo ves y lo apruebas tú en esa terminal. Si no se puede abrir (otro sistema,
@@ -218,10 +225,14 @@ export function AgentButton({
   const hint = tHint(action)
   // Fase 48.1a: si la acción y su agente pueden ir sin ventana, el botón principal va al portal.
   const portal = (spec?.portal ?? false) && background?.available === true
+  // Fase 51.4: lo que solo puede ir en una ventana lo dice antes de pulsar, con el porqué.
+  const windowWhy = WINDOW_ONLY[action]
   const mechanism = portal
     ? t('titlePortal', { agent: shownAgent ?? background?.agent ?? agent })
     : agent
-      ? t('titleAgent', { agent: shownAgent ?? agent })
+      ? [t('titleAgent', { agent: shownAgent ?? agent }), windowWhy && t(`windowWhy.${windowWhy}`)]
+          .filter(Boolean)
+          .join(' ')
       : t('titleCopy')
   const main = () => (portal ? runInBackground(undefined, true) : run())
   const variant = primary ? 'default' : 'outline'
@@ -269,6 +280,7 @@ export function AgentButton({
             >
               <RobotIcon className={cn(!primary && 'text-primary')} />
               {children}
+              {windowWhy && !portal && <TerminalWindowIcon className="opacity-70" aria-hidden />}
             </Button>
           </span>
         </Hint>

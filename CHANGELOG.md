@@ -21,8 +21,12 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   panel y el agente comenta la respuesta ahí), el repaso de una entrevista, las dudas antes de
   aceptar, la negociación, cambiar la guía, revisar y ampliar la búsqueda, el plan de formación,
   revisar las respuestas de las empresas, los seguimientos, los mensajes y «Mejorar perfil». Solo
-  siguen en una ventana buscar ofertas, elegir las plataformas, convertir un CV en plantilla y
-  atender los encargos.
+  siguen en una ventana buscar ofertas, elegir las plataformas y convertir un CV en plantilla, y su
+  botón lo dice antes de pulsarlo, con el porqué.
+- «Atender sin ventana» en la página «Agente»: cada encargo que dejaste para la próxima sesión se
+  lanza como su propia tarea, con su aviso y su panel, y se cierra solo al terminar.
+- Con Codex, también sin ventana lo del perfil, el simulacro, el repaso, la negociación, la guía,
+  la búsqueda y los borradores.
 
 ### Cambiado
 
@@ -39,6 +43,10 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   agentes que la dan, su lista de tareas al día.
 - Una pregunta de una tarea sin ventana ya no dice que se contestará «en la terminal»: si no se
   contesta, el agente sigue sin ello.
+
+### Corregido
+
+- «Mejorar con el agente» en un logro o una historia funciona también sin ventana.
 
 ## [1.0.3] - 2026-11-30
 
