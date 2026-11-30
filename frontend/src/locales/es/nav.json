@@ -261,7 +261,13 @@
       "file_change": "Editando ficheros",
       "collab_tool_call": "Subagente",
       "list_source_documents": "Buscando los documentos subidos",
-      "read_source_document": "Leyendo el documento subido"
+      "read_source_document": "Leyendo el documento subido",
+      "get_market_data": "Leyendo los datos de mercado",
+      "get_training_plan": "Leyendo el plan de formación",
+      "save_training_plan": "Guardando el plan de formación",
+      "save_interview_notes": "Guardando el repaso de la entrevista",
+      "save_message_draft": "Guardando el borrador",
+      "get_interviews": "Leyendo las entrevistas"
     },
     "panel": {
       "conversation": "Conversación",
@@ -343,7 +349,8 @@
         "deny": "Denegado."
       },
       "proposalTitle": "Cambio propuesto",
-      "proposalExpires": "Sin decisión en {{time}}, no se guarda."
+      "proposalExpires": "Sin decisión en {{time}}, no se guarda.",
+      "ctrlEnter": "Ctrl (⌘ en Mac) + Intro para enviar."
     },
     "window": {
       "minimized": "En la ventana «{{title}}» (minimizada en la barra de tareas). Si pide permiso, se contesta allí.",

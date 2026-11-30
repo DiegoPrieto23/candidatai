@@ -31,7 +31,7 @@ def test_portal_by_default_only_where_background_is_possible(
     listed = actions(client)
     assert client.get("/agent").json()["open_in_window"] is False
     assert listed["generate-cv"]["portal"] is True
-    assert listed["mock-interview"]["portal"] is False  # pregunta: sigue en una ventana
+    assert listed["mock-interview"]["portal"] is True  # fase 51.3: pregunta en el portal
     assert listed["search-jobs"]["portal"] is False
 
 

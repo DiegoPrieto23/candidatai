@@ -441,7 +441,10 @@ def test_negotiation_needs_an_offer_and_opens_a_terminal(
         events.record(session, job_id, "offer_received", "user")
     assert client.post("/agent/launch", json=body, headers=JSON).status_code == 202
     assert f"prepare-negotiation de CandidatAI para la oferta {job_id}" in opened[-1][1]
-    assert agent_launch.ACTIONS["prepare-negotiation"].background == ()
+    # Fase 51.3: también sin ventana, con los datos de mercado por la app y sin notas
+    # (`add_event` no va sin ventana).
+    background = agent_launch.ACTIONS["prepare-negotiation"].background
+    assert "get_market_data" in background and "add_event" not in background
 
 
 def test_unavailable_interview_action_returns_the_prompt_with_its_job(

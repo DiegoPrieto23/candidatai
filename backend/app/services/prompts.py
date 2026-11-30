@@ -60,7 +60,7 @@ MAX_DESCRIPTION = 200
 
 DEFAULT_TIMEOUT_SECONDS = 300
 QUESTION_TIMEOUT_SECONDS = 600
-MAX_ANSWER = 2000
+MAX_ANSWER = 20_000  # fase 51.3: cabe un contrato o unas notas largas
 MAX_DOUBT = 300  # cada duda de la tanda de skills
 MAX_WAIT_SECONDS = 55  # cada llamada a `wait`: por debajo del timeout de una herramienta MCP
 _POLL_SECONDS = 2.0

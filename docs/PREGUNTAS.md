@@ -70,7 +70,7 @@ Dónde: «Agente».
 
 ### ¿Qué pasa al pulsar un botón del agente?
 
-El agente se pone a trabajar con la orden ya escrita. Si la acción no necesita preguntar (generar el CV, valorar una oferta…), va sin ventana y se sigue en el aviso de abajo a la derecha; las demás abren el agente en una ventana aparte, detrás del navegador (en la barra de tareas), donde se ve y se aprueba lo que hace. La flecha del botón ofrece elegir: en una ventana aparte, en segundo plano o dejarlo para la próxima sesión. Con «Abrir en una ventana», en la página «Agente», el botón principal abre siempre la ventana.
+El agente se pone a trabajar con la orden ya escrita. Con Claude Code, casi todo va sin ventana y se sigue en el aviso de abajo a la derecha: sus preguntas y lo que propone se contestan ahí. Solo buscar ofertas, elegir las plataformas, convertir un CV en plantilla y atender los encargos abren el agente en una ventana aparte, detrás del navegador (en la barra de tareas), donde se ve y se aprueba lo que hace. La flecha del botón ofrece elegir: en una ventana aparte, en segundo plano o dejarlo para la próxima sesión. Con «Abrir en una ventana», en la página «Agente», el botón principal abre siempre la ventana.
 
 Dónde: «Agente».
 

@@ -235,7 +235,7 @@ function Compose({ runId, reply }: { runId: number; reply: 'live' | 'resume' | '
           aria-label={t('label')}
           placeholder={reply === 'live' ? t('placeholderLive') : t('placeholderResume')}
           value={text}
-          maxLength={2000}
+          maxLength={20000}
           rows={1}
           className="min-h-0 flex-1 resize-none border-0 bg-transparent p-1 shadow-none focus-visible:ring-0"
           onChange={(event) => setText(event.target.value)}

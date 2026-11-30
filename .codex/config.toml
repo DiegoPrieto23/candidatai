@@ -163,3 +163,9 @@ approval_mode = "approve"
 
 [mcp_servers.candidatai.tools.propose_context_change]
 approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.get_market_data]
+approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.get_training_plan]
+approval_mode = "approve"

@@ -68,6 +68,7 @@ from app.services import (
     source_documents,
     status,
     tracking,
+    user_documents,
 )
 from app.services.documents import corrections, cv_brief
 from app.services.documents import cover_letter as letter
@@ -261,8 +262,9 @@ class AskUserInput(_Input):
     timeout_seconds: int = Field(
         default=prompts.QUESTION_TIMEOUT_SECONDS,
         ge=60,
-        le=900,
-        description="Cuánto esperar su respuesta (por defecto, 10 min).",
+        le=1800,
+        description="Cuánto esperar su respuesta (por defecto, 10 min; hasta 30, p. ej. para "
+        "contestar una pregunta de un simulacro de entrevista).",
     )
 
     @model_validator(mode="after")
@@ -714,6 +716,14 @@ class ProposeProfileChangeInput(_Input):
     timeout_seconds: int = _PROPOSAL_TIMEOUT
 
 
+class SaveTrainingPlanInput(_Input):
+    text: str = Field(
+        min_length=1,
+        max_length=user_documents.MAX_TRAINING_CHARS,
+        description="El plan de formación entero, en Markdown (lo que pide el skill).",
+    )
+
+
 class ProposeContextChangeInput(_Input):
     section: context.ContextSection = Field(description="El fichero de `data/contexto/`.")
     text: str = Field(
@@ -789,6 +799,24 @@ def _propose_context_change(
         timeout_seconds=args.timeout_seconds,
     )
     return prompts.just_created(session, prompt)
+
+
+def _get_market_data(
+    _session: Session, _args: NoInput, _ctx: CallContext
+) -> user_documents.MarketData:
+    return user_documents.get_market_data()
+
+
+def _get_training_plan(
+    _session: Session, _args: NoInput, _ctx: CallContext
+) -> user_documents.TrainingPlan:
+    return user_documents.get_training_plan()
+
+
+def _save_training_plan(
+    _session: Session, args: SaveTrainingPlanInput, _ctx: CallContext
+) -> user_documents.SaveTrainingPlanResult:
+    return user_documents.save_training_plan(args.text)
 
 
 def _get_status(session: Session, _args: NoInput, _ctx: CallContext) -> status.StatusReport:
@@ -2404,6 +2432,42 @@ TOOLS: tuple[ToolSpec, ...] = (
             path=("context", "propose"), arguments=("section",), file_keys=("text", "reason")
         ),
         audit_fields=("section",),
+    ),
+    # Fase 51.3: lo que los skills leían o escribían en `data/documentos/`, por la app.
+    ToolSpec(
+        name="get_market_data",
+        description=(
+            "Los datos de mercado que el usuario ha recogido (`data/documentos/salarios.csv`: "
+            "puesto, empresa, ubicación, nivel, mínimo, máximo, moneda, periodo, fuente, URL y "
+            "fecha). Cita solo filas que encajen, con su fuente; nunca completes rangos. Sin "
+            "fichero, `exists: false`."
+        ),
+        input_model=NoInput,
+        output_model=user_documents.MarketData,
+        handler=_get_market_data,
+        cli=CliSpec(path=("context", "salaries")),
+    ),
+    ToolSpec(
+        name="get_training_plan",
+        description=(
+            "El plan de formación guardado (`data/documentos/training-plan.md`), para actualizarlo "
+            "en vez de empezar de cero. Sin plan, `exists: false`."
+        ),
+        input_model=NoInput,
+        output_model=user_documents.TrainingPlan,
+        handler=_get_training_plan,
+        cli=CliSpec(path=("context", "training-plan")),
+    ),
+    ToolSpec(
+        name="save_training_plan",
+        description=(
+            "Guarda el plan de formación entero (Markdown). Si había otro distinto, la app guarda "
+            "antes la versión anterior como `plan-formacion-<fecha>.md`. No cambia el perfil."
+        ),
+        input_model=SaveTrainingPlanInput,
+        output_model=user_documents.SaveTrainingPlanResult,
+        handler=_save_training_plan,
+        cli=CliSpec(path=("context", "save-training-plan"), file_field="text"),
     ),
 )
 

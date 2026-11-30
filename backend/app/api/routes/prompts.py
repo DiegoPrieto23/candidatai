@@ -27,7 +27,7 @@ class AnswerBody(BaseModel):
     )
     # Fase 51.2, una propuesta del perfil: `answer` es `save`, `changes` o `discard` y, con
     # `changes`, `comment` dice qué cambiar.
-    comment: str | None = Field(default=None, max_length=2000)
+    comment: str | None = Field(default=None, max_length=prompts.MAX_ANSWER)
 
 
 @router.get("/pending", operation_id="list_pending_prompts")

@@ -70,7 +70,7 @@ Where: “Agent”.
 
 ### What happens when I press an agent button?
 
-Your agent starts working with the instruction already written. If the action does not need to ask anything (generating the CV, assessing a job…), it runs with no window and you follow it in the notice at the bottom right; the rest open your agent in a separate window, behind your browser (on the taskbar), where you see and approve what it does. The arrow on the button lets you choose: in a separate window, in the background or leave it for your next session. With “Open in a window”, on the “Agent” page, the main button always opens the window.
+Your agent starts working with the instruction already written. With Claude Code, almost everything runs with no window and you follow it in the notice at the bottom right: you answer its questions and proposals there. Only searching for jobs, choosing your platforms, turning a CV into a template and handling requests open your agent in a separate window, behind your browser (on the taskbar), where you see and approve what it does. The arrow on the button lets you choose: in a separate window, in the background or leave it for your next session. With “Open in a window”, on the “Agent” page, the main button always opens the window.
 
 Where: “Agent”.
 

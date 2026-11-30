@@ -182,18 +182,22 @@ export function QuestionForm({ prompt, skipLabel, showQuestion }: { prompt: Prom
               aria-label={questions.length > 1 ? t('otherFor', { question: question.header ?? index + 1 }) : t('label')}
               placeholder={question.options.length > 0 ? t('placeholderOther') : t('placeholder')}
               value={reply.text}
-              maxLength={2000}
-              rows={question.options.length > 0 ? 1 : 2}
+              maxLength={20000}
+              rows={question.options.length > 0 ? 1 : 4}
               className="min-h-9"
               onChange={(event) => update(index, { text: event.target.value })}
               onKeyDown={(event) => {
-                // Intro envía cuando todo está contestado; Mayús+Intro, salto de línea.
-                if (event.key === 'Enter' && !event.shiftKey) {
+                // Con opciones, Intro envía cuando todo está contestado (Mayús+Intro, salto de
+                // línea). Sin opciones la respuesta puede ser larga (un simulacro): Intro es salto
+                // de línea y se envía con Ctrl+Intro.
+                const long = question.options.length === 0
+                if (event.key === 'Enter' && (long ? event.ctrlKey || event.metaKey : !event.shiftKey)) {
                   event.preventDefault()
                   submit()
                 }
               }}
             />
+            {question.options.length === 0 && <p className="text-xs text-muted-foreground">{t('ctrlEnter')}</p>}
           </fieldset>
         )
       })}

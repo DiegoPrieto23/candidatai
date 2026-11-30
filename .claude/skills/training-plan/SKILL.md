@@ -2,7 +2,7 @@
 name: training-plan
 description: Convierte los huecos reales de skills (los marcados «No la tengo» en la página «Habilidades por desarrollar» de CandidatAI) en un plan de formación con recursos verificados, tiempo estimado y orden, y valora un curso o proyecto concreto frente a esos huecos. Úsalo cuando se pida un plan de formación, qué estudiar o si merece la pena un curso o un proyecto. Antes se llamaba plan-formacion.
 argument-hint: '[nada para el plan, o URL o descripción de un curso o proyecto a valorar]'
-allowed-tools: Read WebSearch WebFetch mcp__candidatai__get_skill_gaps mcp__candidatai__get_profile mcp__candidatai__get_context
+allowed-tools: Read WebSearch WebFetch mcp__candidatai__get_skill_gaps mcp__candidatai__get_profile mcp__candidatai__get_context mcp__candidatai__get_training_plan mcp__candidatai__save_training_plan mcp__candidatai__ask_user mcp__candidatai__wait_user_action
 ---
 
 <!-- GENERADO por scripts/sync_agents.py desde .agents/skills/training-plan/SKILL.md. No editar a mano: edita la fuente y regenera. -->
@@ -39,6 +39,12 @@ Sigue `docs/POLICIES.md` §1 y §6. Dos modos, según los argumentos:
    de cero.
 5. Pregunta en un solo mensaje: horas a la semana, presupuesto (solo gratis, hasta X €, da igual),
    plazo si lo tiene y si prefiere cursos, documentación o proyectos.
+
+**Sin ventana (en el portal).** Si la orden dice que estás sin ventana, el usuario te sigue en el panel de la app y no tienes terminal ni puedes leer `data/`:
+- el plan guardado se lee con `get_training_plan` y se guarda con `save_training_plan` (el plan
+  entero; la app guarda antes la versión anterior con la fecha);
+- lo del paso 5 (horas, presupuesto, plazo, formato), en **una** tanda de `ask_user` con opciones;
+- cada página que abras se pregunta en el portal: abre solo las que vayas a citar.
 
 ## 2. Priorizar
 - Ordena por impacto: primero las que más ofertas piden como obligatorias y con más peso.

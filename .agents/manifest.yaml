@@ -89,6 +89,9 @@ policy:
     - mcp:propose_profile_create
     - mcp:propose_profile_change
     - mcp:propose_context_change
+    # Fase 51.3: leen lo que el usuario guarda en data/documentos/.
+    - mcp:get_market_data
+    - mcp:get_training_plan
   # Rutas (relativas a la raíz, con comodines) que ningún agente lee o edita.
   deny_read: [.env, .env.*, data/browser-profile/**]
   deny_edit: [data/browser-profile/**]
@@ -259,10 +262,10 @@ targets:
         allowed-tools: ["web", "mcp:get_company_research", "mcp:get_extraction", "mcp:save_company_research"]
       training-plan:
         argument-hint: "[nada para el plan, o URL o descripción de un curso o proyecto a valorar]"
-        allowed-tools: ["read", "web", "mcp:get_skill_gaps", "mcp:get_profile", "mcp:get_context"]
+        allowed-tools: ["read", "web", "mcp:get_skill_gaps", "mcp:get_profile", "mcp:get_context", "mcp:get_training_plan", "mcp:save_training_plan", "mcp:ask_user", "mcp:wait_user_action"]
       broaden-search:
         argument-hint: "[nada para los últimos 90 días, o un número de días]"
-        allowed-tools: ["read", "cai_profile_cli", "mcp:get_search_titles", "mcp:get_profile", "mcp:list_sources"]
+        allowed-tools: ["read", "cai_profile_cli", "mcp:get_search_titles", "mcp:get_profile", "mcp:list_sources", "mcp:propose_profile_change", "mcp:ask_user", "mcp:wait_user_action"]
       # Fase 20: retrospectiva. Solo lee: los pesos y filtros los cambia el usuario.
       review-search:
         argument-hint: "[nada para la última semana, o un número de días]"
@@ -270,7 +273,7 @@ targets:
       # Fase 21: el agente nunca recibe el mínimo ni los importes privados (get_received_offer).
       prepare-negotiation:
         argument-hint: "[job_id] [en qué centrarse, o 'contrato']"
-        allowed-tools: ["read", "mcp:get_received_offer", "mcp:get_extraction", "mcp:get_interviews", "mcp:get_profile", "mcp:get_context"]
+        allowed-tools: ["read", "mcp:get_received_offer", "mcp:get_extraction", "mcp:get_interviews", "mcp:get_profile", "mcp:get_context", "mcp:get_market_data", "mcp:ask_user", "mcp:wait_user_action"]
 
   codex:                          # Codex (ChatGPT): CLI, extensión IDE o app
     enabled: true

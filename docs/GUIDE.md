@@ -547,8 +547,11 @@ Many pages have buttons that launch your agent with the instruction already writ
   continues in a window. The **Terminal** tab shows the same as a console. Each job's
   conversations can be opened again from its page, under **History**.
 - **In a separate window:** opens a window with your agent; you see and approve what it does. It
-  is what the main button does for actions that ask questions or use the browser or the web, and an
-  option in the menu for the rest. If a button cannot open your agent, it shows the whole command
+  is what the main button does for actions that use the browser (searching for jobs, choosing your
+  platforms), for **Turn into a template** and for **Handle requests**, and an option in the menu
+  for the rest. Since phase 51, everything else runs with no window with Claude Code: the mock
+  interview too (you answer each question in a card in the panel), the debrief, the negotiation,
+  the training plan, message drafts and whatever changes your profile. If a button cannot open your agent, it shows the whole command
   in a box with **Copy** and says where to paste it.
 - **Notices of what your agent is doing:** what you launch with a button (reading and assessing
   jobs, reviewing replies, generating or correcting a CV, the cover letter, company research,
@@ -566,8 +569,7 @@ Many pages have buttons that launch your agent with the instruction already writ
   the same panel: "Allow once", "Always allow in this project" or "Deny"; with no answer in 5
   minutes, it is denied. What is always allowed is listed, and can be removed, on the **Agent** page.
   A permission never replaces confirming an application. With Codex or OpenCode it is not asked:
-  whatever the action does not allow is denied. Conversations (a mock interview, say) stay in its
-  window.
+  whatever the action does not allow is denied. In a mock interview, each question shows in a card with a large field (send it with Ctrl+Enter) and your agent comments on your answer in the panel.
 - **In the background** (Claude Code and OpenCode; Codex, for all except `process-jobs`): for
   skills that do not ask questions (`process-jobs`, `assess-fit`, `generate-cv`,
   `correct-cv`, `verify-cv`, `generate-cover-letter` and the English summary). It runs without a

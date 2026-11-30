@@ -261,7 +261,13 @@
       "file_change": "Editing files",
       "collab_tool_call": "Subagent",
       "list_source_documents": "Looking for the uploaded documents",
-      "read_source_document": "Reading the uploaded document"
+      "read_source_document": "Reading the uploaded document",
+      "get_market_data": "Reading the market data",
+      "get_training_plan": "Reading the training plan",
+      "save_training_plan": "Saving the training plan",
+      "save_interview_notes": "Saving the interview debrief",
+      "save_message_draft": "Saving the draft",
+      "get_interviews": "Reading the interviews"
     },
     "panel": {
       "conversation": "Conversation",
@@ -343,7 +349,8 @@
         "deny": "Denied."
       },
       "proposalTitle": "Proposed change",
-      "proposalExpires": "With no decision in {{time}}, it is not saved."
+      "proposalExpires": "With no decision in {{time}}, it is not saved.",
+      "ctrlEnter": "Ctrl (⌘ on a Mac) + Enter to send."
     },
     "window": {
       "minimized": "In the “{{title}}” window (minimized in the taskbar). If it asks for permission, answer there.",

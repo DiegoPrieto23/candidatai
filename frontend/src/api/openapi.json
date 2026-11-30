@@ -27265,7 +27265,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 2000
+                "maxLength": 20000
               },
               {
                 "type": "null"
@@ -27327,7 +27327,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 2000
+                "maxLength": 20000
               },
               {
                 "type": "null"
@@ -37036,7 +37036,7 @@
         "properties": {
           "text": {
             "type": "string",
-            "maxLength": 2000,
+            "maxLength": 20000,
             "minLength": 1,
             "title": "Text"
           }
@@ -39749,7 +39749,7 @@
           },
           "text": {
             "type": "string",
-            "maxLength": 2000,
+            "maxLength": 20000,
             "title": "Text",
             "default": ""
           }

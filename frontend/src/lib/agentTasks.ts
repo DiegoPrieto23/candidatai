@@ -13,6 +13,7 @@ const PROFILE_ACTIONS = new Set<string>([
   'propose-stories',
   'add-skills',
   'translate-summary',
+  'expand',
 ])
 
 /** Dónde se ve el resultado. Lo que es de una oferta va a su ficha, en la pestaña que toca. */
@@ -22,6 +23,11 @@ export function resultLink(task: Pick<AgentTaskView, 'action' | 'job_id'>): stri
   if (action === 'assess-fit') return '/bandeja/revision'
   if (action === 'review-replies') return '/respuestas'
   if (PROFILE_ACTIONS.has(action)) return '/perfil'
+  // Fase 51.3: sin oferta, lo que hacen se ve en su página.
+  if (action === 'training-plan') return '/perfil/skills'
+  if (action === 'review-search') return '/resultados'
+  if (action === 'broaden-search') return '/buscar'
+  if (action === 'draft-follow-ups') return '/procesos'
   if (task.job_id === null) return null
   if (action === 'research-company') return `/jobs/${task.job_id}?tab=company`
   if (action === 'draft-message' || action === 'draft-follow-up') return `/jobs/${task.job_id}?tab=process`
@@ -52,6 +58,12 @@ const NAMED_TOOLS = new Set([
   'get_status',
   'list_source_documents',
   'read_source_document',
+  'get_market_data',
+  'get_training_plan',
+  'save_training_plan',
+  'save_interview_notes',
+  'save_message_draft',
+  'get_interviews',
   'Skill',
   'Agent',
   'Task',

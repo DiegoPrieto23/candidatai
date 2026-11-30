@@ -177,8 +177,8 @@ describe('Avisos al usuario (captcha)', () => {
       expect(within(sql).getByRole('radio', { name: /^F/ })).not.toBeChecked()
       await userEvent.type(within(dialog).getByRole('textbox', { name: 'Otra respuesta a «SQL»' }), 'a diario')
       expect(send).toBeDisabled()
-      // Intro en el último campo envía cuando ya está todo contestado.
-      await userEvent.type(within(dialog).getByRole('textbox', { name: 'Otra respuesta a «3»' }), '6{Enter}')
+      // En una respuesta sin opciones, Intro es salto de línea: se envía con Ctrl+Intro.
+      await userEvent.type(within(dialog).getByRole('textbox', { name: 'Otra respuesta a «3»' }), '6{Control>}{Enter}{/Control}')
       await waitFor(() =>
         expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({
           outcome: 'done',

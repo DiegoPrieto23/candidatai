@@ -219,7 +219,8 @@ Una oferta puede encajar en el papel y aun así no merecer la pena. El código m
   guion con el hueco de la cifra para que lo rellenes tú. Si escribes tus cifras en el chat, el
   agente las usa solo en esa conversación y no las guarda; las notas que guarde en el historial
   van sin cifras. Revisar un contrato que pegas **no es asesoramiento legal**.
-- **Datos de mercado**: `data/documentos/salarios.csv` es opcional y lo llenas tú con fuentes que
+- **Datos de mercado**: `data/documentos/salarios.csv` es opcional y lo llenas tú (sin ventana, el
+  agente lo lee con `get_market_data`) con fuentes que
   recojas (formato en `demo/salarios.example.csv`: puesto, empresa, ubicación, nivel, mínimo,
   máximo, moneda, periodo, fuente, URL y fecha). El agente solo cita filas que encajen, con su
   fuente; nunca inventa ni completa rangos, y el código no busca salarios en webs.

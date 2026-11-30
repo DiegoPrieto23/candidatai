@@ -17,9 +17,18 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   corregir y lo vuelve a proponer, y «Descartar» lo deja como estaba. Lo mismo para «Importar
   información desde un CV», «Mejorar con el agente», «Proponer historias desde la experiencia» y
   «Añadir al perfil las marcadas «La tengo»».
+- Sin terminal también el simulacro de entrevista (cada pregunta se contesta en una tarjeta del
+  panel y el agente comenta la respuesta ahí), el repaso de una entrevista, las dudas antes de
+  aceptar, la negociación, cambiar la guía, revisar y ampliar la búsqueda, el plan de formación,
+  revisar las respuestas de las empresas, los seguimientos, los mensajes y «Mejorar perfil». Solo
+  siguen en una ventana buscar ofertas, elegir las plataformas, convertir un CV en plantilla y
+  atender los encargos.
 
 ### Cambiado
 
+- Las respuestas al agente y los mensajes que se le escriben admiten hasta 20 000 caracteres (cabe
+  un contrato o unas notas largas). Una respuesta sin opciones tiene un campo más grande y se envía
+  con Ctrl+Intro (⌘+Intro en Mac).
 - Las preguntas del agente se contestan mejor desde el portal: puede preguntar varias cosas a la vez
   en una sola tarjeta, cada opción explica lo que implica, una puede venir marcada como recomendada,
   algunas admiten varias respuestas y siempre se puede escribir otra respuesta. Se envía todo con un

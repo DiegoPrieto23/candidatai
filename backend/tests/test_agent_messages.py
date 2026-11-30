@@ -114,8 +114,9 @@ def test_messages_are_clean_and_not_empty(db: None, fake: Path) -> None:  # noqa
     set_status(run_id, "running")
     with session_scope() as session, pytest.raises(LaunchError, match="Falta"):
         agent_runs.send_message(session, run_id, "   ")
-    with session_scope() as session, pytest.raises(LaunchError, match="2000"):
-        agent_runs.send_message(session, run_id, "x" * 2001)
+    # Fase 51.3: cabe un contrato o unas notas largas.
+    with session_scope() as session, pytest.raises(LaunchError, match="20000"):
+        agent_runs.send_message(session, run_id, "x" * (agent_runs.MAX_MESSAGE + 1))
 
 
 # --- Al terminar --------------------------------------------------------------------------------

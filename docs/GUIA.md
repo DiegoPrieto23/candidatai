@@ -545,8 +545,11 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
   **Terminal** enseña lo mismo como en una consola. Las conversaciones de cada oferta se vuelven a
   abrir desde su ficha, en «Historial».
 - **En una ventana aparte:** abre una ventana con el agente, donde se ve y se aprueba lo que hace.
-  Es lo que hace el botón principal en las acciones que preguntan o usan el navegador o la web, y
-  una opción del desplegable en las demás. Si un botón no puede abrir el agente, muestra la orden
+  Es lo que hace el botón principal en las acciones que usan el navegador (buscar ofertas, elegir
+  las plataformas), en «Convertir en plantilla» y en «Atender encargos», y una opción del
+  desplegable en las demás. Desde la fase 51, todo lo demás va sin ventana con Claude Code: también
+  el simulacro de entrevista (cada pregunta se contesta en una tarjeta del panel), el repaso, la
+  negociación, el plan de formación, los borradores de mensajes y lo que cambia el perfil. Si un botón no puede abrir el agente, muestra la orden
   entera en un recuadro con «Copiar» e indica dónde pegarla.
 - **Avisos de lo que hace el agente:** lo que se lanza con un botón (leer y valorar ofertas, revisar
   respuestas, generar o corregir un CV, la carta, investigar la empresa, preparar una entrevista…)
@@ -564,7 +567,7 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
   panel: «Permitir una vez», «Permitir siempre en este proyecto» o «Denegar»; sin respuesta en 5
   minutos, se deniega. Lo permitido siempre se ve y se quita en la página «Agente». Un permiso nunca
   sustituye la confirmación de una candidatura. Con Codex u OpenCode no se pide: lo que la acción no
-  permite se deniega. Las conversaciones (un simulacro, p. ej.) siguen en su ventana.
+  permite se deniega. En el simulacro de entrevista, cada pregunta sale en una tarjeta con un campo grande (se envía con Ctrl+Intro) y el agente comenta la respuesta en el panel.
 - **En segundo plano** (Claude Code y OpenCode; Codex, en todas salvo `process-jobs`): para
   los skills que no preguntan (`process-jobs`, `assess-fit`, `generate-cv`, `correct-cv`,
   `verify-cv`, `generate-cover-letter` y el resumen en inglés). Corre sin ventana, solo con las

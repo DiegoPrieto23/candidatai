@@ -2,7 +2,7 @@
 name: broaden-search
 description: Propone títulos de puesto cercanos a los que el usuario aprueba (p. ej. «Data Platform Engineer», «BI Engineer») a partir de sus ofertas aprobadas y descartadas en CandidatAI y, con su OK, los añade a sus puestos buscados o a las búsquedas de sus plataformas. Úsalo cuando se pida ampliar la búsqueda, encontrar puestos parecidos o revisar qué títulos buscar. Antes se llamaba ampliar-busqueda.
 argument-hint: '[nada para los últimos 90 días, o un número de días]'
-allowed-tools: Read Bash(uv run --directory backend cai profile *) mcp__candidatai__get_search_titles mcp__candidatai__get_profile mcp__candidatai__list_sources
+allowed-tools: Read Bash(uv run --directory backend cai profile *) mcp__candidatai__get_search_titles mcp__candidatai__get_profile mcp__candidatai__list_sources mcp__candidatai__propose_profile_change mcp__candidatai__ask_user mcp__candidatai__wait_user_action
 ---
 
 <!-- GENERADO por scripts/sync_agents.py desde .agents/skills/broaden-search/SKILL.md. No editar a mano: edita la fuente y regenera. -->
@@ -65,6 +65,15 @@ Como mucho 8 propuestas, de más a menos prometedora. Para cada una:
   alertas y al score) y/o **búsquedas de sus plataformas** (`search_urls`, para `search-jobs`).
 
 Pregunta cuáles acepta y dónde. Sin respuesta clara, no hagas nada.
+
+**Sin ventana (en el portal).** Si la orden dice que estás sin ventana, el usuario te sigue en el panel de la app y no tienes terminal ni puedes leer `data/`:
+- pregunta cuáles acepta con **una** tanda de `ask_user` (`questions` con `multi_select`: los
+  títulos como opciones, con su `description` de por qué y el riesgo);
+- **puestos buscados**: propón la sección `preferences` entera (como la da `get_profile`, con los
+  títulos aceptados al final de `roles`) con `propose_profile_change` y espera su decisión con
+  `wait_user_action`;
+- **búsquedas de una plataforma**: sin ventana no puedes guardarlas (`save_source`). Dale las URLs
+  exactas para que las añada en «Dónde buscar».
 
 ## 4. Aplicar lo aceptado
 - **Puestos buscados**: añade los títulos aceptados al final de `preferences.roles` en

@@ -18,7 +18,7 @@ from sqlalchemy import select
 
 from app.agent_interface.tools import TOOLS_BY_NAME
 from app.core import migrations
-from app.core.config import get_settings
+from app.core.config import REPO_ROOT, get_settings
 from app.core.db import get_engine, session_scope
 from app.models import Event, Job, Reply
 from app.models.base import utcnow
@@ -115,6 +115,13 @@ def seed_source_cv() -> None:
     source_documents.save_document(
         "cv", "mi-cv.txt", "Lucía Varela Otero\nData Engineer\n".encode()
     )
+
+
+def seed_salaries() -> None:
+    """Los datos de mercado ficticios de la demo en `data/documentos/salarios.csv` (fase 51.3)."""
+    target = context.documents_dir() / "salarios.csv"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes((REPO_ROOT / "demo" / "salarios.example.csv").read_bytes())
 
 
 def seed_context() -> None:
@@ -1078,6 +1085,13 @@ CASES = [
          {"section": "criterios", **CONTEXT_CHANGE},
          ["context", "propose", "criterios", "--file", "{tmp}/criterios.json"],
          files={"criterios.json": CONTEXT_CHANGE}),
+    # Fase 51.3: lo que los skills leían o escribían en `data/documentos/`.
+    Case("salaries", "get_market_data", {}, ["context", "salaries"], seed=seed_salaries),
+    Case("salaries-none", "get_market_data", {}, ["context", "salaries"]),
+    Case("training-plan", "get_training_plan", {}, ["context", "training-plan"]),
+    Case("training-plan-save", "save_training_plan", {"text": "# Plan\n\n- dbt"},
+         ["context", "save-training-plan", "--file", "{tmp}/plan.md"],
+         files={"plan.md": "# Plan\n\n- dbt"}),
     Case("replies", "list_replies", {}, ["replies", "list"], seed=seed_reply),
     Case("replies-new", "list_replies", {"status": "new", "limit": 5},
          ["replies", "list", "--status", "new", "--limit", "5"], seed=seed_reply),

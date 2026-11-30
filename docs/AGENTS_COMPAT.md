@@ -490,6 +490,14 @@ subagentes no tienen más. Hay dos formas de ponerlo (`ceiling`):
   propone con `propose_profile_*` y `propose_context_change`; no escribe nada (sin terminal ni
   `data/`). Además de `Read(./docs/**)`, Claude Code puede leer `demo/profile.example.yaml`, el
   formato de cada sección. Codex y OpenCode, en la 51.4.
+- **Las conversacionales y los borradores sin ventana** (fase 51.3): simulacro, repaso, dudas antes
+  de aceptar, negociación, cambiar la guía, revisar y ampliar la búsqueda, plan de formación (web
+  con `ask`), revisar respuestas (con el rol `classifier`; sin preguntas en el portal, porque la
+  sesión puede leer un correo con `get_reply`), seguimientos, mensajes y `expand` (web con `ask`).
+  `add_event` y `save_source` no van sin ventana: el resumen del simulacro y de la negociación se
+  queda en la conversación, y las búsquedas nuevas de una plataforma se dan para añadirlas en
+  «Dónde buscar». Siguen en ventana `search-jobs`, `configure-platforms`, `import-cv-template` y
+  `handle-requests`.
 - **Escribirle al agente** (fase 48.1c): mientras trabaja, el mensaje llega con la respuesta MCP de
   su siguiente herramienta (`user_messages`), igual con todos los agentes. Al terminar, se retoma
   la misma sesión sin ventana con `launch.headless.resume_after` + `resume_args`: Claude Code

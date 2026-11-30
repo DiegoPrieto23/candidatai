@@ -77,7 +77,7 @@ function Decide({ prompt }: { prompt: PromptView }) {
             aria-label={t('changesLabel')}
             placeholder={t('changesPlaceholder')}
             value={comment}
-            maxLength={2000}
+            maxLength={20000}
             rows={2}
             autoFocus
             onChange={(event) => setComment(event.target.value)}

@@ -9,6 +9,18 @@ final si el usuario la pide: solo conversas.
 Argumentos: `job_id` y, opcionales, la entrevista (`milestone_id`) y el tipo (`rrhh`, `tecnica`,
 `caso`, `final`).
 
+**Sin ventana (en el portal).** Si la orden dice que estás sin ventana, el usuario te sigue en el panel de la app y no tienes terminal ni puedes leer `data/`:
+- **cada pregunta del simulacro**, con `ask_user` (una sola `question`, sin opciones, y
+  `timeout_seconds` de 1800: le da tiempo a pensar) y `wait_user_action`; el feedback y la versión
+  mejor, como tu texto antes de la siguiente pregunta. Si no contesta (`skipped` o `expired`),
+  pregúntale en otra tarjeta si sigue o para;
+- lo de la preparación que hay que preguntar (tipo, número de preguntas, idioma), en **una** tanda
+  de `ask_user` con `questions`;
+- no tienes `add_event`: el resumen se queda en la conversación, que se guarda en la ficha. Un
+  dosier antiguo de `data/entrevistas/` no lo puedes leer: sigue sin él;
+- los hechos nuevos no los escribes: dile que puede añadirlos con «Mejorar con el agente» en «Mi
+  perfil».
+
 ## 1. Preparación
 1. `get_interviews(job_id)`: la entrevista (la de los argumentos o la próxima programada), su plan,
    si tiene guía (`guide`) y los repasos de rondas anteriores (qué preguntaron, qué salió flojo).
