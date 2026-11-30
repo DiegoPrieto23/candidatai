@@ -107,7 +107,7 @@ Hace lo mismo que el de Windows:
 4. prepara el entorno, el Chromium de los PDF y la base de datos. En Linux, si a Chromium le faltan
    librerías del sistema, indica el comando de la distribución (lleva `sudo` y se ejecuta a mano);
 5. crea el acceso directo **«CandidatAI»**: en macOS, `~/Applications/CandidatAI.app`, que abre
-   Terminal; en Linux, en el menú de aplicaciones, que abre la terminal. Esa ventana debe quedarse
+   Terminal (se crea en el propio Mac y es nativa en los chips de Apple, sin Rosetta); en Linux, en el menú de aplicaciones, que abre la terminal. Esa ventana debe quedarse
    abierta mientras se usa la app; al cerrarla, se cierra CandidatAI.
 
 - **Antes de instalar:** `curl -fsSL …/install.sh | bash -s -- --dry-run` explica lo que haría.

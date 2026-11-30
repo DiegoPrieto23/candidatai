@@ -110,7 +110,7 @@ It does the same as the Windows one:
 4. prepares the environment, the PDF Chromium and the database. On Linux, if Chromium is missing
    system libraries, it tells you your distribution's command (it needs `sudo`: you run it);
 5. creates the **"CandidatAI"** shortcut: on macOS, `~/Applications/CandidatAI.app`, which opens
-   Terminal; on Linux, in the applications menu, which opens your terminal. Keep that window open
+   Terminal (it is built on your Mac and runs natively on Apple chips, without Rosetta); on Linux, in the applications menu, which opens your terminal. Keep that window open
    while you use it; to close CandidatAI, close it.
 
 - **Before installing:** `curl -fsSL …/install.sh | bash -s -- --dry-run` explains what it would do.
