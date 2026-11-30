@@ -83,6 +83,12 @@ policy:
     - mcp:get_assistant_request
     - mcp:save_assistant_answer
     - mcp:save_profile_suggestion
+    # Fase 51.2: leen lo subido o solo proponen; guardar es un clic del usuario en el portal.
+    - mcp:list_source_documents
+    - mcp:read_source_document
+    - mcp:propose_profile_create
+    - mcp:propose_profile_change
+    - mcp:propose_context_change
   # Rutas (relativas a la raíz, con comodines) que ningún agente lee o edita.
   deny_read: [.env, .env.*, data/browser-profile/**]
   deny_edit: [data/browser-profile/**]
@@ -163,7 +169,8 @@ targets:
           - "{denied_tools}"
           - --allowedTools
           - "{allowed_tools}"
-        allow: [Agent, "Read(./docs/**)"]
+        # El ejemplo del perfil (fase 51.2): una candidata ficticia, el formato de cada sección.
+        allow: [Agent, "Read(./docs/**)", "Read(./demo/profile.example.yaml)"]
         skill_rule: "Skill({skill})"   # solo el skill de la acción, no cualquiera de los instalados
         builtin: [Skill, Agent, Read]
         # Con `web: ask`, una regla `ask` (manda sobre cualquier `allow` de tu configuración) hace
@@ -214,7 +221,7 @@ targets:
         argument-hint: "[job_id] [milestone_id], o 'dudas' con una oferta recibida"
         allowed-tools: ["mcp:get_interviews", "mcp:get_extraction", "mcp:get_profile", "mcp:get_context", "mcp:get_timeline", "mcp:save_interview_notes"]
       update-profile:
-        allowed-tools: ["read", "cai_profile_cli", "cai_context_cli", "cai_skills_cli", "mcp:get_profile", "mcp:save_profile_suggestion"]
+        allowed-tools: ["read", "cai_profile_cli", "cai_context_cli", "cai_skills_cli", "mcp:get_profile", "mcp:save_profile_suggestion", "mcp:list_source_documents", "mcp:read_source_document", "mcp:propose_profile_create", "mcp:propose_profile_change", "mcp:propose_context_change", "mcp:get_skill_gaps", "mcp:mark_skill_gap", "mcp:ask_user", "mcp:wait_user_action"]
       # Fase 25.2: revisa tu perfil y lee tus enlaces públicos; editar data/profile.yaml sigue pidiendo permiso.
       expand:
         argument-hint: "[nada para revisar el perfil y leer sus enlaces, «sin enlaces» para solo revisarlo, o URLs públicas: GitHub, portfolio, Kaggle, Scholar]"

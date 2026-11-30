@@ -27322,6 +27322,18 @@
               }
             ],
             "title": "Question Answers"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
           }
         },
         "additionalProperties": false,
@@ -39313,7 +39325,8 @@
               "login_required",
               "question",
               "permission",
-              "skill_check"
+              "skill_check",
+              "profile_change"
             ],
             "title": "Kind"
           },
@@ -39522,6 +39535,16 @@
               }
             ],
             "title": "Question Answers"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -39541,6 +39564,95 @@
           "seconds_left"
         ],
         "title": "PromptView"
+      },
+      "ProposalView": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "profile_create",
+              "profile",
+              "context"
+            ],
+            "title": "Target"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "diff": {
+            "type": "string",
+            "title": "Diff"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "saved",
+                  "changes",
+                  "discarded",
+                  "conflict",
+                  "invalid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "generated_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Generated Ids",
+            "default": []
+          },
+          "profile_version_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Version Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target",
+          "section",
+          "reason",
+          "diff"
+        ],
+        "title": "ProposalView",
+        "description": "Lo que el agente propone y, contestado, qué decidió el usuario."
       },
       "Question": {
         "properties": {

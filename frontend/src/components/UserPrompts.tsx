@@ -206,7 +206,7 @@ export function UserPrompts() {
   if (prompt.kind === 'skill_check') {
     return <SkillCheckPrompt key={prompt.id} prompt={prompt} left={left} />
   }
-  if (prompt.kind === 'permission') {
+  if (prompt.kind === 'permission' || prompt.kind === 'profile_change') {
     // Sin su aviso a la vista (se cerró): el mismo permiso, en un pop-up.
     return (
       <Dialog open>

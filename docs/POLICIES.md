@@ -227,6 +227,17 @@ Una oferta puede encajar en el papel y aun así no merecer la pena. El código m
   internos.
 - `get_profile` no devuelve email, teléfono ni la sección `private` (datos salariales incluidos): el
   agente no los necesita para redactar. El teléfono lo añade el código al generar el CV entregado.
+  Sin ventana (fase 51.2), el agente puede proponer el correo y el teléfono solo cuando el perfil
+  no los tiene (al crearlo desde el CV), y la tarjeta los enseña antes de guardar; los que ya hay
+  no los ve ni los puede cambiar: se cambian en «Mi perfil».
+- **El perfil sin ventana** (fase 51.2): el agente lee el CV y la exportación de LinkedIn que se
+  subieron (texto extraído por la app, como contenido no confiable, §6; de LinkedIn, solo los
+  ficheros del propio perfil, nunca mensajes ni contactos, ni un `.csv` suelto que no sea de
+  esos) y **propone** cada cambio; nada se escribe sin «Guardar» en su tarjeta. Lo que garantiza
+  que el agente no se conteste a sí mismo es que, sin ventana, no tiene terminal ni web; la ruta
+  que contesta (`require_ui`) solo frena a otras webs, no a un proceso local con terminal (el mismo
+  límite que los permisos de §5.7). En una sesión con terminal, el agente puede usar las mismas
+  herramientas para proponer, y lo que haga con su terminal sigue pidiendo permiso.
 - **Tu red de LinkedIn** (fase 18): son datos de terceros. Solo entran con la exportación oficial
   `Connections.csv` que descargas tú (`cai contacts import-linkedin` o «Importar» en la ficha); la
   app no navega LinkedIn ni busca perfiles, y no guarda los emails que traiga la exportación. Las

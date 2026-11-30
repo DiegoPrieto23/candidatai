@@ -751,6 +751,7 @@ export function useAnswerPrompt() {
       skillAnswers,
       doubtAnswers,
       questionAnswers,
+      comment,
     }: {
       promptId: number
       outcome: 'done' | 'skipped'
@@ -760,6 +761,8 @@ export function useAnswerPrompt() {
       doubtAnswers?: string[]
       // Fase 51.1: una tanda de `ask_user`, una respuesta por pregunta.
       questionAnswers?: { selected: string[]; text: string }[]
+      // Fase 51.2: «Pedir cambios» en una propuesta del perfil.
+      comment?: string
     }) =>
       unwrap(
         api.POST('/prompts/{prompt_id}/answer', {
@@ -770,6 +773,7 @@ export function useAnswerPrompt() {
             skill_answers: skillAnswers,
             doubt_answers: doubtAnswers,
             question_answers: questionAnswers,
+            comment,
           },
         }),
       ),

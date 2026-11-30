@@ -259,7 +259,9 @@
       "command_execution": "Terminal command",
       "web_search": "Web search",
       "file_change": "Editing files",
-      "collab_tool_call": "Subagent"
+      "collab_tool_call": "Subagent",
+      "list_source_documents": "Looking for the uploaded documents",
+      "read_source_document": "Reading the uploaded document"
     },
     "panel": {
       "conversation": "Conversation",
@@ -339,7 +341,9 @@
         "once": "Allowed once.",
         "always": "Always allowed in this project (removed on the “Agent” page).",
         "deny": "Denied."
-      }
+      },
+      "proposalTitle": "Proposed change",
+      "proposalExpires": "With no decision in {{time}}, it is not saved."
     },
     "window": {
       "minimized": "In the “{{title}}” window (minimized in the taskbar). If it asks for permission, answer there.",
@@ -359,7 +363,47 @@
     "showWindow": "Show the window",
     "windowFlashing": "Windows does not allow bringing it to the front: it is restored and flashing in the taskbar.",
     "windowNotFound": "The window was not found: it may have been closed already.",
-    "relaunch": "Launch again"
+    "relaunch": "Launch again",
+    "waitingProposal": "Your agent proposes a change to your profile.",
+    "proposal": {
+      "create": "Create the profile with the minimum",
+      "section": "“{{section}}” section",
+      "context": "Context: {{section}}",
+      "sections": {
+        "personal": "Personal details",
+        "headline": "Headline",
+        "summary": "Summary",
+        "experience": "Experience",
+        "projects": "Projects",
+        "education": "Education",
+        "certifications": "Certifications",
+        "extra_sections": "Other sections",
+        "languages": "Languages",
+        "skills": "Skills",
+        "basic_skills": "Basic knowledge",
+        "stories": "STAR stories",
+        "preferences": "Preferences"
+      },
+      "diffLabel": "Before and after",
+      "showDiff_one": "See the change ({{count}} line)",
+      "showDiff_other": "See the change ({{count}} lines)",
+      "save": "Save",
+      "askChanges": "Ask for changes",
+      "discard": "Discard",
+      "changesLabel": "What needs to change",
+      "changesPlaceholder": "For example: “the end date is 2023”…",
+      "sendChanges": "Send to your agent",
+      "cancel": "Cancel",
+      "expired": "Nobody decided in time: it was not saved.",
+      "outcome": {
+        "saved": "Saved to your profile.",
+        "changes": "Changes requested:",
+        "discarded": "Discarded: it was not saved.",
+        "conflict": "Your profile changed in the meantime: it was not saved and your agent will propose it again.",
+        "invalid": "It could not be saved:"
+      },
+      "seeProfile": "See it in “My profile”"
+    }
   },
   "about": {
     "button": "About",

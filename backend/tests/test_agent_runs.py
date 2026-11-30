@@ -123,6 +123,12 @@ def test_only_these_actions_run_in_background() -> None:
         "translate-summary",
         "research-company",
         "prepare-interview",
+        # Fase 51.2: el perfil sin ventana (propone; se guarda con el clic en el portal).
+        "create-profile",
+        "import-profile-from-cv",
+        "improve-profile-item",
+        "propose-stories",
+        "add-skills",
     }
 
 
@@ -197,6 +203,7 @@ def test_manifest_command_allows_only_the_action_tools(action: str) -> None:
     assert allowed == [
         "Agent",
         "Read(./docs/**)",
+        "Read(./demo/profile.example.yaml)",
         # Solo sus skills, no cualquiera de los instalados.
         *(f"Skill({s})" for s in (spec.skill or action, *spec.extra_skills)),
         *(PREFIX + t for t in spec.background),

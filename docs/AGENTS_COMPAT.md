@@ -484,6 +484,12 @@ subagentes no tienen más. Hay dos formas de ponerlo (`ceiling`):
   de la carpeta no pide permiso en ningún modo; `data/` y `.env` siguen denegados en la orden.
   Codex no puede preguntar a la app (`exec` no pide aprobaciones) y OpenCode tampoco: lo que no
   tienen permitido se deniega, y el panel lo dice.
+- **El perfil sin ventana** (fase 51.2): «Crear el perfil desde un CV», «Importar información desde
+  un CV», «Mejorar con el agente», «Proponer historias» y «Añadir al perfil las marcadas «La
+  tengo»» tienen techo de segundo plano. El agente lee lo subido con `read_source_document` y
+  propone con `propose_profile_*` y `propose_context_change`; no escribe nada (sin terminal ni
+  `data/`). Además de `Read(./docs/**)`, Claude Code puede leer `demo/profile.example.yaml`, el
+  formato de cada sección. Codex y OpenCode, en la 51.4.
 - **Escribirle al agente** (fase 48.1c): mientras trabaja, el mensaje llega con la respuesta MCP de
   su siguiente herramienta (`user_messages`), igual con todos los agentes. Al terminar, se retoma
   la misma sesión sin ventana con `launch.headless.resume_after` + `resume_args`: Claude Code

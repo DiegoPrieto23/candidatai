@@ -192,6 +192,57 @@ describe('Avisos al usuario (captcha)', () => {
     })
   })
 
+  describe('cambio propuesto en el perfil (fase 51.2)', () => {
+    const change = prompt({
+      kind: 'profile_change',
+      title: 'Cambio propuesto en el perfil',
+      message: 'Cambio en el perfil · languages: El CV dice C1.',
+      url: null,
+      source_id: null,
+      source_name: null,
+      run_id: 11,
+      proposal: {
+        target: 'profile',
+        section: 'languages',
+        reason: 'El CV dice C1.',
+        diff: '--- profile.yaml (ahora)\n+++ profile.yaml (con el cambio)\n@@ -100,3 +100,3 @@\n languages:\n-  - {language: Inglés, level: B2}\n+  - {language: Inglés, level: C1}\n',
+        generated_ids: [],
+      },
+    })
+
+    it('enseña el antes y el después y se guarda con un clic', async () => {
+      const calls = mockApi(routes([change]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('Sección «Idiomas»')).toBeInTheDocument()
+      const diff = within(dialog).getByLabelText('Antes y después')
+      expect(diff.textContent).toContain('+  - {language: Inglés, level: C1}')
+      expect(diff.textContent).not.toContain('+++')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({ outcome: 'done', answer: 'save' }),
+      )
+    })
+
+    it('«Pedir cambios» manda al agente lo que hay que cambiar', async () => {
+      const calls = mockApi(routes([change]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Pedir cambios' }))
+      const send = within(dialog).getByRole('button', { name: 'Enviar al agente' })
+      expect(send).toBeDisabled()
+      await userEvent.type(within(dialog).getByRole('textbox', { name: 'Qué hay que cambiar' }), 'Es C2')
+      await userEvent.click(send)
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({
+          outcome: 'done',
+          answer: 'changes',
+          comment: 'Es C2',
+        }),
+      )
+    })
+  })
+
   describe('tanda de skills antes del CV (fase 49.2)', () => {
     const check = prompt({
       kind: 'skill_check',

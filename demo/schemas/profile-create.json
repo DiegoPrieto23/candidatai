@@ -1,0 +1,11 @@
+{
+  "profile": {
+    "name": "Lucía Varela Otero",
+    "headline": "Data Engineer · Python · SQL · Snowflake · Power BI",
+    "role": "Data Engineer",
+    "seniority": ["mid", "senior"],
+    "summary": "Data Engineer con cinco años construyendo pipelines en Python y Snowflake.",
+    "language": "es"
+  },
+  "reason": "Lo mínimo para crear el perfil, sacado del CV subido."
+}

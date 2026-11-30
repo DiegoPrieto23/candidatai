@@ -267,7 +267,9 @@ function TaskNotice({
   const now = task.last_tool ? toolLabel(t, task.last_tool) : null
   const asking = running && waiting !== undefined
   let body: string
-  if (asking) body = waiting.kind === 'permission' ? t('waitingPermission') : t('waitingQuestion')
+  if (asking)
+    body =
+      waiting.kind === 'permission' ? t('waitingPermission') : waiting.kind === 'profile_change' ? t('waitingProposal') : t('waitingQuestion')
   else if (running && task.stopping) body = t('stoppingBody')
   else if (running && task.background) body = (stepped ? step : now) ?? t('runningBackground')
   else if (running) body = task.window ? t(`window.${task.window.style}`, { title: task.window.title }) : t('runningTerminal')

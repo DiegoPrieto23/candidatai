@@ -65,7 +65,12 @@
       "mcp__candidatai__list_agent_requests",
       "mcp__candidatai__get_assistant_request",
       "mcp__candidatai__save_assistant_answer",
-      "mcp__candidatai__save_profile_suggestion"
+      "mcp__candidatai__save_profile_suggestion",
+      "mcp__candidatai__list_source_documents",
+      "mcp__candidatai__read_source_document",
+      "mcp__candidatai__propose_profile_create",
+      "mcp__candidatai__propose_profile_change",
+      "mcp__candidatai__propose_context_change"
     ],
     "deny": [
       "Read(./.env)",

@@ -5,12 +5,23 @@ import type { AgentAction, AgentRunEvent } from '@/api/queries'
 /** Los textos del aviso (`nav`, `tasks`). */
 export type TasksT = TFunction<'nav', 'tasks'>
 
+/** Las acciones que cambian el perfil (fase 51.2): su resultado está en «Mi perfil». */
+const PROFILE_ACTIONS = new Set<string>([
+  'create-profile',
+  'import-profile-from-cv',
+  'improve-profile-item',
+  'propose-stories',
+  'add-skills',
+  'translate-summary',
+])
+
 /** Dónde se ve el resultado. Lo que es de una oferta va a su ficha, en la pestaña que toca. */
 export function resultLink(task: Pick<AgentTaskView, 'action' | 'job_id'>): string | null {
   const action = task.action as AgentAction
   if (action === 'process-jobs') return '/bandeja'
   if (action === 'assess-fit') return '/bandeja/revision'
   if (action === 'review-replies') return '/respuestas'
+  if (PROFILE_ACTIONS.has(action)) return '/perfil'
   if (task.job_id === null) return null
   if (action === 'research-company') return `/jobs/${task.job_id}?tab=company`
   if (action === 'draft-message' || action === 'draft-follow-up') return `/jobs/${task.job_id}?tab=process`
@@ -39,6 +50,8 @@ const NAMED_TOOLS = new Set([
   'list_jobs',
   'get_job',
   'get_status',
+  'list_source_documents',
+  'read_source_document',
   'Skill',
   'Agent',
   'Task',

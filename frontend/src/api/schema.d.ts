@@ -4778,6 +4778,8 @@ export interface components {
             doubt_answers?: string[] | null;
             /** Question Answers */
             question_answers?: components["schemas"]["QuestionAnswerIn"][] | null;
+            /** Comment */
+            comment?: string | null;
         };
         /** AnswersView */
         AnswersView: {
@@ -8836,7 +8838,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "captcha" | "anti_bot" | "login_required" | "question" | "permission" | "skill_check";
+            kind: "captcha" | "anti_bot" | "login_required" | "question" | "permission" | "skill_check" | "profile_change";
             /** Title */
             title: string;
             /** Message */
@@ -8902,6 +8904,35 @@ export interface components {
             questions: components["schemas"]["Question"][];
             /** Question Answers */
             question_answers?: components["schemas"]["QuestionAnswer"][] | null;
+            proposal?: components["schemas"]["ProposalView"] | null;
+        };
+        /**
+         * ProposalView
+         * @description Lo que el agente propone y, contestado, qué decidió el usuario.
+         */
+        ProposalView: {
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "profile_create" | "profile" | "context";
+            /** Section */
+            section: string | null;
+            /** Reason */
+            reason: string;
+            /** Diff */
+            diff: string;
+            /** Outcome */
+            outcome?: ("saved" | "changes" | "discarded" | "conflict" | "invalid") | null;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Generated Ids
+             * @default []
+             */
+            generated_ids: string[];
+            /** Profile Version Id */
+            profile_version_id?: number | null;
         };
         /**
          * Question

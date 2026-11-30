@@ -187,10 +187,12 @@ rellenarlo a mano: el agente lo crea a partir del CV. Sin CV o sin agente, tambi
 mano.
 
 Lo más fácil es desde la app. En **Mi perfil**, mientras no hay perfil, se propone empezar por el
-CV: **Subir el CV** (PDF o Word) y luego **Crear el perfil desde un CV**, que abre el agente en una
-terminal con la orden ya escrita. Lee el CV, pregunta lo que no dice (el nivel de las skills, las
-cifras de los logros, qué se busca) y no guarda nada sin confirmación. Al terminar, el perfil
-aparece solo en **Mi perfil**: se sigue en el paso 3.
+CV: **Subir el CV** (PDF o Word) y luego **Crear el perfil desde un CV**. Con Claude Code, el agente
+trabaja en el panel de abajo a la derecha del portal, sin abrir ninguna ventana (con otros agentes,
+en una terminal con la orden ya escrita). Lee el CV, pregunta lo que no dice (el nivel de las
+skills, las cifras de los logros, qué se busca) y propone el perfil por partes: cada una sale con su
+antes y después, y solo se guarda con **Guardar** (con **Pedir cambios** se le dice qué corregir).
+Al terminar, el perfil aparece solo en **Mi perfil**: se sigue en el paso 3.
 
 Sin agente (o sin CV), **Empezar a mano** en **Mi perfil**: el nombre, el titular, el puesto buscado
 y los niveles que se aceptan, y **Crear el perfil**. Se abre el editor para seguir bloque a bloque;

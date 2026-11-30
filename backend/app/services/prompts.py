@@ -34,11 +34,14 @@ from sqlalchemy.orm import Session
 from app.core.db import session_scope
 from app.models import ApplicationAttempt, Source, UserPrompt
 from app.models.base import utcnow
+from app.services import profile_proposals
+from app.services.profile_proposals import ProposalView
 
 PromptKind = Literal["captcha", "anti_bot", "login_required"]
 PromptViewKind = Literal[
-    "captcha", "anti_bot", "login_required", "question", "permission", "skill_check"
-]
+    "captcha", "anti_bot", "login_required", "question", "permission", "skill_check",
+    "profile_change",
+]  # fmt: skip
 # Fase 48.1b: lo que se contesta a un permiso.
 PermissionAnswer = Literal["once", "always", "deny"]
 PERMISSION_ANSWERS: tuple[str, ...] = ("once", "always", "deny")
@@ -69,6 +72,7 @@ _TITLES: dict[str, str] = {
     "question": "Tu agente te pregunta",
     "permission": "El agente pide permiso",
     "skill_check": "Antes de redactar el CV",
+    "profile_change": "Cambio propuesto en el perfil",
 }
 
 
@@ -184,6 +188,9 @@ class PromptView(BaseModel):
     # Fase 51.1, una tanda de `ask_user`: las preguntas y, contestada, una respuesta por pregunta.
     questions: list[Question] = []
     question_answers: list[QuestionAnswer] | None = None
+    # Fase 51.2, `profile_change`: lo que el agente propone para el perfil o el contexto y,
+    # contestado, lo que decidió el usuario (`profile_proposals`).
+    proposal: ProposalView | None = None
 
 
 class PendingPrompts(BaseModel):
@@ -220,6 +227,7 @@ def _view(session: Session, prompt: UserPrompt, now: datetime | None = None) -> 
         tool=prompt.tool,
         **_check_fields(prompt),
         **_question_fields(prompt),
+        proposal=profile_proposals.view(prompt),
     )
 
 
@@ -521,6 +529,11 @@ def _batch_answer_text(answers: list[QuestionAnswer]) -> str:
     return "\n".join(lines)
 
 
+def just_created(session: Session, prompt: UserPrompt) -> PromptView:
+    """La vista de un aviso recién creado, con el tiempo contado desde su creación (como `ask`)."""
+    return _view(session, prompt, prompt.created_at)
+
+
 def get(session: Session, prompt_id: int) -> PromptView:
     prompt = _get(session, prompt_id)
     now = utcnow()
@@ -561,11 +574,13 @@ def answer(
     skill_answers: dict[str, SkillAnswerValue] | None = None,
     doubt_answers: list[str] | None = None,
     question_answers: list[QuestionAnswerIn] | None = None,
+    comment: str | None = None,
 ) -> PromptView:
     """Tu respuesta en la UI: «Ya está» (`done`) o «Saltar» (`skipped`). En una candidatura
     asistida, «Ya está» vuelve a rellenar la página que tienes delante. Una pregunta contestada
     lleva su texto; la tanda de skills, una respuesta por skill (por su `key`) y por duda; una
-    tanda de `ask_user`, una por pregunta (`question_answers`), en orden."""
+    tanda de `ask_user`, una por pregunta (`question_answers`), en orden. Una propuesta del perfil
+    (`profile_change`), `save`, `changes` (con `comment`) o `discard`; «Saltar» es descartarla."""
     prompt = _get(session, prompt_id)
     now = utcnow()
     _expire(prompt, now)
@@ -581,6 +596,10 @@ def answer(
         prompt.answer = clean[:MAX_ANSWER]
     if prompt.kind == "skill_check" and outcome == "done":
         _answer_check(session, prompt, skill_answers, doubt_answers)
+    if prompt.kind == "profile_change":
+        profile_proposals.decide(
+            session, prompt, (text or "").strip() if outcome == "done" else "discard", comment
+        )
     if prompt.kind == "permission":
         # «Saltar» un permiso es denegarlo.
         choice = (text or "").strip() if outcome == "done" else "deny"

@@ -96,6 +96,27 @@ def seed_profile() -> None:
         profile.import_profile(session, profile.EXAMPLE_PATH)
 
 
+def seed_profile_file() -> None:
+    """El perfil de la candidata demo como `data/profile.yaml`, importado (fase 51.2)."""
+    target = profile.default_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(profile.EXAMPLE_PATH.read_bytes())
+    seed_profile_at(target)
+
+
+def seed_profile_at(path: Path) -> None:
+    with session_scope() as session:
+        profile.import_profile(session, path)
+
+
+def seed_source_cv() -> None:
+    from app.services import source_documents
+
+    source_documents.save_document(
+        "cv", "mi-cv.txt", "Lucía Varela Otero\nData Engineer\n".encode()
+    )
+
+
 def seed_context() -> None:
     """Los ficheros de contexto de la candidata demo en `data/contexto/`."""
     target = context.context_dir()
@@ -497,6 +518,26 @@ def _file_case(
     return Case(
         id, tool, args, [*path, "--file", "{tmp}/" + name], files={name: data}, **kwargs
     )  # fmt: skip
+
+
+PROFILE_CREATE: dict[str, Any] = {
+    "profile": {
+        "name": "Lucía Varela Otero",
+        "headline": "Data Engineer",
+        "role": "Data Engineer",
+        "seniority": ["mid"],
+    },
+    "reason": "Del CV subido.",
+}
+PROFILE_CHANGE: dict[str, Any] = {
+    "content": [
+        {"language": "Español", "level": "Nativo"},
+        {"language": "Gallego", "level": "Nativo", "regional": "Galicia"},
+        {"language": "Inglés", "level": "C1"},
+    ],
+    "reason": "El CV dice C1.",
+}
+CONTEXT_CHANGE: dict[str, Any] = {"text": "# Criterios\n\n- Sin guardias.\n", "reason": "Lo contó."}
 
 
 KNOWN: dict[str, Any] = {
@@ -1011,6 +1052,32 @@ CASES = [
          {"field": "headline", "text": "x"},
          ["profile", "suggest", "--field", "headline", "--file", "{tmp}/resumen.txt"],
          files={"resumen.txt": "x"}, seed=seed_profile, expect_error="validation_error"),
+    # Fase 51.2: el perfil sin ventana.
+    Case("profile-sources", "list_source_documents", {}, ["profile", "sources"],
+         seed=seed_source_cv),
+    Case("profile-read-source", "read_source_document", {"folder": "cv", "name": "mi-cv.txt"},
+         ["profile", "read-source", "cv", "mi-cv.txt"], seed=seed_source_cv),
+    Case("profile-read-source-missing", "read_source_document",
+         {"folder": "cv", "name": "otro.txt"}, ["profile", "read-source", "cv", "otro.txt"],
+         seed=seed_source_cv, expect_error="not_found"),
+    _file_case("profile-propose-create", "propose_profile_create", PROFILE_CREATE,
+               ["profile", "propose-create"], "crear.json", PROFILE_CREATE),
+    _file_case("profile-propose-create-exists", "propose_profile_create", PROFILE_CREATE,
+               ["profile", "propose-create"], "crear.json", PROFILE_CREATE,
+               seed=seed_profile_file, expect_error="invalid_request"),
+    Case("profile-propose", "propose_profile_change",
+         {"section": "languages", **PROFILE_CHANGE},
+         ["profile", "propose", "languages", "--file", "{tmp}/idiomas.json"],
+         files={"idiomas.json": PROFILE_CHANGE}, seed=seed_profile_file),
+    Case("profile-propose-bad", "propose_profile_change",
+         {"section": "languages", "content": [{"language": "Inglés"}], "reason": "Sin nivel."},
+         ["profile", "propose", "languages", "--file", "{tmp}/idiomas.json"],
+         files={"idiomas.json": {"content": [{"language": "Inglés"}], "reason": "Sin nivel."}},
+         seed=seed_profile_file, expect_error="validation_error"),
+    Case("context-propose", "propose_context_change",
+         {"section": "criterios", **CONTEXT_CHANGE},
+         ["context", "propose", "criterios", "--file", "{tmp}/criterios.json"],
+         files={"criterios.json": CONTEXT_CHANGE}),
     Case("replies", "list_replies", {}, ["replies", "list"], seed=seed_reply),
     Case("replies-new", "list_replies", {"status": "new", "limit": 5},
          ["replies", "list", "--status", "new", "--limit", "5"], seed=seed_reply),

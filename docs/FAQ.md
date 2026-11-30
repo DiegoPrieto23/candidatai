@@ -22,7 +22,7 @@ Where: “Home”.
 
 ### How do I create my profile?
 
-In “My profile”, press “Upload my CV” and then “Create my profile from my CV”. Your agent reads the CV, asks you for what is missing and shows you the result. Afterwards you can adjust each block on the same page.
+In “My profile”, press “Upload my CV” and then “Create my profile from my CV”. Your agent reads the CV, asks you for what is missing and proposes your profile part by part: each part shows in a card with its before and after and is saved with “Save” (or fixed with “Ask for changes”). With Claude Code it all happens in the portal panel, with no window. Afterwards you can adjust each block on the same page.
 
 Where: “My profile”.
 

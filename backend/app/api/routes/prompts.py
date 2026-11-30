@@ -25,6 +25,9 @@ class AnswerBody(BaseModel):
     question_answers: list[prompts.QuestionAnswerIn] | None = Field(
         default=None, max_length=prompts.MAX_QUESTIONS
     )
+    # Fase 51.2, una propuesta del perfil: `answer` es `save`, `changes` o `discard` y, con
+    # `changes`, `comment` dice qué cambiar.
+    comment: str | None = Field(default=None, max_length=2000)
 
 
 @router.get("/pending", operation_id="list_pending_prompts")
@@ -48,4 +51,5 @@ def answer_prompt(session: SessionDep, prompt_id: int, body: AnswerBody) -> prom
         skill_answers=body.skill_answers,
         doubt_answers=body.doubt_answers,
         question_answers=body.question_answers,
+        comment=body.comment,
     )

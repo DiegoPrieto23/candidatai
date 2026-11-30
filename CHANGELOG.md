@@ -9,6 +9,15 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- «Crear el perfil desde un CV» ya no abre una terminal: el agente trabaja en el panel del portal,
+  lee el CV subido, pregunta lo que falta en tarjetas y propone el perfil sección a sección. Cada
+  cambio sale con su antes y después y se guarda con «Guardar»; con «Pedir cambios» se le dice qué
+  corregir y lo vuelve a proponer, y «Descartar» lo deja como estaba. Lo mismo para «Importar
+  información desde un CV», «Mejorar con el agente», «Proponer historias desde la experiencia» y
+  «Añadir al perfil las marcadas «La tengo»».
+
 ### Cambiado
 
 - Las preguntas del agente se contestan mejor desde el portal: puede preguntar varias cosas a la vez

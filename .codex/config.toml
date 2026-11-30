@@ -148,3 +148,18 @@ approval_mode = "approve"
 
 [mcp_servers.candidatai.tools.save_profile_suggestion]
 approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.list_source_documents]
+approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.read_source_document]
+approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.propose_profile_create]
+approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.propose_profile_change]
+approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.propose_context_change]
+approval_mode = "approve"

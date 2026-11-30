@@ -156,6 +156,25 @@ class Action:
         object.__setattr__(self, "background", tuple(dict.fromkeys(background)))
 
 
+# Fase 51.2: el perfil sin ventana. El agente lee los documentos subidos y **propone** cada cambio;
+# la app lo guarda con el clic del usuario en el panel (`profile_proposals`).
+PROFILE_PROPOSE: tuple[str, ...] = ("get_profile", "propose_profile_change")
+PROFILE_FROM_CV: tuple[str, ...] = (
+    "list_source_documents",
+    "read_source_document",
+    "get_profile",
+    "get_context",
+    "propose_profile_create",
+    "propose_profile_change",
+    "propose_context_change",
+)
+PROFILE_STEPS: tuple[Step, ...] = (
+    Step("read", ("list_source_documents", "read_source_document")),
+    Step("profile", ("propose_profile_create", "propose_profile_change")),
+    Step("done"),
+)
+
+
 # Lo que necesitan además los roles `writer` y `verifier` en las acciones del CV y la carta: las
 # políticas (que leen con `get_policies`, no del fichero) y, como `verifier` sirve para el CV y para
 # la carta, las herramientas de los dos documentos. Así el techo de la acción cubre el de sus roles
@@ -409,6 +428,8 @@ ACTIONS: dict[ActionId, Action] = {
         "Usa el skill update-profile de CandidatAI para añadir a mi perfil las skills que he "
         "marcado como «La tengo» en la página «Habilidades por desarrollar» (get_skill_gaps con "
         "status have).",
+        skill="update-profile",
+        background=("get_skill_gaps", "mark_skill_gap", *PROFILE_PROPOSE),
     ),
     # Perfil (fase 25.2): revisa el perfil entero y, si hay enlaces públicos, propone lo que sale de
     # ellos; pregunta antes de escribir, así que solo en terminal. El id sigue siendo `expand`.
@@ -419,15 +440,17 @@ ACTIONS: dict[ActionId, Action] = {
         "perfil, proyectos, skills, logros y certificaciones.",
     ),
     # «Mi perfil» sin perfil: crearlo desde el CV que se sube ahí (`data/documentos/cv/`).
-    # Pregunta lo que el CV no dice y antes de escribir, así que solo en terminal.
+    # Fase 51.2: sin ventana, pregunta en el portal y cada sección se guarda desde su tarjeta.
     "create-profile": Action(
         "Crear el perfil desde un CV",
         "Usa el skill update-profile de CandidatAI para crear mi perfil a partir del CV que he "
         "subido a data/documentos/cv/.",
         skill="update-profile",
+        background=PROFILE_FROM_CV,
+        steps=PROFILE_STEPS,
     ),
-    # «Mi perfil» con perfil: traer a él lo que falte de un CV subido. Pregunta antes de escribir,
-    # así que solo en terminal.
+    # «Mi perfil» con perfil: traer a él lo que falte de un CV subido. Como crearlo: sin ventana,
+    # cada cambio se propone y se guarda desde su tarjeta.
     "import-profile-from-cv": Action(
         "Importar información desde un CV",
         "Usa el skill update-profile de CandidatAI para añadir a mi perfil lo que le falte según "
@@ -435,15 +458,18 @@ ACTIONS: dict[ActionId, Action] = {
         "tengo perfil: no cambies ni borres lo que hay sin preguntarme, y enséñame las "
         "diferencias antes de guardar.",
         skill="update-profile",
+        background=PROFILE_FROM_CV,
+        steps=PROFILE_STEPS,
     ),
-    # «Mi perfil» (fase 25.7b): mejorar un logro o una historia, o proponer historias. Preguntan
-    # antes de escribir, así que solo en terminal; «Mejorar» lleva el id del elemento.
+    # «Mi perfil» (fase 25.7b): mejorar un logro o una historia, o proponer historias; «Mejorar»
+    # lleva el id del elemento. Fase 51.2: sin ventana, preguntan y proponen en el portal.
     "improve-profile-item": Action(
         "Mejorar con el agente",
         "Usa el skill update-profile de CandidatAI en modo «Mejorar un elemento» con "
         "{profile_item} de mi perfil.",
         skill="update-profile",
         profile_item=True,
+        background=PROFILE_PROPOSE,
     ),
     # Plantillas (fase 08.3): pregunta y te deja comparar antes de cerrar; solo en terminal.
     "import-cv-template": Action(
@@ -465,6 +491,7 @@ ACTIONS: dict[ActionId, Action] = {
         "Usa el skill update-profile de CandidatAI en modo «Proponer historias desde mi "
         "experiencia».",
         skill="update-profile",
+        background=PROFILE_PROPOSE,
     ),
     "training-plan": Action(
         "Plan de formación",

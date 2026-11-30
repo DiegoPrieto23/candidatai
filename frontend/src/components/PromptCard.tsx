@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ChatCircleDotsIcon, LockKeyIcon } from '@phosphor-icons/react'
+import { ChatCircleDotsIcon, LockKeyIcon, UserCircleGearIcon } from '@phosphor-icons/react'
 import type { PromptView } from '@/api/client'
 import { useAnswerPrompt } from '@/api/queries'
 import { Button } from '@/components/ui/button'
@@ -7,6 +7,7 @@ import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 import { SkillCheckAnswered, SkillCheckForm } from '@/components/SkillCheckForm'
 import { QuestionAnswered, QuestionForm } from '@/components/QuestionForm'
+import { ProfileProposal } from '@/components/ProfileProposal'
 
 function clock(seconds: number): string {
   const s = Math.max(0, seconds)
@@ -65,10 +66,32 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
   const pending = prompt.status === 'pending'
   const permission = prompt.kind === 'permission'
   const batch = (prompt.questions ?? []).length > 0
-  const Icon = permission ? LockKeyIcon : ChatCircleDotsIcon
+  const proposal = prompt.kind === 'profile_change'
+  const Icon = permission ? LockKeyIcon : proposal ? UserCircleGearIcon : ChatCircleDotsIcon
+  const title = permission ? t('permissionTitle') : proposal ? t('proposalTitle') : t('questionTitle')
+  if (proposal) {
+    // Fase 51.2: un cambio en el perfil que propone el agente, con su antes y después.
+    return (
+      <li
+        aria-label={title}
+        className={cn('space-y-2 rounded-lg border p-3 text-sm', pending ? 'border-warning-border bg-warning' : 'bg-card')}
+      >
+        <p className={cn('flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase', pending ? 'text-warning-foreground' : 'text-muted-foreground')}>
+          <Icon className="size-4" weight="bold" aria-hidden />
+          {title}
+        </p>
+        <ProfileProposal prompt={prompt} />
+        {pending && (
+          <p role="timer" aria-live="off" className="tabular text-xs text-muted-foreground">
+            {t('proposalExpires', { time: clock(prompt.seconds_left) })}
+          </p>
+        )}
+      </li>
+    )
+  }
   return (
     <li
-      aria-label={permission ? t('permissionTitle') : t('questionTitle')}
+      aria-label={title}
       className={cn(
         'space-y-2 rounded-lg border p-3 text-sm',
         pending ? 'border-warning-border bg-warning' : 'bg-card',
@@ -76,7 +99,7 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
     >
       <p className={cn('flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase', pending ? 'text-warning-foreground' : 'text-muted-foreground')}>
         <Icon className="size-4" weight="bold" aria-hidden />
-        {permission ? t('permissionTitle') : t('questionTitle')}
+        {title}
       </p>
       {permission ? (
         <>
