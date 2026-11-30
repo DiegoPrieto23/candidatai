@@ -9,6 +9,45 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- «Crear el perfil desde un CV» ya no abre una terminal: el agente trabaja en el panel del portal,
+  lee el CV subido, pregunta lo que falta en tarjetas y propone el perfil sección a sección. Cada
+  cambio sale con su antes y después y se guarda con «Guardar»; con «Pedir cambios» se le dice qué
+  corregir y lo vuelve a proponer, y «Descartar» lo deja como estaba. Lo mismo para «Importar
+  información desde un CV», «Mejorar con el agente», «Proponer historias desde la experiencia» y
+  «Añadir al perfil las marcadas «La tengo»».
+- Sin terminal también el simulacro de entrevista (cada pregunta se contesta en una tarjeta del
+  panel y el agente comenta la respuesta ahí), el repaso de una entrevista, las dudas antes de
+  aceptar, la negociación, cambiar la guía, revisar y ampliar la búsqueda, el plan de formación,
+  revisar las respuestas de las empresas, los seguimientos, los mensajes y «Mejorar perfil». Solo
+  siguen en una ventana buscar ofertas, elegir las plataformas y convertir un CV en plantilla, y su
+  botón lo dice antes de pulsarlo, con el porqué.
+- «Atender sin ventana» en la página «Agente»: cada encargo que dejaste para la próxima sesión se
+  lanza como su propia tarea, con su aviso y su panel, y se cierra solo al terminar.
+- Con Codex, también sin ventana lo del perfil, el simulacro, el repaso, la negociación, la guía,
+  la búsqueda y los borradores.
+
+### Cambiado
+
+- Las respuestas al agente y los mensajes que se le escriben admiten hasta 20 000 caracteres (cabe
+  un contrato o unas notas largas). Una respuesta sin opciones tiene un campo más grande y se envía
+  con Ctrl+Intro (⌘+Intro en Mac).
+- Las preguntas del agente se contestan mejor desde el portal: puede preguntar varias cosas a la vez
+  en una sola tarjeta, cada opción explica lo que implica, una puede venir marcada como recomendada,
+  algunas admiten varias respuestas y siempre se puede escribir otra respuesta. Se envía todo con un
+  solo «Enviar».
+- La conversación con el agente en el panel se lee como en la terminal: su texto con formato
+  (listas, negritas, código y tablas), cada herramienta con lo que usa (p. ej.
+  `Read(docs/POLICIES.md)`), las herramientas seguidas ya terminadas plegadas en una línea y, con los
+  agentes que la dan, su lista de tareas al día.
+- Una pregunta de una tarea sin ventana ya no dice que se contestará «en la terminal»: si no se
+  contesta, el agente sigue sin ello.
+
+### Corregido
+
+- «Mejorar con el agente» en un logro o una historia funciona también sin ventana.
+
 ## [1.0.3] - 2026-11-30
 
 ### Corregido

@@ -750,6 +750,8 @@ export function useAnswerPrompt() {
       answer,
       skillAnswers,
       doubtAnswers,
+      questionAnswers,
+      comment,
     }: {
       promptId: number
       outcome: 'done' | 'skipped'
@@ -757,11 +759,22 @@ export function useAnswerPrompt() {
       // Fase 49.2: la tanda de skills antes del CV.
       skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
       doubtAnswers?: string[]
+      // Fase 51.1: una tanda de `ask_user`, una respuesta por pregunta.
+      questionAnswers?: { selected: string[]; text: string }[]
+      // Fase 51.2: «Pedir cambios» en una propuesta del perfil.
+      comment?: string
     }) =>
       unwrap(
         api.POST('/prompts/{prompt_id}/answer', {
           params: { path: { prompt_id: promptId } },
-          body: { outcome, answer, skill_answers: skillAnswers, doubt_answers: doubtAnswers },
+          body: {
+            outcome,
+            answer,
+            skill_answers: skillAnswers,
+            doubt_answers: doubtAnswers,
+            question_answers: questionAnswers,
+            comment,
+          },
         }),
       ),
     onSettled: () =>
@@ -1751,6 +1764,21 @@ export function useCancelAgentRequest() {
     onSuccess: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: keys.agentRequests }),
+        client.invalidateQueries({ queryKey: keys.status }),
+      ]),
+  })
+}
+
+/** Fase 51.4: cada encargo pendiente que pueda ir sin ventana, como su propia ejecución. */
+export function useLaunchAgentRequests() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/agent/requests/launch', { body: {} })),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.agentRequests }),
+        client.invalidateQueries({ queryKey: keys.agentRuns }),
+        client.invalidateQueries({ queryKey: keys.agentTasks }),
         client.invalidateQueries({ queryKey: keys.status }),
       ]),
   })

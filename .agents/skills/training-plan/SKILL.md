@@ -36,6 +36,12 @@ Sigue `docs/POLICIES.md` §1 y §6. Dos modos, según los argumentos:
 5. Pregunta en un solo mensaje: horas a la semana, presupuesto (solo gratis, hasta X €, da igual),
    plazo si lo tiene y si prefiere cursos, documentación o proyectos.
 
+**Sin ventana (en el portal).** Si la orden dice que estás sin ventana, el usuario te sigue en el panel de la app y no tienes terminal ni puedes leer `data/`:
+- el plan guardado se lee con `get_training_plan` y se guarda con `save_training_plan` (el plan
+  entero; la app guarda antes la versión anterior con la fecha);
+- lo del paso 5 (horas, presupuesto, plazo, formato), en **una** tanda de `ask_user` con opciones;
+- cada página que abras se pregunta en el portal: abre solo las que vayas a citar.
+
 ## 2. Priorizar
 - Ordena por impacto: primero las que más ofertas piden como obligatorias y con más peso.
 - Agrupa las que se aprenden juntas (p. ej. Kafka y streaming) y respeta dependencias (lo básico

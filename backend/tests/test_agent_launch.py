@@ -441,7 +441,10 @@ def test_negotiation_needs_an_offer_and_opens_a_terminal(
         events.record(session, job_id, "offer_received", "user")
     assert client.post("/agent/launch", json=body, headers=JSON).status_code == 202
     assert f"prepare-negotiation de CandidatAI para la oferta {job_id}" in opened[-1][1]
-    assert agent_launch.ACTIONS["prepare-negotiation"].background == ()
+    # Fase 51.3: también sin ventana, con los datos de mercado por la app y sin notas
+    # (`add_event` no va sin ventana).
+    background = agent_launch.ACTIONS["prepare-negotiation"].background
+    assert "get_market_data" in background and "add_event" not in background
 
 
 def test_unavailable_interview_action_returns_the_prompt_with_its_job(
@@ -500,13 +503,13 @@ def test_improve_rejects_what_is_not_an_item(
     assert opened == []
 
 
-def test_improve_cannot_be_left_for_later_or_run_in_background(client: TestClient) -> None:
-    """La cola de encargos y el segundo plano no guardan el id: solo en terminal."""
+def test_improve_cannot_be_left_for_later(client: TestClient) -> None:
+    """La cola de encargos no guarda el id. Sin ventana sí va desde la fase 51.4 (con el id en la
+    orden: `test_improving_a_profile_item_without_a_window`)."""
     import_profile()
     body = {"action": "improve-profile-item", "profile_item": "st-migracion"}
-    for url in ("/agent/requests", "/agent/runs"):
-        response = client.post(url, json=body, headers=JSON)
-        assert response.status_code == 422, (url, response.text)
+    response = client.post("/agent/requests", json=body, headers=JSON)
+    assert response.status_code == 422, response.text
 
 
 # --- Plantillas: «Convertir en plantilla» ---------------------------------------------------------

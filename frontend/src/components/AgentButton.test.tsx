@@ -102,6 +102,9 @@ describe('Botones «en tu agente»', () => {
     const tooltip = await screen.findByRole('tooltip')
     expect(tooltip).toHaveTextContent(/El agente recorre con el navegador los portales/)
     expect(tooltip).toHaveTextContent('Abre el agente (claude) en una ventana aparte con la orden ya escrita')
+    // Fase 51.4: lo que solo va en una ventana dice por qué antes de pulsarlo.
+    expect(tooltip).toHaveTextContent('Va en una ventana porque usa el navegador, con las sesiones abiertas.')
+    expect(main).toHaveAccessibleDescription(/usa el navegador/)
   })
 
   it('el desplegable empieza por la ayuda, para leerla sin ratón (fase 27.1)', async () => {

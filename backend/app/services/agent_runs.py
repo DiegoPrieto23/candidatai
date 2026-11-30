@@ -21,7 +21,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app.models import AgentRun, AgentRunEvent, AssistantRequest, UserPrompt
+from app.models import AgentRequest, AgentRun, AgentRunEvent, AssistantRequest, UserPrompt
 from app.models.base import utcnow
 from app.services import (
     agent_launch,
@@ -34,6 +34,7 @@ from app.services import (
 from app.services.agent_launch import ACTIONS, ActionId, LaunchError, LaunchResult
 from app.services.agent_usage import normalize_usage
 from app.services.prompts import PromptView
+from app.services.ui_language import Lang
 
 RunStatus = Literal["queued", "running", "done", "needs_user", "failed", "cancelled", "timeout"]
 ACTIVE: tuple[RunStatus, ...] = ("queued", "running")
@@ -44,7 +45,12 @@ ProgressKind = Literal["tool", "text", "info", "error"]
 # herramienta; `resume`: terminó y se retoma la misma sesión sin ventana; `window`: terminó y solo
 # se puede seguir en una ventana; `none`: no se puede.
 ReplyMode = Literal["live", "resume", "window", "none"]
-MAX_MESSAGE = 2000
+# Fase 51.3: cabe un contrato o unas notas largas. A mitad, el mensaje le llega con la respuesta de
+# su siguiente herramienta, sin límite de comando. Al retomar, la orden va como argumento (en
+# Windows, unos 32 000 caracteres en total, y el resto del comando ocupa ~3 300; cada comilla del
+# mensaje se escapa y cuenta doble): por eso la orden lleva como mucho `RESUME_CHARS`.
+MAX_MESSAGE = 20_000
+RESUME_CHARS = 12_000
 EventKind = Literal[
     "system",
     "tool_start",
@@ -55,6 +61,7 @@ EventKind = Literal[
     "permission",
     "result",
     "error",
+    "todo",  # fase 51.1: la lista de tareas del agente, entera, en `text` (JSON)
 ]
 INTERRUPTED = "El worker se cerró mientras se ejecutaba. No se repite: se puede lanzar otra vez."
 
@@ -218,11 +225,16 @@ def start(
     preset: str | None = None,
     min_score: int | None = None,
     assistant_id: int | None = None,
+    profile_item: str | None = None,
+    request: AgentRequest | None = None,
 ) -> AgentRunView:
     """Deja en cola una ejecución en segundo plano. Si ya hay una igual en cola o en curso,
     devuelve esa en vez de duplicarla. `agent`, `model` y `preset`: la elección puntual (si no, las
     preferencias de `agent_prefs`). `min_score`: el umbral de `assess-fit` solo esta vez.
-    `assistant_id`: la petición de «Asistente»; cada una es una ejecución distinta."""
+    `assistant_id`: la petición de «Asistente»; cada una es una ejecución distinta. `profile_item`
+    (fase 51.4): el logro o la historia de «Mejorar con el agente». `request` (51.4): un encargo
+    que se atiende sin ventana; su orden es la que compuso la app al dejarlo, la oferta o el hito
+    se vuelven a comprobar, y al terminar bien el runner lo cierra."""
     spec = ACTIONS[action]
     if not spec.background:
         raise LaunchError(
@@ -231,12 +243,18 @@ def start(
             "web): hay que usar «En terminal».",
         )
     prompt, job_id, milestone_id = agent_launch.check_target(
-        session, action, job_id, milestone_id, assistant_id=assistant_id
+        session, action, job_id, milestone_id, profile_item, assistant_id=assistant_id
     )
+    if request is not None:
+        prompt = request.prompt
     picked = agent_launch.pick(
         session, action, prompt, agent=agent, model=model, preset=preset, mode="background"
     )
-    if not spec.assistant and (existing := _active(session, action, job_id)) is not None:
+    existing = None if spec.assistant else _active(session, action, job_id)
+    # Mejorar otro logro u otra historia es otra ejecución, aunque la acción sea la misma.
+    if existing is not None and (not spec.profile_item or existing.prompt.startswith(prompt)):
+        if request is not None and existing.request_id is None:
+            existing.request_id = request.id  # ya estaba en marcha: lo cierra esa
         return view(existing)
     if action == "assess-fit":  # fase 25.4: umbral antes de gastar
         prompt = _assess_prompt(session, min_score)
@@ -267,6 +285,7 @@ def start(
         progress=[],
         questions=[],
         cancel_requested=False,
+        request_id=request.id if request is not None else None,
     )
     session.add(row)
     session.flush()
@@ -406,6 +425,33 @@ RESUME_HEADER = {
 }
 
 
+RESUME_DROPPED = {
+    "es": "(Hay {n} mensaje(s) anterior(es) que no caben aquí: si los necesitas, pídele al usuario "
+    "que los repita.)",
+    "en": "({n} earlier message(s) do not fit here: if you need them, ask the user to repeat "
+    "them.)",
+}
+
+
+def resume_lines(texts: list[str], lang: Lang = "es") -> str:
+    """Los mensajes para la orden de retomar, que va como argumento del comando: como mucho
+    `RESUME_CHARS`. Mensajes enteros, de lo más reciente hacia atrás; si el último ya no cabe, su
+    final. Lo que no cabe se dice, para que el agente lo pida."""
+    kept: list[str] = []
+    used = 0
+    for text in reversed(texts):
+        line = f"- {text}"
+        if used + len(line) + 1 > RESUME_CHARS:
+            if not kept:  # el último, solo, ya no cabe: su final
+                kept.append("- …" + text[-(RESUME_CHARS - 4) :])
+            break
+        kept.append(line)
+        used += len(line) + 1
+    dropped = len(texts) - len(kept)
+    lines = "\n".join(reversed(kept))
+    return f"{RESUME_DROPPED[lang].format(n=dropped)}\n{lines}" if dropped else lines
+
+
 def _resume(session: Session, row: AgentRun) -> None:
     """Vuelve a poner en cola la misma ejecución, retomando su sesión. Mismo agente, modelo y
     techo; el aviso de la acción se reabre. La orden lleva todo lo que el usuario escribió y aún no
@@ -427,7 +473,7 @@ def _resume(session: Session, row: AgentRun) -> None:
     now = utcnow()
     for event in pending:
         event.delivered_at = event.delivered_at or now
-    lines = "\n".join(f"- {event.text}" for event in pending)
+    lines = resume_lines([event.text or "" for event in pending], lang)
     prompt = f"{RESUME_HEADER[lang]}\n{lines}" + agent_launch.background_note(
         lang, can_ask="ask_user" in ACTIONS[action].background
     )

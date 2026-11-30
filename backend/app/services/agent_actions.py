@@ -149,11 +149,33 @@ class Action:
         background = self.background
         if background:
             # Fase 48.1b: sin ventana, el permiso se pide en el portal y, salvo donde la sesión
-            # podría haber leído texto crudo de una oferta, también las preguntas.
-            asks = () if "get_job" in background else QUESTION_TOOLS
+            # podría haber leído texto crudo de una oferta (o, fase 51.3, de un correo), también las
+            # preguntas. El dosier de la empresa (`get_company_research`) no cuenta: es un resumen
+            # con fuentes que ya pasó por el agente, y lo que se pregunta solo llega al usuario.
+            raw = {"get_job", "get_reply"} & set(background)
+            asks = () if raw else QUESTION_TOOLS
             background = (*background, *asks, *PERMISSION_TOOLS)
         # Cada herramienta, una vez (las de los roles se añaden juntas y alguna ya estaba).
         object.__setattr__(self, "background", tuple(dict.fromkeys(background)))
+
+
+# Fase 51.2: el perfil sin ventana. El agente lee los documentos subidos y **propone** cada cambio;
+# la app lo guarda con el clic del usuario en el panel (`profile_proposals`).
+PROFILE_PROPOSE: tuple[str, ...] = ("get_profile", "propose_profile_change")
+PROFILE_FROM_CV: tuple[str, ...] = (
+    "list_source_documents",
+    "read_source_document",
+    "get_profile",
+    "get_context",
+    "propose_profile_create",
+    "propose_profile_change",
+    "propose_context_change",
+)
+PROFILE_STEPS: tuple[Step, ...] = (
+    Step("read", ("list_source_documents", "read_source_document")),
+    Step("profile", ("propose_profile_create", "propose_profile_change")),
+    Step("done"),
+)
 
 
 # Lo que necesitan además los roles `writer` y `verifier` en las acciones del CV y la carta: las
@@ -409,6 +431,8 @@ ACTIONS: dict[ActionId, Action] = {
         "Usa el skill update-profile de CandidatAI para añadir a mi perfil las skills que he "
         "marcado como «La tengo» en la página «Habilidades por desarrollar» (get_skill_gaps con "
         "status have).",
+        skill="update-profile",
+        background=("get_skill_gaps", "mark_skill_gap", *PROFILE_PROPOSE),
     ),
     # Perfil (fase 25.2): revisa el perfil entero y, si hay enlaces públicos, propone lo que sale de
     # ellos; pregunta antes de escribir, así que solo en terminal. El id sigue siendo `expand`.
@@ -417,17 +441,22 @@ ACTIONS: dict[ActionId, Action] = {
         "Usa el skill expand de CandidatAI para revisar mi perfil entero y proponerme mejoras "
         "(logros más concretos, huecos, datos que faltan) y, con los enlaces públicos de mi "
         "perfil, proyectos, skills, logros y certificaciones.",
+        # Fase 51.3: cada página de sus enlaces se pregunta en el portal; lo que salga, propuesto.
+        background=("get_context", *PROFILE_PROPOSE),
+        web="ask",
     ),
     # «Mi perfil» sin perfil: crearlo desde el CV que se sube ahí (`data/documentos/cv/`).
-    # Pregunta lo que el CV no dice y antes de escribir, así que solo en terminal.
+    # Fase 51.2: sin ventana, pregunta en el portal y cada sección se guarda desde su tarjeta.
     "create-profile": Action(
         "Crear el perfil desde un CV",
         "Usa el skill update-profile de CandidatAI para crear mi perfil a partir del CV que he "
         "subido a data/documentos/cv/.",
         skill="update-profile",
+        background=PROFILE_FROM_CV,
+        steps=PROFILE_STEPS,
     ),
-    # «Mi perfil» con perfil: traer a él lo que falte de un CV subido. Pregunta antes de escribir,
-    # así que solo en terminal.
+    # «Mi perfil» con perfil: traer a él lo que falte de un CV subido. Como crearlo: sin ventana,
+    # cada cambio se propone y se guarda desde su tarjeta.
     "import-profile-from-cv": Action(
         "Importar información desde un CV",
         "Usa el skill update-profile de CandidatAI para añadir a mi perfil lo que le falte según "
@@ -435,15 +464,18 @@ ACTIONS: dict[ActionId, Action] = {
         "tengo perfil: no cambies ni borres lo que hay sin preguntarme, y enséñame las "
         "diferencias antes de guardar.",
         skill="update-profile",
+        background=PROFILE_FROM_CV,
+        steps=PROFILE_STEPS,
     ),
-    # «Mi perfil» (fase 25.7b): mejorar un logro o una historia, o proponer historias. Preguntan
-    # antes de escribir, así que solo en terminal; «Mejorar» lleva el id del elemento.
+    # «Mi perfil» (fase 25.7b): mejorar un logro o una historia, o proponer historias; «Mejorar»
+    # lleva el id del elemento. Fase 51.2: sin ventana, preguntan y proponen en el portal.
     "improve-profile-item": Action(
         "Mejorar con el agente",
         "Usa el skill update-profile de CandidatAI en modo «Mejorar un elemento» con "
         "{profile_item} de mi perfil.",
         skill="update-profile",
         profile_item=True,
+        background=PROFILE_PROPOSE,
     ),
     # Plantillas (fase 08.3): pregunta y te deja comparar antes de cerrar; solo en terminal.
     "import-cv-template": Action(
@@ -465,34 +497,63 @@ ACTIONS: dict[ActionId, Action] = {
         "Usa el skill update-profile de CandidatAI en modo «Proponer historias desde mi "
         "experiencia».",
         skill="update-profile",
+        background=PROFILE_PROPOSE,
     ),
     "training-plan": Action(
         "Plan de formación",
         "Usa el skill training-plan de CandidatAI con los huecos de skills que he marcado como "
         "«No la tengo».",
+        # Fase 51.3: cada página que abre se pregunta en el portal; el plan lo guarda la app.
+        background=(
+            "get_skill_gaps",
+            "get_profile",
+            "get_context",
+            "get_training_plan",
+            "save_training_plan",
+        ),
+        web="ask",
     ),
     # Inicio y «Respuestas» (fase 15): el agente propone; el usuario acepta en la UI.
     "review-replies": Action(
         "Revisar respuestas",
         "Usa el skill review-replies de CandidatAI con los correos de empresas sin clasificar.",
+        # Fase 51.3: un subagente `classifier` por correo. `get_reply` y `save_reply_proposal` son
+        # del rol, pero el techo de la ejecución tiene que cubrir los de sus roles (con techo por
+        # configuración, los subagentes heredan el de la sesión): por eso están aquí y, como la
+        # sesión podría leer un correo, no hay preguntas en el portal. El skill no lo llama.
+        background=("list_replies", "get_reply", "save_reply_proposal", "finish_task"),
+        roles=("classifier",),
     ),
     # Procesos y ficha (fase 15): el agente redacta; el usuario copia y envía desde su correo.
     "draft-follow-ups": Action(
         "Redactar seguimientos",
         "Usa el skill draft-follow-up de CandidatAI con los seguimientos y agradecimientos "
         "pendientes.",
+        background=(
+            "list_followups_due",
+            "get_extraction",
+            "get_timeline",
+            "get_profile",
+            "get_context",
+            "save_message_draft",
+        ),
+        skill="draft-follow-up",
     ),
     # Plataformas (fase 16): títulos cercanos a los que apruebas. El agente propone; tú decides.
     "broaden-search": Action(
         "Ampliar búsqueda",
         "Usa el skill broaden-search de CandidatAI para proponerme títulos de puesto cercanos a "
         "los que apruebo.",
+        # Fase 51.3: los puestos buscados se proponen al perfil; las búsquedas de las plataformas
+        # (`save_source`) no van sin ventana: se dicen para cambiarlas en «Dónde buscar».
+        background=("get_search_titles", "list_sources", "get_profile", "propose_profile_change"),
     ),
     # Resultados (fase 20): retrospectiva. Solo propone: los pesos y filtros los cambia el usuario.
     "review-search": Action(
         "Revisar la búsqueda",
         "Usa el skill review-search de CandidatAI para hacer la retrospectiva de mi búsqueda: "
         "qué funciona y qué cambiar.",
+        background=("get_calibration", "get_funnel_stats", "get_status"),
     ),
     "draft-follow-up": Action(
         "Redactar seguimiento",
@@ -500,6 +561,15 @@ ACTIONS: dict[ActionId, Action] = {
         needs_job=True,
         stages=SENT_STAGES,
         wrong_stage="Solo se escribe a la empresa de una candidatura enviada y abierta.",
+        background=(
+            "list_followups_due",
+            "get_extraction",
+            "get_timeline",
+            "get_profile",
+            "get_context",
+            "save_message_draft",
+        ),
+        skill="draft-follow-up",
     ),
     # Ficha, hitos de entrevista (fase 17). El agente prepara, simula o repasa; lo que proponga
     # para el perfil pasa por `update-profile` y la confirmación del usuario.
@@ -536,6 +606,14 @@ ACTIONS: dict[ActionId, Action] = {
         "la oferta {job_id}.",
         needs_job=True,
         milestone="guide",
+        background=(
+            "get_interview_guide",
+            "save_interview_guide",
+            "get_profile",
+            "get_context",
+            "get_extraction",
+            "get_company_research",
+        ),
     ),
     "mock-interview": Action(
         "Simulacro",
@@ -543,6 +621,12 @@ ACTIONS: dict[ActionId, Action] = {
         "oferta {job_id}.",
         needs_job=True,
         milestone="upcoming",
+        # Fase 51.3: cada pregunta del simulacro se contesta en una tarjeta del panel; el resumen se
+        # queda en la conversación (sin `add_event`, que no va sin ventana).
+        background=(
+            *("get_interviews", "get_extraction", "get_profile", "get_context"),
+            "get_interview_guide",
+        ),
     ),
     "debrief-interview": Action(
         "Repasar",
@@ -550,6 +634,14 @@ ACTIONS: dict[ActionId, Action] = {
         "de la oferta {job_id}.",
         needs_job=True,
         milestone="past",
+        # Fase 51.3: las notas en el hito; las historias STAR nuevas, propuestas al perfil.
+        background=(
+            *("get_interviews", "get_extraction", "get_profile", "get_context"),
+            "get_timeline",
+            "save_interview_notes",
+            "get_received_offer",
+            "propose_profile_change",
+        ),
     ),
     # Ficha (fase 18): mensaje a una persona de la empresa y dosier de la empresa. El agente
     # redacta o investiga; la app no envía nada.
@@ -559,6 +651,16 @@ ACTIONS: dict[ActionId, Action] = {
         needs_job=True,
         stages=OUTREACH_STAGES,
         wrong_stage="Solo se escribe a la empresa de una oferta aprobada y abierta.",
+        background=(
+            "get_extraction",
+            "get_job_contacts",
+            "get_company_research",
+            "get_cv_content",
+            "get_cover_letter",
+            "get_profile",
+            "get_context",
+            "save_message_draft",
+        ),
     ),
     "research-company": Action(
         "Investigar empresa",
@@ -583,6 +685,13 @@ ACTIONS: dict[ActionId, Action] = {
         stages=frozenset({Stage.IN_PROCESS}),
         wrong_stage="Solo con un proceso abierto.",
         needs_offer=True,
+        background=(
+            *("get_interviews", "get_extraction", "get_profile", "get_context"),
+            "get_timeline",
+            "get_received_offer",
+            "save_interview_notes",
+        ),
+        skill="debrief-interview",
     ),
     # Fase 21: pregunta y admite pegar el contrato, así que solo en terminal.
     "prepare-negotiation": Action(
@@ -592,6 +701,12 @@ ACTIONS: dict[ActionId, Action] = {
         stages=frozenset({Stage.IN_PROCESS}),
         wrong_stage="Solo con un proceso abierto.",
         needs_offer=True,
+        # Fase 51.3: los datos de mercado, por la app (`get_market_data`).
+        background=(
+            *("get_interviews", "get_extraction", "get_profile", "get_context"),
+            "get_received_offer",
+            "get_market_data",
+        ),
     ),
     # «Asistente», en la ayuda del portal. Lo que escribe el usuario no va en la orden.
     # En segundo plano lee datos ya estructurados y solo escribe lo que ya escribe alguna otra

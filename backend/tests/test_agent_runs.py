@@ -123,6 +123,26 @@ def test_only_these_actions_run_in_background() -> None:
         "translate-summary",
         "research-company",
         "prepare-interview",
+        # Fase 51.2: el perfil sin ventana (propone; se guarda con el clic en el portal).
+        "create-profile",
+        "import-profile-from-cv",
+        "improve-profile-item",
+        "propose-stories",
+        "add-skills",
+        # Fase 51.3: las conversacionales y los borradores.
+        "mock-interview",
+        "debrief-interview",
+        "offer-questions",
+        "prepare-negotiation",
+        "correct-interview-guide",
+        "review-search",
+        "broaden-search",
+        "training-plan",
+        "review-replies",
+        "draft-follow-ups",
+        "draft-follow-up",
+        "draft-message",
+        "expand",
     }
 
 
@@ -149,7 +169,9 @@ def test_background_tools_exist_and_are_minimal() -> None:
     for action, spec in ACTIONS.items():
         if spec.background:
             assert "request_permission" in spec.background, action
-            assert ("ask_user" in spec.background) == ("get_job" not in spec.background), action
+            # Sin preguntas si la sesión puede leer texto crudo de una oferta o (51.3) un correo.
+            raw = {"get_job", "get_reply"} & set(spec.background)
+            assert ("ask_user" in spec.background) == (not raw), action
     # Volver a leer una oferta (fase 49): solo lo del rol extractor.
     assert set(ACTIONS["reextract-job"].background) == {
         "get_job",
@@ -197,6 +219,7 @@ def test_manifest_command_allows_only_the_action_tools(action: str) -> None:
     assert allowed == [
         "Agent",
         "Read(./docs/**)",
+        "Read(./demo/profile.example.yaml)",
         # Solo sus skills, no cualquiera de los instalados.
         *(f"Skill({s})" for s in (spec.skill or action, *spec.extra_skills)),
         *(PREFIX + t for t in spec.background),
@@ -227,7 +250,11 @@ def test_web_actions_in_background() -> None:
     assert {a for a, spec in ACTIONS.items() if spec.web} == {
         "research-company",
         "prepare-interview",
+        # Fase 51.3: leen el perfil, así que cada página se pregunta.
+        "training-plan",
+        "expand",
     }
+    assert ACTIONS["training-plan"].web == ACTIONS["expand"].web == "ask"
 
 
 @pytest.mark.parametrize("agent", ["codex", "opencode"])
@@ -709,3 +736,137 @@ def test_tool_errors_do_not_leak_their_detail() -> None:
     error = {"type": "tool_result", "tool_use_id": "t1", "is_error": True, "content": "TEXTO"}
     parser.feed(json.dumps({"type": "user", "message": {"content": [error]}}))
     assert parser.state.progress[-1] == ("error", "Error en save_extraction")
+
+
+# --- Fase 51.3: mensajes largos al retomar ----------------------------------------------------
+
+
+def test_resume_lines_keep_whole_recent_messages_and_say_what_did_not_fit() -> None:
+    from app.services.agent_runs import RESUME_CHARS, resume_lines
+
+    assert resume_lines(["uno", "dos"]) == "- uno\n- dos"
+    big = "x" * (RESUME_CHARS - 100)
+    lines = resume_lines(["primero", "segundo " + "y" * 200, big])
+    assert lines.endswith(big) and "primero" not in lines and "segundo" not in lines
+    assert lines.startswith("(Hay 2 mensaje(s) anterior(es)")
+    huge = "z" * (RESUME_CHARS * 2)
+    alone = resume_lines([huge], "en")
+    assert alone.startswith("- …") and len(alone) <= RESUME_CHARS
+
+
+def test_the_longest_resume_fits_the_windows_command_line() -> None:
+    """La orden de retomar va como argumento: con el mensaje más largo y lleno de comillas (cada
+    una se escapa), el comando entero cabe en los 32 767 caracteres de Windows."""
+    import subprocess
+
+    from app.services.agent_runs import MAX_MESSAGE, resume_lines
+
+    claude = {launcher.agent: launcher for launcher in agent_launch._launchers()}["claude"]
+    prompt = "Mensajes:\n" + resume_lines(['"' * MAX_MESSAGE]) + agent_launch.background_note()
+    worst = max(
+        len(
+            subprocess.list2cmdline(
+                agent_launch.headless_resume_command(claude, prompt, action, "a" * 36)
+            )
+        )
+        for action, spec in ACTIONS.items()
+        if spec.background
+    )
+    assert worst < 32_767
+
+
+def test_improving_a_profile_item_without_a_window(db: None, fake: Path) -> None:  # noqa: F811
+    """Fase 51.4: «Mejorar con el agente» sin ventana lleva el id del elemento y, con otro
+    elemento, es otra ejecución."""
+    from tests.test_api_triage import import_profile
+
+    import_profile()
+    with session_scope() as session:
+        first = agent_runs.start(
+            session, "improve-profile-item", profile_item="exp-norteconsulting/a1"
+        )
+        again = agent_runs.start(
+            session, "improve-profile-item", profile_item="exp-norteconsulting/a1"
+        )
+        other = agent_runs.start(session, "improve-profile-item", profile_item="st-migracion")
+    assert again.id == first.id and other.id != first.id
+    assert "exp-norteconsulting/a1" in run_row(first.id).prompt
+    assert "st-migracion" in run_row(other.id).prompt
+    with session_scope() as session, pytest.raises(LaunchError):
+        agent_runs.start(session, "improve-profile-item")
+
+
+# --- Fase 51.4: encargos atendidos sin ventana ------------------------------------------------
+
+
+def test_pending_requests_run_without_a_window_and_close_themselves(
+    db: None,  # noqa: F811
+    fake: Path,
+) -> None:
+    from app.models import AgentRequest
+    from app.services import agent_requests
+
+    with session_scope() as session:
+        portal = agent_requests.create(session, "review-search").id
+        window = agent_requests.create(session, "configure-platforms").id
+        result = agent_requests.launch_pending(session)
+    assert [item.request_id for item in result.launched] == [portal]
+    assert [(item.request_id, "ventana" in item.reason) for item in result.kept] == [(window, True)]
+    run_id = result.launched[0].run_id
+    assert run_row(run_id).request_id == portal
+    # Otra vez: no duplica la ejecución que ya está en cola.
+    with session_scope() as session:
+        again = agent_requests.launch_pending(session)
+    assert [item.run_id for item in again.launched] == [run_id]
+
+    assert run_now().status == "done"
+    with session_scope() as session:
+        closed = session.get(AgentRequest, portal)
+        assert closed is not None and closed.status == "done" and closed.summary
+        assert closed.agent_name == "claude"
+        still = session.get(AgentRequest, window)
+        assert still is not None and still.status == "pending"
+
+
+def test_api_launches_pending_requests(db: None, fake: Path) -> None:  # noqa: F811
+    from fastapi.testclient import TestClient
+
+    from app.api.main import create_app
+    from app.services import agent_requests
+
+    with session_scope() as session:
+        agent_requests.create(session, "review-search")
+    with TestClient(create_app()) as client:
+        sent = client.post(
+            "/agent/requests/launch", json={}, headers={"Content-Type": "application/json"}
+        )
+        assert sent.status_code == 202, sent.text
+        assert len(sent.json()["launched"]) == 1
+
+
+def test_twin_requests_close_with_the_run_that_handled_them(
+    db: None,  # noqa: F811
+    fake: Path,
+) -> None:
+    """Dos encargos de lo mismo se juntan en una ejecución: al terminar, se cierran los dos."""
+    from app.models import AgentRequest
+    from app.services import agent_requests
+
+    with session_scope() as session:
+        first = agent_requests.create(session, "review-search").id
+        session.add(
+            AgentRequest(action="review-search", prompt="Otra orden igual.", status="pending")
+        )
+        session.flush()
+        twin = (
+            session.scalars(select(AgentRequest).where(AgentRequest.prompt == "Otra orden igual."))
+            .one()
+            .id
+        )
+        result = agent_requests.launch_pending(session)
+    assert {item.run_id for item in result.launched} == {result.launched[0].run_id}
+    assert run_now().status == "done"
+    with session_scope() as session:
+        for request_id in (first, twin):
+            row = session.get(AgentRequest, request_id)
+            assert row is not None and row.status == "done"

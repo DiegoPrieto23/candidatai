@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChatCircleDotsIcon, LockKeyIcon } from '@phosphor-icons/react'
+import { ChatCircleDotsIcon, LockKeyIcon, UserCircleGearIcon } from '@phosphor-icons/react'
 import type { PromptView } from '@/api/client'
 import { useAnswerPrompt } from '@/api/queries'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 import { SkillCheckAnswered, SkillCheckForm } from '@/components/SkillCheckForm'
+import { QuestionAnswered, QuestionForm } from '@/components/QuestionForm'
+import { ProfileProposal } from '@/components/ProfileProposal'
 
 function clock(seconds: number): string {
   const s = Math.max(0, seconds)
@@ -22,55 +22,9 @@ function Answered({ prompt }: { prompt: PromptView }) {
   else if (prompt.kind === 'permission') text = t(`answers.${prompt.answer ?? 'deny'}` as never)
   else if (prompt.status === 'skipped') text = t('skipped')
   else if (prompt.kind === 'skill_check') return <SkillCheckAnswered prompt={prompt} />
+  else if (prompt.question_answers) return <QuestionAnswered prompt={prompt} />
   else text = t('answer', { answer: prompt.answer ?? '' })
   return <p className="text-xs text-muted-foreground">{text}</p>
-}
-
-function Question({ prompt }: { prompt: PromptView }) {
-  const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
-  const answer = useAnswerPrompt()
-  const [text, setText] = useState('')
-  const send = (value: string) => answer.mutate({ promptId: prompt.id, outcome: 'done', answer: value })
-  return (
-    <form
-      className="space-y-2"
-      onSubmit={(event) => {
-        event.preventDefault()
-        if (text.trim()) send(text)
-      }}
-    >
-      {prompt.options.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {prompt.options.map((option) => (
-            <Button key={option} type="button" size="sm" variant="outline" disabled={answer.isPending} onClick={() => send(option)}>
-              {option}
-            </Button>
-          ))}
-        </div>
-      )}
-      <Textarea
-        aria-label={t('label')}
-        placeholder={prompt.options.length > 0 ? t('placeholderOther') : t('placeholder')}
-        value={text}
-        maxLength={2000}
-        rows={2}
-        onChange={(event) => setText(event.target.value)}
-      />
-      {answer.error && (
-        <p role="alert" className="text-xs text-destructive">
-          {errorMessage(answer.error)}
-        </p>
-      )}
-      <div className="flex flex-wrap justify-between gap-2">
-        <Button type="button" size="sm" variant="ghost" disabled={answer.isPending} onClick={() => answer.mutate({ promptId: prompt.id, outcome: 'skipped' })}>
-          {t('skip')}
-        </Button>
-        <Button type="submit" size="sm" disabled={answer.isPending || !text.trim()}>
-          {t('send')}
-        </Button>
-      </div>
-    </form>
-  )
 }
 
 function Permission({ prompt }: { prompt: PromptView }) {
@@ -111,10 +65,33 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
   const pending = prompt.status === 'pending'
   const permission = prompt.kind === 'permission'
-  const Icon = permission ? LockKeyIcon : ChatCircleDotsIcon
+  const batch = (prompt.questions ?? []).length > 0
+  const proposal = prompt.kind === 'profile_change'
+  const Icon = permission ? LockKeyIcon : proposal ? UserCircleGearIcon : ChatCircleDotsIcon
+  const title = permission ? t('permissionTitle') : proposal ? t('proposalTitle') : t('questionTitle')
+  if (proposal) {
+    // Fase 51.2: un cambio en el perfil que propone el agente, con su antes y después.
+    return (
+      <li
+        aria-label={title}
+        className={cn('space-y-2 rounded-lg border p-3 text-sm', pending ? 'border-warning-border bg-warning' : 'bg-card')}
+      >
+        <p className={cn('flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase', pending ? 'text-warning-foreground' : 'text-muted-foreground')}>
+          <Icon className="size-4" weight="bold" aria-hidden />
+          {title}
+        </p>
+        <ProfileProposal prompt={prompt} />
+        {pending && (
+          <p role="timer" aria-live="off" className="tabular text-xs text-muted-foreground">
+            {t('proposalExpires', { time: clock(prompt.seconds_left) })}
+          </p>
+        )}
+      </li>
+    )
+  }
   return (
     <li
-      aria-label={permission ? t('permissionTitle') : t('questionTitle')}
+      aria-label={title}
       className={cn(
         'space-y-2 rounded-lg border p-3 text-sm',
         pending ? 'border-warning-border bg-warning' : 'bg-card',
@@ -122,7 +99,7 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
     >
       <p className={cn('flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase', pending ? 'text-warning-foreground' : 'text-muted-foreground')}>
         <Icon className="size-4" weight="bold" aria-hidden />
-        {permission ? t('permissionTitle') : t('questionTitle')}
+        {title}
       </p>
       {permission ? (
         <>
@@ -131,7 +108,8 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
             {prompt.message}
           </code>
         </>
-      ) : (
+      ) : batch && pending ? null : (
+        // Una tanda pendiente pinta cada pregunta en su formulario.
         <p className="font-medium whitespace-pre-wrap break-words">{prompt.message}</p>
       )}
       {pending ? (
@@ -141,7 +119,7 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
           ) : prompt.kind === 'skill_check' ? (
             <SkillCheckForm prompt={prompt} compact />
           ) : (
-            <Question prompt={prompt} />
+            <QuestionForm key={prompt.id} prompt={prompt} showQuestion={false} />
           )}
           <p role="timer" aria-live="off" className="tabular text-xs text-muted-foreground">
             {permission ? t('permissionExpires', { time: clock(prompt.seconds_left) }) : t('expires', { time: clock(prompt.seconds_left) })}

@@ -5,6 +5,10 @@ agente («Dejar para la próxima sesión»). Inspirada en `agent-inbox` de caree
   ningún texto de una oferta. Crear y cancelar solo desde la UI.
 - El agente los lee con `list_agent_requests` (también los cuenta `get_status`) y, al terminar
   cada uno, lo cierra con `complete_agent_request` y un resumen corto.
+- Fase 51.4: «Atender sin ventana» (`launch_pending`) lanza cada encargo como su propia ejecución
+  en segundo plano, con su aviso y su panel; al terminar bien, el runner lo cierra con el
+  resultado (`close_from_run`). Los que no pueden ir sin ventana (buscar ofertas, plantillas,
+  el Asistente…) siguen pendientes, con el motivo.
 """
 
 from datetime import datetime
@@ -46,6 +50,24 @@ class CompleteRequestResult(BaseModel):
     ok: bool = True
     request_id: int
     message: str
+
+
+class LaunchedRequest(BaseModel):
+    request_id: int
+    run_id: int
+
+
+class KeptRequest(BaseModel):
+    request_id: int
+    label: str
+    reason: str
+
+
+class LaunchPendingResult(BaseModel):
+    """Lo que se ha lanzado sin ventana y lo que sigue pendiente, con el motivo."""
+
+    launched: list[LaunchedRequest]
+    kept: list[KeptRequest]
 
 
 class RequestNotFoundError(LookupError):
@@ -166,3 +188,61 @@ def cancel(session: Session, request_id: int) -> AgentRequestView:
         corrections.cancel_pending(session, row.job_id)
     session.flush()
     return view(row)
+
+
+def launch_pending(session: Session) -> LaunchPendingResult:
+    """Lanza sin ventana cada encargo pendiente que pueda ir así, el más antiguo primero."""
+    from app.services import agent_runs  # importa este módulo (vista de las ejecuciones)
+
+    launched: list[LaunchedRequest] = []
+    kept: list[KeptRequest] = []
+    rows = session.scalars(
+        select(AgentRequest).where(AgentRequest.status == "pending").order_by(AgentRequest.id)
+    ).all()
+    for row in rows:
+        spec = ACTIONS[row.action]  # type: ignore[index]
+        reason: str | None = None
+        if not spec.background:
+            reason = "No puede ir sin ventana (usa el navegador o ficheros): se atiende en una."
+        elif spec.assistant:
+            reason = "Las peticiones del Asistente se contestan desde su panel."
+        if reason is None:
+            try:
+                with session.begin_nested():
+                    run = agent_runs.start(
+                        session,
+                        row.action,
+                        row.job_id,
+                        row.milestone_id,
+                        request=row,  # type: ignore[arg-type]
+                    )
+                launched.append(LaunchedRequest(request_id=row.id, run_id=run.id))
+                continue
+            except LaunchError as exc:
+                reason = str(exc)
+            except Exception as exc:  # un fallo en uno no para los demás
+                reason = f"No se pudo lanzar ({type(exc).__name__}): se atiende en una ventana."
+        kept.append(KeptRequest(request_id=row.id, label=spec.label, reason=reason))
+    return LaunchPendingResult(launched=launched, kept=kept)
+
+
+def close_from_run(session: Session, request_id: int, result: str | None, agent: str) -> None:
+    """Al terminar bien su ejecución, el encargo se cierra con el resultado (si sigue pendiente:
+    el usuario puede haberlo cancelado o cerrado otro agente)."""
+    row = session.get(AgentRequest, request_id)
+    if row is None:
+        return
+    summary = " ".join((result or "").split())[:SUMMARY_CHARS] or "Hecho sin ventana."
+    # También los que se juntaron en la misma ejecución (la misma acción para lo mismo): solo se
+    # enlaza uno a cada ejecución.
+    twins = session.scalars(
+        select(AgentRequest).where(
+            AgentRequest.status == "pending",
+            AgentRequest.action == row.action,
+            AgentRequest.job_id == row.job_id,
+            AgentRequest.milestone_id == row.milestone_id,
+        )
+    ).all()
+    for pending in {row, *twins}:
+        if pending.status == "pending":
+            complete(session, pending.id, summary, agent_name=agent)

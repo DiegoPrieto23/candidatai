@@ -213,9 +213,32 @@ describe('Página «Agente» (fase 19)', () => {
     expect(within(pending).queryByText(/Usa el skill/)).not.toBeInTheDocument()
     await userEvent.click(within(pending).getByRole('button', { name: 'Detalles técnicos' }))
     expect(within(pending).getByText('Usa el skill generate-cv de CandidatAI para la oferta 42.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Atender encargos' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Atender sin ventana' })).toBeInTheDocument()
     await userEvent.click(within(pending).getByRole('button', { name: 'Quitar' }))
     expect(calls.find((c) => c.method === 'POST' && c.path === '/agent/requests/7/cancel')?.body).toEqual({})
+  })
+
+  it('atiende los encargos sin ventana y dice cuáles siguen pendientes (fase 51.4)', async () => {
+    const calls = mockApi({
+      'GET /status': status(),
+      'GET /agent/requests': {
+        pending: 2,
+        requests: [request(), request({ id: 8, action: 'search-jobs', label: 'Buscar ofertas', job_id: null })],
+      },
+      'POST /agent/requests/launch': {
+        status: 202,
+        body: {
+          launched: [{ request_id: 7, run_id: 21 }],
+          kept: [{ request_id: 8, label: 'Buscar ofertas', reason: 'No puede ir sin ventana.' }],
+        },
+      },
+    })
+    renderApp('/agente')
+    await userEvent.click(await screen.findByRole('button', { name: 'Atender sin ventana' }))
+    const result = await screen.findByRole('status', { name: '' })
+    expect(within(result).getByText(/Se ha lanzado 1 encargo/)).toBeInTheDocument()
+    expect(within(result).getByText('«Buscar ofertas» sigue pendiente: No puede ir sin ventana.')).toBeInTheDocument()
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/agent/requests/launch')).toBe(true)
   })
 
   describe('coste y umbral (fase 25.4)', () => {

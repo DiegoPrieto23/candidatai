@@ -118,7 +118,7 @@
     },
     "createProfile": {
       "q": "¿Cómo se crea el perfil?",
-      "a": "En «Mi perfil», «Subir el CV» y luego «Crear el perfil desde un CV». El agente lee el CV, pregunta lo que falte y muestra el resultado. Después, cada bloque se puede retocar en la misma página.",
+      "a": "En «Mi perfil», «Subir el CV» y luego «Crear el perfil desde un CV». El agente lee el CV, pregunta lo que falte y propone el perfil por partes: cada una sale en una tarjeta con su antes y después y se guarda con «Guardar» (o se corrige con «Pedir cambios»). Con Claude Code todo pasa en el panel del portal, sin abrir ninguna ventana. Después, cada bloque se puede retocar en la misma página.",
       "keywords": "perfil cv subir currículum datos experiencia editar"
     },
     "profileByHand": {
@@ -158,12 +158,12 @@
     },
     "agentButtons": {
       "q": "¿Qué pasa al pulsar un botón del agente?",
-      "a": "El agente se pone a trabajar con la orden ya escrita. Si la acción no necesita preguntar (generar el CV, valorar una oferta…), va sin ventana y se sigue en el aviso de abajo a la derecha; las demás abren el agente en una ventana aparte, detrás del navegador (en la barra de tareas), donde se ve y se aprueba lo que hace. La flecha del botón ofrece elegir: en una ventana aparte, en segundo plano o dejarlo para la próxima sesión. Con «Abrir en una ventana», en la página «Agente», el botón principal abre siempre la ventana.",
+      "a": "El agente se pone a trabajar con la orden ya escrita. Con Claude Code, casi todo va sin ventana y se sigue en el aviso de abajo a la derecha: sus preguntas y lo que propone se contestan ahí. Solo buscar ofertas, elegir las plataformas y convertir un CV en plantilla abren el agente en una ventana aparte (el botón lo dice), detrás del navegador (en la barra de tareas), donde se ve y se aprueba lo que hace. La flecha del botón ofrece elegir: en una ventana aparte, en segundo plano o dejarlo para la próxima sesión. Con «Abrir en una ventana», en la página «Agente», el botón principal abre siempre la ventana.",
       "keywords": "botón ventana terminal segundo plano sin ventana orden lanzar desplegable flecha"
     },
     "agentProgress": {
       "q": "¿Dónde se ve lo que está haciendo el agente?",
-      "a": "En el aviso de abajo a la derecha, que sale en cualquier página con lo que lleva hecho (el paso en curso y el tiempo, si va sin ventana) y cambia cuando termina. «Ver conversación» abre un panel lateral con cada herramienta que usa el agente y lo que escribe. Ahí se le puede escribir: a mitad se le pasa en su siguiente paso y, al terminar, retoma la misma conversación. La pestaña «Terminal» lo enseña como en una consola, y las conversaciones de cada oferta se vuelven a abrir desde su «Historial».",
+      "a": "En el aviso de abajo a la derecha, que sale en cualquier página con lo que lleva hecho (el paso en curso y el tiempo, si va sin ventana) y cambia cuando termina. «Ver conversación» abre un panel lateral con cada herramienta que usa el agente y lo que escribe, con su formato y, si la lleva, su lista de tareas. Si pregunta algo, sale ahí en una tarjeta (a veces varias preguntas juntas, con opciones explicadas y un campo para escribir otra cosa) que se envía con «Enviar». Ahí se le puede escribir: a mitad se le pasa en su siguiente paso y, al terminar, retoma la misma conversación. La pestaña «Terminal» lo enseña como en una consola, y las conversaciones de cada oferta se vuelven a abrir desde su «Historial».",
       "keywords": "progreso aviso terminado en curso ejecución estado conversación panel pasos"
     },
     "agentWindow": {

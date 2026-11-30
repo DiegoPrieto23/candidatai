@@ -40,5 +40,9 @@
   "pasteWhere": "Copy this command and paste it into your agent, in the window where you use it, opened in the CandidatAI folder.",
   "promptLabel": "Command for your agent",
   "howToInstall": "How to install one, in “Agent”",
-  "closePrompt": "Close"
+  "closePrompt": "Close",
+  "windowWhy": {
+    "browser": "It runs in a window because it uses your browser, with your open sessions.",
+    "files": "It runs in a window because it needs to see the CV's images and work with its files."
+  }
 }

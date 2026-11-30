@@ -257,7 +257,7 @@ foto, documentos y correos. Las claves van en `.env`, también fuera de git.
 
 | Qué | Dónde | Cómo |
 |---|---|---|
-| **Perfil** (la fuente de verdad de todo lo que se escribe sobre la persona) | `data/profile.yaml` | Para empezar, se sube el CV en «Mi perfil» y se pulsa «Crear el perfil desde un CV» (o se le pide al agente): el skill `update-profile` lo lee, pregunta lo que falte y lo valida. Sin agente, «Empezar a mano» crea un perfil mínimo (nombre, titular, puesto y niveles) y abre el editor. Después, **se rellena y se retoca en «Mi perfil»**: experiencia y logros, proyectos, formación, skills e idiomas, historias STAR, qué se busca y las preferencias de CV y carta, por bloques. El título de cada formación y certificación se escribe en español y en inglés: cada CV usa el de su idioma y, si falta, sale el otro con un aviso, porque la app no traduce. Cada bloque se guarda solo, conserva el formato y los comentarios del fichero, avisa si se cambió por fuera y se puede deshacer. Cada cambio crea una versión: la pestaña «Historial» muestra cuándo se hizo, de dónde viene (la app, el agente, al deshacer) y qué cambió, bloque a bloque y como «Antes → Ahora», sin YAML; se puede volver a cualquiera, y eso es otra versión que también se deshace. Con el perfil ya hecho, «Importar información desde un CV» añade lo que le falte desde otro CV y muestra las diferencias antes de escribir. Editar el YAML a mano sigue siendo posible |
+| **Perfil** (la fuente de verdad de todo lo que se escribe sobre la persona) | `data/profile.yaml` | Para empezar, se sube el CV en «Mi perfil» y se pulsa «Crear el perfil desde un CV» (o se le pide al agente): el skill `update-profile` lo lee, pregunta lo que falte y lo valida. Sin ventana (Claude Code), todo pasa en el panel del agente: las preguntas, en tarjetas, y cada parte del perfil con su antes y después, que se guarda con «Guardar», se corrige con «Pedir cambios» o se descarta. Sin agente, «Empezar a mano» crea un perfil mínimo (nombre, titular, puesto y niveles) y abre el editor. Después, **se rellena y se retoca en «Mi perfil»**: experiencia y logros, proyectos, formación, skills e idiomas, historias STAR, qué se busca y las preferencias de CV y carta, por bloques. El título de cada formación y certificación se escribe en español y en inglés: cada CV usa el de su idioma y, si falta, sale el otro con un aviso, porque la app no traduce. Cada bloque se guarda solo, conserva el formato y los comentarios del fichero, avisa si se cambió por fuera y se puede deshacer. Cada cambio crea una versión: la pestaña «Historial» muestra cuándo se hizo, de dónde viene (la app, el agente, al deshacer) y qué cambió, bloque a bloque y como «Antes → Ahora», sin YAML; se puede volver a cualquiera, y eso es otra versión que también se deshace. Con el perfil ya hecho, «Importar información desde un CV» añade lo que le falte desde otro CV y muestra las diferencias antes de escribir. Editar el YAML a mano sigue siendo posible |
 | **Un CV propio como diseño** | `data/templates/<id>/` | Se sube un CV con el diseño deseado en «Mi perfil → Plantillas de CV → Subir nueva plantilla» y se pulsa «Convertir en plantilla» (usa el skill `import-cv-template`). Vale Word, PDF, imagen o HTML (Canva, Google Docs…) |
 | **Foto** | `data/photo.jpg` (o png), y la original en `data/photo-original.*` | Se sube, se encuadra (zoom y arrastre, en el navegador), se vuelve a encuadrar o se quita en «Mi perfil → Datos personales». Cada plantilla la recorta a su forma; se incluye o no según el país de la oferta |
 | **Contexto** (estilo, narrativa, criterios) | `data/contexto/*.md` | Se edita en «Mi perfil → Documentos», en «Notas para el agente» (con vista previa), o en un editor. Orienta al agente, pero nunca respalda un hecho del CV |
@@ -533,7 +533,10 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
   elegido (ver más abajo), el botón principal la lanza sin abrir ninguna ventana. El aviso de abajo a
   la derecha dice en qué paso va («3/6 · Redactar» en «Generar CV») o qué herramienta usa, y el
   tiempo que lleva; **Ver conversación** abre un panel lateral con cada herramienta que usa el agente
-  y lo que escribe (en pantallas anchas, la página se aparta para dejarle sitio). Si falla, el aviso
+  (con lo que usa, como en la terminal: `Read(docs/POLICIES.md)`) y lo que escribe, con su formato
+  (listas, negritas, código, tablas); las herramientas seguidas ya terminadas se pliegan en una
+  línea y, si el agente lleva una lista de tareas, se ve al día (en pantallas anchas, la página se
+  aparta para dejarle sitio). Si falla, el aviso
   ofrece **Abrir en una ventana**, que retoma la misma sesión. Con **Abrir en una ventana** activado
   en la página «Agente», el botón principal vuelve a abrir la ventana del agente.
   En el panel se le puede **escribir**: mientras trabaja, se le pasa en su siguiente paso; cuando
@@ -542,8 +545,11 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
   **Terminal** enseña lo mismo como en una consola. Las conversaciones de cada oferta se vuelven a
   abrir desde su ficha, en «Historial».
 - **En una ventana aparte:** abre una ventana con el agente, donde se ve y se aprueba lo que hace.
-  Es lo que hace el botón principal en las acciones que preguntan o usan el navegador o la web, y
-  una opción del desplegable en las demás. Si un botón no puede abrir el agente, muestra la orden
+  Es lo que hace el botón principal en las acciones que usan el navegador (buscar ofertas, elegir
+  las plataformas) y en «Convertir en plantilla», y una opción del desplegable en las demás. Esos
+  botones lo dicen antes de pulsarlos, en su globo, con el porqué. Desde la fase 51, todo lo demás va sin ventana con Claude Code: también
+  el simulacro de entrevista (cada pregunta se contesta en una tarjeta del panel), el repaso, la
+  negociación, el plan de formación, los borradores de mensajes y lo que cambia el perfil. Si un botón no puede abrir el agente, muestra la orden
   entera en un recuadro con «Copiar» e indica dónde pegarla.
 - **Avisos de lo que hace el agente:** lo que se lanza con un botón (leer y valorar ofertas, revisar
   respuestas, generar o corregir un CV, la carta, investigar la empresa, preparar una entrevista…)
@@ -554,12 +560,14 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
   `data/entrevistas/`.
 - **El agente pregunta en la app:** si necesita un dato para escribir un CV, una carta o una guía,
   un aviso permite contestar ahí mismo. Sin ventana, el aviso se pone ámbar con **Responder** y la
-  pregunta sale en el panel de su conversación, con las opciones o un texto libre. Si Claude Code
+  pregunta sale en el panel de su conversación. Puede preguntar varias cosas a la vez en una sola
+  tarjeta: cada opción con una línea que explica lo que implica, la recomendada marcada, algunas con
+  varias respuestas y siempre un campo para escribir otra cosa; se envía todo con **Enviar**. Si Claude Code
   necesita **permiso** para algo que la acción no tiene permitido de antemano, lo pide en el mismo
   panel: «Permitir una vez», «Permitir siempre en este proyecto» o «Denegar»; sin respuesta en 5
   minutos, se deniega. Lo permitido siempre se ve y se quita en la página «Agente». Un permiso nunca
   sustituye la confirmación de una candidatura. Con Codex u OpenCode no se pide: lo que la acción no
-  permite se deniega. Las conversaciones (un simulacro, p. ej.) siguen en su ventana.
+  permite se deniega. En el simulacro de entrevista, cada pregunta sale en una tarjeta con un campo grande (se envía con Ctrl+Intro) y el agente comenta la respuesta en el panel.
 - **En segundo plano** (Claude Code y OpenCode; Codex, en todas salvo `process-jobs`): para
   los skills que no preguntan (`process-jobs`, `assess-fit`, `generate-cv`, `correct-cv`,
   `verify-cv`, `generate-cover-letter` y el resumen en inglés). Corre sin ventana, solo con las
@@ -575,8 +583,10 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
   - **Varias a la vez:** por defecto, de una en una. Con `background_runs.max_parallel` (hasta 4)
     en `config/policies.yaml` van varias a la vez, nunca dos de la misma oferta; con
     `per_agent: {opencode: 1}` se limita un modelo local.
-- **Dejar para la próxima sesión:** guarda el encargo; `handle-requests` lo hace al abrir el
-  agente, o con «Atender encargos» en la página «Agente».
+- **Dejar para la próxima sesión:** guarda el encargo. En la página «Agente», **Atender sin
+  ventana** lanza cada encargo como su propia tarea, con su aviso y su panel, y lo cierra solo al
+  terminar; los que necesitan una ventana (buscar ofertas, plantillas) siguen pendientes y lo dice.
+  **En una ventana** abre el agente con `handle-requests`, que los hace todos seguidos.
 
 **Qué agente se abre.** La página «Agente» empieza por el agente y si está listo (o cómo instalar
 uno). «Configurar agentes» muestra los agentes instalados, qué sabe hacer cada uno y cómo instalar

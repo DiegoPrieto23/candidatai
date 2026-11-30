@@ -14,13 +14,12 @@
   "done": "Done",
   "question": {
     "description": "It needs this to continue. You can also answer in its window.",
-    "label": "Your answer",
-    "placeholder": "Type your answer…",
-    "placeholderOther": "Or type another answer…",
     "expires": "If you do not answer within {{time}}, it will ask in its window.",
     "timeUp": "Time is up: it will ask in its window.",
     "inTerminal": "Answer in the terminal",
-    "send": "Send"
+    "descriptionNoWindow": "The agent needs this to continue. It has no window: answer here.",
+    "expiresNoWindow": "With no answer in {{time}}, the agent continues without it.",
+    "timeUpNoWindow": "Time is up: the agent continues without it."
   },
   "permissionDescription": "Its notice was closed, so the permission is shown here. Without an answer, it is denied.",
   "skillCheck": {

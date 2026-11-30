@@ -943,14 +943,16 @@ ASSISTANT_NOTE_EN = (
 PORTAL_NOTE = (
     " Estás sin ventana, pero el usuario te sigue en el portal de la app. Si necesitas un dato "
     "suyo para seguir, pregúntaselo con ask_user y espera con wait_user_action (vuelve a "
-    "llamarla mientras siga `pending`). Si no contesta (`skipped` o `expired`), sigue sin ello si "
+    "llamarla mientras siga `pending`). Si son varias cosas, en una sola tanda (`questions`, hasta "
+    "4, con opciones descritas). Si no contesta (`skipped` o `expired`), sigue sin ello si "
     "puedes; si no, termina tu respuesta con una línea por pregunta que empiece por «PREGUNTA:»."
 )
 PORTAL_NOTE_EN = (
     " You have no window, but the user follows you in the app portal. If you need something from "
     "them to continue, ask with ask_user and wait with wait_user_action (call it again while it is "
-    "`pending`). If they do not answer (`skipped` or `expired`), continue without it if you can; "
-    "if not, end your answer with one line per question starting with “QUESTION:”."
+    "`pending`). If there are several things, ask them in one batch (`questions`, up to 4, with "
+    "described options). If they do not answer (`skipped` or `expired`), continue without it if "
+    "you can; if not, end your answer with one line per question starting with “QUESTION:”."
 )
 
 

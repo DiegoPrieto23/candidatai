@@ -261,7 +261,7 @@ photo, documents and emails. Keys go in `.env`, also outside git.
 
 | What | Where | How |
 |---|---|---|
-| **Profile** (the source of truth for anything written about you) | `data/profile.yaml` | To start, upload your CV in **My profile** and click **Create my profile from my CV** (or ask your agent): the `update-profile` skill reads it, asks for what is missing and validates it. With no agent, **Start by hand** creates a minimal profile (name, headline, role and levels) and opens the editor. Then **fill it in and refine it in My profile**: experience and achievements, projects, education, skills and languages, STAR stories, what you are looking for and your CV and letter preferences, block by block. Each education and certification title is written in Spanish and in English: each CV uses its own language and, if one is missing, uses the other with a warning, since the app does not translate. Each block saves on its own, keeps your file's formatting and comments, warns you if you changed it outside the app, and can be undone. Every change creates a version: the **History** tab shows when it was made, where it came from (the app, your agent, an undo) and what changed, block by block and as “Before → Now”, with no YAML; you can go back to any of them, and that is another version you can also undo. With a profile already made, **Import information from a CV** adds what is missing from another CV and shows you the differences before writing. You can still edit the YAML if you prefer |
+| **Profile** (the source of truth for anything written about you) | `data/profile.yaml` | To start, upload your CV in **My profile** and click **Create my profile from my CV** (or ask your agent): the `update-profile` skill reads it, asks for what is missing and validates it. With no window (Claude Code), it all happens in your agent's panel: its questions, in cards, and each part of your profile with its before and after, which you save with **Save**, fix with **Ask for changes** or discard. With no agent, **Start by hand** creates a minimal profile (name, headline, role and levels) and opens the editor. Then **fill it in and refine it in My profile**: experience and achievements, projects, education, skills and languages, STAR stories, what you are looking for and your CV and letter preferences, block by block. Each education and certification title is written in Spanish and in English: each CV uses its own language and, if one is missing, uses the other with a warning, since the app does not translate. Each block saves on its own, keeps your file's formatting and comments, warns you if you changed it outside the app, and can be undone. Every change creates a version: the **History** tab shows when it was made, where it came from (the app, your agent, an undo) and what changed, block by block and as “Before → Now”, with no YAML; you can go back to any of them, and that is another version you can also undo. With a profile already made, **Import information from a CV** adds what is missing from another CV and shows you the differences before writing. You can still edit the YAML if you prefer |
 | **Your CV as a design** | `data/templates/<id>/` | Upload a CV with the design you like in **My profile → CV templates → Upload new template** and click **Turn into a template** (it uses the `import-cv-template` skill). Word, PDF, image or HTML (Canva, Google Docs…) |
 | **Photo** | `data/photo.jpg` (or png), and the original in `data/photo-original.*` | Upload it, frame it (zoom and drag, in your browser), reframe it or remove it in **My profile → About you**. Each template crops it to its shape; it is included or not depending on the job's country |
 | **Context** (style, narrative, criteria) | `data/contexto/*.md` | Edited in **My profile → Documents**, under **Notes for your agent** (with a preview), or in your editor. Guides the agent, but never backs a CV claim |
@@ -535,7 +535,10 @@ Many pages have buttons that launch your agent with the instruction already writ
   chosen agent (see below), the main button starts it without opening any window. The notice at
   the bottom right says which step it is on ("3/6 · Write" in **Generate CV**) or which tool it is
   using, and how long it has taken; **View conversation** opens a side panel with every tool your
-  agent uses and what it writes (on wide screens the page moves aside to make room for it). If it
+  agent uses (with what it uses, as in the terminal: `Read(docs/POLICIES.md)`) and what it writes,
+  with its formatting (lists, bold, code, tables); several tools in a row that have finished fold
+  into one line and, if your agent keeps a task list, you see it up to date (on wide screens the
+  page moves aside to make room for it). If it
   fails, the notice offers **Open in a window**, which continues the same session. With **Open in a
   window** turned on in the **Agent** page, the main button opens your agent's window again.
   You can **write** to your agent in the panel: while it works, it gets your message at its next
@@ -544,8 +547,11 @@ Many pages have buttons that launch your agent with the instruction already writ
   continues in a window. The **Terminal** tab shows the same as a console. Each job's
   conversations can be opened again from its page, under **History**.
 - **In a separate window:** opens a window with your agent; you see and approve what it does. It
-  is what the main button does for actions that ask questions or use the browser or the web, and an
-  option in the menu for the rest. If a button cannot open your agent, it shows the whole command
+  is what the main button does for actions that use the browser (searching for jobs, choosing your
+  platforms) and for **Turn into a template**, and an option in the menu for the rest. Those
+  buttons say so before you click them, in their tooltip, with the reason. Since phase 51, everything else runs with no window with Claude Code: the mock
+  interview too (you answer each question in a card in the panel), the debrief, the negotiation,
+  the training plan, message drafts and whatever changes your profile. If a button cannot open your agent, it shows the whole command
   in a box with **Copy** and says where to paste it.
 - **Notices of what your agent is doing:** what you launch with a button (reading and assessing
   jobs, reviewing replies, generating or correcting a CV, the cover letter, company research,
@@ -556,13 +562,14 @@ Many pages have buttons that launch your agent with the instruction already writ
   saved in `data/cvs/` and the guide in `data/entrevistas/`.
 - **Your agent asks you in the app:** if it needs to know something to write a CV, a cover letter
   or a guide, a notice lets you answer right there. With no window, the notice turns amber with
-  **Respond** and the question shows in its conversation panel, with the options or free text. If
+  **Respond** and the question shows in its conversation panel. It can ask several things at once in
+  a single card: each option with a line explaining what it means, the recommended one marked, some
+  with several answers and always a field to write something else; you send it all with **Send**. If
   Claude Code needs **permission** for something the action does not allow beforehand, it asks in
   the same panel: "Allow once", "Always allow in this project" or "Deny"; with no answer in 5
   minutes, it is denied. What is always allowed is listed, and can be removed, on the **Agent** page.
   A permission never replaces confirming an application. With Codex or OpenCode it is not asked:
-  whatever the action does not allow is denied. Conversations (a mock interview, say) stay in its
-  window.
+  whatever the action does not allow is denied. In a mock interview, each question shows in a card with a large field (send it with Ctrl+Enter) and your agent comments on your answer in the panel.
 - **In the background** (Claude Code and OpenCode; Codex, for all except `process-jobs`): for
   skills that do not ask questions (`process-jobs`, `assess-fit`, `generate-cv`,
   `correct-cv`, `verify-cv`, `generate-cover-letter` and the English summary). It runs without a
@@ -578,8 +585,10 @@ Many pages have buttons that launch your agent with the instruction already writ
   - **Several at once:** one at a time by default. With `background_runs.max_parallel` (up to 4)
     in `config/policies.yaml` several run at once, never two for the same job; with
     `per_agent: {opencode: 1}` you cap a local model.
-- **Leave for my next session**: stores the request;
-  `handle-requests` does it when you open your agent, or press **Handle requests** on the Agent page.
+- **Leave for my next session**: stores the request. On the Agent page, **Handle with no window**
+  starts each request as its own task, with its notice and panel, and closes it by itself when it
+  is done; those that need a window (searching for jobs, templates) stay pending and it says so.
+  **In a window** opens your agent with `handle-requests`, which does them all in a row.
 
 **Which agent opens.** The **Agent** page starts with your agent and whether it is ready (or how to
 install one). **Configure agents** opens the agents you have, what each one can do and how to

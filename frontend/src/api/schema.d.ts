@@ -2945,6 +2945,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/agent/requests/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Launch Agent Requests
+         * @description Fase 51.4: cada encargo pendiente que pueda ir sin ventana, como su propia ejecución (la
+         *     ejecuta `cai worker`); al terminar bien, se cierra solo. Los demás siguen pendientes.
+         */
+        post: operations["launch_agent_requests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/agent/assistant": {
         parameters: {
             query?: never;
@@ -4470,7 +4491,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "system" | "tool_start" | "tool_result" | "text" | "user" | "question" | "permission" | "result" | "error";
+            kind: "system" | "tool_start" | "tool_result" | "text" | "user" | "question" | "permission" | "result" | "error" | "todo";
             /** Tool */
             tool: string | null;
             /** Text */
@@ -4776,6 +4797,10 @@ export interface components {
             } | null;
             /** Doubt Answers */
             doubt_answers?: string[] | null;
+            /** Question Answers */
+            question_answers?: components["schemas"]["QuestionAnswerIn"][] | null;
+            /** Comment */
+            comment?: string | null;
         };
         /** AnswersView */
         AnswersView: {
@@ -7333,6 +7358,15 @@ export interface components {
             /** @description Fase 48.4: en qué web se abre (portal, ATS u otra), por el dominio de la URL. */
             readonly site: components["schemas"]["JobSite"] | null;
         };
+        /** KeptRequest */
+        KeptRequest: {
+            /** Request Id */
+            request_id: number;
+            /** Label */
+            label: string;
+            /** Reason */
+            reason: string;
+        };
         /**
          * KeywordCoverage
          * @description Keywords de la oferta (skills obligatorias y deseables) en el texto del PDF.
@@ -7404,6 +7438,16 @@ export interface components {
             /** Upload */
             upload?: string | null;
         };
+        /**
+         * LaunchPendingResult
+         * @description Lo que se ha lanzado sin ventana y lo que sigue pendiente, con el motivo.
+         */
+        LaunchPendingResult: {
+            /** Launched */
+            launched: components["schemas"]["LaunchedRequest"][];
+            /** Kept */
+            kept: components["schemas"]["KeptRequest"][];
+        };
         /** LaunchResult */
         LaunchResult: {
             /**
@@ -7423,6 +7467,13 @@ export interface components {
             warning?: string | null;
             /** Job Id */
             job_id?: number | null;
+        };
+        /** LaunchedRequest */
+        LaunchedRequest: {
+            /** Request Id */
+            request_id: number;
+            /** Run Id */
+            run_id: number;
         };
         /** LetterParagraph */
         LetterParagraph: {
@@ -8834,7 +8885,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "captcha" | "anti_bot" | "login_required" | "question" | "permission" | "skill_check";
+            kind: "captcha" | "anti_bot" | "login_required" | "question" | "permission" | "skill_check" | "profile_change";
             /** Title */
             title: string;
             /** Message */
@@ -8893,6 +8944,124 @@ export interface components {
             skill_answers?: components["schemas"]["SkillAnswer"][] | null;
             /** Doubt Answers */
             doubt_answers?: components["schemas"]["DoubtAnswer"][] | null;
+            /**
+             * Questions
+             * @default []
+             */
+            questions: components["schemas"]["Question"][];
+            /** Question Answers */
+            question_answers?: components["schemas"]["QuestionAnswer"][] | null;
+            proposal?: components["schemas"]["ProposalView"] | null;
+        };
+        /**
+         * ProposalView
+         * @description Lo que el agente propone y, contestado, qué decidió el usuario.
+         */
+        ProposalView: {
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "profile_create" | "profile" | "context";
+            /** Section */
+            section: string | null;
+            /** Reason */
+            reason: string;
+            /** Diff */
+            diff: string;
+            /** Outcome */
+            outcome?: ("saved" | "changes" | "discarded" | "conflict" | "invalid") | null;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Generated Ids
+             * @default []
+             */
+            generated_ids: string[];
+            /** Profile Version Id */
+            profile_version_id?: number | null;
+        };
+        /**
+         * Question
+         * @description Una pregunta de la tanda (`ask_user` con `questions`).
+         */
+        Question: {
+            /**
+             * Question
+             * @description La pregunta.
+             */
+            question: string;
+            /**
+             * Header
+             * @description Etiqueta corta de la pregunta («Seniority», «Nivel de SQL»…).
+             */
+            header?: string | null;
+            /**
+             * Options
+             * @description Respuestas para elegir. Sin opciones, solo se contesta con texto; con ellas, también puede escribir otra cosa.
+             */
+            options?: components["schemas"]["QuestionOption"][];
+            /**
+             * Multi Select
+             * @description Se puede elegir más de una opción (p. ej. varios niveles).
+             * @default false
+             */
+            multi_select: boolean;
+        };
+        /**
+         * QuestionAnswer
+         * @description Lo contestado a una pregunta de la tanda: las opciones elegidas y, si escribió, su texto.
+         */
+        QuestionAnswer: {
+            /** Question */
+            question: string;
+            /** Header */
+            header?: string | null;
+            /**
+             * Selected
+             * @default []
+             */
+            selected: string[];
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
+        /**
+         * QuestionAnswerIn
+         * @description Lo que manda la UI por cada pregunta, en orden.
+         */
+        QuestionAnswerIn: {
+            /** Selected */
+            selected?: string[];
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
+        /**
+         * QuestionOption
+         * @description Una respuesta para elegir de una pregunta de la tanda.
+         */
+        QuestionOption: {
+            /**
+             * Label
+             * @description Lo que se elige (corto).
+             */
+            label: string;
+            /**
+             * Description
+             * @description Una línea con lo que implica elegirla, si no es evidente.
+             */
+            description?: string | null;
+            /**
+             * Recommended
+             * @description La que recomiendas (como mucho una).
+             * @default false
+             */
+            recommended: boolean;
         };
         /** QueuedResult */
         QueuedResult: {
@@ -25602,6 +25771,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentRequestView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    launch_agent_requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmptyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaunchPendingResult"];
                 };
             };
             /** @description Unauthorized */

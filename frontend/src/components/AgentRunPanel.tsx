@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowUpIcon, CaretRightIcon, CheckIcon, CircleNotchIcon, ProhibitIcon, WarningIcon } from '@phosphor-icons/react'
+import { ArrowUpIcon, CaretRightIcon, CheckIcon, CircleNotchIcon, ListChecksIcon, ProhibitIcon, WarningIcon } from '@phosphor-icons/react'
 import type { AgentTaskView } from '@/api/client'
 import {
   useAgentRunEvents,
@@ -17,7 +17,19 @@ import { cn } from '@/lib/utils'
 import { errorMessage } from '@/lib/errors'
 import { Elapsed, StepBar } from '@/components/agentTaskParts'
 import { PromptCard } from '@/components/PromptCard'
-import { PROMPT_TOOLS, mergeByTime, pairTools, resultLink, terminalLines, toolLabel } from '@/lib/agentTasks'
+import { SafeMarkdown } from '@/components/SafeMarkdown'
+import {
+  PROMPT_TOOLS,
+  groupTools,
+  mergeByTime,
+  pairTools,
+  parseTodos,
+  resultLink,
+  terminalLines,
+  toolCall,
+  toolLabel,
+  type PanelEntry,
+} from '@/lib/agentTasks'
 
 /** Lo que el panel necesita de una ejecución: desde su aviso o desde el historial de la ficha. */
 export type PanelTarget = Pick<
@@ -46,7 +58,8 @@ function ToolRow({ start, result, live }: { start: AgentRunEvent; result: AgentR
       <span className="mt-0.5 shrink-0">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="break-words">{toolLabel(t, start.tool, start.text)}</span>{' '}
-        <code className="rounded bg-accent px-1.5 py-px font-mono text-xs text-accent-foreground">{start.tool}</code>
+        {/* Como en la terminal: la herramienta con su detalle, Read(docs/POLICIES.md). */}
+        <code className="rounded bg-accent px-1.5 py-px font-mono text-xs break-all text-accent-foreground">{toolCall(start.tool, start.text)}</code>
         {start.sub && <span className="ml-1.5 text-xs text-muted-foreground">{t('panel.bySubagent')}</span>}
         {result && !result.ok && (
           <span className="block text-xs text-muted-foreground">{denied ? t('panel.denied') : t('panel.toolFailed')}</span>
@@ -73,10 +86,10 @@ function EventRow({ event, target, first }: { event: AgentRunEvent; target: Pane
     )
   }
   if (event.kind === 'text') {
-    // Texto del agente: contenido no confiable, solo como texto plano.
+    // Texto del agente: contenido no confiable. Markdown como en la terminal, sin HTML.
     return (
-      <li className="max-w-[92%] self-start rounded-lg rounded-bl-sm bg-muted px-3 py-2 text-sm whitespace-pre-wrap break-words">
-        {event.text}
+      <li className="max-w-[92%] self-start rounded-lg rounded-bl-sm bg-muted px-3 py-2 text-sm">
+        <SafeMarkdown text={event.text ?? ''} />
       </li>
     )
   }
@@ -92,7 +105,7 @@ function EventRow({ event, target, first }: { event: AgentRunEvent; target: Pane
           )}
           {event.ok ? t('panel.finished') : t('panel.finishedWithError')}
         </p>
-        {event.text && <p className="mt-2 whitespace-pre-wrap break-words text-muted-foreground">{event.text}</p>}
+        {event.text && <SafeMarkdown text={event.text} className="mt-2 text-muted-foreground" />}
         {to && (
           <Button asChild size="sm" className="mt-3">
             <Link to={to}>{t('see')}</Link>
@@ -110,6 +123,72 @@ function EventRow({ event, target, first }: { event: AgentRunEvent; target: Pane
     )
   }
   return null
+}
+
+/**
+ * La lista de tareas del agente (fase 51.1), como la enseña la terminal. La última, entera; las
+ * anteriores, en una línea con lo hecho.
+ */
+function TodoRow({ event, latest }: { event: AgentRunEvent; latest: boolean }) {
+  const { t } = useTranslation('nav', { keyPrefix: 'tasks.panel' })
+  const todos = parseTodos(event.text)
+  if (todos.length === 0) return null
+  const completed = todos.filter((todo) => todo.status === 'completed').length
+  if (!latest) {
+    return (
+      <li className="flex items-center gap-2 text-xs text-muted-foreground">
+        <ListChecksIcon className="size-4" aria-hidden />
+        {t('todoUpdated', { done: completed, total: todos.length })}
+      </li>
+    )
+  }
+  return (
+    <li aria-label={t('todoTitle')} className="rounded-lg border bg-card p-3 text-sm">
+      <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        <ListChecksIcon className="size-4" weight="bold" aria-hidden />
+        {t('todoTitle')}
+        <span className="tabular ml-auto font-normal normal-case">{t('todoCount', { done: completed, total: todos.length })}</span>
+      </p>
+      <ul className="space-y-1">
+        {todos.map((todo, index) => (
+          <li key={index} className="flex items-start gap-2">
+            {todo.status === 'completed' ? (
+              <CheckIcon className="mt-0.5 size-4 shrink-0 text-primary" weight="bold" aria-label={t('todoDone')} />
+            ) : todo.status === 'in_progress' ? (
+              <CircleNotchIcon className="mt-0.5 size-4 shrink-0 text-primary" weight="bold" aria-label={t('todoDoing')} />
+            ) : (
+              <span role="img" className="mt-0.5 size-4 shrink-0 rounded-sm border border-muted-foreground/50" aria-label={t('todoPending')} />
+            )}
+            <span className={cn('break-words', todo.status === 'completed' && 'text-muted-foreground line-through', todo.status === 'in_progress' && 'font-medium')}>
+              {todo.text}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </li>
+  )
+}
+
+/** Varias herramientas seguidas ya terminadas: plegadas en una línea, como en la terminal. */
+function ToolGroup({ tools, live }: { tools: Extract<PanelEntry, { kind: 'item' }>[]; live: boolean }) {
+  const { t } = useTranslation('nav', { keyPrefix: 'tasks.panel' })
+  const failed = tools.some((entry) => entry.item.kind === 'tool' && entry.item.result?.ok === false)
+  return (
+    <li>
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          <CaretRightIcon className="size-4 transition-transform group-open:rotate-90" aria-hidden />
+          {t('toolsGroup', { count: tools.length })}
+          {failed && <WarningIcon className="size-4 text-warning-foreground" weight="fill" aria-label={t('toolFailed')} />}
+        </summary>
+        <ol className="mt-2 flex flex-col gap-2.5">
+          {tools.map((entry) =>
+            entry.item.kind === 'tool' ? <ToolRow key={entry.item.start.seq} start={entry.item.start} result={entry.item.result} live={live} /> : null,
+          )}
+        </ol>
+      </details>
+    </li>
+  )
 }
 
 /**
@@ -156,7 +235,7 @@ function Compose({ runId, reply }: { runId: number; reply: 'live' | 'resume' | '
           aria-label={t('label')}
           placeholder={reply === 'live' ? t('placeholderLive') : t('placeholderResume')}
           value={text}
-          maxLength={2000}
+          maxLength={20000}
           rows={1}
           className="min-h-0 flex-1 resize-none border-0 bg-transparent p-1 shadow-none focus-visible:ring-0"
           onChange={(event) => setText(event.target.value)}
@@ -218,6 +297,7 @@ export function AgentRunPanel({
   const items = pairTools(list).filter((item) => item.kind !== 'tool' || !PROMPT_TOOLS.has(item.start.tool ?? ''))
   const merged = mergeByTime(items, events.data?.prompts ?? [])
   const firstSystem = list.find((event) => event.kind === 'system')?.seq
+  const lastTodo = [...list].reverse().find((event) => event.kind === 'todo')?.seq
 
   // En pantallas anchas la página se aparta (CSS con `data-agent-panel`).
   useEffect(() => {
@@ -312,11 +392,15 @@ export function AgentRunPanel({
             {!events.isPending && items.length === 0 && (
               <li className="text-sm text-muted-foreground">{live ? t('panel.waiting') : t('panel.empty')}</li>
             )}
-            {merged.map((entry) =>
-              entry.kind === 'prompt' ? (
+            {groupTools(merged).map((entry) =>
+              entry.kind === 'tools' ? (
+                <ToolGroup key={`g${entry.first}`} tools={entry.tools} live={live} />
+              ) : entry.kind === 'prompt' ? (
                 <PromptCard key={`p${entry.prompt.id}`} prompt={entry.prompt} />
               ) : entry.item.kind === 'tool' ? (
                 <ToolRow key={entry.item.start.seq} start={entry.item.start} result={entry.item.result} live={live} />
+              ) : entry.item.event.kind === 'todo' ? (
+                <TodoRow key={entry.item.event.seq} event={entry.item.event} latest={entry.item.event.seq === lastTodo} />
               ) : (
                 <EventRow
                   key={entry.item.event.seq}

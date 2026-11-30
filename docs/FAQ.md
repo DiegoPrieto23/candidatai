@@ -22,7 +22,7 @@ Where: “Home”.
 
 ### How do I create my profile?
 
-In “My profile”, press “Upload my CV” and then “Create my profile from my CV”. Your agent reads the CV, asks you for what is missing and shows you the result. Afterwards you can adjust each block on the same page.
+In “My profile”, press “Upload my CV” and then “Create my profile from my CV”. Your agent reads the CV, asks you for what is missing and proposes your profile part by part: each part shows in a card with its before and after and is saved with “Save” (or fixed with “Ask for changes”). With Claude Code it all happens in the portal panel, with no window. Afterwards you can adjust each block on the same page.
 
 Where: “My profile”.
 
@@ -70,13 +70,13 @@ Where: “Agent”.
 
 ### What happens when I press an agent button?
 
-Your agent starts working with the instruction already written. If the action does not need to ask anything (generating the CV, assessing a job…), it runs with no window and you follow it in the notice at the bottom right; the rest open your agent in a separate window, behind your browser (on the taskbar), where you see and approve what it does. The arrow on the button lets you choose: in a separate window, in the background or leave it for your next session. With “Open in a window”, on the “Agent” page, the main button always opens the window.
+Your agent starts working with the instruction already written. With Claude Code, almost everything runs with no window and you follow it in the notice at the bottom right: you answer its questions and proposals there. Only searching for jobs, choosing your platforms and turning a CV into a template open your agent in a separate window (the button says so), behind your browser (on the taskbar), where you see and approve what it does. The arrow on the button lets you choose: in a separate window, in the background or leave it for your next session. With “Open in a window”, on the “Agent” page, the main button always opens the window.
 
 Where: “Agent”.
 
 ### Where do I see what my agent is doing?
 
-In the notice at the bottom right, which appears on every page with what it has done so far (the current step and the time, if it runs with no window) and changes when it finishes. “View conversation” opens a side panel with every tool your agent uses and what it writes. You can write to it there: midway, it gets your message at its next step and, once finished, it continues the same conversation. The “Terminal” tab shows it as a console, and each job's conversations can be opened again from its “History”.
+In the notice at the bottom right, which appears on every page with what it has done so far (the current step and the time, if it runs with no window) and changes when it finishes. “View conversation” opens a side panel with every tool your agent uses and what it writes, with its formatting and, if it keeps one, its task list. If it asks something, it shows there in a card (sometimes several questions together, with explained options and a field to write something else) that you send with “Send”. You can write to it there: midway, it gets your message at its next step and, once finished, it continues the same conversation. The “Terminal” tab shows it as a console, and each job's conversations can be opened again from its “History”.
 
 Where: “Agent”.
 

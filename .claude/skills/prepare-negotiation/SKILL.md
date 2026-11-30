@@ -2,7 +2,7 @@
 name: prepare-negotiation
 description: Prepara la negociación de una oferta recibida en CandidatAI (argumentos sacados del perfil, preguntas que hacer y un guion) y, si el usuario pega el contrato, lo revisa cláusula a cláusula, sin asesoramiento legal. Nunca propone ni deduce una cifra. Úsalo cuando se pida preparar una negociación, responder a una oferta o revisar un contrato. Antes se llamaba preparar-negociacion.
 argument-hint: '[job_id] [en qué centrarse, o ''contrato'']'
-allowed-tools: Read mcp__candidatai__get_received_offer mcp__candidatai__get_extraction mcp__candidatai__get_interviews mcp__candidatai__get_profile mcp__candidatai__get_context
+allowed-tools: Read mcp__candidatai__get_received_offer mcp__candidatai__get_extraction mcp__candidatai__get_interviews mcp__candidatai__get_profile mcp__candidatai__get_context mcp__candidatai__get_market_data mcp__candidatai__ask_user mcp__candidatai__wait_user_action
 ---
 
 <!-- GENERADO por scripts/sync_agents.py desde .agents/skills/prepare-negotiation/SKILL.md. No editar a mano: edita la fuente y regenera. -->
@@ -34,10 +34,17 @@ Argumentos: `job_id` y, opcional, en qué centrarse («teletrabajo», «el contr
 - `get_interviews(job_id)`: las rondas, los repasos y lo que contaron.
 - `get_profile`: los argumentos. `get_context(sections=["criterios"])`: lo que le importa y sus
   deal-breakers.
-- **Datos de mercado**: lee `data/documentos/salarios.csv` si existe. Son fuentes que él ha
+- **Datos de mercado**: lee `data/documentos/salarios.csv` si existe (sin ventana, con
+  `get_market_data`, que devuelve sus filas). Son fuentes que él ha
   recogido (columnas en `demo/salarios.example.csv`). Usa solo las filas que encajen por puesto,
   nivel y ubicación, citando fuente y fecha. Si no hay fichero o no hay filas que encajen, dilo.
   **Nunca inventes ni completes rangos**, ni con lo que sepas de antes.
+
+**Sin ventana (en el portal).** Si la orden dice que estás sin ventana, el usuario te sigue en el panel de la app y no tienes terminal ni puedes leer `data/`:
+- lo que tengas que preguntar, en tandas de `ask_user` (`questions`); si quiere que revises un
+  contrato, pídeselo en una pregunta sin opciones (cabe entero, hasta 20 000 caracteres);
+- no tienes `add_event`: no guardes notas; el guion y los argumentos se quedan en la conversación,
+  que se guarda en la ficha.
 
 ## 2. Preparación
 Enséñale en un solo mensaje:

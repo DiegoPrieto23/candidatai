@@ -186,10 +186,12 @@ start it by hand.
 
 The easiest way is from the app. Open **My profile**: while you have no profile, it suggests
 starting with your CV. Click **Upload my CV** (PDF or Word) and then **Create my profile from my
-CV**, which opens your agent in a terminal with the request already written. It reads your CV,
+CV**. With Claude Code, your agent works in the panel at the bottom right of the portal, with no
+window (with other agents, in a terminal with the request already written). It reads your CV,
 asks about what it does not say (your skill levels, the figures behind your achievements, what
-you are looking for) and saves nothing without your OK. When it is done, your profile shows up on its
-own in **My profile**: carry on with step 3.
+you are looking for) and proposes your profile part by part: each part shows its before and after,
+and is only saved when you click **Save** (with **Ask for changes** you tell it what to fix). When
+it is done, your profile shows up on its own in **My profile**: carry on with step 3.
 
 With no agent (or no CV), click **Start by hand** in **My profile**: write your name, your headline,
 the role you are looking for and the levels you accept, and click **Create my profile**. The editor

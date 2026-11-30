@@ -21,6 +21,13 @@ class AnswerBody(BaseModel):
     # Fase 49.2, la tanda de skills: la respuesta a cada skill (por su `key`) y a cada duda.
     skill_answers: dict[str, prompts.SkillAnswerValue] | None = Field(default=None, max_length=20)
     doubt_answers: list[str] | None = Field(default=None, max_length=10)
+    # Fase 51.1, una tanda de `ask_user`: una respuesta por pregunta, en orden.
+    question_answers: list[prompts.QuestionAnswerIn] | None = Field(
+        default=None, max_length=prompts.MAX_QUESTIONS
+    )
+    # Fase 51.2, una propuesta del perfil: `answer` es `save`, `changes` o `discard` y, con
+    # `changes`, `comment` dice qué cambiar.
+    comment: str | None = Field(default=None, max_length=prompts.MAX_ANSWER)
 
 
 @router.get("/pending", operation_id="list_pending_prompts")
@@ -43,4 +50,6 @@ def answer_prompt(session: SessionDep, prompt_id: int, body: AnswerBody) -> prom
         body.answer,
         skill_answers=body.skill_answers,
         doubt_answers=body.doubt_answers,
+        question_answers=body.question_answers,
+        comment=body.comment,
     )

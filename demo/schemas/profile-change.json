@@ -1,0 +1,8 @@
+{
+  "content": [
+    {"language": "Español", "level": "Nativo"},
+    {"language": "Gallego", "level": "Nativo", "regional": "Galicia"},
+    {"language": "Inglés", "level": "C1"}
+  ],
+  "reason": "El CV subido dice inglés C1 (certificado de 2025); el perfil tenía B2."
+}

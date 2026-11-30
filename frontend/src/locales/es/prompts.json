@@ -14,13 +14,12 @@
   "done": "Ya está",
   "question": {
     "description": "El agente lo necesita para seguir. También se puede contestar en su ventana.",
-    "label": "Respuesta",
-    "placeholder": "Escribir la respuesta…",
-    "placeholderOther": "O escribir otra respuesta…",
     "expires": "Sin respuesta en {{time}}, el agente lo preguntará en su ventana.",
     "timeUp": "Se ha acabado el tiempo: el agente lo preguntará en su ventana.",
     "inTerminal": "Contestar en la terminal",
-    "send": "Enviar"
+    "descriptionNoWindow": "El agente lo necesita para seguir. Trabaja sin ventana: se contesta aquí.",
+    "expiresNoWindow": "Sin respuesta en {{time}}, el agente sigue sin ello.",
+    "timeUpNoWindow": "Se ha acabado el tiempo: el agente sigue sin ello."
   },
   "permissionDescription": "Su aviso se ha cerrado, así que el permiso sale aquí. Sin respuesta, se deniega.",
   "skillCheck": {

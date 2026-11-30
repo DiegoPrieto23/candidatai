@@ -16,24 +16,32 @@ cada skill que la oferta pide y el perfil no respalda se contesta «Sí» / «Po
 cada duda del agente, con texto. La app guarda la marca de «Habilidades por desarrollar» con tu
 clic: «No» → «No la tengo» (no vuelve a preguntarse ni sale en el CV) y «Sí» → «La tengo»
 (pendiente de pasar al perfil). «Por encima» no deja marca: el agente la añade a los básicos.
+
+Fase 51.1: `ask_user` admite una tanda (`questions`, hasta 4), como las preguntas de la terminal:
+cada una con su cabecera corta, opciones con una línea que explica qué implican (una puede ir
+recomendada) y una o varias respuestas. Siempre se puede escribir otra cosa. Se contesta con un solo
+«Enviar» y vuelve una respuesta por pregunta (`question_answers`) y, en `answer`, todo en texto.
 """
 
 import time
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import session_scope
 from app.models import ApplicationAttempt, Source, UserPrompt
 from app.models.base import utcnow
+from app.services import profile_proposals
+from app.services.profile_proposals import ProposalView
 
 PromptKind = Literal["captcha", "anti_bot", "login_required"]
 PromptViewKind = Literal[
-    "captcha", "anti_bot", "login_required", "question", "permission", "skill_check"
-]
+    "captcha", "anti_bot", "login_required", "question", "permission", "skill_check",
+    "profile_change",
+]  # fmt: skip
 # Fase 48.1b: lo que se contesta a un permiso.
 PermissionAnswer = Literal["once", "always", "deny"]
 PERMISSION_ANSWERS: tuple[str, ...] = ("once", "always", "deny")
@@ -42,9 +50,17 @@ Outcome = Literal["done", "skipped"]
 # Fase 49.2: lo que se contesta a cada skill de la tanda.
 SkillAnswerValue = Literal["yes", "basic", "no"]
 
+# Fase 51.1: la tanda de `ask_user`.
+MAX_QUESTIONS = 4
+MAX_OPTIONS = 6
+MAX_QUESTION = 500
+MAX_HEADER = 30
+MAX_LABEL = 80
+MAX_DESCRIPTION = 200
+
 DEFAULT_TIMEOUT_SECONDS = 300
 QUESTION_TIMEOUT_SECONDS = 600
-MAX_ANSWER = 2000
+MAX_ANSWER = 20_000  # fase 51.3: cabe un contrato o unas notas largas
 MAX_DOUBT = 300  # cada duda de la tanda de skills
 MAX_WAIT_SECONDS = 55  # cada llamada a `wait`: por debajo del timeout de una herramienta MCP
 _POLL_SECONDS = 2.0
@@ -56,6 +72,7 @@ _TITLES: dict[str, str] = {
     "question": "Tu agente te pregunta",
     "permission": "El agente pide permiso",
     "skill_check": "Antes de redactar el CV",
+    "profile_change": "Cambio propuesto en el perfil",
 }
 
 
@@ -83,6 +100,67 @@ class DoubtAnswer(BaseModel):
     answer: str  # vacío si la dejó sin contestar
 
 
+class QuestionOption(BaseModel):
+    """Una respuesta para elegir de una pregunta de la tanda."""
+
+    label: str = Field(min_length=1, max_length=MAX_LABEL, description="Lo que se elige (corto).")
+    description: str | None = Field(
+        default=None,
+        max_length=MAX_DESCRIPTION,
+        description="Una línea con lo que implica elegirla, si no es evidente.",
+    )
+    recommended: bool = Field(default=False, description="La que recomiendas (como mucho una).")
+
+
+class Question(BaseModel):
+    """Una pregunta de la tanda (`ask_user` con `questions`)."""
+
+    question: str = Field(min_length=1, max_length=MAX_QUESTION, description="La pregunta.")
+    header: str | None = Field(
+        default=None,
+        max_length=MAX_HEADER,
+        description="Etiqueta corta de la pregunta («Seniority», «Nivel de SQL»…).",
+    )
+    options: list[QuestionOption] = Field(
+        default_factory=list,
+        max_length=MAX_OPTIONS,
+        description="Respuestas para elegir. Sin opciones, solo se contesta con texto; con ellas, "
+        "también puede escribir otra cosa.",
+    )
+    multi_select: bool = Field(
+        default=False, description="Se puede elegir más de una opción (p. ej. varios niveles)."
+    )
+
+    @model_validator(mode="after")
+    def _check(self) -> "Question":
+        labels = [o.label.strip() for o in self.options]
+        if len(set(labels)) != len(labels):
+            raise ValueError("Las opciones de una pregunta no pueden repetirse.")
+        if sum(o.recommended for o in self.options) > 1:
+            raise ValueError("Como mucho una opción recomendada por pregunta.")
+        if self.multi_select and not self.options:
+            raise ValueError("`multi_select` necesita opciones.")
+        return self
+
+
+class QuestionAnswer(BaseModel):
+    """Lo contestado a una pregunta de la tanda: las opciones elegidas y, si escribió, su texto."""
+
+    question: str
+    header: str | None = None
+    selected: list[str] = []
+    text: str = ""
+
+
+class QuestionAnswerIn(BaseModel):
+    """Lo que manda la UI por cada pregunta, en orden."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    selected: list[str] = Field(default_factory=list, max_length=MAX_OPTIONS)
+    text: str = Field(default="", max_length=MAX_ANSWER)
+
+
 class PromptView(BaseModel):
     id: int
     kind: PromptViewKind
@@ -107,6 +185,12 @@ class PromptView(BaseModel):
     doubts: list[str] = []
     skill_answers: list[SkillAnswer] | None = None
     doubt_answers: list[DoubtAnswer] | None = None
+    # Fase 51.1, una tanda de `ask_user`: las preguntas y, contestada, una respuesta por pregunta.
+    questions: list[Question] = []
+    question_answers: list[QuestionAnswer] | None = None
+    # Fase 51.2, `profile_change`: lo que el agente propone para el perfil o el contexto y,
+    # contestado, lo que decidió el usuario (`profile_proposals`).
+    proposal: ProposalView | None = None
 
 
 class PendingPrompts(BaseModel):
@@ -142,7 +226,22 @@ def _view(session: Session, prompt: UserPrompt, now: datetime | None = None) -> 
         run_id=prompt.run_id,
         tool=prompt.tool,
         **_check_fields(prompt),
+        **_question_fields(prompt),
+        proposal=profile_proposals.view(prompt),
     )
+
+
+def _question_fields(prompt: UserPrompt) -> dict[str, Any]:
+    if prompt.kind != "question" or not prompt.items or "questions" not in prompt.items:
+        return {}
+    fields: dict[str, Any] = {
+        "questions": [Question.model_validate(q) for q in prompt.items["questions"]]
+    }
+    if prompt.answers is not None and "questions" in prompt.answers:
+        fields["question_answers"] = [
+            QuestionAnswer.model_validate(a) for a in prompt.answers["questions"]
+        ]
+    return fields
 
 
 def _check_fields(prompt: UserPrompt) -> dict[str, Any]:
@@ -202,21 +301,64 @@ def request(
     return _view(session, prompt, now)
 
 
+def _clean_question(question: Question) -> Question:
+    return Question(
+        question=question.question.strip(),
+        header=(question.header or "").strip() or None,
+        options=[
+            QuestionOption(
+                label=o.label.strip(),
+                description=(o.description or "").strip() or None,
+                recommended=o.recommended,
+            )
+            for o in question.options
+        ],
+        multi_select=question.multi_select,
+    )
+
+
+def _batch_message(questions: list[Question]) -> str:
+    """La tanda en texto, para donde no se pinta la tarjeta (notificación, historial)."""
+    if len(questions) == 1:
+        return questions[0].question
+    return "\n".join(f"{i}. {q.question}" for i, q in enumerate(questions, start=1))
+
+
 def ask(
     session: Session,
-    question: str,
+    question: str | None = None,
     options: list[str] | None = None,
     job_id: int | None = None,
     timeout_seconds: int = QUESTION_TIMEOUT_SECONDS,
     run_id: int | None = None,
+    questions: list[Question] | None = None,
 ) -> PromptView:
     """Una pregunta del agente que se contesta en la app. `run_id`: la ejecución sin ventana que
-    pregunta (se contesta en su panel)."""
+    pregunta (se contesta en su panel). Con `questions` (fase 51.1), una tanda de hasta 4, cada
+    una con sus opciones; `question` y `options` son la forma de una sola pregunta."""
+    if questions is not None and not questions:
+        raise ValueError("`questions` vacío: pon al menos una pregunta.")
+    if questions:
+        if question or options:
+            raise ValueError("Usa `question` (con `options`) o `questions`, no los dos.")
+        if len(questions) > MAX_QUESTIONS:
+            raise ValueError(f"Como mucho {MAX_QUESTIONS} preguntas por tanda.")
+        batch = [_clean_question(q) for q in questions]
+        message = _batch_message(batch)
+        items: dict[str, Any] | None = {"questions": [q.model_dump() for q in batch]}
+        clean_options = None
+    else:
+        if not (question or "").strip():
+            raise ValueError("Falta la pregunta (`question` o `questions`).")
+        message = (question or "").strip()
+        items = None
+        clean_options = [o.strip() for o in options or [] if o.strip()] or None
     now = utcnow()
     prompt = UserPrompt(
         kind="question",
-        message=question.strip(),
-        options=[option.strip() for option in options or [] if option.strip()] or None,
+        message=message,
+        items=items,
+        options=clean_options,
         job_id=job_id,
         run_id=run_id,
         status="pending",
@@ -343,6 +485,55 @@ def _answer_check(
     }
 
 
+def _answer_batch(
+    prompt: UserPrompt, batch: list[Question], given: list[QuestionAnswerIn] | None
+) -> None:
+    """Valida y guarda lo contestado a una tanda: cada pregunta, con alguna opción suya o texto."""
+    given = given or []
+    if len(given) != len(batch):
+        raise ValueError(f"Se preguntaron {len(batch)} cosas: falta contestar alguna.")
+    answers: list[QuestionAnswer] = []
+    for number, (question, reply) in enumerate(zip(batch, given, strict=True), start=1):
+        labels = [o.label for o in question.options]
+        selected = list(dict.fromkeys(reply.selected))
+        unknown = [s for s in selected if s not in labels]
+        if unknown:
+            raise ValueError(f"La pregunta {number} no tiene la opción «{unknown[0]}».")
+        if len(selected) > 1 and not question.multi_select:
+            raise ValueError(f"La pregunta {number} admite una sola opción.")
+        clean = reply.text.strip()[:MAX_ANSWER]
+        if not selected and not clean:
+            raise ValueError(f"Falta contestar la pregunta {number}.")
+        answers.append(
+            QuestionAnswer(
+                question=question.question,
+                header=question.header,
+                selected=[s for s in labels if s in selected],  # en el orden de las opciones
+                text=clean,
+            )
+        )
+    prompt.answers = {"questions": [a.model_dump() for a in answers]}
+    prompt.answer = _batch_answer_text(answers)
+
+
+def _batch_answer_text(answers: list[QuestionAnswer]) -> str:
+    """Lo contestado a la tanda en texto: una línea por pregunta. Cada línea se recorta a su parte
+    de `MAX_ANSWER`, para que quepan todas (el detalle completo va en `question_answers`)."""
+    share = MAX_ANSWER // max(len(answers), 1) - 1
+    lines: list[str] = []
+    for number, a in enumerate(answers, start=1):
+        parts = list(a.selected) + ([a.text] if a.text else [])
+        name = a.header or (a.question if len(answers) == 1 else f"Pregunta {number}")
+        line = " ".join(f"{name}: {'; '.join(parts)}".split("\n"))
+        lines.append(line if len(line) <= share else line[: share - 1] + "…")
+    return "\n".join(lines)
+
+
+def just_created(session: Session, prompt: UserPrompt) -> PromptView:
+    """La vista de un aviso recién creado, con el tiempo contado desde su creación (como `ask`)."""
+    return _view(session, prompt, prompt.created_at)
+
+
 def get(session: Session, prompt_id: int) -> PromptView:
     prompt = _get(session, prompt_id)
     now = utcnow()
@@ -382,22 +573,33 @@ def answer(
     text: str | None = None,
     skill_answers: dict[str, SkillAnswerValue] | None = None,
     doubt_answers: list[str] | None = None,
+    question_answers: list[QuestionAnswerIn] | None = None,
+    comment: str | None = None,
 ) -> PromptView:
     """Tu respuesta en la UI: «Ya está» (`done`) o «Saltar» (`skipped`). En una candidatura
     asistida, «Ya está» vuelve a rellenar la página que tienes delante. Una pregunta contestada
-    lleva su texto; la tanda de skills, una respuesta por skill (por su `key`) y por duda."""
+    lleva su texto; la tanda de skills, una respuesta por skill (por su `key`) y por duda; una
+    tanda de `ask_user`, una por pregunta (`question_answers`), en orden. Una propuesta del perfil
+    (`profile_change`), `save`, `changes` (con `comment`) o `discard`; «Saltar» es descartarla."""
     prompt = _get(session, prompt_id)
     now = utcnow()
     _expire(prompt, now)
     if prompt.status != "pending":
         raise ValueError(f"Este aviso ya no está pendiente («{prompt.status}»).")
-    if prompt.kind == "question" and outcome == "done":
+    batch = _question_fields(prompt).get("questions")
+    if batch and outcome == "done":
+        _answer_batch(prompt, batch, question_answers)
+    elif prompt.kind == "question" and outcome == "done":
         clean = (text or "").strip()
         if not clean:
             raise ValueError("Falta escribir o elegir una respuesta.")
         prompt.answer = clean[:MAX_ANSWER]
     if prompt.kind == "skill_check" and outcome == "done":
         _answer_check(session, prompt, skill_answers, doubt_answers)
+    if prompt.kind == "profile_change":
+        profile_proposals.decide(
+            session, prompt, (text or "").strip() if outcome == "done" else "discard", comment
+        )
     if prompt.kind == "permission":
         # «Saltar» un permiso es denegarlo.
         choice = (text or "").strip() if outcome == "done" else "deny"

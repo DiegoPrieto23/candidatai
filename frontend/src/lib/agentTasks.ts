@@ -5,12 +5,29 @@ import type { AgentAction, AgentRunEvent } from '@/api/queries'
 /** Los textos del aviso (`nav`, `tasks`). */
 export type TasksT = TFunction<'nav', 'tasks'>
 
+/** Las acciones que cambian el perfil (fase 51.2): su resultado está en «Mi perfil». */
+const PROFILE_ACTIONS = new Set<string>([
+  'create-profile',
+  'import-profile-from-cv',
+  'improve-profile-item',
+  'propose-stories',
+  'add-skills',
+  'translate-summary',
+  'expand',
+])
+
 /** Dónde se ve el resultado. Lo que es de una oferta va a su ficha, en la pestaña que toca. */
 export function resultLink(task: Pick<AgentTaskView, 'action' | 'job_id'>): string | null {
   const action = task.action as AgentAction
   if (action === 'process-jobs') return '/bandeja'
   if (action === 'assess-fit') return '/bandeja/revision'
   if (action === 'review-replies') return '/respuestas'
+  if (PROFILE_ACTIONS.has(action)) return '/perfil'
+  // Fase 51.3: sin oferta, lo que hacen se ve en su página.
+  if (action === 'training-plan') return '/perfil/skills'
+  if (action === 'review-search') return '/resultados'
+  if (action === 'broaden-search') return '/buscar'
+  if (action === 'draft-follow-ups') return '/procesos'
   if (task.job_id === null) return null
   if (action === 'research-company') return `/jobs/${task.job_id}?tab=company`
   if (action === 'draft-message' || action === 'draft-follow-up') return `/jobs/${task.job_id}?tab=process`
@@ -39,10 +56,20 @@ const NAMED_TOOLS = new Set([
   'list_jobs',
   'get_job',
   'get_status',
+  'list_source_documents',
+  'read_source_document',
+  'get_market_data',
+  'get_training_plan',
+  'save_training_plan',
+  'save_interview_notes',
+  'save_message_draft',
+  'get_interviews',
   'Skill',
   'Agent',
   'Task',
   'Read',
+  'WebSearch',
+  'WebFetch',
   'skill',
   'task',
   'command_execution',
@@ -125,6 +152,67 @@ export function mergeByTime(items: RunItem[], prompts: PromptView[]): PanelEntry
   return merged
 }
 
+/** La herramienta como la escribe la terminal: `Read(docs/POLICIES.md)`, `get_profile`. */
+export function toolCall(tool: string | null | undefined, detail?: string | null): string {
+  return `${tool ?? '?'}${detail ? `(${detail})` : ''}`
+}
+
+/** Una tarea de la lista del agente (evento `todo`, fase 51.1). */
+export type Todo = { text: string; status: 'pending' | 'in_progress' | 'completed' }
+
+/** La lista de un evento `todo` (JSON en `text`). Lo que no se entiende, fuera. */
+export function parseTodos(text: string | null | undefined): Todo[] {
+  if (!text) return []
+  try {
+    const data: unknown = JSON.parse(text)
+    if (!Array.isArray(data)) return []
+    return data.flatMap((item): Todo[] => {
+      if (typeof item !== 'object' || item === null) return []
+      const { text: label, status } = item as { text?: unknown; status?: unknown }
+      if (typeof label !== 'string' || !label.trim()) return []
+      const known = status === 'in_progress' || status === 'completed' ? status : 'pending'
+      return [{ text: label, status: known }]
+    })
+  } catch {
+    return []
+  }
+}
+
+/** Desde cuántas herramientas seguidas y terminadas se pliegan en una línea. */
+export const TOOL_GROUP_MIN = 4
+
+/** Lo que pinta la conversación: una entrada o varias herramientas plegadas. */
+export type GroupedEntry =
+  | PanelEntry
+  | { kind: 'tools'; first: number; tools: Extract<PanelEntry, { kind: 'item' }>[] }
+
+/**
+ * Como la terminal, que pliega las herramientas: las seguidas y ya terminadas (al menos
+ * `TOOL_GROUP_MIN`) van juntas en una línea que se despliega. Las de un subagente cuentan igual.
+ * La última tanda, si alguna sigue en marcha, se queda a la vista.
+ */
+export function groupTools(entries: PanelEntry[]): GroupedEntry[] {
+  const out: GroupedEntry[] = []
+  let run: Extract<PanelEntry, { kind: 'item' }>[] = []
+  const flush = () => {
+    const finished = run.every((entry) => entry.item.kind === 'tool' && entry.item.result !== null)
+    if (run.length >= TOOL_GROUP_MIN && finished) {
+      const first = run[0].item
+      out.push({ kind: 'tools', first: first.kind === 'tool' ? first.start.seq : 0, tools: run })
+    } else out.push(...run)
+    run = []
+  }
+  for (const entry of entries) {
+    if (entry.kind === 'item' && entry.item.kind === 'tool') run.push(entry)
+    else {
+      flush()
+      out.push(entry)
+    }
+  }
+  flush()
+  return out
+}
+
 /** Una línea de la pestaña «Terminal», con su tono. */
 export type TerminalLine = { text: string; tone: 'normal' | 'dim' | 'accent' | 'warn' | 'error' }
 
@@ -143,7 +231,14 @@ export function terminalLines(t: TasksT, events: AgentRunEvent[]): TerminalLine[
         started = true
         break
       case 'tool_start':
-        lines.push({ text: `${indent}● ${event.tool ?? '?'}${event.text ? `(${event.text})` : ''}`, tone: 'accent' })
+        lines.push({ text: `${indent}● ${toolCall(event.tool, event.text)}`, tone: 'accent' })
+        break
+      case 'todo':
+        // Como la terminal: la lista entera cada vez que cambia.
+        for (const todo of parseTodos(event.text)) {
+          const mark = todo.status === 'completed' ? '☒' : todo.status === 'in_progress' ? '◼' : '☐'
+          lines.push({ text: `  ${mark} ${todo.text}`, tone: todo.status === 'completed' ? 'dim' : 'normal' })
+        }
         break
       case 'tool_result':
         lines.push({
