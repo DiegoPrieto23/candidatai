@@ -37,6 +37,9 @@ import { errorMessage } from '@/lib/errors'
 import { WATCHED_ACTIONS, watchFor } from '@/lib/readyWatch'
 import { cn } from '@/lib/utils'
 
+/** Cómo acaba un lanzamiento, para `onLaunch` (fase 53.1); `null` si nadie lo espera. */
+type Settle = { ok: (text: string) => void; fail: (error: unknown) => void } | null
+
 type Feedback = {
   tone: 'ok' | 'info' | 'error'
   text: string
@@ -88,6 +91,7 @@ export function AgentButton({
   className,
   fill = false,
   onStarted,
+  onLaunch,
 }: {
   action: AgentAction
   jobId?: number
@@ -113,6 +117,13 @@ export function AgentButton({
   fill?: boolean
   /** Se abrió en una terminal o se puso en marcha en segundo plano (no al dejarlo para luego). */
   onStarted?: () => void
+  /**
+   * Para los pop-ups que se cierran en cuanto se pulsa (fase 53.1): se llama al pulsar, antes de que
+   * conteste la app, con una promesa que se cumple con el aviso que daría el botón o falla con el
+   * error (`LaunchFailure` lo pinta). Llega aunque el botón ya no esté en pantalla. Quien la recibe
+   * recoge el error.
+   */
+  onLaunch?: (launched: Promise<string>) => void
 }) {
   const { t } = useTranslation('agentButton')
   const { t: tAgent } = useTranslation('agent')
@@ -142,75 +153,107 @@ export function AgentButton({
   const failed = (error: unknown, fallback: string) =>
     show({ tone: 'error', text: error instanceof Error ? errorMessage(error) : fallback })
 
+  /** Fase 53.1: avisa a `onLaunch` al pulsar y le dice luego cómo acabó. */
+  const announce = (): Settle => {
+    if (!onLaunch) return null
+    let settle: Settle = null
+    const launched = new Promise<string>((ok, fail) => {
+      settle = { ok, fail }
+    })
+    onLaunch(launched)
+    return settle
+  }
+
   /** Primero `prepare`; si falla, se queda en el error de quien lo pasa y no se lanza nada. */
-  const prepared = (go: () => void) => {
+  const prepared = (go: () => void, settle: Settle) => {
     if (!prepare) return go()
-    prepare().then(go, () => undefined)
+    prepare().then(go, (error: unknown) => settle?.fail(error))
   }
 
   /** En una terminal, con la búsqueda que abre `prepareSearch` (si la hay). */
-  const searchFirst = (go: (searchRunId: number | null) => void) => {
-    if (!prepareSearch) return prepared(() => go(null))
+  const searchFirst = (go: (searchRunId: number | null) => void, settle: Settle) => {
+    if (!prepareSearch) return prepared(() => go(null), settle)
     if (preparing) return
     setPreparing(true)
     prepareSearch().then(go, (error: unknown) => {
       setPreparing(false)
       failed(error, t('openFailed'))
+      settle?.fail(error)
     })
   }
 
-  const run = (agentName?: string) => searchFirst((searchRunId) => {
-    const scoped = searchRunId ? { ...target, search: { ...(search ?? {}), search_run_id: searchRunId } } : target
-    launch.mutate(agentName ? { ...scoped, agent: agentName } : scoped, {
-      onSuccess: (result) => {
-        const opened = t('opened', { agent: result.agent })
-        const warning = result.warning ? warningText(result) : null
-        const watched = WATCHED_ACTIONS[action] ? ` ${t('ready.watching')}` : ''
-        show({ tone: 'ok', text: (warning ? `${opened} ${t('warning', { warning })}` : opened) + watched })
-        watchFor(action, result.job_id ?? jobId, milestoneId)
-        onStarted?.()
-      },
-      onSettled: () => setPreparing(false),
-      onError: (error) => {
-        const order = error instanceof ApiError ? error.details.find((d) => d.field === 'prompt')?.received : null
-        // La búsqueda ya está abierta: si tu agente no se abre (y no hay orden que pegar), deja de
-        // esperarlo; las empresas siguen.
-        if (searchRunId && !order) stopSearch.mutate(searchRunId)
-        if (order) {
-          clearTimeout(timer.current)
-          setFeedback(null)
-          setPrompt(order)
-        } else {
-          failed(error, t('openFailed'))
-        }
-      },
-    })
-  })
+  // `mutateAsync` y no los avisos de `mutate`: esos no llegan si el botón ya no está en pantalla (un
+  // pop-up que se cierra al pulsar), y `watchFor`, `onStarted` y `onLaunch` tienen que llegar.
+  const run = (agentName?: string) => {
+    // Ya hay una búsqueda abriéndose: este clic no lanza nada (ni lo anuncia).
+    if (prepareSearch && preparing) return
+    const settle = announce()
+    searchFirst((searchRunId) => {
+      const scoped = searchRunId ? { ...target, search: { ...(search ?? {}), search_run_id: searchRunId } } : target
+      launch
+        .mutateAsync(agentName ? { ...scoped, agent: agentName } : scoped)
+        .then(
+          (result) => {
+            const opened = t('opened', { agent: result.agent })
+            const warning = result.warning ? warningText(result) : null
+            const watched = WATCHED_ACTIONS[action] ? ` ${t('ready.watching')}` : ''
+            const text = (warning ? `${opened} ${t('warning', { warning })}` : opened) + watched
+            show({ tone: 'ok', text })
+            watchFor(action, result.job_id ?? jobId, milestoneId)
+            onStarted?.()
+            settle?.ok(text)
+          },
+          (error: unknown) => {
+            const order = launchPrompt(error)
+            // La búsqueda ya está abierta: si tu agente no se abre (y no hay orden que pegar), deja de
+            // esperarlo; las empresas siguen.
+            if (searchRunId && !order) stopSearch.mutate(searchRunId)
+            if (order) {
+              clearTimeout(timer.current)
+              setFeedback(null)
+              setPrompt(order)
+            } else {
+              failed(error, t('openFailed'))
+            }
+            settle?.fail(error)
+          },
+        )
+        // Lo que falle dentro de los avisos tampoco deja a `onLaunch` esperando.
+        .catch((error: unknown) => settle?.fail(error))
+        .finally(() => setPreparing(false))
+    }, settle)
+  }
 
   /** `portal`: el botón principal (fase 48.1a); el aviso de abajo dice cómo va. */
-  const runInBackground = (agentName?: string, portal = false) => prepared(() =>
-    startRun.mutate(agentName ? { ...target, agent: agentName } : target, {
-      onSuccess: (result) => {
-        show({
-          tone: 'ok',
-          text:
+  const runInBackground = (agentName?: string, portal = false) => {
+    const settle = announce()
+    prepared(() => {
+      startRun.mutateAsync(agentName ? { ...target, agent: agentName } : target).then(
+        (result) => {
+          const text =
             result.status === 'running'
               ? t('alreadyRunning')
               : portal
                 ? t('startedPortal', { agent: result.agent })
-                : t('queued'),
-        })
-        watchFor(action, result.job_id ?? jobId, milestoneId)
-        onStarted?.()
-      },
-      onError: (error) => failed(error, t('backgroundFailed')),
-    }))
+                : t('queued')
+          show({ tone: 'ok', text })
+          watchFor(action, result.job_id ?? jobId, milestoneId)
+          onStarted?.()
+          settle?.ok(text)
+        },
+        (error: unknown) => {
+          failed(error, t('backgroundFailed'))
+          settle?.fail(error)
+        },
+      ).catch((error: unknown) => settle?.fail(error))
+    }, settle)
+  }
 
   const leaveForLater = () => prepared(() =>
     leave.mutate(target, {
       onSuccess: () => show({ tone: 'ok', text: t('requestSaved'), link: true }),
       onError: (error) => failed(error, t('requestFailed')),
-    }))
+    }), null)
 
   const spec = launcher.data?.actions.find((a) => a.id === action)
   const agent = launcher.data?.available ? launcher.data.agent : null
@@ -400,23 +443,7 @@ export function AgentButton({
           prompt ? 'w-[28rem] max-w-[calc(100vw-2rem)]' : 'max-w-sm px-3 py-2 leading-snug',
         )}
       >
-      {prompt && (
-        <span role="group" aria-labelledby={`${hintId}-prompt`} className="grid gap-2 rounded-lg border border-warning-border bg-warning/40 p-3 text-sm">
-          <span className="flex items-start justify-between gap-2">
-            <span id={`${hintId}-prompt`} aria-live="polite" className="font-medium">{launcher.data?.no_agent_installed ? t('noAgent') : t('cantOpen')}</span>
-            <Button type="button" size="icon-sm" variant="ghost" className="-mt-1 -mr-1" aria-label={t('closePrompt')} onClick={() => setPrompt(null)}>
-              <XIcon />
-            </Button>
-          </span>
-          <span className="text-muted-foreground">{t('pasteWhere')}</span>
-          <CommandBox text={prompt} label={t('promptLabel')} />
-          {launcher.data?.no_agent_installed && (
-            <Link to="/agente" className="text-primary underline underline-offset-4">
-              {t('howToInstall')}
-            </Link>
-          )}
-        </span>
-      )}
+      {prompt && <PromptBox prompt={prompt} onClose={() => setPrompt(null)} />}
       <span
         role="status"
         className={cn(
@@ -437,5 +464,55 @@ export function AgentButton({
       </Popover.Content>
     </Popover.Portal>
     </Popover.Root>
+  )
+}
+
+/** La orden entera que devuelve la app cuando no puede abrir tu agente, para copiarla. */
+function launchPrompt(error: unknown): string | null {
+  if (!(error instanceof ApiError)) return null
+  const received = error.details.find((d) => d.field === 'prompt')?.received
+  return typeof received === 'string' && received ? received : null
+}
+
+/** La orden que no se pudo abrir, con «Copiar» y dónde pegarla. */
+function PromptBox({ prompt, onClose }: { prompt: string; onClose?: () => void }) {
+  const { t } = useTranslation('agentButton')
+  const launcher = useAgentLauncher()
+  const titleId = useId()
+  return (
+    <span role="group" aria-labelledby={titleId} className="grid gap-2 rounded-lg border border-warning-border bg-warning/40 p-3 text-sm">
+      <span className="flex items-start justify-between gap-2">
+        <span id={titleId} aria-live="polite" className="font-medium">
+          {launcher.data?.no_agent_installed ? t('noAgent') : t('cantOpen')}
+        </span>
+        {onClose && (
+          <Button type="button" size="icon-sm" variant="ghost" className="-mt-1 -mr-1" aria-label={t('closePrompt')} onClick={onClose}>
+            <XIcon />
+          </Button>
+        )}
+      </span>
+      <span className="text-muted-foreground">{t('pasteWhere')}</span>
+      <CommandBox text={prompt} label={t('promptLabel')} />
+      {launcher.data?.no_agent_installed && (
+        <Link to="/agente" className="text-primary underline underline-offset-4">
+          {t('howToInstall')}
+        </Link>
+      )}
+    </span>
+  )
+}
+
+/**
+ * Por qué no se pudo lanzar a tu agente desde un pop-up que se cerró al pulsar (fase 53.1): la orden
+ * para copiar, si la app la devuelve, o el error.
+ */
+export function LaunchFailure({ error }: { error: unknown }) {
+  const { t } = useTranslation('agentButton')
+  const prompt = launchPrompt(error)
+  if (prompt) return <PromptBox prompt={prompt} />
+  return (
+    <p role="alert" className="text-sm text-destructive">
+      {error instanceof Error ? errorMessage(error) : t('openFailed')}
+    </p>
   )
 }

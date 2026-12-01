@@ -50,6 +50,7 @@
     "intro": "Con un CV (PDF o Word), el agente añade al perfil lo que le falte, como experiencia o logros. Muestra las diferencias antes de guardar.",
     "stepUpload": "Subir el CV",
     "stepAgent": "El agente lo lee y lo compara con el perfil",
+    "reading": "El agente está leyendo el CV y propondrá los cambios antes de guardar nada.",
     "exampleIntro": "El perfil actual es el de ejemplo (una candidata ficticia). Con un CV (PDF o Word), el agente crea uno nuevo desde cero, que sustituye al de ejemplo al guardarlo. Muestra cada cambio antes de guardar."
   },
   "title": "Mi perfil",

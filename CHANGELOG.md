@@ -9,6 +9,12 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- «Importar información desde un CV» se cierra en cuanto se pulsa el botón del agente, sin esperar:
+  un aviso bajo el botón dice que el agente está leyendo el CV. Si no se puede lanzar, el pop-up
+  vuelve con el error y con el CV ya subido.
+
 ## [1.2.0] - 2026-12-01
 
 ### Añadido
