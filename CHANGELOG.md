@@ -39,6 +39,9 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 - «Importar información desde un CV» ya no se bloquea con un perfil sin importar ni pide órdenes de
   terminal: la app importa el fichero antes de que el agente lo lea. Con el perfil de ejemplo, crea
   uno nuevo desde el CV que lo sustituye, sin rastro de la candidata ficticia.
+- Al contestar una pregunta, un permiso o una propuesta del agente, su ventana se cierra al momento
+  con el aviso «Respuesta enviada» y la pregunta deja de verse en el panel del agente y en su aviso,
+  para no contestarla dos veces. Si el envío falla, la ventana vuelve a abrirse con el error.
 
 ## [1.1.0] - 2026-11-30
 

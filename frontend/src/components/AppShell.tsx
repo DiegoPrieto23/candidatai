@@ -13,7 +13,7 @@ import { HelpPanel } from '@/components/HelpPanel'
 import { BrowserRemindersWatcher } from '@/components/BrowserReminders'
 import { ReadyNotices } from '@/components/ReadyNotices'
 import { SearchRunNotice } from '@/components/SearchRunNotice'
-import { UserPrompts } from '@/components/UserPrompts'
+import { PromptSentNotice, UserPrompts } from '@/components/UserPrompts'
 import { Brand, MobileNav, Sidebar } from '@/components/Sidebar'
 
 /**
@@ -172,6 +172,7 @@ export function AppShell() {
           del alto de la ventana: con avisos encima, la ayuda encoge y su cabecera sigue a la vista. */}
       <div data-notice-dock className="pointer-events-none fixed right-4 bottom-4 z-40 flex max-h-[calc(100dvh-2rem)] flex-col items-end gap-2">
         <UserPrompts />
+        <PromptSentNotice />
         <SearchRunNotice />
         <AgentTaskNotices />
         <ReadyNotices />

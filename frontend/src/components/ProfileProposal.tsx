@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { CaretRightIcon } from '@phosphor-icons/react'
 import type { PromptView } from '@/api/client'
-import { useAnswerPrompt } from '@/api/queries'
+import { useAnswerPrompt, useAnsweringPromptIds, usePromptAnswerFailure } from '@/api/queries'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
@@ -58,8 +58,10 @@ function Diff({ diff, startOpen }: { diff: string; startOpen: boolean }) {
 function Decide({ prompt }: { prompt: PromptView }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
   const answer = useAnswerPrompt()
-  const [asking, setAsking] = useState(false)
-  const [comment, setComment] = useState('')
+  const failure = usePromptAnswerFailure(prompt.id)
+  // Si «Pedir cambios» falló, lo escrito sigue ahí (fase 52.3).
+  const [asking, setAsking] = useState(() => Boolean(failure?.variables?.comment))
+  const [comment, setComment] = useState(() => failure?.variables?.comment ?? '')
   const pending = answer.isPending
   const send = (decision: 'save' | 'changes' | 'discard', text?: string) =>
     answer.mutate({ promptId: prompt.id, outcome: 'done', answer: decision, comment: text })
@@ -110,13 +112,19 @@ function Decide({ prompt }: { prompt: PromptView }) {
           </Button>
         </div>
       )}
-      {answer.error && (
+      {failure && (
         <p role="alert" className="text-xs text-destructive">
-          {errorMessage(answer.error)}
+          {errorMessage(failure.error)}
         </p>
       )}
     </div>
   )
+}
+
+/** Mientras se envía la decisión (fase 52.3): ya no se puede volver a decidir. */
+function Sent() {
+  const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
+  return <p className="text-xs text-muted-foreground">{t('sent')}</p>
 }
 
 /** Qué se decidió. Guardado: dónde verlo. */
@@ -144,6 +152,7 @@ function Decided({ prompt, proposal }: { prompt: PromptView; proposal: Proposal 
 export function ProfileProposal({ prompt }: { prompt: PromptView }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
   const proposal = prompt.proposal
+  const sending = useAnsweringPromptIds().has(prompt.id)
   if (!proposal) return null
   const pending = prompt.status === 'pending'
   const where =
@@ -157,7 +166,7 @@ export function ProfileProposal({ prompt }: { prompt: PromptView }) {
       <p className="font-medium">{where}</p>
       {proposal.reason && <p className="break-words whitespace-pre-wrap text-muted-foreground">{proposal.reason}</p>}
       <Diff diff={proposal.diff} startOpen={pending} />
-      {pending ? <Decide prompt={prompt} /> : <Decided prompt={prompt} proposal={proposal} />}
+      {sending ? <Sent /> : pending ? <Decide prompt={prompt} /> : <Decided prompt={prompt} proposal={proposal} />}
     </div>
   )
 }

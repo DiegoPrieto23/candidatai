@@ -350,7 +350,8 @@
       },
       "proposalTitle": "Proposed change",
       "proposalExpires": "With no decision in {{time}}, it is not saved.",
-      "ctrlEnter": "Ctrl (⌘ on a Mac) + Enter to send."
+      "ctrlEnter": "Ctrl (⌘ on a Mac) + Enter to send.",
+      "sent": "Answer sent"
     },
     "window": {
       "minimized": "In the “{{title}}” window (minimized in the taskbar). If it asks for permission, answer there.",

@@ -293,4 +293,147 @@ describe('Avisos al usuario (captcha)', () => {
       )
     })
   })
+
+  describe('se cierra al contestar (fase 52.3)', () => {
+    /**
+     * El servidor de verdad: tras contestar, el aviso ya no está pendiente. La respuesta del POST
+     * espera a `release()`, para ver que el pop-up se cierra antes de que llegue.
+     */
+    function server(pending: PromptView, failWith?: string) {
+      let answered = false
+      let release = () => {}
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      const calls = mockApi({
+        ...routes([]),
+        'GET /prompts/pending': () => ({ prompts: answered ? [] : [pending] }),
+        'POST /prompts/4/answer': async () => {
+          await gate
+          if (failWith) return { status: 409, body: { ok: false, error: { type: 'conflict', message: failWith, details: [] } } }
+          answered = true
+          return { status: 200, body: { ...pending, status: 'done' } }
+        },
+      })
+      return { calls, release: () => release() }
+    }
+
+    const question = prompt({
+      kind: 'question',
+      title: 'Tu agente te pregunta',
+      message: '¿El perfil ya está importado?',
+      url: null,
+      source_id: null,
+      source_name: null,
+      run_id: 11,
+      options: ['Ya está importado, continuar', 'Empezar de cero'],
+    })
+
+    it('al elegir una opción se cierra al momento, dice «Respuesta enviada» y no vuelve', async () => {
+      const { calls, release } = server(question)
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Ya está importado, continuar' }))
+      // Sin esperar al servidor.
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(screen.getByRole('status')).toHaveTextContent('Respuesta enviada')
+      release()
+      await waitFor(() => expect(calls.filter((c) => c.path === '/prompts/pending').length).toBeGreaterThan(1))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Tu agente te pregunta · / })).not.toBeInTheDocument()
+    })
+
+    it('«Enviar» con texto también lo cierra', async () => {
+      const { release } = server({ ...question, options: [] })
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.type(within(dialog).getByRole('textbox'), 'Sí')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Enviar' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      release()
+    })
+
+    it('«Que siga sin ello» lo cierra', async () => {
+      const { calls, release } = server(question)
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Que siga sin ello' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      release()
+      await waitFor(() => expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({ outcome: 'skipped' }))
+    })
+
+    it('«Saltar» un captcha lo cierra', async () => {
+      const { release } = server(prompt())
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Saltar' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      release()
+    })
+
+    it('un permiso se cierra al concederlo', async () => {
+      const permission = prompt({
+        kind: 'permission',
+        title: 'Tu agente pide permiso',
+        message: 'mkdir -p tmp/x',
+        url: null,
+        source_id: null,
+        source_name: null,
+        run_id: 11,
+        tool: 'Bash',
+        options: ['once', 'deny'],
+      })
+      const { release } = server(permission)
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Permitir una vez' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      release()
+    })
+
+    it('una propuesta del perfil se cierra al guardarla', async () => {
+      const change = prompt({
+        kind: 'profile_change',
+        title: 'Cambio propuesto en el perfil',
+        message: 'Cambio en el perfil · languages',
+        url: null,
+        source_id: null,
+        source_name: null,
+        run_id: 11,
+        proposal: { target: 'profile', section: 'languages', reason: 'El CV dice C1.', diff: '-a\n+b\n', generated_ids: [] },
+      })
+      const { release } = server(change)
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      release()
+    })
+
+    it('si el envío falla, vuelve a abrirse con el error', async () => {
+      const { release } = server(question, 'Este aviso ya no está pendiente («expired»).')
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Empezar de cero' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      release()
+      const again = await screen.findByRole('dialog')
+      expect(within(again).getByRole('alert')).toHaveTextContent('Este aviso ya no está pendiente')
+      expect(screen.queryByText('Respuesta enviada')).not.toBeInTheDocument()
+    })
+
+    it('si el envío falla, lo escrito sigue ahí para no repetirlo', async () => {
+      const { release } = server({ ...question, options: [] }, 'No se ha podido guardar.')
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.type(within(dialog).getByRole('textbox'), 'Dos años con Airflow')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Enviar' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      release()
+      const again = await screen.findByRole('dialog')
+      expect(within(again).getByRole('alert')).toHaveTextContent('No se ha podido guardar.')
+      expect(within(again).getByRole('textbox')).toHaveValue('Dos años con Airflow')
+    })
+  })
 })

@@ -47,5 +47,6 @@
     "missing_other": "{{count}} left to answer",
     "send": "Send answers",
     "inTerminal": "Answer in the terminal"
-  }
+  },
+  "sent": "Answer sent"
 }

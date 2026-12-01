@@ -47,5 +47,6 @@
     "missing_other": "Faltan {{count}} por contestar",
     "send": "Enviar respuestas",
     "inTerminal": "Contestar en la terminal"
-  }
+  },
+  "sent": "Respuesta enviada"
 }

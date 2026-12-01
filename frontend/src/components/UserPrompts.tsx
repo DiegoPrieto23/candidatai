@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowSquareOutIcon, BellRingingIcon, RobotIcon, ShieldWarningIcon } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon, BellRingingIcon, CheckCircleIcon, RobotIcon, ShieldWarningIcon } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import type { PromptView } from '@/api/client'
-import { useAgentTasks, useAnswerPrompt, usePendingPrompts } from '@/api/queries'
+import { useAgentTasks, useAnswerPrompt, useLastAnswerSent, usePendingPrompts, usePromptAnswerFailure } from '@/api/queries'
 import { PromptCard } from '@/components/PromptCard'
 import { QuestionForm } from '@/components/QuestionForm'
 import { SkillCheckForm } from '@/components/SkillCheckForm'
@@ -179,6 +179,7 @@ export function UserPrompts() {
   )
   const prompt = data?.prompts.find((p) => p.run_id == null || !followed.has(p.run_id))
   const left = useCountdown(prompt)
+  const failure = usePromptAnswerFailure(prompt?.id ?? null)
   const [hidden, setHidden] = useState<number | null>(null)
   const notified = useRef(new Set<number>())
 
@@ -258,9 +259,9 @@ export function UserPrompts() {
               ? t(prompt.attempt_id ? 'expires' : 'agentContinues', { time: clock(left) })
               : t('timeUp')}
           </p>
-          {answer.error && (
+          {failure && (
             <p role="alert" className="text-sm text-destructive">
-              {errorMessage(answer.error)}
+              {errorMessage(failure.error)}
             </p>
           )}
           <DialogFooter className="flex-wrap gap-2 sm:justify-between">
@@ -287,5 +288,40 @@ export function UserPrompts() {
         </button>
       )}
     </>
+  )
+}
+
+/** Cuánto se ve «Respuesta enviada». */
+const SENT_MS = 3000
+
+/**
+ * «Respuesta enviada» (fase 52.3): el aviso se cierra al contestar, sin esperar al servidor, y esto
+ * lo confirma un momento. Si el envío falla, el aviso vuelve con el error.
+ */
+export function PromptSentNotice() {
+  const { t } = useTranslation('prompts')
+  const sentAt = useLastAnswerSent()
+  // Lo enviado antes de montarse (una respuesta de hace un rato) no se anuncia.
+  const [seen, setSeen] = useState(sentAt)
+  const [shown, setShown] = useState<number | null>(null)
+  if (sentAt !== seen) {
+    // Envío nuevo: se enseña (patrón de «estado derivado» de React).
+    setSeen(sentAt)
+    setShown(sentAt)
+  }
+  useEffect(() => {
+    if (shown == null) return
+    const timer = window.setTimeout(() => setShown(null), SENT_MS)
+    return () => window.clearTimeout(timer)
+  }, [shown])
+  if (shown == null || sentAt == null) return null
+  return (
+    <p
+      role="status"
+      className="pointer-events-auto inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium shadow-lg"
+    >
+      <CheckCircleIcon className="size-4 text-primary" weight="duotone" aria-hidden />
+      {t('sent')}
+    </p>
   )
 }

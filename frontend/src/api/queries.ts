@@ -1,5 +1,14 @@
-import { useCallback } from 'react'
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useCallback, useMemo } from 'react'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+  type Mutation,
+  type QueryClient,
+} from '@tanstack/react-query'
 import { ApiError, api, unwrap, type CvEditInput, type CvRenderOptions, type ReferralStatus, type Schemas, type Stage } from './client'
 import type { operations } from './schema'
 import { portalLang } from '@/lib/i18n'
@@ -730,11 +739,95 @@ export function useEditPlatform() {
 
 // --- Avisos al usuario (captcha, login…) ---------------------------------------------------------
 
-/** Avisos que esperan tu respuesta. Se pregunta cada pocos segundos: el agente espera 5 minutos. */
+/** Las respuestas a avisos, para saber desde cualquier sitio cuáles se están enviando (fase 52.3). */
+const answerPromptKey = ['answer-prompt'] as const
+
+type AnswerPromptInput = {
+  promptId: number
+  outcome: 'done' | 'skipped'
+  answer?: string
+  // Fase 49.2: la tanda de skills antes del CV.
+  skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
+  doubtAnswers?: string[]
+  // Fase 51.1: una tanda de `ask_user`, una respuesta por pregunta.
+  questionAnswers?: { selected: string[]; text: string }[]
+  // Fase 51.2: «Pedir cambios» en una propuesta del perfil.
+  comment?: string
+}
+
+export type AnswerAttempt = {
+  promptId: number | null
+  status: string
+  error: unknown
+  submittedAt: number
+  variables: AnswerPromptInput | null
+}
+
+function answerAttempt(mutation: Mutation<unknown, Error, unknown, unknown>): AnswerAttempt {
+  const variables = (mutation.state.variables as AnswerPromptInput | undefined) ?? null
+  return {
+    promptId: variables?.promptId ?? null,
+    status: mutation.state.status,
+    error: mutation.state.error,
+    submittedAt: mutation.state.submittedAt,
+    variables,
+  }
+}
+
+/** Todos los envíos de respuestas (en curso, hechos o fallidos), del más antiguo al último. */
+function useAnswerAttempts(): AnswerAttempt[] {
+  return useMutationState({ filters: { mutationKey: answerPromptKey }, select: answerAttempt })
+}
+
+/**
+ * Los avisos cuya respuesta se está enviando: en ningún sitio se pueden volver a contestar (fase
+ * 52.3). Se cierran al momento y, si el envío falla, vuelven (con el error, `usePromptAnswerFailure`).
+ */
+export function useAnsweringPromptIds(): Set<number> {
+  const attempts = useAnswerAttempts()
+  const key = attempts
+    .filter((attempt) => attempt.status === 'pending' && attempt.promptId != null)
+    .map((attempt) => attempt.promptId)
+    .join(',')
+  return useMemo(() => new Set(key ? key.split(',').map(Number) : []), [key])
+}
+
+/**
+ * El último envío de la respuesta a un aviso, si falló: su error y lo que se había contestado, para
+ * que el aviso reabierto lo enseñe y no haya que escribirlo otra vez.
+ */
+export function usePromptAnswerFailure(promptId: number | null): AnswerAttempt | null {
+  const last = useAnswerAttempts()
+    .filter((attempt) => promptId != null && attempt.promptId === promptId)
+    .at(-1)
+  return last?.status === 'error' ? last : null
+}
+
+/** Cuándo se envió la última respuesta que no ha fallado: para el aviso «Respuesta enviada». */
+export function useLastAnswerSent(): number | null {
+  const last = useAnswerAttempts()
+    .filter((attempt) => attempt.status !== 'error')
+    .at(-1)
+  return last ? last.submittedAt : null
+}
+
+type PendingPrompts = Schemas['PendingPrompts']
+
+/**
+ * Avisos que esperan tu respuesta. Se pregunta cada pocos segundos: el agente espera 5 minutos. Los
+ * que se están contestando no salen, aunque una consulta llegue antes que la respuesta (fase 52.3).
+ */
 export function usePendingPrompts() {
+  const answering = useAnsweringPromptIds()
+  const select = useCallback(
+    (data: PendingPrompts): PendingPrompts =>
+      answering.size > 0 ? { ...data, prompts: data.prompts.filter((prompt) => !answering.has(prompt.id)) } : data,
+    [answering],
+  )
   return useQuery({
     queryKey: keys.prompts,
     queryFn: () => unwrap(api.GET('/prompts/pending')),
+    select,
     refetchInterval: 4000,
     refetchIntervalInBackground: true,
   })
@@ -744,26 +837,8 @@ export function usePendingPrompts() {
 export function useAnswerPrompt() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({
-      promptId,
-      outcome,
-      answer,
-      skillAnswers,
-      doubtAnswers,
-      questionAnswers,
-      comment,
-    }: {
-      promptId: number
-      outcome: 'done' | 'skipped'
-      answer?: string
-      // Fase 49.2: la tanda de skills antes del CV.
-      skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
-      doubtAnswers?: string[]
-      // Fase 51.1: una tanda de `ask_user`, una respuesta por pregunta.
-      questionAnswers?: { selected: string[]; text: string }[]
-      // Fase 51.2: «Pedir cambios» en una propuesta del perfil.
-      comment?: string
-    }) =>
+    mutationKey: answerPromptKey,
+    mutationFn: ({ promptId, outcome, answer, skillAnswers, doubtAnswers, questionAnswers, comment }: AnswerPromptInput) =>
       unwrap(
         api.POST('/prompts/{prompt_id}/answer', {
           params: { path: { prompt_id: promptId } },
@@ -776,6 +851,12 @@ export function useAnswerPrompt() {
             comment,
           },
         }),
+      ),
+    // Contestado: fuera de la lista ya, aunque la consulta de después no llegue (sin red, el
+    // aviso volvería hasta el siguiente sondeo y se podría contestar dos veces).
+    onSuccess: (_data, { promptId }) =>
+      client.setQueryData<PendingPrompts>(keys.prompts, (current) =>
+        current ? { ...current, prompts: current.prompts.filter((prompt) => prompt.id !== promptId) } : current,
       ),
     onSettled: () =>
       Promise.all([

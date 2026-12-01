@@ -350,7 +350,8 @@
       },
       "proposalTitle": "Cambio propuesto",
       "proposalExpires": "Sin decisión en {{time}}, no se guarda.",
-      "ctrlEnter": "Ctrl (⌘ en Mac) + Intro para enviar."
+      "ctrlEnter": "Ctrl (⌘ en Mac) + Intro para enviar.",
+      "sent": "Respuesta enviada"
     },
     "window": {
       "minimized": "En la ventana «{{title}}» (minimizada en la barra de tareas). Si pide permiso, se contesta allí.",
