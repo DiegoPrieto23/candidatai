@@ -419,10 +419,9 @@ def _restorable(version: ProfileVersion, current: ProfileVersion) -> bool:
 
 
 def _latest(session: Session) -> ProfileVersion:
-    latest = session.scalar(select(ProfileVersion).order_by(ProfileVersion.id.desc()).limit(1))
-    if latest is None:
-        raise profiles.ProfileNotFoundError(profiles.NO_PROFILE)
-    return latest
+    """La vigente. Tras «Borrar perfil» no hay ninguna (fase 52.2): el historial de lo borrado no
+    se enseña ni se restaura."""
+    return profiles.current_version(session)
 
 
 def list_versions(session: Session, offset: int = 0, limit: int = PAGE_SIZE) -> VersionPage:

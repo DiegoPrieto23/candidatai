@@ -147,8 +147,9 @@ esta conversación. Si para una pregunta no hay nada en el perfil, dilo en la re
 rellenarlo. Los conceptos técnicos y del sector sí los explicas tú, con fuentes cuando las haya.
 
 Sin MCP, escribe el JSON en `data/tmp/` y usa `cai interviews guide <milestone_id> --file
-data/tmp/<fichero>.json --json`. Si responde `pdf_unavailable`, falta Chromium: dile que ejecute
-`uv run playwright install chromium` (o `cai doctor`) y vuelve a guardarla.
+data/tmp/<fichero>.json --json`. Si responde `pdf_unavailable`, falta Chromium: instálalo tú con
+`uv run playwright install chromium` y vuelve a guardarla (no se lo pidas al usuario; si no puedes,
+dile en palabras que la guía está guardada pero falta el PDF).
 
 ## 7. Cierre
 Resume en tres líneas: dónde está la guía (en la ficha, bajo la entrevista, «Guía de preparación

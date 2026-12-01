@@ -62,5 +62,26 @@
     "done_one": "{{count}} duplicate job deleted. Backup taken first: {{backup}}",
     "done_other": "{{count}} duplicate jobs deleted. Backup taken first: {{backup}}",
     "close": "Close"
+  },
+  "profile": {
+    "button": "Delete profile",
+    "intro": "To start from scratch: deletes the profile, its photo and its copies. A backup is saved first.",
+    "step1Title": "Delete the profile?",
+    "step1Body": "The whole profile is deleted and the app has no profile until a new one is created:",
+    "goes1": "the profile (personal details, experience, skills, stories and preferences)",
+    "goes2": "the photo",
+    "goes3": "the copies used to undo the latest changes",
+    "stays": "The uploaded documents, the context, the jobs and the CVs and cover letters already generated stay. The database keeps the previous profile versions, because those CVs cite them, but they are no longer used; and the backup keeps the deleted profile.",
+    "step2Title": "Last check",
+    "step2Body": "A backup of the profile is saved in the data folder first: it is the only way to recover it. Without a profile, the fit of the jobs is not recalculated and no CVs can be generated until a new one is created.",
+    "continue": "Yes, continue",
+    "confirmLabel": "To confirm, type the profile name: {{name}}",
+    "word": "DELETE",
+    "erase": "Delete the profile",
+    "erasing": "Deleting…",
+    "cancel": "Cancel",
+    "doneTitle": "Profile deleted",
+    "done": "Done. Backup made first: {{backup}}",
+    "close": "Got it"
   }
 }

@@ -38,7 +38,15 @@ from sqlalchemy.orm import Session
 from app.models import UserPrompt
 from app.models.base import utcnow
 from app.schemas.profile import CandidateProfile
-from app.services import context, profile_editor, source_documents, style_samples, untrusted
+from app.services import (
+    context,
+    profile_editor,
+    profile_reset,
+    profile_state,
+    source_documents,
+    style_samples,
+    untrusted,
+)
 from app.services import profile as profiles
 from app.services.profile import MinimalProfile, ProfileSection
 from app.services.source_documents import SourceDocumentInfo, UploadFolder
@@ -280,8 +288,9 @@ def propose_create(
     run_id: int | None = None,
     timeout_seconds: int = PROPOSAL_TIMEOUT_SECONDS,
 ) -> UserPrompt:
-    """Crear el perfil con lo mínimo (lo de «Empezar a mano»). Solo si aún no hay perfil."""
-    if profiles.default_path().exists():
+    """Crear el perfil con lo mínimo (lo de «Empezar a mano»). Solo si aún no hay perfil o el que
+    hay es el de ejemplo (fase 52.2): al guardarlo, lo sustituye."""
+    if profile_state.state(session).state not in ("missing", "example"):
         raise ValueError(
             "Ya hay perfil: propón cada cambio con `propose_profile_change` (lee antes el perfil "
             "con `get_profile`)."
@@ -350,6 +359,8 @@ def propose_change(
 ) -> UserPrompt:
     """Una sección entera del perfil, como la da `get_profile` con lo cambiado. Se valida y se
     calcula el diff sin escribir; un error de validación vuelve al agente con cada problema."""
+    # Fase 52.2: no sobre el perfil de ejemplo, y con el fichero importado si iba por delante.
+    profile_reset.ensure_current(session)
     editable = profile_editor.get_editable(session)
     if not editable.exists or editable.profile is None:
         raise profiles.ProfileNotFoundError(
@@ -467,6 +478,15 @@ def decide(session: Session, prompt: UserPrompt, decision: str, comment: str | N
 def _save(session: Session, target: ProposalTarget, items: dict[str, Any]) -> dict[str, Any]:
     content = items["content"]
     if target == "profile_create":
+        # Fase 52.2: si el perfil que hay es el de ejemplo, el nuevo lo sustituye (con copia). Son
+        # dos pasos con su propio lock: si crear fallara, el ejemplo ya se quitó, pero queda su
+        # copia en `data/backups/` y «Mi perfil» vuelve a ofrecer empezar.
+        current = profile_state.state(session)
+        if current.state == "example":
+            raw = profile_editor._read(profiles.default_path())
+            profile_reset.remove_example(
+                session, profile_editor.file_hash(raw) if raw is not None else None
+            )
         created = profile_editor.create_profile(session, MinimalProfile.model_validate(content))
         return {"profile_version_id": created.profile_version_id}
     if target == "profile":

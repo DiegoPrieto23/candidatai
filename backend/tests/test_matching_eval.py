@@ -148,7 +148,7 @@ def test_metrics_edge_cases() -> None:
 
 def test_user_cases_use_own_profile(tmp_path: Path) -> None:
     write_user_cases(case_line("mia-1"), "# comentario", "", case_line("mia-2", "no_encaja"))
-    profile.init_profile()
+    profile.init_profile(example=True)
     report = evaluation.run(include_seed=False, use_embeddings=False)
     assert [c.id for c in report.cases] == ["mia-1", "mia-2"]
     assert report.sources[0].profile.endswith("profile.yaml")
@@ -227,7 +227,7 @@ def test_cli_eval_matching_json() -> None:
 
 def test_cli_eval_matching_bad_file() -> None:
     write_user_cases("{roto")
-    profile.init_profile()
+    profile.init_profile(example=True)
     result = runner.invoke(cli.app, ["eval", "matching", "--json"])
     assert result.exit_code == 1
     assert "JSON no válido" in json.loads(result.stdout)["error"]["message"]

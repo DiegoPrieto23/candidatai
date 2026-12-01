@@ -11,7 +11,9 @@ import { UploadCv } from '@/components/profile/StartFromCv'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
-export function ImportFromCv() {
+/** `example`: el perfil actual es el de ejemplo (fase 52.2): se empieza uno nuevo desde el CV, que
+ * al guardarse sustituye al de ejemplo, en vez de mezclarlo con la candidata ficticia. */
+export function ImportFromCv({ example = false }: { example?: boolean }) {
   const { t } = useTranslation('profile', { keyPrefix: 'import' })
   const { t: tAgent } = useTranslation('agent')
   const [open, setOpen] = useState(false)
@@ -26,7 +28,7 @@ export function ImportFromCv() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t('title')}</DialogTitle>
-            <DialogDescription>{t('intro')}</DialogDescription>
+            <DialogDescription>{example ? t('exampleIntro') : t('intro')}</DialogDescription>
           </DialogHeader>
           <ol className="grid gap-5 text-sm">
             <li className="space-y-3">
@@ -35,8 +37,8 @@ export function ImportFromCv() {
             </li>
             <li className="space-y-3">
               <p className="font-medium">{t('stepAgent')}</p>
-              <AgentButton action="import-profile-from-cv" primary={Boolean(latest)}>
-                {tAgent('actions.import-profile-from-cv')}
+              <AgentButton action={example ? 'create-profile' : 'import-profile-from-cv'} primary={Boolean(latest)}>
+                {tAgent(example ? 'actions.create-profile' : 'actions.import-profile-from-cv')}
               </AgentButton>
             </li>
           </ol>

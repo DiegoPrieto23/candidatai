@@ -1900,6 +1900,35 @@ export function useUndoProfile() {
   })
 }
 
+/** Fase 52.2: «Importarlo», cuando el fichero del perfil va por delante de la versión importada. */
+export function useImportProfileFile() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (fileHash: string | null) => unwrap(api.POST('/profile/import-file', { body: { file_hash: fileHash } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: keys.profile }),
+  })
+}
+
+/** Fase 52.2: «Sustituirlo por uno nuevo», solo con el perfil de ejemplo (queda una copia). */
+export function useRemoveExampleProfile() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (fileHash: string | null) =>
+      unwrap(api.POST('/profile/remove-example', { body: { file_hash: fileHash } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: keys.profile }),
+  })
+}
+
+/**
+ * Fase 52.2: «Borrar perfil», con el nombre escrito. No refresca nada al terminar: quien lo usa
+ * enseña antes dónde quedó la copia y refresca todo al cerrar (sin perfil, «Mi perfil» cambia entera).
+ */
+export function useEraseProfile() {
+  return useMutation({
+    mutationFn: (body: { file_hash: string | null; confirm: string }) => unwrap(api.POST('/profile/erase', { body })),
+  })
+}
+
 /** Las versiones del perfil, de la más reciente a la más antigua, por páginas («Historial»). */
 export function useProfileVersions() {
   return useInfiniteQuery({

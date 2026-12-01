@@ -3,7 +3,6 @@ con el clic del usuario."""
 
 import copy
 import io
-import shutil
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -20,6 +19,7 @@ from app.core.config import REPO_ROOT
 from app.core.db import session_scope
 from app.services import context, profile_editor, profile_proposals, prompts, source_documents
 from app.services import profile as profiles
+from tests.profile_support import write_own_profile
 
 EXAMPLE = REPO_ROOT / "demo" / "profile.example.yaml"
 MCP = CallContext(channel="mcp", client_name="test", audit=False)
@@ -27,9 +27,7 @@ MCP = CallContext(channel="mcp", client_name="test", audit=False)
 
 @pytest.fixture
 def profile_path(isolated_env: Path, session: Session) -> Path:
-    target = profiles.default_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(EXAMPLE, target)
+    target = write_own_profile()
     profiles.import_profile(session, target)
     session.commit()
     return target
@@ -39,9 +37,7 @@ def profile_path(isolated_env: Path, session: Session) -> Path:
 def app_profile(isolated_env: Path) -> Path:
     """Para las herramientas: la base de la app migrada y el perfil importado en ella."""
     migrations.upgrade()
-    target = profiles.default_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(EXAMPLE, target)
+    target = write_own_profile()
     with session_scope() as session:
         profiles.import_profile(session, target)
     return target

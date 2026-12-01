@@ -57,7 +57,7 @@ from app.core.config import get_settings
 from app.models import Document, Job, ProfileEdit, ProfileVersion
 from app.schemas.profile import SALARY_FLOOR_KEY, CandidateProfile
 from app.services import profile as profiles
-from app.services import profile_history
+from app.services import profile_history, profile_state
 from app.services.profile import ProfileIssue, ProfileSection, ProfileValidationError
 
 # Leer, cambiar y escribir el fichero es una sección crítica: dos guardados seguidos (rutas
@@ -124,6 +124,13 @@ class EditableProfile(BaseModel):
     # Las de `config/policies.yaml`, que se suman a `preferences.discard_title_keywords`.
     policy_discard_title_keywords: list[str] = []
     policy_years_tolerance: int = 0  # `hard_filters.years_tolerance`, para la pista de los años
+    # Fase 52.2: el fichero frente a la base (de ejemplo, sin importar…) y los campos con datos
+    # del perfil de ejemplo, para avisar en «Mi perfil».
+    state: profile_state.FileState = "missing"
+    example_fields: list[str] = []
+    # Lo que hay que escribir para «Borrar perfil»: el nombre del perfil; `None` si no se puede
+    # leer (entonces, BORRAR o DELETE).
+    erase_confirm: str | None = None
 
 
 class SaveResult(BaseModel):
@@ -462,6 +469,12 @@ def _validate(text: str, path: Path) -> CandidateProfile:
         raise ProfileValidationError(path, profiles.issues_of(exc)) from exc
 
 
+def _erase_confirm(path: Path) -> str | None:
+    from app.services import profile_reset  # importa este módulo
+
+    return profile_reset.confirm_word(path)
+
+
 def get_editable(session: Session, path: Path | None = None) -> EditableProfile:
     path = path or profiles.default_path()
     raw = _read(path)
@@ -473,6 +486,7 @@ def get_editable(session: Session, path: Path | None = None) -> EditableProfile:
     hard_filters = policies.get_policies().hard_filters
     policy_words = list(hard_filters.discard_title_keywords)
     tolerance = hard_filters.years_tolerance
+    current_state = profile_state.state(session, path)
     if raw is None:
         return EditableProfile(
             exists=False,
@@ -492,6 +506,11 @@ def get_editable(session: Session, path: Path | None = None) -> EditableProfile:
     except pyyaml.YAMLError:
         data = None
         issues = [ProfileIssue(field="(yaml)", received=None, reason="El YAML no se puede leer.")]
+    except UnicodeDecodeError:  # guardado con otra codificación: que la página lo diga, no caiga
+        data = None
+        issues = [
+            ProfileIssue(field="(yaml)", received=None, reason="El fichero no está en UTF-8.")
+        ]
     except ProfileValidationError as exc:
         issues = exc.issues
     shown = {k: v for k, v in data.items() if k != "private"} if isinstance(data, dict) else None
@@ -504,6 +523,9 @@ def get_editable(session: Session, path: Path | None = None) -> EditableProfile:
         undo_available=undo,
         policy_discard_title_keywords=policy_words,
         policy_years_tolerance=tolerance,
+        state=current_state.state,
+        example_fields=current_state.example_fields,
+        erase_confirm=_erase_confirm(path),
     )
 
 
@@ -587,8 +609,8 @@ def save_section(
         raw = _read(path)
         if raw is None:
             raise profiles.ProfileNotFoundError(
-                f"No existe {path}: el perfil se crea con el skill `update-profile` o `cai profile "
-                "init`."
+                f"No existe {path}: el perfil se crea en «Mi perfil» o con el skill "
+                "`update-profile`."
             )
         current = file_hash(raw)
         if expected_hash != current:
@@ -852,8 +874,8 @@ def save_salary_floor(
         raw = _read(path)
         if raw is None:
             raise profiles.ProfileNotFoundError(
-                f"No existe {path}: el perfil se crea con el skill `update-profile` o `cai profile "
-                "init`."
+                f"No existe {path}: el perfil se crea en «Mi perfil» o con el skill "
+                "`update-profile`."
             )
         current = file_hash(raw)
         if expected_hash != current:

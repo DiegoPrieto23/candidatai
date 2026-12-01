@@ -9,10 +9,24 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- «Borrar perfil» en «Mi perfil», para empezar de cero: quita el perfil, la foto y sus copias, con
+  dos avisos y escribiendo el nombre del perfil. Antes guarda una copia en `data/backups/`; los
+  documentos subidos, el contexto y los CVs ya generados se quedan, y la base de datos conserva las
+  versiones anteriores que esos CVs citan, aunque dejan de usarse.
+- «Mi perfil» avisa si el perfil es el de ejemplo (la candidata ficticia) y lo sustituye por uno
+  nuevo con un clic; si el fichero se cambió a mano y no se importó, lo importa con «Importarlo»; y
+  si un perfil propio aún trae datos del de ejemplo, dice en qué apartados.
+
 ### Cambiado
 
 - La extensión «Enviar a CandidatAI» (versión 0.4.0) sigue a la app aunque arranque en otro puerto:
   la app le dice dónde está al abrirla. Hay que recargarla una vez en `chrome://extensions`.
+- `cai profile init` ya no copia la candidata de ejemplo sin pedirlo: hace falta `--example`. El
+  perfil se crea en «Mi perfil» (desde un CV o a mano) o con el agente.
+- El agente ya no pide ejecutar órdenes en una terminal: lo que haga falta lo hace él o la app, y si
+  algo falla lo explica en palabras.
 
 ### Corregido
 
@@ -22,6 +36,9 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   arrancar otra. Con `cai start --port` se usa ese puerto o nada, como hasta ahora.
 - La página «Arrancando CandidatAI…» ya no confunde la app con otro programa que responda en el
   8000.
+- «Importar información desde un CV» ya no se bloquea con un perfil sin importar ni pide órdenes de
+  terminal: la app importa el fichero antes de que el agente lo lea. Con el perfil de ejemplo, crea
+  uno nuevo desde el CV que lo sustituye, sin rastro de la candidata ficticia.
 
 ## [1.1.0] - 2026-11-30
 

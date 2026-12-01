@@ -49,7 +49,8 @@
     "title": "Importar información desde un CV",
     "intro": "Con un CV (PDF o Word), el agente añade al perfil lo que le falte, como experiencia o logros. Muestra las diferencias antes de guardar.",
     "stepUpload": "Subir el CV",
-    "stepAgent": "El agente lo lee y lo compara con el perfil"
+    "stepAgent": "El agente lo lee y lo compara con el perfil",
+    "exampleIntro": "El perfil actual es el de ejemplo (una candidata ficticia). Con un CV (PDF o Word), el agente crea uno nuevo desde cero, que sustituye al de ejemplo al guardarlo. Muestra cada cambio antes de guardar."
   },
   "title": "Mi perfil",
   "intro": "Todo lo que diga un CV, una carta o una respuesta sale de aquí. Cada bloque se guarda por separado y se puede deshacer.",
@@ -122,5 +123,34 @@
     "criterios": "Lo que no se aceptaría y las preferencias",
     "narrativa": "Trayectoria y cómo se explican los cambios",
     "samples": "Cartas, correos o posts propios, para tomar el tono"
+  },
+  "stateNotice": {
+    "exampleTitle": "El perfil actual es el de ejemplo",
+    "exampleBody": "Es una candidata ficticia, para ver el formato: no es el perfil de nadie y no se usa para buscar ni para los CVs. Al sustituirlo, se empieza uno nuevo desde un CV o a mano. Queda una copia en la carpeta de datos.",
+    "replace": "Sustituirlo por uno nuevo",
+    "replacing": "Sustituyendo…",
+    "pendingTitle": "Hay cambios en el perfil sin importar",
+    "pendingBody": "El fichero del perfil se cambió fuera de esta página y la app sigue usando la versión anterior. Al importarlo, la app lo valida, guarda la versión y recalcula el encaje de las ofertas.",
+    "import": "Importarlo",
+    "importing": "Importando…",
+    "mixedTitle": "Aún quedan datos del perfil de ejemplo",
+    "mixedBody": "Estos apartados tienen textos de la candidata ficticia. Conviene cambiarlos o quitarlos para que no acaben en un CV:",
+    "sectionCount_one": "{{section}}: {{count}} campo",
+    "sectionCount_other": "{{section}}: {{count}} campos",
+    "sections": {
+      "personal": "Datos personales",
+      "headline": "Titular",
+      "summary": "Resumen",
+      "experience": "Experiencia",
+      "projects": "Proyectos",
+      "education": "Formación",
+      "certifications": "Certificaciones",
+      "extra_sections": "Otras secciones",
+      "languages": "Idiomas",
+      "skills": "Skills",
+      "basic_skills": "Skills básicas",
+      "stories": "Historias STAR",
+      "preferences": "Preferencias"
+    }
   }
 }

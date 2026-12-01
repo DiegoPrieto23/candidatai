@@ -165,6 +165,9 @@ Los skills de `.agents/skills/` siguen `docs/POLICIES.md` y usan estas convencio
   o los mensajes de la app estén en otro. Si la orden pide un idioma (lo que lanza la app desde el
   portal lo pide en el del portal), ese manda en la conversación; el CV y la carta siguen el idioma
   de la oferta.
+- **Órdenes**: nunca pidas al usuario que ejecute órdenes (`uv run`, `cai`…). Lo que haga falta
+  lo haces tú (con tu terminal, si la tienes) o lo hace la app con sus herramientas; si algo falla
+  y no lo puedes arreglar, explícalo en palabras y para.
 - **Tono**: lo que guardas en la app para que lo lea el usuario (valoraciones de encaje, respuestas
   del Asistente, preguntas de `ask_user`, notas, guías y planes) va en tono formal e impersonal: en
   español, sin «tú» ni «usted» («el perfil», «se recomienda preparar…»); en inglés, formal y sin

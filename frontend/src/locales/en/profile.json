@@ -49,7 +49,8 @@
     "title": "Import information from a CV",
     "intro": "Upload a CV (PDF or Word) and your agent adds to your profile what it is missing, such as experience or achievements. It shows you the differences before saving.",
     "stepUpload": "Upload the CV",
-    "stepAgent": "Your agent reads it and compares it with your profile"
+    "stepAgent": "Your agent reads it and compares it with your profile",
+    "exampleIntro": "The current profile is the example one (a fictional candidate). With a CV (PDF or Word), the agent creates a new one from scratch, which replaces the example when saved. It shows every change before saving."
   },
   "title": "My profile",
   "intro": "Everything a CV, letter or answer says comes from here. Each block is saved separately and can be undone.",
@@ -122,5 +123,34 @@
     "criterios": "What you would not accept and your preferences",
     "narrativa": "Your story and how you explain your moves",
     "samples": "Letters, emails or posts of yours, to pick up your tone"
+  },
+  "stateNotice": {
+    "exampleTitle": "The current profile is the example one",
+    "exampleBody": "It is a fictional candidate, to show the format: it is nobody's profile and it is not used for searching or for CVs. Replacing it starts a new one from a CV or by hand. A copy is kept in the data folder.",
+    "replace": "Replace it with a new one",
+    "replacing": "Replacing…",
+    "pendingTitle": "There are profile changes not yet imported",
+    "pendingBody": "The profile file was changed outside this page and the app is still using the previous version. Importing it validates it, saves the version and recalculates the fit of the jobs.",
+    "import": "Import it",
+    "importing": "Importing…",
+    "mixedTitle": "There is still data from the example profile",
+    "mixedBody": "These sections contain text from the fictional candidate. It is advisable to change or remove it so that it does not end up in a CV:",
+    "sectionCount_one": "{{section}}: {{count}} field",
+    "sectionCount_other": "{{section}}: {{count}} fields",
+    "sections": {
+      "personal": "Personal details",
+      "headline": "Headline",
+      "summary": "Summary",
+      "experience": "Experience",
+      "projects": "Projects",
+      "education": "Education",
+      "certifications": "Certifications",
+      "extra_sections": "Other sections",
+      "languages": "Languages",
+      "skills": "Skills",
+      "basic_skills": "Basic skills",
+      "stories": "STAR stories",
+      "preferences": "Preferences"
+    }
   }
 }

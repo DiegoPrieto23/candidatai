@@ -43,6 +43,7 @@ from app.services.documents import service as cv_service
 from app.services.ingestion import browse
 from tests.agent_support import POSTING_TEXT, cli_call, extraction, mcp_call, write_tmp
 from tests.cv_support import LETTER, demo_content_data, fake_converter
+from tests.profile_support import write_own_profile
 
 FIXTURES = Path(__file__).parent / "fixtures"
 URL = "https://careers.example.com/jobs/1"
@@ -97,11 +98,9 @@ def seed_profile() -> None:
 
 
 def seed_profile_file() -> None:
-    """El perfil de la candidata demo como `data/profile.yaml`, importado (fase 51.2)."""
-    target = profile.default_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(profile.EXAMPLE_PATH.read_bytes())
-    seed_profile_at(target)
+    """El perfil de la persona como `data/profile.yaml`, importado (fase 51.2). Es el de la
+    candidata demo con otro nombre: tal cual, la app lo trata como el de ejemplo (fase 52.2)."""
+    seed_profile_at(write_own_profile())
 
 
 def seed_profile_at(path: Path) -> None:

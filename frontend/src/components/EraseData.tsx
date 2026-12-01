@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { TrashIcon, WarningIcon } from '@phosphor-icons/react'
-import { forgetErasedJob, useEraseAll, useEraseJob, useStatus } from '@/api/queries'
+import { forgetErasedJob, useEraseAll, useEraseJob, useEraseProfile, useStatus } from '@/api/queries'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -226,6 +226,95 @@ export function EraseAllButton() {
               label={t('confirmLabel', { word })}
               expected={word}
               exact
+              pending={erase.isPending}
+              error={erase.error}
+              eraseText={t('erase')}
+              erasingText={t('erasing')}
+              cancelText={t('cancel')}
+              onCancel={close}
+              onConfirm={(typed) => void confirm(typed)}
+            />
+          ) : step === 4 ? (
+            <DialogFooter>
+              <Button type="button" onClick={close}>
+                {t('close')}
+              </Button>
+            </DialogFooter>
+          ) : (
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={close}>
+                {t('cancel')}
+              </Button>
+              <Button type="button" variant="destructive" onClick={() => setStep(step === 1 ? 2 : 3)}>
+                {t('continue')}
+              </Button>
+            </DialogFooter>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
+
+/**
+ * Fase 52.2: «Borrar perfil», arriba en «Mi perfil». Como «Vaciar todo»: un aviso con lo que se va y
+ * lo que se queda, una última comprobación, escribir el nombre del perfil tal cual (si no se puede
+ * leer, BORRAR) y el resultado con dónde quedó la copia.
+ */
+export function EraseProfileButton({ fileHash, name }: { fileHash: string | null; name: string | null }) {
+  const { t } = useTranslation('erase', { keyPrefix: 'profile' })
+  const [step, setStep] = useState<0 | 1 | 2 | 3 | 4>(0)
+  const [done, setDone] = useState('')
+  const erase = useEraseProfile()
+  const client = useQueryClient()
+  const expected = name?.trim() || t('word')
+  const close = () => {
+    // Borrado: ahora sí, todo de nuevo (el perfil ya no está y los scores dependen de él).
+    if (step === 4) void client.invalidateQueries()
+    setStep(0)
+    erase.reset()
+  }
+  const confirm = (typed: string) =>
+    erase.mutateAsync({ file_hash: fileHash, confirm: typed }).then(
+      (result) => {
+        setDone(t('done', { backup: result.backup }))
+        setStep(4)
+      },
+      () => undefined,
+    )
+  const titles = { 1: t('step1Title'), 2: t('step2Title'), 3: t('step2Title'), 4: t('doneTitle') }
+  return (
+    <>
+      <WithTip tip={t('intro')}>
+        <Button variant="outline" size="sm" className={DANGER} onClick={() => setStep(1)}>
+          <TrashIcon />
+          {t('button')}
+        </Button>
+      </WithTip>
+      <Dialog open={step > 0} onOpenChange={(open) => !open && close()}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className={step === 4 ? undefined : 'flex items-center gap-2 text-destructive'}>
+              {step < 4 && <WarningIcon weight="fill" />}
+              {step > 0 && titles[step as 1 | 2 | 3 | 4]}
+            </DialogTitle>
+            <DialogDescription>{step === 1 ? t('step1Body') : step === 4 ? done : t('step2Body')}</DialogDescription>
+          </DialogHeader>
+          {step === 1 && (
+            <>
+              <ul className="list-disc space-y-1 pl-5 text-sm">
+                {([1, 2, 3] as const).map((n) => (
+                  <li key={n}>{t(`goes${n}`)}</li>
+                ))}
+              </ul>
+              <p className="text-sm text-muted-foreground">{t('stays')}</p>
+            </>
+          )}
+          {step === 3 ? (
+            <TypedConfirm
+              id="erase-profile-confirm"
+              label={t('confirmLabel', { name: expected })}
+              expected={expected}
               pending={erase.isPending}
               error={erase.error}
               eraseText={t('erase')}

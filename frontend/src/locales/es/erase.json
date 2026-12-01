@@ -62,5 +62,26 @@
     "done_one": "{{count}} oferta duplicada borrada. Copia de seguridad previa: {{backup}}",
     "done_other": "{{count}} ofertas duplicadas borradas. Copia de seguridad previa: {{backup}}",
     "close": "Cerrar"
+  },
+  "profile": {
+    "button": "Borrar perfil",
+    "intro": "Para empezar de cero: borra el perfil, su foto y sus copias. Se guarda antes una copia de seguridad.",
+    "step1Title": "¿Borrar el perfil?",
+    "step1Body": "Se borra el perfil entero y la app se queda sin perfil hasta que se cree uno nuevo:",
+    "goes1": "el perfil (datos personales, experiencia, skills, historias y preferencias)",
+    "goes2": "la foto",
+    "goes3": "las copias para deshacer los últimos cambios",
+    "stays": "Se quedan los documentos subidos, el contexto, las ofertas y los CVs y cartas ya generados. La base de datos conserva las versiones anteriores del perfil, porque esos CVs las citan, pero dejan de usarse; y la copia de seguridad guarda el perfil borrado.",
+    "step2Title": "Última comprobación",
+    "step2Body": "Antes se guarda una copia de seguridad del perfil en la carpeta de datos: es la única forma de recuperarlo. Sin perfil, el encaje de las ofertas no se recalcula y no se pueden generar CVs hasta crear uno nuevo.",
+    "continue": "Sí, continuar",
+    "confirmLabel": "Para confirmar, escribir el nombre del perfil: {{name}}",
+    "word": "BORRAR",
+    "erase": "Borrar el perfil",
+    "erasing": "Borrando…",
+    "cancel": "Cancelar",
+    "doneTitle": "Perfil borrado",
+    "done": "Hecho. Copia de seguridad previa: {{backup}}",
+    "close": "Entendido"
   }
 }

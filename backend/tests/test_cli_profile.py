@@ -107,11 +107,15 @@ def test_validate_default_path_missing() -> None:
 
 def test_init_then_validate_default(isolated_env: Path) -> None:
     code, out, _ = _jh("profile", "init", "--json")
+    assert code == 1 and json.loads(out)["error"]["type"] == "invalid_request"
+    assert not (isolated_env / "profile.yaml").exists()  # el ejemplo, solo con `--example`
+
+    code, out, _ = _jh("profile", "init", "--example", "--json")
     assert code == 0
     assert json.loads(out) == {"ok": True, "path": str(isolated_env / "profile.yaml")}
     assert _jh("profile", "validate")[0] == 0
 
-    code, out, _ = _jh("profile", "init", "--json")
+    code, out, _ = _jh("profile", "init", "--example", "--json")
     assert code == 1
     assert json.loads(out)["error"]["type"] == "exists"
 

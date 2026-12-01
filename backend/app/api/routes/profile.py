@@ -17,7 +17,7 @@ from app.agent_interface.errors import ToolError
 from app.api.deps import EmptyBody, SessionDep, require_ui, require_ui_read
 from app.core.config import get_settings
 from app.services import profile as profiles
-from app.services import profile_editor, profile_history, search_titles
+from app.services import profile_editor, profile_history, profile_reset, search_titles
 from app.services import profile_suggestions as suggestions
 from app.services.documents import photo
 from app.services.profile import ProfileSection
@@ -102,6 +102,46 @@ def save_salary_floor(
 ) -> profile_editor.SalaryFloorResult:
     """Guarda el sueldo mínimo en `private` (sin diff), crea la versión y recalcula los filtros."""
     return profile_editor.save_salary_floor(session, body.salary_floor_eur, body.file_hash)
+
+
+class FileHashBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    file_hash: str | None = Field(description="El `file_hash` que leyó la UI.")
+
+
+class EraseProfileBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    file_hash: str | None = Field(description="El `file_hash` que leyó la UI.")
+    confirm: str = Field(max_length=200, description="El nombre del perfil, tal cual se ve.")
+
+
+@router.post(
+    "/profile/import-file", operation_id="import_profile_file", dependencies=[Depends(require_ui)]
+)
+def import_profile_file(session: SessionDep, body: FileHashBody) -> profile_reset.ImportFileResult:
+    """«Importarlo»: el fichero, cambiado a mano y sin importar, pasa a ser la versión vigente."""
+    return profile_reset.import_file(session, body.file_hash)
+
+
+@router.post(
+    "/profile/remove-example",
+    operation_id="remove_example_profile",
+    dependencies=[Depends(require_ui)],
+)
+def remove_example_profile(
+    session: SessionDep, body: FileHashBody
+) -> profile_reset.EraseProfileResult:
+    """«Sustituirlo por uno nuevo»: quita el perfil de ejemplo (con copia). Solo si lo es."""
+    return profile_reset.remove_example(session, body.file_hash)
+
+
+@router.post("/profile/erase", operation_id="erase_profile", dependencies=[Depends(require_ui)])
+def erase_profile(session: SessionDep, body: EraseProfileBody) -> profile_reset.EraseProfileResult:
+    """«Borrar perfil»: el fichero, la foto y sus copias, con una copia previa en
+    `data/backups/`. `confirm` es el nombre del perfil."""
+    return profile_reset.erase(session, body.confirm, body.file_hash)
 
 
 @router.post("/profile/undo", operation_id="undo_profile", dependencies=[Depends(require_ui)])

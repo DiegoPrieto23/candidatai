@@ -997,18 +997,27 @@ def profile_diff(as_json: bool = JSON_OPTION) -> None:
 
 
 @profile_app.command("init")
-def profile_init(as_json: bool = JSON_OPTION) -> None:
-    """Copia el perfil de ejemplo a data/profile.yaml si aún no existe."""
+def profile_init(
+    example: bool = typer.Option(
+        False,
+        "--example",
+        help="Copia el perfil de ejemplo (candidata ficticia) para ver el formato.",
+    ),
+    as_json: bool = JSON_OPTION,
+) -> None:
+    """Copia el perfil de ejemplo a data/profile.yaml (con `--example`) si aún no existe.
+
+    Tu perfil se crea en «Mi perfil» (desde un CV o a mano) o con el skill `update-profile`."""
     try:
-        dest = profile.init_profile()
-    except FileExistsError as exc:
+        dest = profile.init_profile(example=example)
+    except (FileExistsError, profile.ExampleNotRequestedError) as exc:
         _profile_fail(exc, as_json)
     if as_json:
         typer.echo(dump_json({"ok": True, "path": str(dest)}))
     else:
         typer.echo(
-            f"Creado {dest} a partir del ejemplo (candidata ficticia). Rellénalo con tus datos "
-            "(skill `update-profile`) y luego ejecuta `cai profile validate` e `import`."
+            f"Creado {dest} a partir del ejemplo (candidata ficticia), para ver el formato. «Mi "
+            "perfil» lo marca como de ejemplo hasta que se sustituya por uno nuevo."
         )
 
 
