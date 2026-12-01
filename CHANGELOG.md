@@ -27,6 +27,15 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   las skills como etiquetas (en verde las que se añaden, tachadas las que se quitan). Cada cambio se
   acepta, se corrige o se descarta, y «Guardar los aceptados» guarda solo esos. El fichero completo
   queda en «Ver en detalle», y la cuenta atrás dice solo «Pendiente de decisión · caduca en 14 min».
+- El historial de «Mi perfil» enseña una entrada por acción, no una por sección: una importación
+  desde un CV es una sola fila («Importación desde CV · hoy 18:48 · Experiencia (3 cambios) · Skills
+  (4 cambios)…»), igual que lo que hace el agente en una ejecución o unos guardados seguidos en «Mi
+  perfil» (con menos de 5 minutos entre uno y otro). Al abrirla se ve el detalle por secciones, y se
+  puede volver a como quedó el perfil entero («Restaurar todo») o solo una sección («Restaurar solo
+  esta sección»). Las versiones que ya había se agrupan igual al actualizar.
+- «Deshacer el último cambio» deshace la última acción entera (por ejemplo, toda una importación
+  desde un CV), y las copias guardadas cuentan acciones, no secciones, así que una importación ya no
+  agota el límite.
 - La extensión «Enviar a CandidatAI» (versión 0.4.0) sigue a la app aunque arranque en otro puerto:
   la app le dice dónde está al abrirla. Hay que recargarla una vez en `chrome://extensions`.
 - `cai profile init` ya no copia la candidata de ejemplo sin pedirlo: hace falta `--example`. El

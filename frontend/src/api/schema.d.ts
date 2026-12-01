@@ -3447,7 +3447,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/profile/versions": {
+    "/profile/history": {
         parameters: {
             query?: never;
             header?: never;
@@ -3455,10 +3455,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Profile Versions
-         * @description Las versiones del perfil, de la más reciente a la más antigua, con lo que cambió.
+         * List Profile Actions
+         * @description El historial del perfil, una fila por acción (importar desde un CV, una ejecución del
+         *     agente, unos guardados seguidos…), de la más reciente a la más antigua.
          */
-        get: operations["list_profile_versions"];
+        get: operations["list_profile_actions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3467,7 +3468,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/profile/versions/{version_id}/changes": {
+    "/profile/history/{action_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3475,10 +3476,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Profile Version Changes
-         * @description Lo que cambió esa versión, por bloques, y lo que cambiaría volver a ella.
+         * Get Profile Action Changes
+         * @description Lo que cambió esa acción, por bloques, y lo que cambiaría volver a como quedó.
          */
-        get: operations["get_profile_version_changes"];
+        get: operations["get_profile_action_changes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3487,7 +3488,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/profile/versions/{version_id}/restore": {
+    "/profile/history/{action_id}/restore": {
         parameters: {
             query?: never;
             header?: never;
@@ -3497,10 +3498,11 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Restore Profile Version
-         * @description Vuelve a esa versión como una versión nueva, que se puede deshacer.
+         * Restore Profile Action
+         * @description Vuelve a como quedó el perfil tras esa acción (o solo esas secciones), como una versión
+         *     nueva que se puede deshacer.
          */
-        post: operations["restore_profile_version"];
+        post: operations["restore_profile_action"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4205,6 +4207,82 @@ export interface components {
              * @default false
              */
             portal: boolean;
+        };
+        /** ActionChanges */
+        ActionChanges: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cv_import" | "agent" | "manual" | "restore" | "undo" | "demo" | "unknown";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version Id */
+            version_id: number;
+            /** Previous Id */
+            previous_id: number | null;
+            /** Current */
+            current: boolean;
+            /** Restorable */
+            restorable: boolean;
+            /** Changes */
+            changes: components["schemas"]["ItemChange"][];
+            /** Restore Blocks */
+            restore_blocks: ("personal" | "experience" | "projects" | "education" | "certifications" | "extra" | "languages" | "skills" | "stories" | "cv" | "letter" | "search" | "private")[];
+            /** Technical Diff */
+            technical_diff: string;
+        };
+        /**
+         * ActionEntry
+         * @description Una fila del historial (fase 52.5): una acción, con todas sus versiones dentro.
+         */
+        ActionEntry: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cv_import" | "agent" | "manual" | "restore" | "undo" | "demo" | "unknown";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Versions */
+            versions: number;
+            /** Version Id */
+            version_id: number;
+            /** First */
+            first: boolean;
+            /** Current */
+            current: boolean;
+            /** Restorable */
+            restorable: boolean;
+            /** Summary */
+            summary: components["schemas"]["BlockCount"][];
+        };
+        /** ActionPage */
+        ActionPage: {
+            /** Actions */
+            actions: components["schemas"]["ActionEntry"][];
+            /** Has More */
+            has_more: boolean;
         };
         /** ActionPref */
         ActionPref: {
@@ -9980,6 +10058,13 @@ export interface components {
             /** Closed Without Reply */
             closed_without_reply: number;
         };
+        /** RestoreBody */
+        RestoreBody: {
+            /** File Hash */
+            file_hash: string | null;
+            /** Blocks */
+            blocks?: ("personal" | "experience" | "projects" | "education" | "certifications" | "extra" | "languages" | "skills" | "stories" | "cv" | "letter" | "search" | "private")[] | null;
+        };
         /** RestoreResult */
         RestoreResult: {
             /** File Hash */
@@ -11243,57 +11328,6 @@ export interface components {
              * @default
              */
             suggestion: string;
-        };
-        /** VersionChanges */
-        VersionChanges: {
-            /** Id */
-            id: number;
-            /** Previous Id */
-            previous_id: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Origin */
-            origin: ("ui" | "agent" | "undo" | "restore" | "demo") | null;
-            /** Current */
-            current: boolean;
-            /** Restorable */
-            restorable: boolean;
-            /** Changes */
-            changes: components["schemas"]["ItemChange"][];
-            /** Restore Blocks */
-            restore_blocks: ("personal" | "experience" | "projects" | "education" | "certifications" | "extra" | "languages" | "skills" | "stories" | "cv" | "letter" | "search" | "private")[];
-            /** Technical Diff */
-            technical_diff: string;
-        };
-        /** VersionEntry */
-        VersionEntry: {
-            /** Id */
-            id: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Origin */
-            origin: ("ui" | "agent" | "undo" | "restore" | "demo") | null;
-            /** First */
-            first: boolean;
-            /** Current */
-            current: boolean;
-            /** Restorable */
-            restorable: boolean;
-            /** Summary */
-            summary: components["schemas"]["BlockCount"][];
-        };
-        /** VersionPage */
-        VersionPage: {
-            /** Versions */
-            versions: components["schemas"]["VersionEntry"][];
-            /** Has More */
-            has_more: boolean;
         };
         /** WeekFunnel */
         WeekFunnel: {
@@ -28882,7 +28916,7 @@ export interface operations {
             };
         };
     };
-    list_profile_versions: {
+    list_profile_actions: {
         parameters: {
             query?: {
                 offset?: number;
@@ -28900,7 +28934,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VersionPage"];
+                    "application/json": components["schemas"]["ActionPage"];
                 };
             };
             /** @description Unauthorized */
@@ -28977,12 +29011,12 @@ export interface operations {
             };
         };
     };
-    get_profile_version_changes: {
+    get_profile_action_changes: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                version_id: number;
+                action_id: number;
             };
             cookie?: never;
         };
@@ -28994,7 +29028,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VersionChanges"];
+                    "application/json": components["schemas"]["ActionChanges"];
                 };
             };
             /** @description Unauthorized */
@@ -29071,18 +29105,18 @@ export interface operations {
             };
         };
     };
-    restore_profile_version: {
+    restore_profile_action: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                version_id: number;
+                action_id: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UndoBody"];
+                "application/json": components["schemas"]["RestoreBody"];
             };
         };
         responses: {

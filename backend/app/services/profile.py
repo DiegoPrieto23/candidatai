@@ -13,7 +13,7 @@ import json
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Literal, get_args
+from typing import TYPE_CHECKING, Any, Literal, get_args
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from app.core.config import REPO_ROOT, get_settings
 from app.core.validation import describe_error
 from app.models import AgentPreference, ProfileVersion
+from app.models.base import utcnow
 from app.schemas.profile import (
     LOCALIZED_TAGS,
     CandidateProfile,
@@ -31,6 +32,9 @@ from app.schemas.profile import (
     Seniority,
 )
 from app.services import tasks
+
+if TYPE_CHECKING:
+    from app.services import profile_actions
 
 EXAMPLE_PATH = REPO_ROOT / "demo" / "profile.example.yaml"
 
@@ -236,13 +240,22 @@ def current_version(session: Session) -> ProfileVersion:
 
 
 def import_profile(
-    session: Session, path: Path, origin: VersionOrigin | None = None
+    session: Session,
+    path: Path,
+    origin: VersionOrigin | None = None,
+    *,
+    run_id: int | None = None,
+    pending: "profile_actions.Pending | None" = None,
 ) -> ImportResult:
     """Valida el fichero y crea una versión nueva, salvo que sea igual a la actual.
 
-    `origin` dice de dónde viene (lo enseña el historial). Una versión nueva encola `rescore_all`:
-    el worker recalcula los matches de las ofertas abiertas.
+    `origin` dice de dónde viene (lo enseña el historial) y, con `run_id` (la ejecución del agente
+    en el portal), a qué acción del historial va (fase 52.5); `pending`, si quien llama ya lo
+    decidió con `profile_actions.begin` (para saber si guardar copia antes). Una versión nueva
+    encola `rescore_all`: el worker recalcula los matches de las ofertas abiertas.
     """
+    from app.services import profile_actions  # importa este módulo
+
     profile = load_from_yaml(path)
     digest = content_hash(profile)
     try:
@@ -251,11 +264,16 @@ def import_profile(
         latest = None  # sin perfil o borrado: aunque sea igual que uno anterior, versión nueva
     if latest is not None and latest.content_hash == digest:
         return ImportResult(profile_version_id=latest.id, created=False, content_hash=digest)
+    pending = pending or profile_actions.begin(session, origin, run_id)
     version = ProfileVersion(
-        data=profile.model_dump(mode="json"), content_hash=digest, origin=origin
+        data=profile.model_dump(mode="json"),
+        content_hash=digest,
+        origin=origin,
+        created_at=utcnow(),
     )
     session.add(version)
     session.flush()
+    profile_actions.attach(session, version, pending)
     tasks.enqueue(session, "rescore_all")
     return ImportResult(profile_version_id=version.id, created=True, content_hash=digest)
 

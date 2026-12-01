@@ -1,10 +1,31 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, String, Text
+from sqlalchemy import JSON, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UTCDateTime, utcnow
+
+
+class ProfileAction(Base):
+    """Lo que hizo una sola acción en el perfil (fase 52.5), para el historial: una importación
+    desde un CV, una ejecución del agente, unos guardados seguidos en la app, una restauración…
+
+    Agrupa sus versiones (`profile_versions.action_id`) sin fusionarlas: los CVs y los matches
+    citan cada versión. `kind`: `cv_import`, `agent`, `manual`, `restore`, `undo` o `demo`.
+    `run_id`: la ejecución del agente en el portal, si viene de una.
+    """
+
+    __tablename__ = "profile_actions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    run_id: Mapped[int | None] = mapped_column(ForeignKey("agent_runs.id"))
+    # Ya tiene su copia en `data/profile-history/` (la de antes de su primer guardado desde la app).
+    # Las que empiezan sin escribir el fichero (crear el perfil, importarlo, la demo) no la tienen.
+    backed_up: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
 class ProfileVersion(Base):
@@ -15,6 +36,7 @@ class ProfileVersion(Base):
     content_hash: Mapped[str] = mapped_column(String(64), index=True)
     # De dónde viene: `ui`, `agent`, `undo`, `restore` o `demo`. Las de antes de guardarlo, sin él.
     origin: Mapped[str | None] = mapped_column(String(16))
+    action_id: Mapped[int | None] = mapped_column(ForeignKey("profile_actions.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 

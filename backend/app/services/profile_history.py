@@ -11,18 +11,20 @@ contacto, así que todo esto es solo para la UI, como el diff de texto de siempr
 
 from __future__ import annotations
 
+import copy
 import difflib
 import json
 from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models.profiles import ProfileVersion
+from app.models.profiles import ProfileAction, ProfileVersion
 from app.schemas.profile import CandidateProfile
 from app.services import profile as profiles
+from app.services import profile_actions
 
 Block = Literal[
     "personal",
@@ -88,30 +90,37 @@ class BlockCount(BaseModel):
     changes: int
 
 
-class VersionEntry(BaseModel):
+class ActionEntry(BaseModel):
+    """Una fila del historial (fase 52.5): una acción, con todas sus versiones dentro."""
+
     id: int
-    created_at: datetime
-    origin: profiles.VersionOrigin | None
-    first: bool  # la primera versión: no hay con qué compararla
-    current: bool
-    restorable: bool  # valida con el esquema de hoy y no es la actual
+    kind: profile_actions.ActionKind
+    created_at: datetime  # la primera versión de la acción
+    updated_at: datetime  # la última
+    versions: int  # cuántas versiones guardó (una por sección, si fue sección a sección)
+    version_id: int  # la última: la que se restaura
+    first: bool  # empieza en la primera versión del perfil: no hay con qué compararla
+    current: bool  # su última versión es la vigente
+    restorable: bool  # su última versión valida con el esquema de hoy y no es la actual
     summary: list[BlockCount]
 
 
-class VersionPage(BaseModel):
-    versions: list[VersionEntry]
+class ActionPage(BaseModel):
+    actions: list[ActionEntry]
     has_more: bool
 
 
-class VersionChanges(BaseModel):
+class ActionChanges(BaseModel):
     id: int
-    previous_id: int | None
+    kind: profile_actions.ActionKind
     created_at: datetime
-    origin: profiles.VersionOrigin | None
+    updated_at: datetime
+    version_id: int
+    previous_id: int | None  # la versión de antes de la acción
     current: bool
     restorable: bool
-    changes: list[ItemChange]
-    # Los bloques que cambiarían al volver a esta versión (frente a la actual).
+    changes: list[ItemChange]  # de antes de la acción a su última versión
+    # Los bloques que cambiarían al volver a como quedó tras la acción (frente a la actual).
     restore_blocks: list[Block]
     technical_diff: str  # el diff de texto de siempre, para «Ver el cambio técnico»
 
@@ -405,7 +414,51 @@ def summarize(changes: list[ItemChange]) -> list[BlockCount]:
     return [BlockCount(block=block, changes=n) for block, n in counts.items()]
 
 
-# --- Versiones -------------------------------------------------------------------------------
+# --- Restaurar por bloques -------------------------------------------------------------------
+
+# Las claves del perfil que forman cada bloque del historial. `cv`, `letter` y `search` son partes
+# de `preferences`: ver `_PREFERENCE_BLOCKS` y `compare`.
+_TOP_KEYS: dict[Block, tuple[str, ...]] = {
+    "personal": ("personal", "headline", "summary"),
+    "experience": ("experience",),
+    "projects": ("projects",),
+    "education": ("education",),
+    "certifications": ("certifications",),
+    "extra": ("extra_sections",),
+    "languages": ("languages",),
+    "skills": ("skills", "basic_skills"),
+    "stories": ("stories",),
+    "private": ("private",),
+}
+
+
+def _put(data: dict[str, Any], key: str, value: Any) -> None:
+    if value is None:
+        data.pop(key, None)
+    else:
+        data[key] = copy.deepcopy(value)
+
+
+def with_blocks(now: dict[str, Any], source: dict[str, Any], blocks: list[Block]) -> dict[str, Any]:
+    """`now` con esos bloques como están en `source` (restaurar solo una sección)."""
+    out = copy.deepcopy(now)
+    prefs_now = dict(out.get("preferences") or {})
+    prefs_source = source.get("preferences") or {}
+    for block in dict.fromkeys(blocks):
+        for key in _TOP_KEYS.get(block, ()):
+            _put(out, key, source.get(key))
+        for key in (k for k, b in _PREFERENCE_BLOCKS.items() if b == block):
+            _put(prefs_now, key, prefs_source.get(key))
+        if block == "search":
+            rest = [k for k in [*prefs_now, *prefs_source] if k not in _PREFERENCE_BLOCKS]
+            for key in dict.fromkeys(rest):
+                _put(prefs_now, key, prefs_source.get(key))
+    if prefs_now or "preferences" in out:
+        out["preferences"] = prefs_now
+    return out
+
+
+# --- Acciones --------------------------------------------------------------------------------
 
 
 def _restorable(version: ProfileVersion, current: ProfileVersion) -> bool:
@@ -424,36 +477,6 @@ def _latest(session: Session) -> ProfileVersion:
     return profiles.current_version(session)
 
 
-def list_versions(session: Session, offset: int = 0, limit: int = PAGE_SIZE) -> VersionPage:
-    """Las versiones de la más reciente a la más antigua, cada una con lo que cambió por bloque."""
-    current = _latest(session)
-    stmt = select(ProfileVersion).order_by(ProfileVersion.id.desc()).offset(offset).limit(limit + 1)
-    rows = list(session.scalars(stmt))  # una más: la anterior a la última de la página
-    entries: list[VersionEntry] = []
-    for index, version in enumerate(rows[:limit]):
-        previous = rows[index + 1] if index + 1 < len(rows) else None
-        changes = compare(previous.data, version.data) if previous else []
-        entries.append(
-            VersionEntry(
-                id=version.id,
-                created_at=version.created_at,
-                origin=version.origin,  # type: ignore[arg-type]  # lo escribe `import_profile`
-                first=previous is None,
-                current=version.id == current.id,
-                restorable=_restorable(version, current),
-                summary=summarize(changes),
-            )
-        )
-    return VersionPage(versions=entries, has_more=len(rows) > limit)
-
-
-def _get(session: Session, version_id: int) -> ProfileVersion:
-    version = session.get(ProfileVersion, version_id)
-    if version is None:
-        raise profiles.ProfileNotFoundError(f"No existe la versión de perfil {version_id}.")
-    return version
-
-
 def _previous(session: Session, version_id: int) -> ProfileVersion | None:
     stmt = (
         select(ProfileVersion)
@@ -464,19 +487,85 @@ def _previous(session: Session, version_id: int) -> ProfileVersion | None:
     return session.scalar(stmt)
 
 
-def version_changes(session: Session, version_id: int) -> VersionChanges:
-    """Lo que cambió una versión frente a la anterior, y lo que cambiaría volver a ella."""
-    version = _get(session, version_id)
-    previous = _previous(session, version_id)
+def _spans(session: Session, action_ids: list[int]) -> dict[int, tuple[int, int, int]]:
+    """Por acción: su primera versión, la última y cuántas tiene."""
+    stmt = (
+        select(
+            ProfileVersion.action_id,
+            func.min(ProfileVersion.id),
+            func.max(ProfileVersion.id),
+            func.count(ProfileVersion.id),
+        )
+        .where(ProfileVersion.action_id.in_(action_ids))
+        .group_by(ProfileVersion.action_id)
+    )
+    return {row[0]: (row[1], row[2], row[3]) for row in session.execute(stmt)}
+
+
+def _with_versions(session: Session, actions: list[ProfileAction]) -> list[tuple[Any, ...]]:
+    """Cada acción con su versión de antes (o `None`), la última y cuántas tiene."""
+    spans = _spans(session, [a.id for a in actions])
+    out: list[tuple[Any, ...]] = []
+    for action in actions:
+        if action.id not in spans:
+            continue  # sin versiones: no pasa, se crean a la vez
+        first_id, last_id, count = spans[action.id]
+        last = session.get(ProfileVersion, last_id)
+        out.append((action, _previous(session, first_id), last, count))
+    return out
+
+
+def list_actions(session: Session, offset: int = 0, limit: int = PAGE_SIZE) -> ActionPage:
+    """Las acciones de la más reciente a la más antigua, cada una con lo que cambió por bloque."""
     current = _latest(session)
-    return VersionChanges(
-        id=version.id,
+    stmt = select(ProfileAction).order_by(ProfileAction.id.desc()).offset(offset).limit(limit + 1)
+    rows = list(session.scalars(stmt))
+    entries: list[ActionEntry] = []
+    for action, previous, last, count in _with_versions(session, rows[:limit]):
+        changes = compare(previous.data, last.data) if previous else []
+        entries.append(
+            ActionEntry(
+                id=action.id,
+                kind=action.kind,  # type: ignore[arg-type]  # lo escribe `profile_actions`
+                created_at=action.created_at,
+                updated_at=action.updated_at,
+                versions=count,
+                version_id=last.id,
+                first=previous is None,
+                current=last.id == current.id,
+                restorable=_restorable(last, current),
+                summary=summarize(changes),
+            )
+        )
+    return ActionPage(actions=entries, has_more=len(rows) > limit)
+
+
+def get_action(
+    session: Session, action_id: int
+) -> tuple[ProfileAction, ProfileVersion | None, ProfileVersion]:
+    action = session.get(ProfileAction, action_id)
+    found = _with_versions(session, [action]) if action is not None else []
+    if not found:
+        raise profiles.ProfileNotFoundError(f"No existe la acción del perfil {action_id}.")
+    _, previous, last, _ = found[0]
+    return found[0][0], previous, last
+
+
+def action_changes(session: Session, action_id: int) -> ActionChanges:
+    """Lo que cambió una acción (de antes de ella a su última versión), y lo que cambiaría
+    volver a como quedó."""
+    action, previous, last = get_action(session, action_id)
+    current = _latest(session)
+    return ActionChanges(
+        id=action.id,
+        kind=action.kind,  # type: ignore[arg-type]
+        created_at=action.created_at,
+        updated_at=action.updated_at,
+        version_id=last.id,
         previous_id=previous.id if previous else None,
-        created_at=version.created_at,
-        origin=version.origin,  # type: ignore[arg-type]
-        current=version.id == current.id,
-        restorable=_restorable(version, current),
-        changes=compare(previous.data, version.data) if previous else [],
-        restore_blocks=blocks_of(compare(current.data, version.data)),
-        technical_diff=profiles.diff_versions(previous, version) if previous else "",
+        current=last.id == current.id,
+        restorable=_restorable(last, current),
+        changes=compare(previous.data, last.data) if previous else [],
+        restore_blocks=blocks_of(compare(current.data, last.data)),
+        technical_diff=profiles.diff_versions(previous, last) if previous else "",
     )

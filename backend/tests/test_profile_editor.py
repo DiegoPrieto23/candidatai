@@ -256,6 +256,7 @@ def test_editable_profile_with_an_invalid_file_still_returns_its_data(
     assert [i.field for i in state.issues] == ["headline"]
 
 
+@pytest.mark.usefixtures("separate_profile_actions")
 def test_history_keeps_only_the_last_copies(
     session: Session, path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -265,6 +266,21 @@ def test_history_keeps_only_the_last_copies(
     for n in range(3):
         _save(session, path, "headline", f"Titular {n}")
     assert len(list(editor.history_dir().glob("*.yaml"))) == 2
+
+
+def test_saves_of_one_action_share_one_copy_and_undo_goes_back_before_all_of_them(
+    session: Session, path: Path
+) -> None:
+    """Fase 52.5: el límite de copias cuenta acciones, no secciones."""
+    before = profiles.load_from_yaml(path)
+    _save(session, path, "headline", "Uno")
+    summary = _section(session, path, "summary")
+    summary["es"] = "Otro resumen"
+    _save(session, path, "summary", summary)
+    assert len(list(editor.history_dir().glob("*.yaml"))) == 1
+    editor.undo_last(session, editor.file_hash(path.read_bytes()), path=path)
+    after = profiles.load_from_yaml(path)
+    assert (after.headline, after.summary) == (before.headline, before.summary)
 
 
 def test_a_key_the_ui_does_not_send_is_removed(session: Session, path: Path) -> None:

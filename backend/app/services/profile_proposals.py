@@ -516,7 +516,7 @@ def decide(
         answers["outcome"] = "changes"
     else:
         try:
-            answers.update(_save(session, target, items))
+            answers.update(_save(session, target, items, prompt.run_id))
             answers["outcome"] = "saved"
         except profile_editor.ProfileConflictError:
             answers["outcome"] = "conflict"
@@ -555,7 +555,9 @@ def _selected(
     return content, accepted, discarded
 
 
-def _save(session: Session, target: ProposalTarget, items: dict[str, Any]) -> dict[str, Any]:
+def _save(
+    session: Session, target: ProposalTarget, items: dict[str, Any], run_id: int | None
+) -> dict[str, Any]:
     content = items["content"]
     if target == "profile_create":
         # Fase 52.2: si el perfil que hay es el de ejemplo, el nuevo lo sustituye (con copia). Son
@@ -567,10 +569,14 @@ def _save(session: Session, target: ProposalTarget, items: dict[str, Any]) -> di
             profile_reset.remove_example(
                 session, profile_editor.file_hash(raw) if raw is not None else None
             )
-        created = profile_editor.create_profile(session, MinimalProfile.model_validate(content))
+        created = profile_editor.create_profile(
+            session, MinimalProfile.model_validate(content), origin="agent", run_id=run_id
+        )
         return {"profile_version_id": created.profile_version_id}
     if target == "profile":
-        saved = profile_editor.save_section(session, items["section"], content, items["base_hash"])
+        saved = profile_editor.save_section(
+            session, items["section"], content, items["base_hash"], origin="agent", run_id=run_id
+        )
         return {
             "profile_version_id": saved.profile_version_id,
             "generated_ids": saved.generated_ids,

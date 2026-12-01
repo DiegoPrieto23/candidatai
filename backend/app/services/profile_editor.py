@@ -18,13 +18,14 @@ Cada guardado:
 4. rechaza borrar algo que cita una historia STAR (`ProfileReferencedError`) y avisa si lo citan
    CVs o cartas ya generados (guardan su versión del perfil, así que se permite);
 5. valida el perfil entero (los mismos `ProfileIssue` que `cai profile validate`);
-6. con `dry_run`, devuelve el diff sin escribir. Si no, copia el fichero anterior a
-   `data/profile-history/` (las `history_keep` últimas), lo sustituye de una vez e importa la
-   versión (`import_profile`: crea versión y encola `rescore_all` solo si cambian los datos);
+6. con `dry_run`, devuelve el diff sin escribir. Si no, lo sustituye de una vez e importa la
+   versión (`import_profile`: crea versión y encola `rescore_all` solo si cambian los datos).
+   Si el guardado empieza una acción del historial (`profile_actions`), antes copia el fichero
+   anterior a `data/profile-history/` (las `history_keep` últimas): una copia por acción;
 7. deja una fila en `profile_edits` (sección y hashes, sin el contenido).
 
 «Deshacer» vuelve a escribir la copia más reciente de `profile-history/` por el mismo camino y la
-quita de la lista, así que deshacer otra vez va un paso más atrás.
+quita de la lista, así que deshace la última acción entera y deshacer otra vez va una más atrás.
 """
 
 import copy
@@ -57,7 +58,7 @@ from app.core.config import get_settings
 from app.models import Document, Job, ProfileEdit, ProfileVersion
 from app.schemas.profile import SALARY_FLOOR_KEY, CandidateProfile
 from app.services import profile as profiles
-from app.services import profile_history, profile_state
+from app.services import profile_actions, profile_history, profile_state
 from app.services.profile import ProfileIssue, ProfileSection, ProfileValidationError
 
 # Leer, cambiar y escribir el fichero es una sección crítica: dos guardados seguidos (rutas
@@ -549,14 +550,27 @@ def record_edit(
     session.flush()
 
 
-def _backup(raw: bytes) -> None:
+def _backup(raw: bytes) -> Path:
     folder = history_dir()
     folder.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-    (folder / f"{stamp}.yaml").write_bytes(raw)
+    target = folder / f"{stamp}.yaml"
+    target.write_bytes(raw)
     keep = policies.get_policies().profile_editing.history_keep
     for old in _history()[:-keep]:
         old.unlink(missing_ok=True)
+    return target
+
+
+def _settle_backup(session: Session, backup: Path | None, imported: profiles.ImportResult) -> None:
+    """Tras importar: la copia es de la acción si creó versión; si no (solo cambiaron comentarios),
+    se quita, para que la siguiente copia siga siendo la de antes de la acción (fase 52.5)."""
+    if backup is None:
+        return
+    if imported.created:
+        profile_actions.mark_backed_up(session, imported.profile_version_id)
+    else:
+        backup.unlink(missing_ok=True)
 
 
 _PRIVATE_LINE = re.compile(r"^private:(.*)$")
@@ -602,8 +616,15 @@ def save_section(
     expected_hash: str | None,
     dry_run: bool = False,
     path: Path | None = None,
+    *,
+    origin: profiles.VersionOrigin = "ui",
+    run_id: int | None = None,
 ) -> SaveResult:
-    """Guarda una sección del perfil desde la UI (ver el docstring del módulo)."""
+    """Guarda una sección del perfil desde la UI (ver el docstring del módulo).
+
+    `origin` y `run_id`: de dónde viene, para el historial (una propuesta del agente aceptada es
+    `agent`, con su ejecución). La copia para «Deshacer» solo se guarda al empezar una acción
+    del historial: deshacer vuelve a como estaba antes de la acción entera (fase 52.5)."""
     path = path or profiles.default_path()
     with _LOCK:
         raw = _read(path)
@@ -660,10 +681,13 @@ def save_section(
                 warnings=warnings,
             )
         out = new_text.replace("\n", newline)
+        pending = profile_actions.begin(session, origin, run_id)
         atomic_write(path, out)
-        _backup(raw)  # después: si la escritura falla, no queda una copia que no deshace nada
+        # Después: si la escritura falla, no queda una copia inútil.
+        backup = _backup(raw) if pending.needs_backup else None
         # Dentro del lock: `import_profile` vuelve a leer el fichero.
-        imported = profiles.import_profile(session, path, origin="ui")
+        imported = profiles.import_profile(session, path, origin=origin, pending=pending)
+        _settle_backup(session, backup, imported)
     after = file_hash(out.encode("utf-8"))
     record_edit(session, "profile", section, "save", current, after)
     return SaveResult(
@@ -686,7 +710,12 @@ class CreateResult(BaseModel):
 
 
 def create_profile(
-    session: Session, minimal: profiles.MinimalProfile, path: Path | None = None
+    session: Session,
+    minimal: profiles.MinimalProfile,
+    path: Path | None = None,
+    *,
+    origin: profiles.VersionOrigin = "ui",
+    run_id: int | None = None,
 ) -> CreateResult:
     """«Empezar a mano»: crea tu perfil mínimo (el mismo servicio que `cai profile init`) e importa
     su versión. `conflict` si ya hay un fichero: no se sobrescribe."""
@@ -698,7 +727,7 @@ def create_profile(
             raw = _read(path)
             raise ProfileConflictError(file_hash(raw) if raw is not None else None) from None
         try:
-            imported = profiles.import_profile(session, path, origin="ui")
+            imported = profiles.import_profile(session, path, origin=origin, run_id=run_id)
         except Exception:
             path.unlink(missing_ok=True)  # sin versión importada, mejor sin fichero: se reintenta
             raise
@@ -756,21 +785,31 @@ def _plain_yaml(value: Any) -> Any:
     return value
 
 
+def _valid_data(data: dict[str, Any], path: Path) -> dict[str, Any]:
+    try:
+        return CandidateProfile.model_validate(data).model_dump(mode="json")
+    except ValidationError as exc:
+        raise ProfileValidationError(path, profiles.issues_of(exc)) from exc
+
+
 def restore_version(
-    session: Session, version_id: int, expected_hash: str | None, path: Path | None = None
+    session: Session,
+    version_id: int,
+    expected_hash: str | None,
+    path: Path | None = None,
+    *,
+    blocks: list[profile_history.Block] | None = None,
 ) -> RestoreResult:
     """Vuelve a una versión anterior: reescribe solo las secciones que cambian (lo demás conserva
-    sus comentarios), deja una copia para «Deshacer» y crea una versión nueva."""
+    sus comentarios), deja una copia para «Deshacer» y crea una versión nueva.
+
+    Con `blocks` (fase 52.5), solo esos bloques del historial («Experiencia», «Skills»…) vuelven
+    a como estaban en esa versión; el resto se queda como está."""
     target_version = session.get(ProfileVersion, version_id)
     if target_version is None:
         raise profiles.ProfileNotFoundError(f"No existe la versión de perfil {version_id}.")
-    try:
-        target = CandidateProfile.model_validate(target_version.data).model_dump(mode="json")
-    except ValidationError as exc:
-        raise ProfileValidationError(
-            path or profiles.default_path(), profiles.issues_of(exc)
-        ) from exc
     path = path or profiles.default_path()
+    target = _valid_data(target_version.data, path)
     with _LOCK:
         raw = _read(path)
         if raw is None:
@@ -781,6 +820,8 @@ def restore_version(
         newline = "\r\n" if b"\r\n" in raw else "\n"
         old_text = _text(raw)
         now = _validate(old_text, path).model_dump(mode="json")
+        if blocks:
+            target = _valid_data(profile_history.with_blocks(now, target, blocks), path)
         if now == target:
             raise NothingToUndoError("El perfil ya está como en esa versión.")
         yaml = round_trip_yaml()
@@ -814,8 +855,9 @@ def restore_version(
             _validate(new_text, path)
         out = new_text.replace("\n", newline)
         atomic_write(path, out)
-        _backup(raw)
+        backup = _backup(raw)
         imported = profiles.import_profile(session, path, origin="restore")
+        _settle_backup(session, backup, imported)
         version = session.get(ProfileVersion, imported.profile_version_id)
     after = file_hash(out.encode("utf-8"))
     record_edit(session, "profile", None, "restore", current, after)
@@ -910,9 +952,11 @@ def save_salary_floor(
             )
         _validate(new_text, path)
         out = new_text.replace("\n", newline)
+        pending = profile_actions.begin(session, "ui")
         atomic_write(path, out)
-        _backup(raw)
-        imported = profiles.import_profile(session, path, origin="ui")
+        backup = _backup(raw) if pending.needs_backup else None
+        imported = profiles.import_profile(session, path, origin="ui", pending=pending)
+        _settle_backup(session, backup, imported)
     after = file_hash(out.encode("utf-8"))
     record_edit(session, "profile", "private", "save", current, after)
     return SalaryFloorResult(

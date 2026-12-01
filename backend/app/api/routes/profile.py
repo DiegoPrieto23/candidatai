@@ -152,41 +152,49 @@ def undo_profile(session: SessionDep, body: UndoBody) -> profile_editor.UndoResu
 
 # El historial lleva tu contacto (`private`, oculto): solo para la UI, como `cai profile diff`.
 @router.get(
-    "/profile/versions",
-    operation_id="list_profile_versions",
+    "/profile/history",
+    operation_id="list_profile_actions",
     dependencies=[Depends(require_ui_read)],
 )
-def list_profile_versions(
+def list_profile_actions(
     session: SessionDep,
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=profile_history.PAGE_SIZE, ge=1, le=100),
-) -> profile_history.VersionPage:
-    """Las versiones del perfil, de la más reciente a la más antigua, con lo que cambió."""
-    return profile_history.list_versions(session, offset, limit)
+) -> profile_history.ActionPage:
+    """El historial del perfil, una fila por acción (importar desde un CV, una ejecución del
+    agente, unos guardados seguidos…), de la más reciente a la más antigua."""
+    return profile_history.list_actions(session, offset, limit)
 
 
 @router.get(
-    "/profile/versions/{version_id}/changes",
-    operation_id="get_profile_version_changes",
+    "/profile/history/{action_id}",
+    operation_id="get_profile_action_changes",
     dependencies=[Depends(require_ui_read)],
 )
-def get_profile_version_changes(
-    session: SessionDep, version_id: int
-) -> profile_history.VersionChanges:
-    """Lo que cambió esa versión, por bloques, y lo que cambiaría volver a ella."""
-    return profile_history.version_changes(session, version_id)
+def get_profile_action_changes(
+    session: SessionDep, action_id: int
+) -> profile_history.ActionChanges:
+    """Lo que cambió esa acción, por bloques, y lo que cambiaría volver a como quedó."""
+    return profile_history.action_changes(session, action_id)
+
+
+class RestoreBody(UndoBody):
+    # Sin bloques, la acción entera; con ellos, solo esas secciones.
+    blocks: list[profile_history.Block] | None = None
 
 
 @router.post(
-    "/profile/versions/{version_id}/restore",
-    operation_id="restore_profile_version",
+    "/profile/history/{action_id}/restore",
+    operation_id="restore_profile_action",
     dependencies=[Depends(require_ui)],
 )
-def restore_profile_version(
-    session: SessionDep, version_id: int, body: UndoBody
+def restore_profile_action(
+    session: SessionDep, action_id: int, body: RestoreBody
 ) -> profile_editor.RestoreResult:
-    """Vuelve a esa versión como una versión nueva, que se puede deshacer."""
-    return profile_editor.restore_version(session, version_id, body.file_hash)
+    """Vuelve a como quedó el perfil tras esa acción (o solo esas secciones), como una versión
+    nueva que se puede deshacer."""
+    _, _, last = profile_history.get_action(session, action_id)
+    return profile_editor.restore_version(session, last.id, body.file_hash, blocks=body.blocks)
 
 
 # --- Foto del CV ---------------------------------------------------------------------------------

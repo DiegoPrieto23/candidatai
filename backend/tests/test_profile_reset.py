@@ -328,7 +328,7 @@ def test_after_erasing_neither_history_nor_diff_show_the_old_profile(
     profiles.import_profile(session, path)
     profile_reset.erase(session, OWN_NAME, _hash(path))
     for read in (
-        lambda: profile_history.list_versions(session),
+        lambda: profile_history.list_actions(session),
         lambda: profiles.diff_last_two(session),
         lambda: profiles.get_public_profile(session),
     ):

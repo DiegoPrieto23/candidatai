@@ -61,8 +61,8 @@ export const keys = {
   // Bajo `profile`: al guardar tus puestos se vuelven a pedir (los que añades dejan de sugerirse).
   roleSuggestions: ['profile', 'roleSuggestions'] as const,
   // Fase 44.6: el historial. Bajo `profile`: cada guardado lo refresca.
-  profileVersions: ['profile', 'versions'] as const,
-  profileVersion: (id: number) => ['profile', 'versions', id] as const,
+  profileHistory: ['profile', 'history'] as const,
+  profileAction: (id: number) => ['profile', 'history', id] as const,
   // Fase 27.5: el sueldo mínimo (`private`), solo para la UI. Bajo `profile`: guardar lo refresca.
   salaryFloor: ['profile', 'salary-floor'] as const,
   salaryGap: (id: number) => ['profile', 'salary-gap', id] as const,
@@ -2013,31 +2013,36 @@ export function useEraseProfile() {
   })
 }
 
-/** Las versiones del perfil, de la más reciente a la más antigua, por páginas («Historial»). */
-export function useProfileVersions() {
+/** El historial del perfil, una fila por acción, de la más reciente a la más antigua, por páginas. */
+export function useProfileHistory() {
   return useInfiniteQuery({
-    queryKey: keys.profileVersions,
-    queryFn: ({ pageParam }) => unwrap(api.GET('/profile/versions', { params: { query: { offset: pageParam } } })),
+    queryKey: keys.profileHistory,
+    queryFn: ({ pageParam }) => unwrap(api.GET('/profile/history', { params: { query: { offset: pageParam } } })),
     initialPageParam: 0,
-    getNextPageParam: (last, pages) => (last.has_more ? pages.reduce((n, page) => n + page.versions.length, 0) : undefined),
+    getNextPageParam: (last, pages) => (last.has_more ? pages.reduce((n, page) => n + page.actions.length, 0) : undefined),
   })
 }
 
-/** Lo que cambió una versión, por bloques, y lo que cambiaría volver a ella. */
-export function useProfileVersionChanges(id: number, enabled: boolean) {
+/** Lo que cambió una acción, por bloques, y lo que cambiaría volver a como quedó. */
+export function useProfileActionChanges(id: number, enabled: boolean) {
   return useQuery({
-    queryKey: keys.profileVersion(id),
-    queryFn: () => unwrap(api.GET('/profile/versions/{version_id}/changes', { params: { path: { version_id: id } } })),
+    queryKey: keys.profileAction(id),
+    queryFn: () => unwrap(api.GET('/profile/history/{action_id}', { params: { path: { action_id: id } } })),
     enabled,
   })
 }
 
-/** «Volver a esta versión»: una versión nueva, que se puede deshacer. */
-export function useRestoreProfileVersion() {
+/** «Restaurar» una acción entera o, con `blocks`, solo esas secciones: una versión nueva, que se deshace. */
+export function useRestoreProfileAction() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, fileHash }: { id: number; fileHash: string | null }) =>
-      unwrap(api.POST('/profile/versions/{version_id}/restore', { params: { path: { version_id: id } }, body: { file_hash: fileHash } })),
+    mutationFn: ({ id, fileHash, blocks }: { id: number; fileHash: string | null; blocks?: Schemas['ItemChange']['block'][] }) =>
+      unwrap(
+        api.POST('/profile/history/{action_id}/restore', {
+          params: { path: { action_id: id } },
+          body: { file_hash: fileHash, blocks: blocks ?? null },
+        }),
+      ),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: keys.profile })
       void client.invalidateQueries({ queryKey: keys.defaultTemplate })
