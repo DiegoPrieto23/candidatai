@@ -17,6 +17,11 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 - El aviso de arriba «El agente trabaja en segundo plano» lleva una X para detenerlo: pide
   confirmación en el propio aviso y pasa a «Deteniendo…» hasta que para (una petición del Asistente
   queda cancelada con él). Si la tarea está en cola, la X la quita de la cola sin preguntar.
+- Al configurar un buzón de correo, «Servidor y cifrado» aparece plegado, también con un servidor
+  propio (si falta el servidor, lo dice sin desplegarse). Se despliega solo si al probar o guardar
+  falla algo de esos campos.
+- En «Habilidades por desarrollar», «La tengo» se tiñe de verde suave al pasar el ratón y «No la
+  tengo», de rojo suave, en modo claro y oscuro.
 
 ## [1.2.0] - 2026-12-01
 

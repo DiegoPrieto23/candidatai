@@ -7,7 +7,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import type { ParseKeys } from 'i18next'
 import { Trans, useTranslation } from 'react-i18next'
 import { ArrowSquareOutIcon, CaretDownIcon, CheckCircleIcon, EnvelopeSimpleIcon, FolderIcon, LockKeyIcon, WarningIcon, XIcon } from '@phosphor-icons/react'
-import type { MailSourceInput, MailSourceView, MailTestResult } from '@/api/client'
+import { ApiError, type MailSourceInput, type MailSourceView, type MailTestResult } from '@/api/client'
 import {
   useCreateMailSource,
   useDeleteMailSource,
@@ -590,6 +590,7 @@ function ImapFields({
   set,
   editing,
   highlight = false,
+  serverError = false,
 }: {
   provider: ProviderId
   form: Form
@@ -597,7 +598,19 @@ function ImapFields({
   editing?: MailSourceView
   /** Se abrió para leer las respuestas (desde «Respuestas»): esa sección, resaltada. */
   highlight?: boolean
+  /** Al guardar o probar falló algo del servidor (fase 53.3): «Servidor y cifrado» se despliega. */
+  serverError?: boolean
 }) {
+  // Fase 53.3: «Servidor y cifrado» abre siempre plegado, también con un servidor propio; se
+  // despliega a mano o solo, si hay un error en esos campos.
+  // Montado con el error ya a la vista (otra pestaña, el diálogo reabierto): desplegado.
+  const [advanced, setAdvanced] = useState(serverError)
+  // Al aparecer el error (no mientras dura: así se puede volver a plegar), durante el render.
+  const [hadError, setHadError] = useState(serverError)
+  if (serverError !== hadError) {
+    setHadError(serverError)
+    if (serverError) setAdvanced(true)
+  }
   const draft = () => bodyOf(provider === 'folder' ? 'imap' : provider, form)
   const { t } = useTranslation('mailboxes')
   const fromEnv = editing?.from_env === true
@@ -657,8 +670,18 @@ function ImapFields({
         {form.readReplies && <RepliesFolders form={form} set={set} editing={editing} draft={draft} />}
       </section>
       {!fromEnv && (
-        <details open={custom} className="rounded-lg border px-3 py-2">
-          <summary className="cursor-pointer text-sm font-medium">{t('dialog.advanced')}</summary>
+        <details
+          open={advanced}
+          onToggle={(e) => setAdvanced(e.currentTarget.open)}
+          className="rounded-lg border px-3 py-2"
+        >
+          <summary className="cursor-pointer text-sm font-medium">
+            {t('dialog.advanced')}
+            {/* Un servidor propio sin servidor escrito: se dice sin desplegarlo. */}
+            {custom && !advanced && form.host.trim() === '' && (
+              <span className="ml-2 font-normal text-muted-foreground">· {t('dialog.advancedMissing')}</span>
+            )}
+          </summary>
           <div className="mt-3 grid gap-3">
             <div className="grid grid-cols-[1fr_6rem] gap-3">
               <Field id="mailbox-host" label={t('fields.host')}>
@@ -694,6 +717,23 @@ function ImapFields({
       )}
     </div>
   )
+}
+
+/** Campos de «Servidor y cifrado», como los nombra la API en los detalles de un error. */
+const SERVER_FIELDS = new Set(['host', 'port', 'security', 'allow_private'])
+/** Códigos de la prueba de conexión que apuntan al servidor (no al usuario ni a la carpeta). */
+const SERVER_CODES = new Set(['network', 'host_not_allowed'])
+
+/** ¿El error de guardar o de probar es de «Servidor y cifrado»? Por el campo, por el código de la
+ * prueba o porque el mensaje nombra el servidor escrito («No se encuentra el servidor …»). */
+function isServerError(error: unknown, tested: MailTestResult | undefined, host: string): boolean {
+  if (tested && !tested.ok && SERVER_CODES.has(tested.code ?? '')) return true
+  if (!error) return false
+  if (error instanceof ApiError && error.details.some((d) => SERVER_FIELDS.has(d.field.split('.').at(-1) ?? ''))) return true
+  // Por el nombre, solo sin detalles y con un nombre de servidor de verdad (no «a», que sale en todo).
+  const named = host.trim()
+  if (error instanceof ApiError && error.details.length > 0) return false
+  return named.length >= 4 && named.includes('.') && error instanceof Error && error.message.includes(named)
 }
 
 function bodyOf(provider: ProviderId, form: Form): MailSourceInput {
@@ -760,6 +800,7 @@ function MailboxForm({
 
   const pending = create.isPending || update.isPending
   const error = create.error ?? update.error ?? test.error
+  const serverError = isServerError(error, test.data, form.host)
   const ready = form.label.trim() !== '' && (provider === 'folder' ? form.folderName.trim() !== '' : editing?.from_env || (form.user.trim() !== '' && form.host.trim() !== ''))
 
   const submit = (e: FormEvent) => {
@@ -807,7 +848,7 @@ function MailboxForm({
     body = (
       <div className="grid gap-3">
         {labelField}
-        {editing.kind === 'folder' ? folderFields : <ImapFields provider="imap" form={form} set={set} editing={editing} highlight={replies} />}
+        {editing.kind === 'folder' ? folderFields : <ImapFields provider="imap" form={form} set={set} editing={editing} highlight={replies} serverError={serverError} />}
       </div>
     )
   } else {
@@ -825,13 +866,13 @@ function MailboxForm({
             {id === 'outlook' ? (
               <OutlookGuide onChoose={choose}>
                 {labelField}
-                <ImapFields provider={id} form={form} set={set} />
+                <ImapFields provider={id} form={form} set={set} serverError={serverError} />
               </OutlookGuide>
             ) : (
               <>
                 <ProviderGuide provider={id} />
                 {labelField}
-                {id === 'folder' ? folderFields : <ImapFields provider={id} form={form} set={set} highlight={replies} />}
+                {id === 'folder' ? folderFields : <ImapFields provider={id} form={form} set={set} highlight={replies} serverError={serverError} />}
               </>
             )}
           </TabsContent>

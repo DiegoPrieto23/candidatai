@@ -206,6 +206,12 @@ function MarkButton({
   const { t } = useTranslation('skills')
   const setMark = useSetSkillMark()
   const active = gap.mark === status
+  // Fase 53.3: al pasar el ratón (o con el foco del teclado), verde suave «La tengo» y rojo suave
+  // «No la tengo». La marca activa sigue igual.
+  const tint =
+    status === 'have'
+      ? 'hover:bg-success/10 focus-visible:bg-success/10 dark:hover:bg-success/15'
+      : 'hover:bg-destructive/10 focus-visible:bg-destructive/10 dark:hover:bg-destructive/15'
   return (
     <Button
       type="button"
@@ -214,7 +220,7 @@ function MarkButton({
       aria-pressed={active}
       disabled={setMark.isPending}
       title={active ? t('removeMark') : undefined}
-      className={cn('h-7 px-2', active && 'bg-secondary font-medium text-foreground')}
+      className={cn('h-7 px-2', active ? 'bg-secondary font-medium text-foreground' : tint)}
       onClick={() => setMark.mutate({ skill: gap.skill, status: active ? null : status })}
     >
       {icon}

@@ -126,6 +126,105 @@ describe('Buzones de las alertas (fase 27.4)', () => {
     })
   })
 
+  it('«Servidor y cifrado» abre plegado, también con un servidor propio (fase 53.3)', async () => {
+    mockApi(routes([]))
+    renderApp('/fuentes/correo')
+    const dialog = await openWizard()
+    const advanced = () => within(dialog).getByText('Servidor y cifrado').closest('details')!
+    expect(advanced()).not.toHaveAttribute('open')
+    await userEvent.click(within(dialog).getByRole('tab', { name: 'Otro (IMAP)' }))
+    expect(advanced()).not.toHaveAttribute('open')
+    // Sin servidor escrito lo dice sin desplegarse.
+    expect(within(advanced()).getByText(/falta el servidor/)).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByText('Servidor y cifrado'))
+    expect(advanced()).toHaveAttribute('open')
+  })
+
+  it('«Servidor y cifrado» se despliega solo si la prueba falla por el servidor (fase 53.3)', async () => {
+    mockApi(
+      routes([], {
+        'POST /mail-sources/test': {
+          status: 200,
+          body: { ok: false, code: 'network', message: 'No se encuentra el servidor imap.gmail.com.' },
+        },
+      }),
+    )
+    renderApp('/fuentes/correo')
+    const dialog = await openWizard()
+    const advanced = () => within(dialog).getByText('Servidor y cifrado').closest('details')!
+    await userEvent.type(within(dialog).getByLabelText('Correo electrónico'), 'ana@gmail.com')
+    await userEvent.type(within(dialog).getByLabelText('Contraseña de aplicación'), 'abcd')
+    expect(advanced()).not.toHaveAttribute('open')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Probar conexión' }))
+    await within(dialog).findByText(/No se encuentra el servidor/)
+    expect(advanced()).toHaveAttribute('open')
+  })
+
+  it('«Servidor y cifrado» se despliega solo si al guardar falla un campo del servidor (fase 53.3)', async () => {
+    mockApi(
+      routes([], {
+        'POST /mail-sources': {
+          status: 422,
+          body: {
+            ok: false,
+            error: {
+              type: 'validation_error',
+              message: 'Entrada no válida (1 campo): body.port.',
+              details: [{ field: 'body.port', received: 0, reason: 'Debe ser mayor que 0' }],
+            },
+          },
+        },
+      }),
+    )
+    renderApp('/fuentes/correo')
+    const dialog = await openWizard()
+    const advanced = () => within(dialog).getByText('Servidor y cifrado').closest('details')!
+    await userEvent.type(within(dialog).getByLabelText('Correo electrónico'), 'ana@gmail.com')
+    await userEvent.type(within(dialog).getByLabelText('Contraseña de aplicación'), 'abcd')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Entrada no válida')
+    expect(advanced()).toHaveAttribute('open')
+  })
+
+  it('al configurar un buzón propio, «Servidor y cifrado» también abre plegado (fase 53.3)', async () => {
+    mockApi(routes([mailbox(1, { host: 'mail.example.org' })]))
+    renderApp('/fuentes/correo')
+    await userEvent.click(await screen.findByRole('button', { name: 'Configurar Buzón 1' }))
+    const dialog = await screen.findByRole('dialog')
+    const advanced = within(dialog).getByText('Servidor y cifrado').closest('details')!
+    expect(advanced).not.toHaveAttribute('open')
+    expect(within(advanced).queryByText(/falta el servidor/)).not.toBeInTheDocument()
+    expect(within(dialog).getByLabelText('Servidor IMAP')).toHaveValue('mail.example.org')
+  })
+
+  it('un error que no es del servidor no despliega «Servidor y cifrado» (fase 53.3)', async () => {
+    mockApi(
+      routes([], {
+        'POST /mail-sources/test': {
+          status: 200,
+          body: { ok: false, code: 'imap_auth', message: 'El servidor IMAP rechazó el usuario o la contraseña.' },
+        },
+        'POST /mail-sources': {
+          status: 422,
+          body: {
+            ok: false,
+            error: { type: 'validation_error', message: 'Entrada no válida (1 campo): body.user.', details: [{ field: 'body.user', received: 'x', reason: '…' }] },
+          },
+        },
+      }),
+    )
+    renderApp('/fuentes/correo')
+    const dialog = await openWizard()
+    const advanced = () => within(dialog).getByText('Servidor y cifrado').closest('details')!
+    await userEvent.type(within(dialog).getByLabelText('Correo electrónico'), 'ana@gmail.com')
+    await userEvent.type(within(dialog).getByLabelText('Contraseña de aplicación'), 'abcd')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Probar conexión' }))
+    await within(dialog).findByText(/No se pudo conectar/)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+    await within(dialog).findByText(/Entrada no válida/)
+    expect(advanced()).not.toHaveAttribute('open')
+  })
+
   it('en Docker dice con palabras dónde va la contraseña, y el nombre en los detalles técnicos', async () => {
     mockApi(
       routes([], {
