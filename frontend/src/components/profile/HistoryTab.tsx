@@ -5,12 +5,13 @@
  * volver a como quedó el perfil tras la acción, entero o solo una sección (como una versión nueva, que
  * se deshace), y el diff de texto de siempre queda plegado al final, para quien lo quiera.
  */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowCounterClockwiseIcon, ArrowsDownUpIcon, CaretRightIcon, MinusIcon, PencilSimpleIcon, PlusIcon } from '@phosphor-icons/react'
 import { useProfileActionChanges, useProfileHistory, useRestoreProfileAction, useUndoProfile } from '@/api/queries'
 import type { Schemas } from '@/api/client'
 import { Hint } from '@/components/Hint'
+import { ReadableValue } from '@/components/ReadableValue'
 import { ErrorState } from '@/components/States'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -52,7 +53,7 @@ function KindTag({ kind }: { kind: ItemChange['kind'] }) {
   )
 }
 
-function Before({ children }: { children: string }) {
+function Before({ children }: { children: ReactNode }) {
   const { t } = useTranslation('profileEditor', { keyPrefix: 'history' })
   return (
     <del className="text-red-700 decoration-1 dark:text-red-400">
@@ -62,7 +63,7 @@ function Before({ children }: { children: string }) {
   )
 }
 
-function After({ children }: { children: string }) {
+function After({ children }: { children: ReactNode }) {
   const { t } = useTranslation('profileEditor', { keyPrefix: 'history' })
   return (
     <ins className="text-emerald-700 no-underline dark:text-emerald-400">
@@ -89,13 +90,23 @@ function FieldRow({ field }: { field: FieldChange }) {
   const { say, locale } = useSay()
   const label = fieldLabel(field.path, say, (code) => codeName('region', code, locale))
   const text = (value: unknown) => valueText(field.path, value, say, locale)
+  // Fase 53.4: un objeto (un texto bilingüe, una sección con elementos) se pinta legible, sin JSON.
+  const shown = (value: unknown) =>
+    value !== null && typeof value === 'object' && !(Array.isArray(value) && !value.some((v) => v !== null && typeof v === 'object')) ? (
+      <div className="inline-block align-top">
+        <ReadableValue value={value} path={field.path} say={say} locale={locale} />
+      </div>
+    ) : (
+      text(value)
+    )
   const chips = (field.added?.length ?? 0) + (field.removed?.length ?? 0) > 0
   const hasBefore = field.before !== null && field.before !== undefined
   const hasAfter = field.after !== null && field.after !== undefined
   return (
     <div className="grid gap-x-3 text-sm sm:grid-cols-[11rem_1fr]">
       <span className="text-muted-foreground">{label}</span>
-      <span className="min-w-0 break-words">
+      {/* Un `div`: un valor legible puede traer listas (fase 53.4). */}
+      <div className="min-w-0 break-words">
         {chips ? (
           <>
             {field.added?.map((item) => <Chip key={`+${item}`} text={text(item)} added />)}
@@ -103,16 +114,16 @@ function FieldRow({ field }: { field: FieldChange }) {
           </>
         ) : (
           <>
-            {hasBefore && <Before>{text(field.before)}</Before>}
+            {hasBefore && <Before>{shown(field.before)}</Before>}
             {hasBefore && hasAfter && (
               <span className="mx-1.5 text-muted-foreground" aria-hidden>
                 →
               </span>
             )}
-            {hasAfter && <After>{text(field.after)}</After>}
+            {hasAfter && <After>{shown(field.after)}</After>}
           </>
         )}
-      </span>
+      </div>
     </div>
   )
 }

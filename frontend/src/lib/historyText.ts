@@ -57,26 +57,85 @@ export function fieldLabel(path: readonly string[], say: Say, country: (code: st
   return humanize(last)
 }
 
-/** Un valor como se lee: «Sí», «marzo 2026», «F · fuerte», «Actualidad»… */
+/** Un mes «2022-10» en palabras: «octubre de 2022» o, `short`, «oct 2022». `null` si no lo es. */
+export function monthText(text: string, locale: string, short = false): string | null {
+  const month = MONTH.exec(text)
+  if (!month) return null
+  const date = new Date(Number(month[1]), Number(month[2]) - 1, 1)
+  return new Intl.DateTimeFormat(locale, { month: short ? 'short' : 'long', year: 'numeric' }).format(date)
+}
+
+/** Un texto bilingüe `{es, en}` (fase 53.4): el del idioma del portal y, si también está, el otro.
+ * `null` si el valor no lo es. */
+export function bilingual(value: unknown, locale: string): { main: string; other: string | null } | null {
+  if (!isRecord(value)) return null
+  const entries = Object.entries(value)
+  if (entries.length === 0 || !entries.every(([k, v]) => LANGS.has(k) && (typeof v === 'string' || v === null || v === undefined))) return null
+  const lang = locale.slice(0, 2).toLowerCase() === 'en' ? 'en' : 'es'
+  const rest = lang === 'es' ? 'en' : 'es'
+  const own = (value[lang] as string | null | undefined)?.trim() || ''
+  const second = (value[rest] as string | null | undefined)?.trim() || ''
+  if (!own && !second) return null
+  return own ? { main: own, other: second || null } : { main: second, other: null }
+}
+
+/** Un objeto sin arrays: un elemento, unos campos. */
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/** Lo que no se enseña de un elemento: su id y lo vacío (nada que leer). */
+export function shownEntries(value: Record<string, unknown>): [string, unknown][] {
+  return Object.entries(value).filter(
+    ([key, v]) => key !== 'id' && v !== null && v !== undefined && v !== '' && v !== false && !(Array.isArray(v) && v.length === 0),
+  )
+}
+
+/** Una sección con título y elementos (las «Otras secciones»): `{title, items: [{text, date}]}`. */
+export function isTitledList(value: unknown): value is Record<string, unknown> & { items: unknown[] } {
+  return isRecord(value) && Array.isArray(value.items) && 'title' in value
+}
+
+/** Un valor como se lee: «Sí», «marzo 2026», «F · fuerte», «Actualidad»… Nunca JSON (fase 53.4):
+ * un texto bilingüe, en el idioma del portal; un objeto, «Campo: valor · Campo: valor», sin ids. */
 export function valueText(path: readonly string[], value: unknown, say: Say, locale: string): string {
   const key = path[path.length - 1] ?? ''
   if (value === null || value === undefined || value === '') return say('history.empty')
   if (typeof value === 'boolean') return say(value ? 'history.yes' : 'history.no')
-  if (Array.isArray(value)) return value.map((v) => valueText(path, v, say, locale)).join(', ')
-  if (typeof value === 'object') return JSON.stringify(value)
+  if (Array.isArray(value)) return value.map((v) => valueText(path, v, say, locale)).join(value.some(isRecord) ? '; ' : ', ')
+  if (typeof value === 'object') {
+    const both = bilingual(value, locale)
+    if (both) return both.main
+    const record = value as Record<string, unknown>
+    if (isTitledList(record)) {
+      const items = record.items.map((item) => itemText(item, say, locale)).join('; ')
+      return `${valueText(['title'], record.title, say, locale)}: ${items}`
+    }
+    const entries = shownEntries(record)
+    // Nada que leer (`{id}`, un bilingüe vacío): como un valor vacío.
+    if (entries.length === 0) return say('history.empty')
+    return entries
+      .map(([k, v]) => `${fieldLabel([k], say, (code) => code)}: ${valueText([k], v, say, locale)}`)
+      .join(' · ')
+  }
   const text = String(value)
   if (key === 'end' && text === 'present') return say('fields.present')
-  const month = MONTH.exec(text)
-  if (month) {
-    const date = new Date(Number(month[1]), Number(month[2]) - 1, 1)
-    return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(date)
-  }
+  const month = monthText(text, locale)
+  if (month) return month
   const coded: Record<string, string> = { level: 'levels', seniority_target: 'seniority', remote_modes: 'remote' }
   if (coded[key]) {
     const label = say(`${coded[key]}.${text}`)
     if (label !== `${coded[key]}.${text}`) return label
   }
   return text
+}
+
+/** Un elemento de una lista con título: «Prácticas en ABANCA (oct 2022)». */
+export function itemText(item: unknown, say: Say, locale: string): string {
+  if (!isRecord(item) || !('text' in item)) return valueText([], item, say, locale)
+  const text = valueText(['text'], item.text, say, locale)
+  const date = typeof item.date === 'string' ? (monthText(item.date, locale, true) ?? item.date) : null
+  return date ? `${text} (${date})` : text
 }
 
 /** El resumen de una versión: «Experiencia (2 cambios) · Skills (1 cambio)». */

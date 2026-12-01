@@ -23,6 +23,14 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 - En «Habilidades por desarrollar», «La tengo» se tiñe de verde suave al pasar el ratón y «No la
   tengo», de rojo suave, en modo claro y oscuro.
 
+### Corregido
+
+- Las propuestas de cambio del perfil ya no enseñan JSON en ningún caso (por ejemplo, en «Otras
+  secciones»): cada valor se lee en palabras, los textos en dos idiomas salen en el del portal con
+  el otro debajo, en gris, y las secciones con elementos, como un título y una lista con fechas. Lo
+  mismo en el historial del perfil.
+
+
 ## [1.2.0] - 2026-12-01
 
 ### Añadido

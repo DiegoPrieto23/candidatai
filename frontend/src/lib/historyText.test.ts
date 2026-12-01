@@ -44,6 +44,25 @@ describe('historyText', () => {
     expect(valueText(['roles'], ['A', 'B'], say, 'es-ES')).toBe('A, B')
   })
 
+  it('nunca da JSON: bilingüe en el idioma del portal, objetos como «Campo: valor» y secciones con elementos (fase 53.4)', () => {
+    expect(valueText(['title'], { es: 'Voluntariado', en: 'Volunteering' }, say, 'es-ES')).toBe('Voluntariado')
+    expect(valueText(['title'], { es: 'Voluntariado', en: 'Volunteering' }, say, 'en-GB')).toBe('Volunteering')
+    expect(valueText(['title'], { es: '', en: 'Volunteering' }, say, 'es-ES')).toBe('Volunteering')
+    expect(valueText(['x'], { id: 'p1', level: 'F', nda: false }, say, 'es-ES')).toBe('Nivel: F · fuerte')
+    expect(
+      valueText(
+        ['extra_sections'],
+        { id: 'o', title: { es: 'Otros', en: 'Other' }, items: [{ id: 'o1', text: 'Prácticas', date: '2022-10' }, { id: 'o2', text: 'Campamento' }] },
+        say,
+        'es-ES',
+      ),
+    ).toBe('Otros: Prácticas (oct 2022); Campamento')
+    expect(valueText(['x'], [{ text: 'A' }, { text: 'B' }], say, 'es-ES')).not.toMatch(/[{[]/)
+    // Nada que leer: vacío, no una cadena en blanco.
+    expect(valueText(['title'], { es: '', en: '' }, say, 'es-ES')).toBe('history.empty')
+    expect(valueText(['x'], { id: 'x', nda: false }, say, 'es-ES')).toBe('history.empty')
+  })
+
   it('resume una versión por bloques y agrupa sus cambios', () => {
     expect(versionSummary({ first: true, summary: [] }, say)).toBe('history.first')
     expect(versionSummary({ first: false, summary: [] }, say)).toBe('history.noChanges')

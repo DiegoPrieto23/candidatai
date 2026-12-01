@@ -1,0 +1,2615 @@
+[
+ {
+  "id": "[\"name\"]",
+  "section": "personal",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "name",
+  "chip": false,
+  "before": "Lucía Varela Otero",
+  "after": "Lucía Varela Otero (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"email\"]",
+  "section": "personal",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "email",
+  "chip": false,
+  "before": "lucia.varela@example.com",
+  "after": "lucia.varela@example.com (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"phone\"]",
+  "section": "personal",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "phone",
+  "chip": false,
+  "before": "+34 600 000 000",
+  "after": "+34 600 000 000 (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"linkedin\"]",
+  "section": "personal",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "linkedin",
+  "chip": false,
+  "before": "linkedin.com/in/lucia-varela-demo",
+  "after": "linkedin.com/in/lucia-varela-demo (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"github\"]",
+  "section": "personal",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "github",
+  "chip": false,
+  "before": "github.com/lucia-varela-demo",
+  "after": "github.com/lucia-varela-demo (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"city\"]",
+  "section": "personal",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "city",
+  "chip": false,
+  "before": "Santiago de Compostela",
+  "after": "Santiago de Compostela (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"profile_location\"]",
+  "section": "personal",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "profile_location",
+  "chip": false,
+  "before": "Galicia, España",
+  "after": "Galicia, España (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"availability\"]",
+  "section": "personal",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "availability",
+  "chip": false,
+  "before": "15 días",
+  "after": "15 días (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"mobility\"]",
+  "section": "personal",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "mobility",
+  "chip": false,
+  "before": "carnet B y vehículo propio",
+  "after": "carnet B y vehículo propio (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"name\"]",
+  "section": "personal",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "name",
+  "chip": false,
+  "before": null,
+  "after": "Lucía Varela Otero",
+  "editable": true,
+  "case": "new"
+ },
+ {
+  "id": "[\"email\"]",
+  "section": "personal",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "email",
+  "chip": false,
+  "before": null,
+  "after": "lucia.varela@example.com",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"phone\"]",
+  "section": "personal",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "phone",
+  "chip": false,
+  "before": null,
+  "after": "+34 600 000 000",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"linkedin\"]",
+  "section": "personal",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "linkedin",
+  "chip": false,
+  "before": null,
+  "after": "linkedin.com/in/lucia-varela-demo",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"github\"]",
+  "section": "personal",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "github",
+  "chip": false,
+  "before": null,
+  "after": "github.com/lucia-varela-demo",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"city\"]",
+  "section": "personal",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "city",
+  "chip": false,
+  "before": null,
+  "after": "Santiago de Compostela",
+  "editable": true,
+  "case": "new"
+ },
+ {
+  "id": "[\"profile_location\"]",
+  "section": "personal",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "profile_location",
+  "chip": false,
+  "before": null,
+  "after": "Galicia, España",
+  "editable": true,
+  "case": "new"
+ },
+ {
+  "id": "[\"availability\"]",
+  "section": "personal",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "availability",
+  "chip": false,
+  "before": null,
+  "after": "15 días",
+  "editable": true,
+  "case": "new"
+ },
+ {
+  "id": "[\"mobility\"]",
+  "section": "personal",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "mobility",
+  "chip": false,
+  "before": null,
+  "after": "carnet B y vehículo propio",
+  "editable": true,
+  "case": "new"
+ },
+ {
+  "id": "[]",
+  "section": "headline",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "headline",
+  "chip": false,
+  "before": "Data Engineer · Python · SQL · Snowflake · Power BI",
+  "after": "Data Engineer · Python · SQL · Snowflake · Power BI (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[]",
+  "section": "headline",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "headline",
+  "chip": false,
+  "before": null,
+  "after": "Data Engineer · Python · SQL · Snowflake · Power BI",
+  "editable": true,
+  "case": "new"
+ },
+ {
+  "id": "[\"es\"]",
+  "section": "summary",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "es",
+  "chip": false,
+  "before": "Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos analíticos sobre Snowflake para clientes de retail y banca. Me muevo cómodo entre la ingeniería (Python, SQL, orquestación) y el negocio (Power BI, definición de KPIs), y últimamente aplico LLMs a problemas de datos.\n",
+  "after": "Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos analíticos sobre Snowflake para clientes de retail y banca. Me muevo cómodo entre la ingeniería (Python, SQL, orquestación) y el negocio (Power BI, definición de KPIs), y últimamente aplico LLMs a problemas de datos.\n (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"en\"]",
+  "section": "summary",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "en",
+  "chip": false,
+  "before": "Data Engineer with over three years building ETL pipelines and, since 2024, analytical models on Snowflake for retail and banking clients, comfortable between engineering (Python, SQL, orchestration) and business (Power BI, KPI design), recently applying LLMs to data problems.\n",
+  "after": "Data Engineer with over three years building ETL pipelines and, since 2024, analytical models on Snowflake for retail and banking clients, comfortable between engineering (Python, SQL, orchestration) and business (Power BI, KPI design), recently applying LLMs to data problems.\n (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"es\"]",
+  "section": "summary",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "es",
+  "chip": false,
+  "before": null,
+  "after": "Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos analíticos sobre Snowflake para clientes de retail y banca. Me muevo cómodo entre la ingeniería (Python, SQL, orquestación) y el negocio (Power BI, definición de KPIs), y últimamente aplico LLMs a problemas de datos.\n",
+  "editable": true,
+  "case": "new"
+ },
+ {
+  "id": "[\"en\"]",
+  "section": "summary",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "en",
+  "chip": false,
+  "before": null,
+  "after": "Data Engineer with over three years building ETL pipelines and, since 2024, analytical models on Snowflake for retail and banking clients, comfortable between engineering (Python, SQL, orchestration) and business (Power BI, KPI design), recently applying LLMs to data problems.\n",
+  "editable": true,
+  "case": "new"
+ },
+ {
+  "id": "[\"#exp-datagal\", \"company\"]",
+  "section": "experience",
+  "kind": "modified",
+  "item": "DataGal (ficticia) (revisado) · Junior Data Engineer (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "company",
+  "chip": false,
+  "before": "DataGal (ficticia)",
+  "after": "DataGal (ficticia) (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#exp-datagal\", \"city\"]",
+  "section": "experience",
+  "kind": "modified",
+  "item": "DataGal (ficticia) (revisado) · Junior Data Engineer (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "city",
+  "chip": false,
+  "before": "Vigo",
+  "after": "Vigo (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#exp-datagal\", \"role\"]",
+  "section": "experience",
+  "kind": "modified",
+  "item": "DataGal (ficticia) (revisado) · Junior Data Engineer (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "role",
+  "chip": false,
+  "before": "Junior Data Engineer",
+  "after": "Junior Data Engineer (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#exp-datagal\", \"context\"]",
+  "section": "experience",
+  "kind": "modified",
+  "item": "DataGal (ficticia) (revisado) · Junior Data Engineer (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "context",
+  "chip": false,
+  "before": "Equipo de datos de una empresa de software industrial.",
+  "after": "Equipo de datos de una empresa de software industrial. (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#exp-datagal\", \"achievements\", \"#a2\", \"text\"]",
+  "section": "experience",
+  "kind": "modified",
+  "item": "DataGal (ficticia) (revisado) · Junior Data Engineer (revisado)",
+  "within": "achievements",
+  "detail": "Participé en la creación de pipelines de ingesta de datos de sensores.",
+  "field": "text",
+  "chip": false,
+  "before": "Participé en la creación de pipelines de ingesta de datos de sensores.",
+  "after": "Participé en la creación de pipelines de ingesta de datos de sensores. (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#exp-datagal\", \"achievements\", \"#a2\", \"skills\"]",
+  "section": "experience",
+  "kind": "modified",
+  "item": "DataGal (ficticia) (revisado) · Junior Data Engineer (revisado)",
+  "within": "achievements",
+  "detail": "Participé en la creación de pipelines de ingesta de datos de sensores.",
+  "field": "skills",
+  "chip": false,
+  "before": [
+   "Python",
+   "ETL"
+  ],
+  "after": [
+   "ETL (revisado)",
+   "ETL (revisado)"
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#exp-datagal\", \"achievements\", \"+a2-new\"]",
+  "section": "experience",
+  "kind": "added",
+  "item": "DataGal (ficticia) (revisado) · Junior Data Engineer (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "achievements",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "a2-new",
+   "text": "Participé en la creación de pipelines de ingesta de datos de sensores. (revisado)",
+   "skills": [
+    "ETL (revisado)",
+    "ETL (revisado)"
+   ]
+  },
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#exp-datagal\", \"achievements\", \"-a1\"]",
+  "section": "experience",
+  "kind": "removed",
+  "item": "DataGal (ficticia) (revisado) · Junior Data Engineer (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "achievements",
+  "chip": false,
+  "before": {
+   "id": "a1",
+   "text": "Automaticé informes semanales en Power BI que antes se preparaban a mano.",
+   "metrics": "6 h/semana ahorradas al equipo de operaciones",
+   "skills": [
+    "Power BI",
+    "SQL",
+    "DAX"
+   ]
+  },
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+exp-datagal-new\"]",
+  "section": "experience",
+  "kind": "added",
+  "item": "DataGal (ficticia) (revisado) · Junior Data Engineer (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "experience",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "exp-datagal-new",
+   "company": "DataGal (ficticia) (revisado)",
+   "city": "Vigo (revisado)",
+   "role": "Junior Data Engineer (revisado)",
+   "start": "2023-01",
+   "end": "2024-02",
+   "context": "Equipo de datos de una empresa de software industrial. (revisado)",
+   "achievements": [
+    {
+     "id": "a2",
+     "text": "Participé en la creación de pipelines de ingesta de datos de sensores. (revisado)",
+     "skills": [
+      "ETL (revisado)",
+      "ETL (revisado)"
+     ]
+    },
+    {
+     "id": "a2-new",
+     "text": "Participé en la creación de pipelines de ingesta de datos de sensores. (revisado)",
+     "skills": [
+      "ETL (revisado)",
+      "ETL (revisado)"
+     ]
+    }
+   ]
+  },
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"-exp-norteconsulting\"]",
+  "section": "experience",
+  "kind": "removed",
+  "item": "Norte Consulting (ficticia) · Data Engineer",
+  "within": null,
+  "detail": null,
+  "field": "experience",
+  "chip": false,
+  "before": {
+   "id": "exp-norteconsulting",
+   "company": "Norte Consulting (ficticia)",
+   "city": "A Coruña",
+   "role": "Data Engineer",
+   "start": "2024-03",
+   "end": "present",
+   "context": "Consultora tecnológica; proyectos de datos para clientes de retail.",
+   "achievements": [
+    {
+     "id": "a1",
+     "text": "Migré 40 procesos ETL de SSIS a pipelines en Python sobre Snowflake.",
+     "metrics": "-35 % en tiempo de carga nocturna",
+     "skills": [
+      "Python",
+      "Snowflake",
+      "ETL",
+      "SQL"
+     ]
+    },
+    {
+     "id": "a2",
+     "text": "Diseñé el modelo dimensional de ventas y stock usado por 3 equipos de negocio.",
+     "skills": [
+      "SQL",
+      "Snowflake",
+      "Modelado dimensional"
+     ]
+    },
+    {
+     "id": "a3",
+     "text": "Construí un asistente interno con LangChain para consultar documentación técnica de proyectos.",
+     "nda": true,
+     "skills": [
+      "Python",
+      "LangChain",
+      "LLMs"
+     ]
+    }
+   ]
+  },
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+exp-norteconsulting\"]",
+  "section": "experience",
+  "kind": "added",
+  "item": "Norte Consulting (ficticia) · Data Engineer",
+  "within": null,
+  "detail": null,
+  "field": "experience",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "exp-norteconsulting",
+   "company": "Norte Consulting (ficticia)",
+   "city": "A Coruña",
+   "role": "Data Engineer",
+   "start": "2024-03",
+   "end": "present",
+   "context": "Consultora tecnológica; proyectos de datos para clientes de retail.",
+   "achievements": [
+    {
+     "id": "a1",
+     "text": "Migré 40 procesos ETL de SSIS a pipelines en Python sobre Snowflake.",
+     "metrics": "-35 % en tiempo de carga nocturna",
+     "skills": [
+      "Python",
+      "Snowflake",
+      "ETL",
+      "SQL"
+     ]
+    },
+    {
+     "id": "a2",
+     "text": "Diseñé el modelo dimensional de ventas y stock usado por 3 equipos de negocio.",
+     "skills": [
+      "SQL",
+      "Snowflake",
+      "Modelado dimensional"
+     ]
+    },
+    {
+     "id": "a3",
+     "text": "Construí un asistente interno con LangChain para consultar documentación técnica de proyectos.",
+     "nda": true,
+     "skills": [
+      "Python",
+      "LangChain",
+      "LLMs"
+     ]
+    }
+   ]
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+exp-datagal\"]",
+  "section": "experience",
+  "kind": "added",
+  "item": "DataGal (ficticia) · Junior Data Engineer",
+  "within": null,
+  "detail": null,
+  "field": "experience",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "exp-datagal",
+   "company": "DataGal (ficticia)",
+   "city": "Vigo",
+   "role": "Junior Data Engineer",
+   "start": "2023-01",
+   "end": "2024-02",
+   "context": "Equipo de datos de una empresa de software industrial.",
+   "achievements": [
+    {
+     "id": "a1",
+     "text": "Automaticé informes semanales en Power BI que antes se preparaban a mano.",
+     "metrics": "6 h/semana ahorradas al equipo de operaciones",
+     "skills": [
+      "Power BI",
+      "SQL",
+      "DAX"
+     ]
+    },
+    {
+     "id": "a2",
+     "text": "Participé en la creación de pipelines de ingesta de datos de sensores.",
+     "skills": [
+      "Python",
+      "ETL"
+     ]
+    }
+   ]
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+prj-tfg-new\"]",
+  "section": "projects",
+  "kind": "added",
+  "item": "Detección de anomalías en consumo eléctrico (TFG) (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "projects",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "prj-tfg-new",
+   "name": "Detección de anomalías en consumo eléctrico (TFG) (revisado)",
+   "date": "2022-06",
+   "text": "Modelo de detección de anomalías sobre series temporales de consumo de 500 hogares. (revisado)",
+   "url": "github.com/lucia-varela-demo/tfg-anomalias (revisado)",
+   "source": "https://github.com/lucia-varela-demo/tfg-anomalias (revisado)",
+   "skills": [
+    "scikit-learn (revisado)",
+    "Series temporales (revisado)",
+    "Series temporales (revisado)"
+   ]
+  },
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"-prj-tfg\"]",
+  "section": "projects",
+  "kind": "removed",
+  "item": "Detección de anomalías en consumo eléctrico (TFG)",
+  "within": null,
+  "detail": null,
+  "field": "projects",
+  "chip": false,
+  "before": {
+   "id": "prj-tfg",
+   "name": "Detección de anomalías en consumo eléctrico (TFG)",
+   "date": "2022-06",
+   "text": "Modelo de detección de anomalías sobre series temporales de consumo de 500 hogares.",
+   "url": "github.com/lucia-varela-demo/tfg-anomalias",
+   "source": "https://github.com/lucia-varela-demo/tfg-anomalias",
+   "skills": [
+    "Python",
+    "scikit-learn",
+    "Series temporales"
+   ]
+  },
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+prj-tfg\"]",
+  "section": "projects",
+  "kind": "added",
+  "item": "Detección de anomalías en consumo eléctrico (TFG)",
+  "within": null,
+  "detail": null,
+  "field": "projects",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "prj-tfg",
+   "name": "Detección de anomalías en consumo eléctrico (TFG)",
+   "date": "2022-06",
+   "text": "Modelo de detección de anomalías sobre series temporales de consumo de 500 hogares.",
+   "url": "github.com/lucia-varela-demo/tfg-anomalias",
+   "source": "https://github.com/lucia-varela-demo/tfg-anomalias",
+   "skills": [
+    "Python",
+    "scikit-learn",
+    "Series temporales"
+   ]
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+edu-grado-new\"]",
+  "section": "education",
+  "kind": "added",
+  "item": "Grado en Ciencia e Ingeniería de Datos (revisado) / BSc in Data Science and Engineering (revisado) · Universidad ficticia de Galicia (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "education",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "edu-grado-new",
+   "title": {
+    "es": "Grado en Ciencia e Ingeniería de Datos (revisado)",
+    "en": "BSc in Data Science and Engineering (revisado)"
+   },
+   "center": "Universidad ficticia de Galicia (revisado)",
+   "start": "2018-09",
+   "end": "2022-06"
+  },
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"-edu-grado\"]",
+  "section": "education",
+  "kind": "removed",
+  "item": "Grado en Ciencia e Ingeniería de Datos / BSc in Data Science and Engineering · Universidad ficticia de Galicia",
+  "within": null,
+  "detail": null,
+  "field": "education",
+  "chip": false,
+  "before": {
+   "id": "edu-grado",
+   "title": {
+    "es": "Grado en Ciencia e Ingeniería de Datos",
+    "en": "BSc in Data Science and Engineering"
+   },
+   "center": "Universidad ficticia de Galicia",
+   "start": "2018-09",
+   "end": "2022-06"
+  },
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+edu-grado\"]",
+  "section": "education",
+  "kind": "added",
+  "item": "Grado en Ciencia e Ingeniería de Datos / BSc in Data Science and Engineering · Universidad ficticia de Galicia",
+  "within": null,
+  "detail": null,
+  "field": "education",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "edu-grado",
+   "title": {
+    "es": "Grado en Ciencia e Ingeniería de Datos",
+    "en": "BSc in Data Science and Engineering"
+   },
+   "center": "Universidad ficticia de Galicia",
+   "start": "2018-09",
+   "end": "2022-06"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+cert-aws-ccp-new\"]",
+  "section": "certifications",
+  "kind": "added",
+  "item": "AWS Certified Cloud Practitioner (revisado) · Amazon Web Services (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "certifications",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "cert-aws-ccp-new",
+   "name": "AWS Certified Cloud Practitioner (revisado)",
+   "issuer": "Amazon Web Services (revisado)",
+   "date": "2024-05",
+   "source": "https://www.credly.com/badges/00000000-demo (revisado)"
+  },
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"-cert-aws-ccp\"]",
+  "section": "certifications",
+  "kind": "removed",
+  "item": "AWS Certified Cloud Practitioner · Amazon Web Services",
+  "within": null,
+  "detail": null,
+  "field": "certifications",
+  "chip": false,
+  "before": {
+   "id": "cert-aws-ccp",
+   "name": "AWS Certified Cloud Practitioner",
+   "issuer": "Amazon Web Services",
+   "date": "2024-05",
+   "source": "https://www.credly.com/badges/00000000-demo"
+  },
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+cert-aws-ccp\"]",
+  "section": "certifications",
+  "kind": "added",
+  "item": "AWS Certified Cloud Practitioner · Amazon Web Services",
+  "within": null,
+  "detail": null,
+  "field": "certifications",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "cert-aws-ccp",
+   "name": "AWS Certified Cloud Practitioner",
+   "issuer": "Amazon Web Services",
+   "date": "2024-05",
+   "source": "https://www.credly.com/badges/00000000-demo"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+voluntariado-new\"]",
+  "section": "extra_sections",
+  "kind": "added",
+  "item": "Voluntariado (revisado) / Volunteering (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "extra_sections",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "voluntariado-new",
+   "title": {
+    "es": "Voluntariado (revisado)",
+    "en": "Volunteering (revisado)"
+   },
+   "items": [
+    {
+     "id": "v1-new",
+     "text": "Mentora de análisis de datos en un programa de iniciación para estudiantes de FP (revisado)",
+     "date": "2023-10"
+    }
+   ]
+  },
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"-voluntariado\"]",
+  "section": "extra_sections",
+  "kind": "removed",
+  "item": "Voluntariado / Volunteering",
+  "within": null,
+  "detail": null,
+  "field": "extra_sections",
+  "chip": false,
+  "before": {
+   "id": "voluntariado",
+   "title": {
+    "es": "Voluntariado",
+    "en": "Volunteering"
+   },
+   "items": [
+    {
+     "id": "v1",
+     "text": "Mentora de análisis de datos en un programa de iniciación para estudiantes de FP",
+     "date": "2023-10"
+    }
+   ]
+  },
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+voluntariado\"]",
+  "section": "extra_sections",
+  "kind": "added",
+  "item": "Voluntariado / Volunteering",
+  "within": null,
+  "detail": null,
+  "field": "extra_sections",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "voluntariado",
+   "title": {
+    "es": "Voluntariado",
+    "en": "Volunteering"
+   },
+   "items": [
+    {
+     "id": "v1",
+     "text": "Mentora de análisis de datos en un programa de iniciación para estudiantes de FP",
+     "date": "2023-10"
+    }
+   ]
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[]",
+  "section": "languages",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "languages",
+  "chip": false,
+  "before": [
+   {
+    "language": "Español",
+    "level": "Nativo"
+   },
+   {
+    "language": "Gallego",
+    "level": "Nativo",
+    "regional": "Galicia"
+   },
+   {
+    "language": "Inglés",
+    "level": "B2"
+   }
+  ],
+  "after": [
+   {
+    "language": "Gallego (revisado)",
+    "level": "Nativo",
+    "regional": "Galicia (revisado)"
+   },
+   {
+    "language": "Inglés (revisado)",
+    "level": "B2"
+   },
+   {
+    "language": "Inglés (revisado)",
+    "level": "B2"
+   }
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+español\"]",
+  "section": "languages",
+  "kind": "added",
+  "item": "Español",
+  "within": null,
+  "detail": null,
+  "field": "languages",
+  "chip": false,
+  "before": null,
+  "after": {
+   "language": "Español",
+   "level": "Nativo"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+gallego\"]",
+  "section": "languages",
+  "kind": "added",
+  "item": "Gallego",
+  "within": null,
+  "detail": null,
+  "field": "languages",
+  "chip": false,
+  "before": null,
+  "after": {
+   "language": "Gallego",
+   "level": "Nativo",
+   "regional": "Galicia"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+inglés\"]",
+  "section": "languages",
+  "kind": "added",
+  "item": "Inglés",
+  "within": null,
+  "detail": null,
+  "field": "languages",
+  "chip": false,
+  "before": null,
+  "after": {
+   "language": "Inglés",
+   "level": "B2"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[]",
+  "section": "skills",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": false,
+  "before": [
+   {
+    "name": "Python",
+    "level": "F",
+    "category": "Lenguajes"
+   },
+   {
+    "name": "SQL",
+    "level": "F",
+    "category": "Lenguajes"
+   },
+   {
+    "name": "Snowflake",
+    "level": "F",
+    "category": "Datos"
+   },
+   {
+    "name": "ETL",
+    "level": "F",
+    "category": "Datos"
+   },
+   {
+    "name": "Power BI",
+    "level": "C+",
+    "category": "BI"
+   },
+   {
+    "name": "DAX",
+    "level": "C",
+    "category": "BI"
+   },
+   {
+    "name": "Modelado dimensional",
+    "level": "C+",
+    "category": "Datos"
+   },
+   {
+    "name": "LangChain",
+    "level": "C+",
+    "category": "IA"
+   },
+   {
+    "name": "LLMs",
+    "level": "C+",
+    "category": "IA"
+   },
+   {
+    "name": "AWS",
+    "level": "C",
+    "category": "Cloud"
+   },
+   {
+    "name": "scikit-learn",
+    "level": "C",
+    "category": "ML"
+   },
+   {
+    "name": "Series temporales",
+    "level": "C",
+    "category": "ML"
+   }
+  ],
+  "after": [
+   {
+    "name": "SQL (revisado)",
+    "level": "F",
+    "category": "Lenguajes"
+   },
+   {
+    "name": "Snowflake (revisado)",
+    "level": "F",
+    "category": "Datos"
+   },
+   {
+    "name": "ETL (revisado)",
+    "level": "F",
+    "category": "Datos"
+   },
+   {
+    "name": "Power BI (revisado)",
+    "level": "C+",
+    "category": "BI"
+   },
+   {
+    "name": "DAX (revisado)",
+    "level": "C",
+    "category": "BI"
+   },
+   {
+    "name": "Modelado dimensional (revisado)",
+    "level": "C+",
+    "category": "Datos"
+   },
+   {
+    "name": "LangChain (revisado)",
+    "level": "C+",
+    "category": "IA"
+   },
+   {
+    "name": "LLMs (revisado)",
+    "level": "C+",
+    "category": "IA"
+   },
+   {
+    "name": "AWS (revisado)",
+    "level": "C",
+    "category": "Cloud"
+   },
+   {
+    "name": "scikit-learn (revisado)",
+    "level": "C",
+    "category": "ML"
+   },
+   {
+    "name": "Series temporales (revisado)",
+    "level": "C",
+    "category": "ML"
+   },
+   {
+    "name": "Series temporales (revisado)",
+    "level": "C",
+    "category": "ML"
+   }
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+python\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "Python",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "Python",
+   "level": "F",
+   "category": "Lenguajes"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+sql\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "SQL",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "SQL",
+   "level": "F",
+   "category": "Lenguajes"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+snowflake\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "Snowflake",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "Snowflake",
+   "level": "F",
+   "category": "Datos"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+etl\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "ETL",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "ETL",
+   "level": "F",
+   "category": "Datos"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+power bi\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "Power BI",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "Power BI",
+   "level": "C+",
+   "category": "BI"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+dax\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "DAX",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "DAX",
+   "level": "C",
+   "category": "BI"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+modelado dimensional\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "Modelado dimensional",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "Modelado dimensional",
+   "level": "C+",
+   "category": "Datos"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+langchain\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "LangChain",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "LangChain",
+   "level": "C+",
+   "category": "IA"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+llms\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "LLMs",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "LLMs",
+   "level": "C+",
+   "category": "IA"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+aws\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "AWS",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "AWS",
+   "level": "C",
+   "category": "Cloud"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+scikit-learn\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "scikit-learn",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "scikit-learn",
+   "level": "C",
+   "category": "ML"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+series temporales\"]",
+  "section": "skills",
+  "kind": "added",
+  "item": "Series temporales",
+  "within": null,
+  "detail": null,
+  "field": "skills",
+  "chip": true,
+  "before": null,
+  "after": {
+   "name": "Series temporales",
+   "level": "C",
+   "category": "ML"
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[]",
+  "section": "basic_skills",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "basic_skills",
+  "chip": false,
+  "before": [
+   "dbt",
+   "Apache Airflow",
+   "Docker"
+  ],
+  "after": [
+   "Apache Airflow (revisado)",
+   "Docker (revisado)",
+   "Docker (revisado)"
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+dbt\"]",
+  "section": "basic_skills",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "basic_skills",
+  "chip": true,
+  "before": null,
+  "after": "dbt",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+apache airflow\"]",
+  "section": "basic_skills",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "basic_skills",
+  "chip": true,
+  "before": null,
+  "after": "Apache Airflow",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+docker\"]",
+  "section": "basic_skills",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "basic_skills",
+  "chip": true,
+  "before": null,
+  "after": "Docker",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"#st-informes\", \"title\"]",
+  "section": "stories",
+  "kind": "modified",
+  "item": "Automatizar informes manuales (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "title",
+  "chip": false,
+  "before": "Automatizar informes manuales",
+  "after": "Automatizar informes manuales (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#st-informes\", \"situation\"]",
+  "section": "stories",
+  "kind": "modified",
+  "item": "Automatizar informes manuales (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "situation",
+  "chip": false,
+  "before": "Operaciones perdía horas cada semana montando informes.",
+  "after": "Operaciones perdía horas cada semana montando informes. (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#st-informes\", \"task\"]",
+  "section": "stories",
+  "kind": "modified",
+  "item": "Automatizar informes manuales (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "task",
+  "chip": false,
+  "before": "Automatizarlos sin cambiar lo que miraban.",
+  "after": "Automatizarlos sin cambiar lo que miraban. (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#st-informes\", \"action\"]",
+  "section": "stories",
+  "kind": "modified",
+  "item": "Automatizar informes manuales (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "action",
+  "chip": false,
+  "before": "Reproduje los informes en Power BI con fuentes automáticas y los validé con ellos.",
+  "after": "Reproduje los informes en Power BI con fuentes automáticas y los validé con ellos. (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#st-informes\", \"result\"]",
+  "section": "stories",
+  "kind": "modified",
+  "item": "Automatizar informes manuales (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "result",
+  "chip": false,
+  "before": "6 h/semana ahorradas.",
+  "after": "6 h/semana ahorradas. (revisado)",
+  "editable": true,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#st-informes\", \"evidence\", \"+exp-datagal/a1 (revisado)\"]",
+  "section": "stories",
+  "kind": "added",
+  "item": "Automatizar informes manuales (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "evidence",
+  "chip": true,
+  "before": null,
+  "after": "exp-datagal/a1 (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"#st-informes\", \"evidence\", \"-exp-datagal/a1\"]",
+  "section": "stories",
+  "kind": "removed",
+  "item": "Automatizar informes manuales (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "evidence",
+  "chip": true,
+  "before": "exp-datagal/a1",
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+st-informes-new\"]",
+  "section": "stories",
+  "kind": "added",
+  "item": "Automatizar informes manuales (revisado)",
+  "within": null,
+  "detail": null,
+  "field": "stories",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "st-informes-new",
+   "title": "Automatizar informes manuales (revisado)",
+   "situation": "Operaciones perdía horas cada semana montando informes. (revisado)",
+   "task": "Automatizarlos sin cambiar lo que miraban. (revisado)",
+   "action": "Reproduje los informes en Power BI con fuentes automáticas y los validé con ellos. (revisado)",
+   "result": "6 h/semana ahorradas. (revisado)",
+   "evidence": [
+    "exp-datagal/a1 (revisado)"
+   ]
+  },
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"-st-migracion\"]",
+  "section": "stories",
+  "kind": "removed",
+  "item": "Migración de SSIS a Python",
+  "within": null,
+  "detail": null,
+  "field": "stories",
+  "chip": false,
+  "before": {
+   "id": "st-migracion",
+   "title": "Migración de SSIS a Python",
+   "situation": "Cargas nocturnas lentas y frágiles en SSIS.",
+   "task": "Migrar sin parar el reporting diario.",
+   "action": "Migración por dominios con validación de datos en paralelo durante dos semanas por dominio.",
+   "result": "-35 % de tiempo de carga y cero incidencias en el cambio.",
+   "evidence": [
+    "exp-norteconsulting/a1"
+   ]
+  },
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"+st-migracion\"]",
+  "section": "stories",
+  "kind": "added",
+  "item": "Migración de SSIS a Python",
+  "within": null,
+  "detail": null,
+  "field": "stories",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "st-migracion",
+   "title": "Migración de SSIS a Python",
+   "situation": "Cargas nocturnas lentas y frágiles en SSIS.",
+   "task": "Migrar sin parar el reporting diario.",
+   "action": "Migración por dominios con validación de datos en paralelo durante dos semanas por dominio.",
+   "result": "-35 % de tiempo de carga y cero incidencias en el cambio.",
+   "evidence": [
+    "exp-norteconsulting/a1"
+   ]
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"+st-informes\"]",
+  "section": "stories",
+  "kind": "added",
+  "item": "Automatizar informes manuales",
+  "within": null,
+  "detail": null,
+  "field": "stories",
+  "chip": false,
+  "before": null,
+  "after": {
+   "id": "st-informes",
+   "title": "Automatizar informes manuales",
+   "situation": "Operaciones perdía horas cada semana montando informes.",
+   "task": "Automatizarlos sin cambiar lo que miraban.",
+   "action": "Reproduje los informes en Power BI con fuentes automáticas y los validé con ellos.",
+   "result": "6 h/semana ahorradas.",
+   "evidence": [
+    "exp-datagal/a1"
+   ]
+  },
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"roles\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "roles",
+  "chip": false,
+  "before": [
+   "Data Engineer",
+   "Analytics Engineer",
+   "Data Analyst"
+  ],
+  "after": [
+   "Analytics Engineer (revisado)",
+   "Data Analyst (revisado)",
+   "Data Analyst (revisado)"
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"seniority_target\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "seniority_target",
+  "chip": false,
+  "before": [
+   "junior",
+   "mid"
+  ],
+  "after": [
+   "mid (revisado)",
+   "mid (revisado)"
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"remote_modes\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "remote_modes",
+  "chip": false,
+  "before": [
+   "remote",
+   "hybrid"
+  ],
+  "after": [
+   "hybrid (revisado)",
+   "hybrid (revisado)"
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"locations\", \"preferred\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "preferred",
+  "chip": false,
+  "before": [
+   "A Coruña",
+   "Santiago de Compostela",
+   "Vigo"
+  ],
+  "after": [
+   "Santiago de Compostela (revisado)",
+   "Vigo (revisado)",
+   "Vigo (revisado)"
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"locations\", \"allowed\", \"+madrid (revisado)\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "allowed",
+  "chip": true,
+  "before": null,
+  "after": "Madrid (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"locations\", \"allowed\", \"-madrid\"]",
+  "section": "preferences",
+  "kind": "removed",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "allowed",
+  "chip": true,
+  "before": "Madrid",
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"languages_for_work\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "languages_for_work",
+  "chip": false,
+  "before": [
+   "es",
+   "en"
+  ],
+  "after": [
+   "en (revisado)",
+   "en (revisado)"
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"discard_title_keywords\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "discard_title_keywords",
+  "chip": false,
+  "before": [
+   "prácticas",
+   "comercial"
+  ],
+  "after": [
+   "comercial (revisado)",
+   "comercial (revisado)"
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"contract_types\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "contract_types",
+  "chip": false,
+  "before": [
+   "permanent",
+   "freelance"
+  ],
+  "after": [
+   "freelance (revisado)",
+   "freelance (revisado)"
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"employment_types\", \"+full_time (revisado)\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "employment_types",
+  "chip": true,
+  "before": null,
+  "after": "full_time (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"employment_types\", \"-full_time\"]",
+  "section": "preferences",
+  "kind": "removed",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "employment_types",
+  "chip": true,
+  "before": "full_time",
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"excluded_employer_kinds\", \"+agency (revisado)\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "excluded_employer_kinds",
+  "chip": true,
+  "before": null,
+  "after": "agency (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"excluded_employer_kinds\", \"-agency\"]",
+  "section": "preferences",
+  "kind": "removed",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "excluded_employer_kinds",
+  "chip": true,
+  "before": "agency",
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cv\", \"default_template\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "default_template",
+  "chip": false,
+  "before": "clasica-foto",
+  "after": "clasica-foto (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cv\", \"photo_file\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "photo_file",
+  "chip": false,
+  "before": "photo.jpg",
+  "after": "photo.jpg (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cv\", \"template_rules\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "template_rules",
+  "chip": false,
+  "before": [
+   {
+    "when": {
+     "ats": [
+      "workday",
+      "taleo",
+      "successfactors",
+      "icims"
+     ]
+    },
+    "use": "ats-simple"
+   },
+   {
+    "when": {
+     "country": [
+      "GB",
+      "IE",
+      "US",
+      "NL"
+     ]
+    },
+    "use": "ats-simple"
+   }
+  ],
+  "after": [
+   {
+    "when": {
+     "country": [
+      "IE (revisado)",
+      "US (revisado)",
+      "NL (revisado)",
+      "NL (revisado)"
+     ]
+    },
+    "use": "ats-simple (revisado)"
+   },
+   {
+    "when": {
+     "country": [
+      "IE (revisado)",
+      "US (revisado)",
+      "NL (revisado)",
+      "NL (revisado)"
+     ]
+    },
+    "use": "ats-simple (revisado)"
+   }
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cv\", \"instructions\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "instructions",
+  "chip": false,
+  "before": "Da más peso a la optimización de pipelines y al impacto en negocio que a las tareas de mantenimiento.",
+  "after": "Da más peso a la optimización de pipelines y al impacto en negocio que a las tareas de mantenimiento. (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cv\", \"avoid\", \"+clichés como «apasionada» u «orientada a resultados» (revisado)\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "avoid",
+  "chip": true,
+  "before": null,
+  "after": "Clichés como «apasionada» u «orientada a resultados» (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cv\", \"avoid\", \"-clichés como «apasionada» u «orientada a resultados»\"]",
+  "section": "preferences",
+  "kind": "removed",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "avoid",
+  "chip": true,
+  "before": "Clichés como «apasionada» u «orientada a resultados»",
+  "after": null,
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cover_letter\", \"tone\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "tone",
+  "chip": false,
+  "before": "cercano y directo",
+  "after": "cercano y directo (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cover_letter\", \"sign_off\", \"es\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "es",
+  "chip": false,
+  "before": "Un saludo,",
+  "after": "Un saludo, (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cover_letter\", \"sign_off\", \"en\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "en",
+  "chip": false,
+  "before": "Kind regards,",
+  "after": "Kind regards, (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cover_letter\", \"instructions\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "instructions",
+  "chip": false,
+  "before": "Cuento que me mudé a Galicia para trabajar en datos y que busco equipos que cuiden la calidad del dato. Prefiero cerrar ofreciendo una llamada breve.",
+  "after": "Cuento que me mudé a Galicia para trabajar en datos y que busco equipos que cuiden la calidad del dato. Prefiero cerrar ofreciendo una llamada breve. (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cover_letter\", \"avoid\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "avoid",
+  "chip": false,
+  "before": [
+   "mencionar el salario",
+   "frases hechas sobre pasión"
+  ],
+  "after": [
+   "frases hechas sobre pasión (revisado)",
+   "frases hechas sobre pasión (revisado)"
+  ],
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"cover_letter\", \"default_format\"]",
+  "section": "preferences",
+  "kind": "modified",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "default_format",
+  "chip": false,
+  "before": "text",
+  "after": "text (revisado)",
+  "editable": false,
+  "case": "edit"
+ },
+ {
+  "id": "[\"roles\", \"+data engineer\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "roles",
+  "chip": true,
+  "before": null,
+  "after": "Data Engineer",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"roles\", \"+analytics engineer\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "roles",
+  "chip": true,
+  "before": null,
+  "after": "Analytics Engineer",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"roles\", \"+data analyst\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "roles",
+  "chip": true,
+  "before": null,
+  "after": "Data Analyst",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"seniority_target\", \"+junior\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "seniority_target",
+  "chip": true,
+  "before": null,
+  "after": "junior",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"seniority_target\", \"+mid\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "seniority_target",
+  "chip": true,
+  "before": null,
+  "after": "mid",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"min_years_required\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "min_years_required",
+  "chip": false,
+  "before": null,
+  "after": 1,
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"max_years_required\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "max_years_required",
+  "chip": false,
+  "before": null,
+  "after": 4,
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"remote_modes\", \"+remote\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "remote_modes",
+  "chip": true,
+  "before": null,
+  "after": "remote",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"remote_modes\", \"+hybrid\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "remote_modes",
+  "chip": true,
+  "before": null,
+  "after": "hybrid",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"locations\", \"preferred\", \"+a coruña\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "preferred",
+  "chip": true,
+  "before": null,
+  "after": "A Coruña",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"locations\", \"preferred\", \"+santiago de compostela\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "preferred",
+  "chip": true,
+  "before": null,
+  "after": "Santiago de Compostela",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"locations\", \"preferred\", \"+vigo\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "preferred",
+  "chip": true,
+  "before": null,
+  "after": "Vigo",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"locations\", \"allowed\", \"+madrid\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "allowed",
+  "chip": true,
+  "before": null,
+  "after": "Madrid",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"languages_for_work\", \"+es\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "languages_for_work",
+  "chip": true,
+  "before": null,
+  "after": "es",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"languages_for_work\", \"+en\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "languages_for_work",
+  "chip": true,
+  "before": null,
+  "after": "en",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"discard_title_keywords\", \"+prácticas\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "discard_title_keywords",
+  "chip": true,
+  "before": null,
+  "after": "prácticas",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"discard_title_keywords\", \"+comercial\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "discard_title_keywords",
+  "chip": true,
+  "before": null,
+  "after": "comercial",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"contract_types\", \"+permanent\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "contract_types",
+  "chip": true,
+  "before": null,
+  "after": "permanent",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"contract_types\", \"+freelance\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "contract_types",
+  "chip": true,
+  "before": null,
+  "after": "freelance",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"employment_types\", \"+full_time\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "employment_types",
+  "chip": true,
+  "before": null,
+  "after": "full_time",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"excluded_employer_kinds\", \"+agency\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "excluded_employer_kinds",
+  "chip": true,
+  "before": null,
+  "after": "agency",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cv\", \"default_template\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "default_template",
+  "chip": false,
+  "before": null,
+  "after": "clasica-foto",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cv\", \"photo_file\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "photo_file",
+  "chip": false,
+  "before": null,
+  "after": "photo.jpg",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cv\", \"photo_policy\", \"default\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "default",
+  "chip": false,
+  "before": null,
+  "after": true,
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cv\", \"template_rules\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "template_rules",
+  "chip": false,
+  "before": null,
+  "after": [
+   {
+    "when": {
+     "ats": [
+      "workday",
+      "taleo",
+      "successfactors",
+      "icims"
+     ]
+    },
+    "use": "ats-simple"
+   },
+   {
+    "when": {
+     "country": [
+      "GB",
+      "IE",
+      "US",
+      "NL"
+     ]
+    },
+    "use": "ats-simple"
+   }
+  ],
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cv\", \"instructions\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "instructions",
+  "chip": false,
+  "before": null,
+  "after": "Da más peso a la optimización de pipelines y al impacto en negocio que a las tareas de mantenimiento.",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cv\", \"avoid\", \"+clichés como «apasionada» u «orientada a resultados»\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "avoid",
+  "chip": true,
+  "before": null,
+  "after": "Clichés como «apasionada» u «orientada a resultados»",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cover_letter\", \"max_words\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "max_words",
+  "chip": false,
+  "before": null,
+  "after": 170,
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cover_letter\", \"tone\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "tone",
+  "chip": false,
+  "before": null,
+  "after": "cercano y directo",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cover_letter\", \"sign_off\", \"es\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "es",
+  "chip": false,
+  "before": null,
+  "after": "Un saludo,",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cover_letter\", \"sign_off\", \"en\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "en",
+  "chip": false,
+  "before": null,
+  "after": "Kind regards,",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cover_letter\", \"instructions\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "instructions",
+  "chip": false,
+  "before": null,
+  "after": "Cuento que me mudé a Galicia para trabajar en datos y que busco equipos que cuiden la calidad del dato. Prefiero cerrar ofreciendo una llamada breve.",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cover_letter\", \"avoid\", \"+mencionar el salario\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "avoid",
+  "chip": true,
+  "before": null,
+  "after": "mencionar el salario",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cover_letter\", \"avoid\", \"+frases hechas sobre pasión\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "avoid",
+  "chip": true,
+  "before": null,
+  "after": "frases hechas sobre pasión",
+  "editable": false,
+  "case": "new"
+ },
+ {
+  "id": "[\"cover_letter\", \"default_format\"]",
+  "section": "preferences",
+  "kind": "added",
+  "item": null,
+  "within": null,
+  "detail": null,
+  "field": "default_format",
+  "chip": false,
+  "before": null,
+  "after": "text",
+  "editable": false,
+  "case": "new"
+ }
+]
