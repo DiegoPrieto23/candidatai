@@ -21,6 +21,12 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ### Cambiado
 
+- Las propuestas del agente para el perfil se leen sin YAML: una línea de resumen («3 logros
+  reescritos · 2 habilidades añadidas»), cada cambio con el nombre de su elemento («Experiencia ›
+  Empresa · Puesto»), el antes y el después de cada texto con las palabras cambiadas resaltadas y
+  las skills como etiquetas (en verde las que se añaden, tachadas las que se quitan). Cada cambio se
+  acepta, se corrige o se descarta, y «Guardar los aceptados» guarda solo esos. El fichero completo
+  queda en «Ver en detalle», y la cuenta atrás dice solo «Pendiente de decisión · caduca en 14 min».
 - La extensión «Enviar a CandidatAI» (versión 0.4.0) sigue a la app aunque arranque en otro puerto:
   la app le dice dónde está al abrirla. Hay que recargarla una vez en `chrome://extensions`.
 - `cai profile init` ya no copia la candidata de ejemplo sin pedirlo: hace falta `--example`. El

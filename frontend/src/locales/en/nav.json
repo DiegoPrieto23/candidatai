@@ -349,9 +349,12 @@
         "deny": "Denied."
       },
       "proposalTitle": "Proposed change",
-      "proposalExpires": "With no decision in {{time}}, it is not saved.",
+      "proposalExpires": "Awaiting a decision · expires in {{time}}",
       "ctrlEnter": "Ctrl (⌘ on a Mac) + Enter to send.",
-      "sent": "Answer sent"
+      "sent": "Answer sent",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "underMinute": "less than 1 min"
     },
     "window": {
       "minimized": "In the “{{title}}” window (minimized in the taskbar). If it asks for permission, answer there.",
@@ -408,9 +411,78 @@
         "changes": "Changes requested:",
         "discarded": "Discarded: it was not saved.",
         "conflict": "Your profile changed in the meantime: it was not saved and your agent will propose it again.",
-        "invalid": "It could not be saved:"
+        "invalid": "It could not be saved:",
+        "savedPart_one": "Saved to the profile: {{count}} of {{total}} changes; the rest were discarded.",
+        "savedPart_other": "Saved to the profile: {{count}} of {{total}} changes; the rest were discarded."
       },
-      "seeProfile": "See it in “My profile”"
+      "seeProfile": "See it in “My profile”",
+      "before": "Before",
+      "after": "After",
+      "accept": "Accept",
+      "edit": "Edit",
+      "reject": "Discard",
+      "editLabel": "Corrected text",
+      "editDone": "Use this text",
+      "editedMark": "corrected text",
+      "achievement": "Achievement",
+      "nestedItem": "Item",
+      "nested": "{{noun}} “{{detail}}”",
+      "kind": {
+        "added": "Added",
+        "removed": "Removed",
+        "modified": "Modified"
+      },
+      "chip": {
+        "accept": {
+          "added": "Add “{{item}}”",
+          "removed": "Remove “{{item}}”"
+        },
+        "reject": {
+          "added": "Do not add “{{item}}”",
+          "removed": "Keep “{{item}}”"
+        },
+        "titleAccept": "Not accepted: click to accept it",
+        "titleReject": "Accepted: click to discard it"
+      },
+      "summary": {
+        "achievement": {
+          "added_one": "{{count}} achievement added",
+          "added_other": "{{count}} achievements added",
+          "removed_one": "{{count}} achievement removed",
+          "removed_other": "{{count}} achievements removed",
+          "modified_one": "{{count}} achievement rewritten",
+          "modified_other": "{{count}} achievements rewritten"
+        },
+        "skill": {
+          "added_one": "{{count}} skill added",
+          "added_other": "{{count}} skills added",
+          "removed_one": "{{count}} skill removed",
+          "removed_other": "{{count}} skills removed",
+          "modified_one": "{{count}} skill changed",
+          "modified_other": "{{count}} skills changed"
+        },
+        "entry": {
+          "added_one": "{{count}} new item",
+          "added_other": "{{count}} new items",
+          "removed_one": "{{count}} item removed",
+          "removed_other": "{{count}} items removed",
+          "modified_one": "{{count}} item changed",
+          "modified_other": "{{count}} items changed"
+        },
+        "field": {
+          "added_one": "{{count}} detail added",
+          "added_other": "{{count}} details added",
+          "removed_one": "{{count}} detail removed",
+          "removed_other": "{{count}} details removed",
+          "modified_one": "{{count}} detail changed",
+          "modified_other": "{{count}} details changed"
+        }
+      },
+      "saveAccepted_one": "Save the accepted change ({{count}})",
+      "saveAccepted_other": "Save the accepted changes ({{count}})",
+      "discardAll": "Discard all",
+      "showDetail": "View in detail",
+      "hideDetail": "Hide the detail"
     }
   },
   "about": {

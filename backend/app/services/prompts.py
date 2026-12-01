@@ -575,12 +575,14 @@ def answer(
     doubt_answers: list[str] | None = None,
     question_answers: list[QuestionAnswerIn] | None = None,
     comment: str | None = None,
+    selection: dict[str, profile_proposals.ChangeChoice] | None = None,
 ) -> PromptView:
     """Tu respuesta en la UI: «Ya está» (`done`) o «Saltar» (`skipped`). En una candidatura
     asistida, «Ya está» vuelve a rellenar la página que tienes delante. Una pregunta contestada
     lleva su texto; la tanda de skills, una respuesta por skill (por su `key`) y por duda; una
     tanda de `ask_user`, una por pregunta (`question_answers`), en orden. Una propuesta del perfil
-    (`profile_change`), `save`, `changes` (con `comment`) o `discard`; «Saltar» es descartarla."""
+    (`profile_change`), `save`, `changes` (con `comment`) o `discard`; «Saltar» es descartarla.
+    Con `save`, `selection` guarda solo los cambios aceptados (fase 52.4)."""
     prompt = _get(session, prompt_id)
     now = utcnow()
     _expire(prompt, now)
@@ -598,7 +600,11 @@ def answer(
         _answer_check(session, prompt, skill_answers, doubt_answers)
     if prompt.kind == "profile_change":
         profile_proposals.decide(
-            session, prompt, (text or "").strip() if outcome == "done" else "discard", comment
+            session,
+            prompt,
+            (text or "").strip() if outcome == "done" else "discard",
+            comment,
+            selection if outcome == "done" else None,
         )
     if prompt.kind == "permission":
         # «Saltar» un permiso es denegarlo.

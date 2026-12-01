@@ -207,6 +207,8 @@ describe('Avisos al usuario (captcha)', () => {
         reason: 'El CV dice C1.',
         diff: '--- profile.yaml (ahora)\n+++ profile.yaml (con el cambio)\n@@ -100,3 +100,3 @@\n languages:\n-  - {language: Inglés, level: B2}\n+  - {language: Inglés, level: C1}\n',
         generated_ids: [],
+        changes: [],
+        partial: false,
       },
     })
 
@@ -240,6 +242,109 @@ describe('Avisos al usuario (captcha)', () => {
           comment: 'Es C2',
         }),
       )
+    })
+  })
+
+  describe('propuesta legible, cambio a cambio (fase 52.4)', () => {
+    const base = { section: 'experience', item: 'Norte Consulting · Senior Data Engineer', within: null, detail: null, chip: false, before: null, after: null, editable: false }
+    const changes = [
+      { ...base, id: '["#exp-norte","role"]', kind: 'modified' as const, field: 'role', before: 'Data Engineer', after: 'Senior Data Engineer', editable: true },
+      {
+        ...base,
+        id: '["#exp-norte","achievements","#a1","text"]',
+        kind: 'modified' as const,
+        within: 'achievements',
+        field: 'text',
+        before: 'Migré 40 procesos ETL.',
+        after: 'Migré 45 procesos ETL con dbt.',
+        editable: true,
+      },
+      { ...base, id: '["#exp-norte","achievements","#a2","skills","+dbt"]', kind: 'added' as const, within: 'achievements', detail: 'Diseñé el modelo', field: 'skills', chip: true, after: 'dbt' },
+      { ...base, id: '["#exp-norte","achievements","#a2","skills","-sql"]', kind: 'removed' as const, within: 'achievements', detail: 'Diseñé el modelo', field: 'skills', chip: true, before: 'SQL' },
+    ]
+    const change = prompt({
+      kind: 'profile_change',
+      title: 'Cambio propuesto en el perfil',
+      message: 'Cambio en el perfil · experience: Del CV.',
+      url: null,
+      source_id: null,
+      source_name: null,
+      run_id: 11,
+      seconds_left: 842,
+      proposal: {
+        target: 'profile',
+        section: 'experience',
+        reason: 'Del CV.',
+        diff: '--- a\n+++ b\n@@ -1 +1 @@\n-    role: Data Engineer\n+    role: Senior Data Engineer\n',
+        generated_ids: [],
+        changes,
+        partial: true,
+      },
+    })
+    const answered = (calls: { path: string; body?: unknown }[]) => calls.find((c) => c.path === '/prompts/4/answer')?.body
+
+    it('se lee sin YAML: resumen, elemento por su nombre, palabras y chips', async () => {
+      mockApi(routes([change]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('1 dato cambiado · 1 logro reescrito · 1 habilidad añadida · 1 habilidad quitada')).toBeInTheDocument()
+      expect(within(dialog).getByRole('heading', { name: /Experiencia.*Norte Consulting · Senior Data Engineer/ })).toBeInTheDocument()
+      expect(within(dialog).getByText('Pendiente de decisión · caduca en 14 min')).toBeInTheDocument()
+      // Diff por palabras: «40» quitado y «45» añadido, en el antes y en el después.
+      expect(within(dialog).getByText('40', { selector: 'del' })).toBeInTheDocument()
+      expect(within(dialog).getByText('45', { selector: 'ins', exact: false })).toBeInTheDocument()
+      expect(within(dialog).getByText('Logro «Diseñé el modelo» · Skills')).toBeInTheDocument()
+      expect(within(dialog).getByRole('button', { name: 'No añadir «dbt»' })).toBeInTheDocument()
+      expect(within(dialog).getByRole('button', { name: 'Mantener «SQL»' })).toBeInTheDocument()
+      // El YAML, solo plegado.
+      expect(within(dialog).queryByLabelText('Antes y después')).not.toBeInTheDocument()
+      expect(dialog.textContent).not.toContain('role:')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Ver en detalle' }))
+      expect(within(dialog).getByLabelText('Antes y después').textContent).toContain('role: Senior Data Engineer')
+    })
+
+    it('guarda solo los cambios aceptados', async () => {
+      const calls = mockApi(routes([change]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getAllByRole('button', { name: 'Descartar' })[0])
+      await userEvent.click(within(dialog).getByRole('button', { name: 'No añadir «dbt»' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar los aceptados (2)' }))
+      await waitFor(() =>
+        expect(answered(calls)).toEqual({
+          outcome: 'done',
+          answer: 'save',
+          selection: {
+            [changes[0].id]: { accept: false },
+            [changes[1].id]: { accept: true },
+            [changes[2].id]: { accept: false },
+            [changes[3].id]: { accept: true },
+          },
+        }),
+      )
+    })
+
+    it('un texto se corrige antes de guardarlo y, sin tocar nada, se guarda entera', async () => {
+      const calls = mockApi(routes([change]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getAllByRole('button', { name: 'Editar' })[1])
+      const box = within(dialog).getByRole('textbox', { name: 'Texto corregido' })
+      expect(box).toHaveValue('Migré 45 procesos ETL con dbt.')
+      await userEvent.clear(box)
+      await userEvent.type(box, 'Migré 45 procesos ETL.')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Usar este texto' }))
+      expect(within(dialog).getByText(/texto corregido/)).toBeInTheDocument()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar los aceptados (4)' }))
+      await waitFor(() => expect((answered(calls) as { selection: Record<string, unknown> }).selection[changes[1].id]).toEqual({ accept: true, value: 'Migré 45 procesos ETL.' }))
+    })
+
+    it('«Descartar todo» descarta la propuesta', async () => {
+      const calls = mockApi(routes([change]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Descartar todo' }))
+      await waitFor(() => expect(answered(calls)).toEqual({ outcome: 'done', answer: 'discard' }))
     })
   })
 
@@ -401,7 +506,7 @@ describe('Avisos al usuario (captcha)', () => {
         source_id: null,
         source_name: null,
         run_id: 11,
-        proposal: { target: 'profile', section: 'languages', reason: 'El CV dice C1.', diff: '-a\n+b\n', generated_ids: [] },
+        proposal: { target: 'profile', section: 'languages', reason: 'El CV dice C1.', diff: '-a\n+b\n', generated_ids: [], changes: [], partial: false },
       })
       const { release } = server(change)
       renderApp('/')

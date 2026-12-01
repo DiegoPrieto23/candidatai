@@ -21,7 +21,7 @@
     "expiresNoWindow": "With no answer in {{time}}, the agent continues without it.",
     "timeUpNoWindow": "Time is up: the agent continues without it."
   },
-  "permissionDescription": "Its notice was closed, so the permission is shown here. Without an answer, it is denied.",
+  "permissionDescription": "The agent requests a permission to continue. Without an answer, it is denied.",
   "skillCheck": {
     "title": "Before writing the CV",
     "description": "The job asks for these skills and the profile does not back them. The answers keep the CV from leaving out something the candidate has or including something they do not.",
@@ -48,5 +48,6 @@
     "send": "Send answers",
     "inTerminal": "Answer in the terminal"
   },
-  "sent": "Answer sent"
+  "sent": "Answer sent",
+  "proposalDescription": "The agent proposes a change. Nothing is saved without a decision."
 }

@@ -4862,6 +4862,10 @@ export interface components {
             question_answers?: components["schemas"]["QuestionAnswerIn"][] | null;
             /** Comment */
             comment?: string | null;
+            /** Selection */
+            selection?: {
+                [key: string]: components["schemas"]["ChangeChoice"];
+            } | null;
         };
         /** AnswersView */
         AnswersView: {
@@ -5354,6 +5358,16 @@ export interface components {
             duplicate_of: number | null;
             /** Message */
             message: string;
+        };
+        /** ChangeChoice */
+        ChangeChoice: {
+            /**
+             * Accept
+             * @default true
+             */
+            accept: boolean;
+            /** Value */
+            value?: string | null;
         };
         /** ChannelFunnel */
         ChannelFunnel: {
@@ -9068,6 +9082,43 @@ export interface components {
             proposal?: components["schemas"]["ProposalView"] | null;
         };
         /**
+         * ProposalChange
+         * @description Un cambio de una propuesta, para leerlo y decidir sobre él.
+         */
+        ProposalChange: {
+            /** Id */
+            id: string;
+            /** Section */
+            section: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "added" | "removed" | "modified";
+            /** Item */
+            item?: string | null;
+            /** Within */
+            within?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /** Field */
+            field?: string | null;
+            /**
+             * Chip
+             * @default false
+             */
+            chip: boolean;
+            /** Before */
+            before?: unknown;
+            /** After */
+            after?: unknown;
+            /**
+             * Editable
+             * @default false
+             */
+            editable: boolean;
+        };
+        /**
          * ProposalView
          * @description Lo que el agente propone y, contestado, qué decidió el usuario.
          */
@@ -9083,6 +9134,16 @@ export interface components {
             reason: string;
             /** Diff */
             diff: string;
+            /**
+             * Changes
+             * @default []
+             */
+            changes: components["schemas"]["ProposalChange"][];
+            /**
+             * Partial
+             * @default false
+             */
+            partial: boolean;
             /** Outcome */
             outcome?: ("saved" | "changes" | "discarded" | "conflict" | "invalid") | null;
             /** Comment */
@@ -9094,6 +9155,10 @@ export interface components {
             generated_ids: string[];
             /** Profile Version Id */
             profile_version_id?: number | null;
+            /** Accepted */
+            accepted?: string[] | null;
+            /** Discarded */
+            discarded?: string[] | null;
         };
         /**
          * Question

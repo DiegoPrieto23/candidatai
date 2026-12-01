@@ -6,6 +6,7 @@ import { useAgentTasks, useAnswerPrompt, useLastAnswerSent, usePendingPrompts, u
 import { PromptCard } from '@/components/PromptCard'
 import { QuestionForm } from '@/components/QuestionForm'
 import { SkillCheckForm } from '@/components/SkillCheckForm'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/errors'
 import {
@@ -211,10 +212,10 @@ export function UserPrompts() {
     // Sin su aviso a la vista (se cerró): el mismo permiso, en un pop-up.
     return (
       <Dialog open>
-        <DialogContent>
+        <DialogContent className={cn(prompt.kind === 'profile_change' && 'max-h-[90vh] overflow-y-auto sm:max-w-2xl')}>
           <DialogHeader>
             <DialogTitle>{prompt.title}</DialogTitle>
-            <DialogDescription>{t('permissionDescription')}</DialogDescription>
+            <DialogDescription>{t(prompt.kind === 'profile_change' ? 'proposalDescription' : 'permissionDescription')}</DialogDescription>
           </DialogHeader>
           <ul>
             <PromptCard prompt={prompt} />

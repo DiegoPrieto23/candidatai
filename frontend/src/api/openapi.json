@@ -27782,6 +27782,21 @@
               }
             ],
             "title": "Comment"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ChangeChoice"
+                },
+                "type": "object",
+                "maxProperties": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selection"
           }
         },
         "additionalProperties": false,
@@ -29288,6 +29303,30 @@
           "message"
         ],
         "title": "CaptureResult"
+      },
+      "ChangeChoice": {
+        "properties": {
+          "accept": {
+            "type": "boolean",
+            "title": "Accept",
+            "default": true
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ChangeChoice"
       },
       "ChannelFunnel": {
         "properties": {
@@ -40202,6 +40241,102 @@
         ],
         "title": "PromptView"
       },
+      "ProposalChange": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed",
+              "modified"
+            ],
+            "title": "Kind"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "within": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Within"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "chip": {
+            "type": "boolean",
+            "title": "Chip",
+            "default": false
+          },
+          "before": {
+            "title": "Before"
+          },
+          "after": {
+            "title": "After"
+          },
+          "editable": {
+            "type": "boolean",
+            "title": "Editable",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "section",
+          "kind"
+        ],
+        "title": "ProposalChange",
+        "description": "Un cambio de una propuesta, para leerlo y decidir sobre él."
+      },
       "ProposalView": {
         "properties": {
           "target": {
@@ -40231,6 +40366,19 @@
           "diff": {
             "type": "string",
             "title": "Diff"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalChange"
+            },
+            "type": "array",
+            "title": "Changes",
+            "default": []
+          },
+          "partial": {
+            "type": "boolean",
+            "title": "Partial",
+            "default": false
           },
           "outcome": {
             "anyOf": [
@@ -40279,6 +40427,34 @@
               }
             ],
             "title": "Profile Version Id"
+          },
+          "accepted": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted"
+          },
+          "discarded": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discarded"
           }
         },
         "type": "object",

@@ -753,6 +753,8 @@ type AnswerPromptInput = {
   questionAnswers?: { selected: string[]; text: string }[]
   // Fase 51.2: «Pedir cambios» en una propuesta del perfil.
   comment?: string
+  // Fase 52.4: «Guardar los aceptados»: qué cambios entran y, en un texto, el corregido.
+  selection?: Record<string, { accept: boolean; value?: string }>
 }
 
 export type AnswerAttempt = {
@@ -838,7 +840,7 @@ export function useAnswerPrompt() {
   const client = useQueryClient()
   return useMutation({
     mutationKey: answerPromptKey,
-    mutationFn: ({ promptId, outcome, answer, skillAnswers, doubtAnswers, questionAnswers, comment }: AnswerPromptInput) =>
+    mutationFn: ({ promptId, outcome, answer, skillAnswers, doubtAnswers, questionAnswers, comment, selection }: AnswerPromptInput) =>
       unwrap(
         api.POST('/prompts/{prompt_id}/answer', {
           params: { path: { prompt_id: promptId } },
@@ -849,6 +851,7 @@ export function useAnswerPrompt() {
             doubt_answers: doubtAnswers,
             question_answers: questionAnswers,
             comment,
+            selection,
           },
         }),
       ),

@@ -86,7 +86,9 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
         <ProfileProposal prompt={prompt} />
         {pending && (
           <p role="timer" aria-live="off" className="tabular text-xs text-muted-foreground">
-            {t('proposalExpires', { time: clock(prompt.seconds_left) })}
+            {t('proposalExpires', {
+              time: prompt.seconds_left < 60 ? t('underMinute') : t('minutes', { count: Math.floor(prompt.seconds_left / 60) }),
+            })}
           </p>
         )}
       </li>

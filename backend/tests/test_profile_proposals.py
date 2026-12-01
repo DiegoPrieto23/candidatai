@@ -278,3 +278,115 @@ def test_a_save_that_is_no_longer_possible_is_invalid_not_stuck(
     done = _answer(session, prompt.id, "save")
     assert done.status == "done" and done.proposal is not None
     assert done.proposal.outcome == "invalid" and "languages" in (done.proposal.comment or "")
+
+
+# --- Guardar solo una parte (fase 52.4) --------------------------------------------------------
+
+
+def _choose(session: Session, prompt_id: int, selection: dict[str, Any]) -> Any:
+    choices = {k: profile_proposals.ChangeChoice(**v) for k, v in selection.items()}
+    return prompts.answer(session, prompt_id, "done", "save", selection=choices)
+
+
+def test_a_proposal_shows_its_changes_and_saves_only_the_accepted_ones(
+    profile_path: Path, session: Session
+) -> None:
+    experience = _public(session, "experience")
+    experience[0]["role"] = "Senior Data Engineer"
+    experience[0]["achievements"][0]["text"] = "Texto del agente."
+    prompt = profile_proposals.propose_change(session, "experience", experience, "Del CV.")
+    view = prompts.get(session, prompt.id)
+    assert view.proposal is not None and view.proposal.partial
+    by_field = {c.field: c for c in view.proposal.changes}
+    assert set(by_field) == {"role", "text"}
+    assert by_field["role"].item == "Norte Consulting (ficticia) · Senior Data Engineer"
+
+    done = _choose(
+        session,
+        prompt.id,
+        {by_field["role"].id: {"accept": False}, by_field["text"].id: {"value": "Mi texto."}},
+    )
+    assert done.proposal is not None and done.proposal.outcome == "saved"
+    assert done.proposal.accepted == [by_field["text"].id]
+    assert done.proposal.discarded == [by_field["role"].id]
+    saved = _public(session, "experience")
+    assert saved[0]["role"] == "Data Engineer"
+    assert saved[0]["achievements"][0]["text"] == "Mi texto."
+
+
+def test_a_selection_that_does_not_validate_keeps_the_proposal_pending(
+    profile_path: Path, session: Session
+) -> None:
+    before = profile_path.read_text(encoding="utf-8")
+    experience = _public(session, "experience")
+    experience[1]["start"], experience[1]["end"] = "2021-01", "2022-06"
+    prompt = profile_proposals.propose_change(session, "experience", experience, "Fechas.")
+    view = prompts.get(session, prompt.id)
+    assert view.proposal is not None
+    start = next(c for c in view.proposal.changes if c.field == "start")
+    # Solo el fin: acabaría antes de empezar.
+    with pytest.raises(ValueError, match="no sería válido"):
+        _choose(session, prompt.id, {start.id: {"accept": False}})
+    assert prompts.get(session, prompt.id).status == "pending"
+    assert profile_path.read_text(encoding="utf-8") == before
+
+
+def test_accepting_nothing_is_discarding(profile_path: Path, session: Session) -> None:
+    before = profile_path.read_text(encoding="utf-8")
+    headline = "Analytics Engineer"
+    prompt = profile_proposals.propose_change(session, "headline", headline, "Del CV.")
+    view = prompts.get(session, prompt.id)
+    assert view.proposal is not None and len(view.proposal.changes) == 1
+    done = _choose(session, prompt.id, {view.proposal.changes[0].id: {"accept": False}})
+    assert done.proposal is not None and done.proposal.outcome == "discarded"
+    assert profile_path.read_text(encoding="utf-8") == before
+
+
+def test_creating_the_profile_and_context_are_readable_but_all_or_nothing(
+    isolated_env: Path, session: Session
+) -> None:
+    minimal = profiles.MinimalProfile(
+        name="Ana Prueba", headline="Data Engineer", role="Data Engineer", seniority=["mid"]
+    )
+    prompt = profile_proposals.propose_create(session, minimal, "Del CV subido.")
+    view = prompts.get(session, prompt.id)
+    assert view.proposal is not None and not view.proposal.partial
+    assert {"name", "headline"} <= {c.field for c in view.proposal.changes}
+    assert all(c.kind == "added" for c in view.proposal.changes)
+    with pytest.raises(ValueError, match="entera"):
+        _choose(session, prompt.id, {view.proposal.changes[0].id: {"accept": False}})
+
+
+def test_a_tampered_selection_is_rejected_and_the_proposal_stays_pending(
+    profile_path: Path, session: Session
+) -> None:
+    skills = _public(session, "skills")
+    skills[0]["level"] = "C"
+    skills.append({"name": "Terraform", "level": "C"})
+    prompt = profile_proposals.propose_change(session, "skills", skills, "Del CV.")
+    view = prompts.get(session, prompt.id)
+    assert view.proposal is not None
+    level = next(c for c in view.proposal.changes if c.kind == "modified")
+    added = next(c for c in view.proposal.changes if c.kind == "added")
+    for selection in (
+        {'["#otra"]': {"accept": True}},
+        {level.id: {"value": "F"}},
+        {added.id: {"value": "Otra"}},
+    ):
+        with pytest.raises(ValueError):
+            _choose(session, prompt.id, selection)
+        assert prompts.get(session, prompt.id).status == "pending"
+
+
+def test_changes_never_show_the_email_or_phone_the_agent_cannot_see(
+    profile_path: Path, session: Session
+) -> None:
+    personal = _public(session, "personal")
+    personal["city"] = "Vigo"
+    prompt = profile_proposals.propose_change(session, "personal", personal, "Se mudó.")
+    view = prompts.get(session, prompt.id)
+    assert view.proposal is not None
+    assert [c.field for c in view.proposal.changes] == ["city"]
+    dumped = view.model_dump_json()
+    assert "lucia.varela@example.com" not in dumped
+    assert all(key not in dumped for key in ('"email"', '"phone"'))
