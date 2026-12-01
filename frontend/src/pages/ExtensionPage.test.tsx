@@ -7,7 +7,7 @@ const EXTENSION_ID = 'hnaofhehllbkghfehnehamjbkcmdjmle'
 const STATUS = { configured: false, extension_id: EXTENSION_ID, version: '0.2.0', folder: 'C:/CandidatAI/app/extension' }
 
 type Reply = { version: string; connected: boolean; kind: string; message: string } | undefined
-type Message = { type: string; token?: string }
+type Message = { type: string; token?: string; apiUrl?: string }
 
 /** La extensión instalada: `answer` decide qué responde a cada mensaje (`undefined`: no responde). */
 function installExtension(answer: (message: Message) => Reply) {
@@ -91,7 +91,9 @@ describe('«Dónde buscar → Botón del navegador»', () => {
 
     expect(await screen.findByText(/Conectada: la extensión ya puede guardar ofertas/)).toBeInTheDocument()
     expect(calls.filter((c) => c.path === '/capture/pair')).toHaveLength(1)
-    expect(sent).toContainEqual({ type: 'pair', token: 'clave-de-prueba-0123456789' })
+    // Con la dirección de la API: si `cai start` arrancó en otro puerto, la extensión la usa.
+    expect(sent).toContainEqual({ type: 'pair', token: 'clave-de-prueba-0123456789', apiUrl: 'http://127.0.0.1:8000' })
+    expect(sent.filter((m) => m.type === 'ping').every((m) => m.apiUrl === 'http://127.0.0.1:8000')).toBe(true)
     expect(screen.getByRole('button', { name: 'Conectar de nuevo' })).toBeEnabled()
   })
 

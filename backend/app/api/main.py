@@ -68,7 +68,8 @@ def create_app() -> FastAPI:
         responses=ERROR_RESPONSES,
     )
     # Solo la UI. La extensión de captura (fase 09b) no necesita CORS: sus `host_permissions` sobre
-    # `http://127.0.0.1:8000/*` la eximen. Añadir su origen le dejaría leer toda la API sin token.
+    # `http://127.0.0.1/*` (cualquier puerto) la eximen. Añadir su origen le dejaría leer toda la
+    # API sin token.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[UI_ORIGIN],

@@ -47,6 +47,10 @@ const CAI = new Function(`${coreSource}\n;return CAI`)() as {
   failure: (kind: string, message: string) => Outcome
   connectUrl: (uiUrl?: string) => string
   isAppOrigin: (origin: unknown) => boolean
+  apiBase: (apiUrl?: unknown) => string
+  isApiUrl: (url: unknown) => boolean
+  chooseApi: (stored: unknown, offered: unknown, check: (url: string) => Promise<boolean> | boolean) => Promise<string>
+  API_URL: string
   NEEDS_CONNECT: string[]
   DEFAULT_UI_URL: string
 }
@@ -287,5 +291,42 @@ describe('conexión con la app', () => {
     const missing = CAI.describe(503, { ok: false, error: { type: 'capture_not_configured', message: 'x' } })
     expect(CAI.NEEDS_CONNECT).toContain(missing.kind)
     expect(missing.message).toContain('Conectar con CandidatAI')
+  })
+
+  it('la API: solo este equipo y los puertos de `cai start` (8000 a 8009)', () => {
+    expect(CAI.API_URL).toBe('http://127.0.0.1:8000')
+    expect(CAI.apiBase(undefined)).toBe('http://127.0.0.1:8000')
+    expect(CAI.apiBase('http://127.0.0.1:8001')).toBe('http://127.0.0.1:8001')
+    expect(CAI.apiBase('http://localhost:8009')).toBe('http://localhost:8009')
+    for (const other of [
+      'https://example.com',
+      'http://127.0.0.1.nip.io:8001',
+      'http://127.0.0.1:8001/x',
+      'http://127.0.0.1:5173',
+      'http://127.0.0.1:8010',
+      'http://127.0.0.1:80001',
+      42,
+    ]) {
+      expect(CAI.isApiUrl(other)).toBe(false)
+      expect(CAI.apiBase(other)).toBe('http://127.0.0.1:8000')
+    }
+  })
+
+  it('una dirección nueva de la API se usa solo si contesta CandidatAI, comprobado sin token', async () => {
+    const asked: string[] = []
+    const ours = (url: string) => {
+      asked.push(url)
+      return url === 'http://127.0.0.1:8001'
+    }
+    expect(await CAI.chooseApi(undefined, 'http://127.0.0.1:8001', ours)).toBe('http://127.0.0.1:8001')
+    // Otro programa en el 8002 que dice ser la app: se sigue con la guardada.
+    expect(await CAI.chooseApi('http://127.0.0.1:8001', 'http://127.0.0.1:8002', ours)).toBe('http://127.0.0.1:8001')
+    // Fuera de los puertos de `cai start` ni se pregunta.
+    expect(await CAI.chooseApi(undefined, 'http://127.0.0.1:9999', ours)).toBe('http://127.0.0.1:8000')
+    // La misma que la guardada: sin preguntar.
+    expect(await CAI.chooseApi('http://127.0.0.1:8001', 'http://127.0.0.1:8001', ours)).toBe('http://127.0.0.1:8001')
+    expect(asked).toEqual(['http://127.0.0.1:8001', 'http://127.0.0.1:8002'])
+    const broken = () => Promise.reject(new Error('sin red'))
+    expect(await CAI.chooseApi(undefined, 'http://127.0.0.1:8003', broken)).toBe('http://127.0.0.1:8000')
   })
 })

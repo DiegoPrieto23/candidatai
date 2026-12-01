@@ -6,7 +6,9 @@
  *
  * Además atiende a la app (solo `http://127.0.0.1` y `localhost`, por `externally_connectable`):
  * le dice su versión y si está conectada, y guarda el token que le pasa al pulsar «Conectar»,
- * después de comprobar que la app lo acepta.
+ * después de comprobar que la app lo acepta. La app dice también en qué dirección está su API (otro
+ * puerto si el 8000 estaba ocupado): se usa solo si es uno de los de `cai start` y contesta
+ * CandidatAI sin token (`CAI.chooseApi`), y se guarda solo si el token vale allí.
  */
 importScripts('core.js')
 
@@ -24,7 +26,7 @@ async function captureTab(tabId) {
   var tab = typeof tabId === 'number' ? { id: tabId } : null
   if (!tab) return CAI.failure('no_tab', 'No hay ninguna pestaña activa.')
 
-  var stored = await chrome.storage.local.get(['token', 'uiUrl'])
+  var stored = await chrome.storage.local.get(['token', 'uiUrl', 'apiUrl'])
   if (!stored.token) {
     return CAI.failure('no_token', 'Falta conectar la extensión con CandidatAI.')
   }
@@ -45,7 +47,7 @@ async function captureTab(tabId) {
 
   var response
   try {
-    response = await fetch(CAI.API_URL + '/capture', {
+    response = await fetch(CAI.apiBase(stored.apiUrl) + '/capture', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + stored.token },
       body: JSON.stringify(data),
@@ -82,10 +84,17 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
 // La app (página «Dónde buscar → Botón del navegador»). Nada de otra web: `externally_connectable` solo deja
 // llegar a `127.0.0.1` y `localhost`, y aquí se vuelve a comprobar el origen.
 async function answerApp(message, origin) {
-  var stored = await chrome.storage.local.get(['token'])
+  var stored = await chrome.storage.local.get(['token', 'apiUrl'])
   var version = chrome.runtime.getManifest().version
+  var apiUrl = await CAI.chooseApi(stored.apiUrl, message.apiUrl, CAI.identify)
   if (message.type === 'ping') {
-    var state = stored.token ? await CAI.probe(stored.token) : CAI.failure('no_token', '')
+    var state = stored.token ? await CAI.probe(stored.token, apiUrl) : CAI.failure('no_token', '')
+    // La app cambió de puerto: se queda con la dirección en la que el token vale.
+    if (state.ok && apiUrl !== stored.apiUrl) {
+      var moved = { apiUrl: apiUrl }
+      if (origin === apiUrl) moved.uiUrl = origin // con `pnpm dev`, la UI está en otro sitio
+      await chrome.storage.local.set(moved)
+    }
     return { version: version, connected: state.ok, kind: state.kind, message: state.message }
   }
   if (message.type === 'pair') {
@@ -93,8 +102,8 @@ async function answerApp(message, origin) {
       return { version: version, connected: false, kind: 'error', message: 'Token no válido.' }
     }
     // Solo se guarda si la app lo acepta: otra página local no puede desconectarla con uno falso.
-    var checked = await CAI.probe(message.token)
-    if (checked.ok) await chrome.storage.local.set({ token: message.token, uiUrl: origin })
+    var checked = await CAI.probe(message.token, apiUrl)
+    if (checked.ok) await chrome.storage.local.set({ token: message.token, uiUrl: origin, apiUrl: apiUrl })
     return { version: version, connected: checked.ok, kind: checked.kind, message: checked.message }
   }
   return null

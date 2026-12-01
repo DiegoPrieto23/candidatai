@@ -488,12 +488,20 @@ def test_start_says_where_to_go_when_no_browser_opens(
 
 
 def test_the_starting_page_asks_the_app_and_opens_it() -> None:
-    """La página que se abre desde el disco: va en la UI compilada, sin nada externo, pregunta a la
-    app de siempre y pasa a ella; si no responde, dice dónde mirar."""
-    page = (REPO_ROOT / "frontend" / "public" / "starting.html").read_text(encoding="utf-8")
-    assert "var target = 'http://127.0.0.1:8000/'" in page
-    assert launcher.DEFAULT_PORT == 8000
-    assert "fetch(target + 'status" in page and "location.replace(target)" in page
+    """La página que se abre desde el disco: va en la UI compilada, sin nada externo, pregunta a los
+    puertos de `cai start` y pasa al que sirve CandidatAI (no a otro programa en el 8000); si no
+    responde ninguno, dice dónde mirar."""
+    public = REPO_ROOT / "frontend" / "public"
+    page = (public / "starting.html").read_text(encoding="utf-8")
+    first, last = launcher.AUTO_PORTS[0], launcher.AUTO_PORTS[-1] + 1
+    assert f"for (var p = {first}; p < {last}; p++)" in page
+    assert "'http://127.0.0.1:' + port + '/candidatai-ready.svg" in page
+    assert "naturalWidth === 3 && image.naturalHeight === 7" in page
+    assert "location.replace(found)" in page
+    ready = (public / "candidatai-ready.svg").read_text(encoding="utf-8")
+    assert 'width="3" height="7"' in ready
+    # Nada de otro programa se ejecuta en esta página: solo se cargan imágenes.
+    assert "createElement('script')" not in page and "<script src" not in page
     assert not re.search(r"""(src|href)=["']https?://(?!127\.0\.0\.1)""", page)
     assert "Arrancando CandidatAI" in page and "Starting CandidatAI" in page
 
@@ -556,12 +564,152 @@ def test_start_closes_quietly_when_the_api_leaves_to_update(
         assert expected in said[-1]
 
 
-def test_start_refuses_a_port_used_by_something_else(
+def test_an_explicit_port_used_by_something_else_is_an_error(
     ui_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(launcher, "probe", lambda _port: "other")
     with pytest.raises(launcher.LaunchError, match="otro programa"):
         launcher.start(get_settings(), 8000, say=lambda _s: None, browser=lambda _u: None)
+
+
+def _ports(**states: str) -> Any:
+    """Un `probe` simulado: `p8000="other"`… y libre lo que no se diga."""
+    return lambda port: states.get(f"p{port}", "free")
+
+
+def _choose(check: Any) -> launcher.PortChoice:
+    """`choose_port` con los puertos simulados: nadie escucha en los que `check` da por libres."""
+    return launcher.choose_port(get_settings(), check, unused=lambda port: check(port) == "free")
+
+
+def test_choose_port_takes_the_first_free_one(ui_dir: Path) -> None:
+    assert _choose(_ports()) == launcher.PortChoice(8000, "free", [])
+    choice = _choose(_ports(p8000="other", p8001="other"))
+    assert choice == launcher.PortChoice(8002, "free", [8000, 8001])
+
+
+def test_choose_port_finds_candidatai_already_running_on_another_port(ui_dir: Path) -> None:
+    choice = _choose(_ports(p8000="other", p8001="candidatai"))
+    assert choice == launcher.PortChoice(8001, "candidatai")
+    # Aunque el del último arranque esté libre: no se arranca otra sobre los mismos datos.
+    launcher.remember_port(get_settings(), 8002)
+    assert _choose(_ports(p8005="candidatai")) == launcher.PortChoice(8005, "candidatai")
+
+
+def test_choose_port_only_asks_where_someone_listens(ui_dir: Path) -> None:
+    """Cada puerto libre sondeado cuesta tiempo: se pregunta a los ocupados y al primero libre."""
+    asked: list[int] = []
+
+    def check(port: int) -> launcher.PortState:
+        asked.append(port)
+        return "other" if port == 8000 else "free"
+
+    choice = launcher.choose_port(get_settings(), check, unused=lambda port: port != 8000)
+    assert choice == launcher.PortChoice(8001, "free", [8000]) and asked == [8000, 8001]
+
+
+def test_choose_port_tries_the_last_port_first_and_stops_at_the_first_that_works(
+    ui_dir: Path,
+) -> None:
+    """El del último arranque va primero aunque el 8000 esté libre: el portal guarda sus
+    preferencias por dirección. Y no se sondea nada más (cada puerto libre cuesta tiempo)."""
+    settings = get_settings()
+    launcher.remember_port(settings, 8003)
+    asked: list[int] = []
+
+    def check(port: int) -> launcher.PortState:
+        asked.append(port)
+        return "free"
+
+    choice = launcher.choose_port(settings, check, unused=lambda _port: True)
+    assert choice.port == 8003 and asked == [8003]
+    asked.clear()
+
+    def taken(port: int) -> launcher.PortState:
+        return check(port) if port != 8003 else "other"
+
+    launcher.choose_port(settings, taken, unused=lambda port: port != 8003)
+    assert asked == [8000]
+
+
+def test_the_remembered_port_ignores_what_it_cannot_use(ui_dir: Path) -> None:
+    settings = get_settings()
+    path = settings.data_dir / launcher.PORT_FILE
+    for content in ("no es json", '{"port": 9123}', '{"port": "8001"}', "[8001]"):
+        path.write_text(content, encoding="utf-8")
+        assert launcher.remembered_port(settings) is None, content
+    path.unlink()
+    assert launcher.remembered_port(settings) is None
+
+
+def test_choose_port_gives_up_when_every_port_is_taken(ui_dir: Path) -> None:
+    with pytest.raises(launcher.LaunchError, match="Los puertos del 8000 al 8009"):
+        _choose(lambda _port: "other")
+
+
+def test_start_moves_to_the_next_port_says_so_and_remembers_it(
+    ui_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Con otro programa en el 8000, arranca en el 8001, lo dice, abre la página «Arrancando…»
+    (que pregunta a todos los puertos) y lo recuerda solo cuando la API ya responde."""
+    (ui_dir / "starting.html").write_text("<!doctype html>", encoding="utf-8")
+    settings = get_settings()
+    steps: list[str] = []
+    monkeypatch.setattr(launcher, "probe", _ports(p8000="other"))
+    monkeypatch.setattr(launcher, "nobody_listens", lambda port: port != 8000)
+
+    def spawn(child: launcher.Child, _logs: Path) -> None:
+        steps.append(f"spawn {child.name} {' '.join(child.command[-3:])}")
+
+    def ready(url: str, _launch: launcher.Launch) -> None:
+        assert launcher.remembered_port(settings) is None
+        steps.append(f"ready {url}")
+
+    monkeypatch.setattr(launcher, "_spawn", spawn)
+    monkeypatch.setattr(launcher, "wait_ready", ready)
+    monkeypatch.setattr(launcher, "supervise", lambda _launch: "api")
+    monkeypatch.setattr(launcher, "stop", lambda _launch: None)
+    launcher.start(settings, say=lambda line: steps.append(f"say {line}"), browser=steps.append)
+    assert "El puerto 8000 está ocupado: CandidatAI arranca en el 8001." in steps[0]
+    assert "Port 8000 is in use: CandidatAI starts on port 8001." in steps[0]
+    assert steps[2] == (ui_dir / "starting.html").resolve().as_uri()
+    assert "spawn api --port 8001 --migrate" in steps
+    assert "ready http://127.0.0.1:8001" in steps
+    assert launcher.remembered_port(settings) == 8001
+
+
+def test_start_opens_candidatai_already_running_on_another_port(
+    ui_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(launcher, "probe", _ports(p8000="other", p8001="candidatai"))
+    monkeypatch.setattr(launcher, "nobody_listens", lambda port: port not in (8000, 8001))
+    opened: list[str] = []
+    lines: list[str] = []
+    launcher.start(get_settings(), say=lines.append, browser=opened.append)
+    assert opened == ["http://127.0.0.1:8001"]
+    assert len(lines) == 1 and "ya está en marcha en http://127.0.0.1:8001" in lines[0]
+    assert launcher.remembered_port(get_settings()) == 8001
+
+
+def test_an_explicit_port_is_neither_moved_nor_remembered(
+    ui_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = get_settings()
+    _record_start(monkeypatch, port=8005)
+    assert launcher.remembered_port(settings) is None
+
+
+def test_cai_start_without_port_lets_the_launcher_choose(monkeypatch: pytest.MonkeyPatch) -> None:
+    from typer.testing import CliRunner
+
+    from app.cli import app as cli_app
+
+    seen: list[int | None] = []
+    monkeypatch.setattr(launcher, "start", lambda _settings, port, **_kw: seen.append(port))
+    runner = CliRunner()
+    assert runner.invoke(cli_app, ["start", "--no-browser"]).exit_code == 0
+    assert runner.invoke(cli_app, ["start", "--no-browser", "--port", "8123"]).exit_code == 0
+    assert seen == [None, 8123]
 
 
 # --- Instalador y releases ---------------------------------------------------------------------

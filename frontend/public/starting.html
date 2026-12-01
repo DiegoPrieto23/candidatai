@@ -118,7 +118,9 @@
       <button id="retry" type="button" hidden></button>
     </main>
     <script>
-      var target = 'http://127.0.0.1:8000/' // la de siempre: con otro puerto, `cai start` no abre esta página
+      // Los puertos de `cai start` (`AUTO_PORTS`): el 8000 o, si lo usa otro programa, el siguiente libre.
+      var ports = []
+      for (var p = 8000; p < 8010; p++) ports.push(p)
       // Los dos idiomas a la vez: esta página se abre desde el disco y no puede saber cuál usa la app.
       var text = {
         es: {
@@ -161,10 +163,37 @@
           document.body.className = 'slow'
           show('title', 'slow')
         }
-        // `no-cors`: no hace falta leer la respuesta, basta con que la app conteste.
-        fetch(target + 'status?_=' + Date.now(), { mode: 'no-cors', cache: 'no-store' })
-          .then(function () { location.replace(target) })
-          .catch(function () { setTimeout(check, 500) })
+        ask(function (found) {
+          if (found) location.replace(found)
+          else setTimeout(check, 500)
+        })
+      }
+
+      // Pregunta a todos los puertos a la vez cargando `candidatai-ready.svg`, una imagen de 3×7 que solo
+      // sirve CandidatAI: un `fetch` desde el disco no puede leer quién contesta, y una imagen no
+      // ejecuta nada de otro programa que escuche en esos puertos.
+      function ask(done) {
+        var found = null
+        var pending = ports.length
+        var finished = false
+        var timer = setTimeout(finish, 4000) // un puerto que no contesta no frena al resto
+        function finish() {
+          if (finished) return
+          finished = true
+          clearTimeout(timer)
+          done(found)
+        }
+        ports.forEach(function (port) {
+          var image = new Image()
+          image.onload = function () {
+            if (!found && image.naturalWidth === 3 && image.naturalHeight === 7) found = 'http://127.0.0.1:' + port + '/'
+            if (--pending === 0 || found) finish()
+          }
+          image.onerror = function () {
+            if (--pending === 0) finish()
+          }
+          image.src = 'http://127.0.0.1:' + port + '/candidatai-ready.svg?_=' + Date.now()
+        })
       }
       retry.addEventListener('click', function () {
         document.body.className = ''

@@ -9,6 +9,20 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- La extensión «Enviar a CandidatAI» (versión 0.4.0) sigue a la app aunque arranque en otro puerto:
+  la app le dice dónde está al abrirla. Hay que recargarla una vez en `chrome://extensions`.
+
+### Corregido
+
+- Si otro programa usa el puerto 8000, CandidatAI ya no se para con un error: arranca en el
+  siguiente libre (8001, 8002… hasta el 8009), lo dice en su ventana, abre el portal en ese puerto y
+  lo recuerda para la próxima vez. Si ya estaba abierta en cualquiera de ellos, la abre en vez de
+  arrancar otra. Con `cai start --port` se usa ese puerto o nada, como hasta ahora.
+- La página «Arrancando CandidatAI…» ya no confunde la app con otro programa que responda en el
+  8000.
+
 ## [1.1.0] - 2026-11-30
 
 ### Añadido

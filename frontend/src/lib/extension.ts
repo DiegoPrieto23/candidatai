@@ -5,6 +5,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
+import { API_URL } from '@/api/client'
 
 /** Lo que responde la extensión (`service_worker.js`, `answerApp`). */
 export interface ExtensionReply {
@@ -43,7 +44,8 @@ function isReply(value: unknown): value is ExtensionReply {
 
 /**
  * Un mensaje a la extensión. `null` si no responde: no está instalada, es de antes de que supiera
- * hablar con la app o el navegador no es Chromium.
+ * hablar con la app o el navegador no es Chromium. Va con la dirección de la API (`apiUrl`): si
+ * `cai start` arrancó en otro puerto porque el 8000 estaba ocupado, la extensión pasa a usarla.
  */
 export function askExtension(
   extensionId: string,
@@ -55,7 +57,7 @@ export function askExtension(
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve(null), timeoutMs)
     try {
-      chrome.sendMessage(extensionId, message, (reply) => {
+      chrome.sendMessage(extensionId, { ...message, apiUrl: API_URL }, (reply) => {
         clearTimeout(timer)
         // Leer `lastError` evita que Chrome lo dé por no atendido (y lo saque en la consola).
         resolve(chrome.lastError || !isReply(reply) ? null : reply)

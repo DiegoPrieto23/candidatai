@@ -77,7 +77,9 @@ It speaks the language of ` -Lang` (` -Lang es`, Spanish); without it, your Wind
 
 Opening the shortcut (also when the installation finishes) opens your browser straight away with "Starting CandidatAI…", and as soon as
 the app answers it moves on to `http://127.0.0.1:8000` by itself. Keep the window that appears open
-while you use it; to close CandidatAI, close that window.
+while you use it; to close CandidatAI, close that window. If another program already uses port 8000,
+CandidatAI starts on the next free one (8001, 8002… up to 8009), says so in that window and uses the
+same one next time.
 
 - **Before installing**, `-WhatIf` (right after `.\cai-install.ps1`) explains what it would do
   without changing anything. In the examples below, if PowerShell refuses to run scripts, use
@@ -691,7 +693,7 @@ cd ..\frontend; pnpm install; pnpm build
 | `uv sync` fails with "file in use" | Close your agent (its MCP server uses `cai-mcp.exe`) and try again |
 | No PDFs | Install LibreOffice or run `uv run playwright install chromium`; `cai doctor` checks it |
 | The UI cannot reach the API | Start CandidatAI (`cai start` or the shortcut) and keep its window open |
-| "Port 8000 is used by another program" | Close that program or use `cai start --port 8001` |
+| "Ports 8000 to 8009 are used by other programs" | Close one of them or use `cai start --port <other>` (with `--port`, the app does not look for another port if that one is taken) |
 | The built UI is missing | In the repository, `cd frontend; pnpm install; pnpm build` (the installer ships it) |
 | Nothing comes in by itself in the morning | CandidatAI must be open (`cai start` runs the worker) |
 | A template says it has no permission to read its folder (or **Templates** shows `PermissionError`) | A sandboxed agent (Codex on Windows) created it without giving your user access. In PowerShell **as administrator**: `takeown /f "<folder>" /r /d Y` and `icacls "<folder>" /reset /t` (on a Spanish Windows, `/d S`) |

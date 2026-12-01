@@ -74,7 +74,9 @@ Habla en el idioma de ` -Lang` (` -Lang en`, en inglés); sin él, en el de Wind
 
 Al abrir el acceso directo (también al terminar de instalar) se abre enseguida el navegador con «Arrancando CandidatAI…», y en cuanto
 la app responde pasa sola a `http://127.0.0.1:8000`. La ventana que aparece debe quedarse abierta
-mientras se usa la app; al cerrarla, se cierra CandidatAI.
+mientras se usa la app; al cerrarla, se cierra CandidatAI. Si otro programa ya usa el puerto 8000,
+CandidatAI arranca en el siguiente libre (8001, 8002… hasta el 8009), lo dice en esa ventana y la
+próxima vez vuelve a usar ese mismo.
 
 - **Antes de instalar**, `-WhatIf` (justo después de `.\cai-install.ps1`) explica lo que haría sin
   cambiar nada. En los ejemplos de abajo, si PowerShell no deja ejecutar scripts, se usa
@@ -691,7 +693,7 @@ cd ..\frontend; pnpm install; pnpm build
 | `uv sync` falla con «fichero en uso» | Hay que cerrar el agente (su servidor MCP usa `cai-mcp.exe`) y la app (`cai.exe`), y repetir |
 | Los PDF no salen | Instalar LibreOffice o `uv run playwright install chromium`; `cai doctor` lo comprueba |
 | La UI dice que no conecta con la API | Arrancar CandidatAI (`cai start` o el acceso directo) y no cerrar su ventana |
-| «El puerto 8000 lo usa otro programa» | Cerrar ese programa o usar `cai start --port 8001` |
+| «Los puertos del 8000 al 8009 los usan otros programas» | Cerrar alguno de ellos o usar `cai start --port <otro>` (con `--port`, la app no busca otro puerto si ese está ocupado) |
 | No está la UI compilada | En el repositorio, `cd frontend; pnpm install; pnpm build` (con el instalador ya viene) |
 | Nada entra solo por la mañana | CandidatAI tiene que estar abierta (`cai start` arranca el worker) |
 | Una plantilla sale «Sin permiso para leer la carpeta» (o «Plantillas» da `PermissionError`) | La creó un agente con *sandbox* (Codex en Windows) sin dar permisos al usuario del sistema. En un PowerShell **como administrador**: `takeown /f "<carpeta>" /r /d S` y `icacls "<carpeta>" /reset /t` |
