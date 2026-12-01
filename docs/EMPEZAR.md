@@ -121,7 +121,8 @@ En Windows, las dos líneas tienen que empezar por el mismo código largo; en ma
 
 Doble clic en **CandidatAI**. Se abre una ventana (debe quedarse abierta mientras se usa la app; al
 cerrarla, se cierra CandidatAI) y luego el navegador en `http://127.0.0.1:8000`. Esa dirección es el
-propio ordenador: no hay nada en internet.
+propio ordenador: no hay nada en internet. Si otro programa ya usa ese puerto, CandidatAI arranca en el
+siguiente libre (`8001`, `8002`…), lo dice en la ventana y abre el navegador ahí.
 
 ## 3. Instalar el agente
 

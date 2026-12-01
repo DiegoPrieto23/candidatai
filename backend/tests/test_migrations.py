@@ -777,3 +777,51 @@ def test_0049_turns_each_replies_folder_into_a_list_and_back(db_url: str) -> Non
             assert folder == "Procesos"
     finally:
         engine.dispose()
+
+
+def test_0052_groups_existing_profile_versions_by_origin_and_time(db_url: str) -> None:
+    """Fase 52.5: los guardados seguidos (como una importación desde CV de antes, sección a
+    sección) quedan en una sola acción; restaurar va aparte; el hueco largo corta."""
+    migrations.upgrade(db_url, "0051")
+    engine = create_engine(db_url)
+    rows = [
+        (1, "demo", "2026-11-30 18:00:00"),
+        (2, "ui", "2026-11-30 18:46:00"),
+        (3, "ui", "2026-11-30 18:47:00"),
+        (4, "ui", "2026-11-30 18:48:30"),
+        (5, "restore", "2026-11-30 18:49:00"),
+        (6, "ui", "2026-11-30 18:50:00"),
+        (7, "ui", "2026-11-30 19:30:00"),
+        (8, None, "2026-11-30 19:31:00"),
+        (9, "agent", "2026-11-30 19:32:00"),
+        (10, "agent", "2026-11-30 19:41:00"),
+    ]
+    try:
+        with engine.begin() as conn:
+            for version_id, origin, at in rows:
+                conn.exec_driver_sql(
+                    "INSERT INTO profile_versions (id, data, content_hash, origin, created_at) "
+                    "VALUES (?, '{}', ?, ?, ?)",
+                    (version_id, f"h{version_id}", origin, at),
+                )
+        engine.dispose()
+        migrations.upgrade(db_url, "0052")
+        with engine.begin() as conn:
+            got = conn.exec_driver_sql(
+                "SELECT v.id, a.id, a.kind, a.created_at, a.updated_at FROM profile_versions v "
+                "JOIN profile_actions a ON a.id = v.action_id ORDER BY v.id"
+            ).all()
+        groups: dict[int, list[int]] = {}
+        for version_id, action_id, *_ in got:
+            groups.setdefault(action_id, []).append(version_id)
+        assert list(groups.values()) == [[1], [2, 3, 4], [5], [6], [7], [8], [9, 10]]
+        kinds = {row[0]: row[2] for row in got}
+        assert (kinds[2], kinds[5], kinds[8], kinds[9]) == ("manual", "restore", "unknown", "agent")
+        import_action = next(row for row in got if row[0] == 4)
+        assert str(import_action[3]).startswith("2026-11-30 18:46:00")
+        assert str(import_action[4]).startswith("2026-11-30 18:48:30")
+        engine.dispose()
+        migrations.downgrade(db_url, "0051")
+        assert "profile_actions" not in _tables(db_url)
+    finally:
+        engine.dispose()

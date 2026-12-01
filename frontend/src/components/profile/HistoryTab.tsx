@@ -1,13 +1,14 @@
 /**
- * «Mi perfil › Historial»: una fila por versión (cuándo, de dónde viene y qué bloques cambió) que se
- * despliega con los cambios en texto normal, «Antes → Ahora», agrupados con los títulos del editor.
- * Cada versión se puede restaurar (como una versión nueva, que se deshace) y el diff de texto de
- * siempre queda plegado al final, para quien lo quiera.
+ * «Mi perfil › Historial»: una fila por acción (una importación desde un CV, una ejecución del
+ * agente, unos guardados seguidos, deshacer…), con cuándo, qué fue y qué bloques cambió. Se despliega
+ * con los cambios en texto normal, «Antes → Ahora», agrupados con los títulos del editor. Se puede
+ * volver a como quedó el perfil tras la acción, entero o solo una sección (como una versión nueva, que
+ * se deshace), y el diff de texto de siempre queda plegado al final, para quien lo quiera.
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowCounterClockwiseIcon, ArrowsDownUpIcon, CaretRightIcon, MinusIcon, PencilSimpleIcon, PlusIcon } from '@phosphor-icons/react'
-import { useProfileVersionChanges, useProfileVersions, useRestoreProfileVersion, useUndoProfile } from '@/api/queries'
+import { useProfileActionChanges, useProfileHistory, useRestoreProfileAction, useUndoProfile } from '@/api/queries'
 import type { Schemas } from '@/api/client'
 import { Hint } from '@/components/Hint'
 import { ErrorState } from '@/components/States'
@@ -22,7 +23,9 @@ import { intlLocale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { useProfileState } from './editor'
 
-type VersionEntry = Schemas['VersionEntry']
+type ActionEntry = Schemas['ActionEntry']
+type Block = ItemChange['block']
+type RestoreTarget = { entry: ActionEntry; when: string; blocks: string[]; only?: Block }
 
 /** Más elementos que estos en un bloque, y el resto se pliega. */
 const SHOWN = 5
@@ -147,14 +150,21 @@ function ChangeCard({ change }: { change: ItemChange }) {
   )
 }
 
-function BlockGroup({ title, changes }: { title: string; changes: ItemChange[] }) {
+function BlockGroup({ title, changes, onRestore, blocked }: { title: string; changes: ItemChange[]; onRestore?: () => void; blocked: boolean }) {
   const { t } = useTranslation('profileEditor', { keyPrefix: 'history' })
   const [all, setAll] = useState(false)
   const shown = all ? changes : changes.slice(0, SHOWN)
   const rest = changes.length - SHOWN
   return (
     <section aria-label={title} className="grid gap-1.5">
-      <h3 className="text-sm font-semibold">{title}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">{title}</h3>
+        {onRestore && (
+          <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" disabled={blocked} aria-label={t('restoreBlockLabel', { block: title })} onClick={onRestore}>
+            <ArrowCounterClockwiseIcon aria-hidden /> {t('restoreBlock')}
+          </Button>
+        )}
+      </div>
       {shown.map((change, i) => (
         <ChangeCard key={i} change={change} />
       ))}
@@ -167,10 +177,10 @@ function BlockGroup({ title, changes }: { title: string; changes: ItemChange[] }
   )
 }
 
-function VersionDetail({ entry, when, onRestore, blocked }: { entry: VersionEntry; when: string; onRestore: (blocks: string[]) => void; blocked: boolean }) {
+function ActionDetail({ entry, when, onRestore, blocked }: { entry: ActionEntry; when: string; onRestore: (blocks: string[], only?: Block) => void; blocked: boolean }) {
   const { t } = useTranslation('profileEditor', { keyPrefix: 'history' })
   const { say } = useSay()
-  const detail = useProfileVersionChanges(entry.id, true)
+  const detail = useProfileActionChanges(entry.id, true)
   const [technical, setTechnical] = useState(false)
   if (detail.isPending) return <Skeleton className="h-24" />
   if (detail.isError) return <ErrorState error={detail.error} onRetry={() => detail.refetch()} />
@@ -179,7 +189,14 @@ function VersionDetail({ entry, when, onRestore, blocked }: { entry: VersionEntr
   return (
     <div className="grid gap-4">
       {byBlock(data.changes).map(([block, changes]) => (
-        <BlockGroup key={block} title={blockTitle(block, say)} changes={changes} />
+        <BlockGroup
+          key={block}
+          title={blockTitle(block, say)}
+          changes={changes}
+          blocked={blocked}
+          // Solo una sección, si con ella cambia algo y no es la única que volvería.
+          onRestore={data.restorable && data.restore_blocks.includes(block) && data.restore_blocks.length > 1 ? () => onRestore([block], block) : undefined}
+        />
       ))}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
         {data.technical_diff ? (
@@ -207,11 +224,11 @@ function VersionDetail({ entry, when, onRestore, blocked }: { entry: VersionEntr
   )
 }
 
-function VersionRow({ entry, open, onToggle, onRestore, blocked }: { entry: VersionEntry; open: boolean; onToggle: () => void; onRestore: (entry: VersionEntry, when: string, blocks: string[]) => void; blocked: boolean }) {
+function ActionRow({ entry, open, onToggle, onRestore, blocked }: { entry: ActionEntry; open: boolean; onToggle: () => void; onRestore: (target: RestoreTarget) => void; blocked: boolean }) {
   const { t } = useTranslation('profileEditor', { keyPrefix: 'history' })
   const { say, locale } = useSay()
-  const when = versionWhen(entry.created_at, say, locale)
-  const inline = versionWhen(entry.created_at, say, locale, { inline: true })
+  const when = versionWhen(entry.updated_at, say, locale)
+  const inline = versionWhen(entry.updated_at, say, locale, { inline: true })
   const summary = versionSummary(entry, say)
   return (
     <Collapsible open={open} onOpenChange={onToggle} asChild>
@@ -229,9 +246,9 @@ function VersionRow({ entry, open, onToggle, onRestore, blocked }: { entry: Vers
             <span className="col-start-2 row-start-2 truncate text-xs text-muted-foreground sm:col-start-3 sm:row-start-1" title={summary}>
               {summary}
             </span>
-            {entry.origin ? (
+            {entry.kind !== 'unknown' ? (
               <span className="col-start-3 row-start-1 justify-self-end rounded-full bg-accent px-2 text-[11.5px] whitespace-nowrap text-accent-foreground sm:col-start-4">
-                {t(`origin.${entry.origin}`)}
+                {t(`action.${entry.kind}`)}
               </span>
             ) : (
               <span />
@@ -239,18 +256,18 @@ function VersionRow({ entry, open, onToggle, onRestore, blocked }: { entry: Vers
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent className="px-4 pb-4 sm:pl-11">
-          {open && <VersionDetail entry={entry} when={when} blocked={blocked} onRestore={(blocks) => onRestore(entry, inline, blocks)} />}
+          {open && <ActionDetail entry={entry} when={when} blocked={blocked} onRestore={(blocks, only) => onRestore({ entry, when: inline, blocks, only })} />}
         </CollapsibleContent>
       </li>
     </Collapsible>
   )
 }
 
-function RestoreDialog({ target, onClose, onDone }: { target: { entry: VersionEntry; when: string; blocks: string[] } | null; onClose: () => void; onDone: (message: string) => void }) {
+function RestoreDialog({ target, onClose, onDone }: { target: RestoreTarget | null; onClose: () => void; onDone: (message: string) => void }) {
   const { t } = useTranslation('profileEditor', { keyPrefix: 'history' })
   const { say } = useSay()
   const { state } = useProfileState()
-  const restore = useRestoreProfileVersion()
+  const restore = useRestoreProfileAction()
   const [error, setError] = useState<string | null>(null)
   const close = () => {
     setError(null)
@@ -262,10 +279,10 @@ function RestoreDialog({ target, onClose, onDone }: { target: { entry: VersionEn
         {target && (
           <>
             <DialogHeader>
-              <DialogTitle>{t('confirmTitle', { when: target.when })}</DialogTitle>
-              <DialogDescription>{t('confirmBlocks')}</DialogDescription>
+              <DialogTitle>{target.only ? t('confirmBlockTitle', { block: blockTitle(target.only, say), when: target.when }) : t('confirmTitle', { when: target.when })}</DialogTitle>
+              <DialogDescription>{target.only ? t('confirmOnly') : t('confirmBlocks')}</DialogDescription>
             </DialogHeader>
-            {target.blocks.length ? (
+            {target.only ? null : target.blocks.length ? (
               <ul className="ml-5 list-disc text-sm">
                 {target.blocks.map((block) => (
                   <li key={block}>{blockTitle(block as ItemChange['block'], say)}</li>
@@ -292,10 +309,10 @@ function RestoreDialog({ target, onClose, onDone }: { target: { entry: VersionEn
                 onClick={() => {
                   setError(null)
                   restore.mutate(
-                    { id: target.entry.id, fileHash: state.file_hash ?? null },
+                    { id: target.entry.id, fileHash: state.file_hash ?? null, blocks: target.only ? [target.only] : undefined },
                     {
                       onSuccess: () => {
-                        onDone(t('restored', { when: target.when }))
+                        onDone(target.only ? t('restoredBlock', { block: blockTitle(target.only, say), when: target.when }) : t('restored', { when: target.when }))
                         close()
                       },
                       onError: (e) => setError(errorMessage(e)),
@@ -303,7 +320,7 @@ function RestoreDialog({ target, onClose, onDone }: { target: { entry: VersionEn
                   )
                 }}
               >
-                {t('restore')}
+                {target.only ? t('restoreBlock') : t('restore')}
               </Button>
             </DialogFooter>
           </>
@@ -317,14 +334,14 @@ export function HistoryTab() {
   const { t } = useTranslation('profileEditor', { keyPrefix: 'history' })
   const { state, dirtyBlocks } = useProfileState()
   const dirty = dirtyBlocks.size > 0
-  const versions = useProfileVersions()
+  const history = useProfileHistory()
   const undo = useUndoProfile()
   const [message, setMessage] = useState<string | null>(null)
   // Abiertas a mano; la actual empieza abierta (`toggled` la cierra).
   const [toggled, setToggled] = useState<ReadonlySet<number>>(new Set())
-  const [target, setTarget] = useState<{ entry: VersionEntry; when: string; blocks: string[] } | null>(null)
-  const entries = versions.data?.pages.flatMap((page) => page.versions) ?? []
-  const isOpen = (entry: VersionEntry) => entry.current !== toggled.has(entry.id)
+  const [target, setTarget] = useState<RestoreTarget | null>(null)
+  const entries = history.data?.pages.flatMap((page) => page.actions) ?? []
+  const isOpen = (entry: ActionEntry) => entry.current !== toggled.has(entry.id)
   const toggle = (id: number) =>
     setToggled((prev) => {
       const next = new Set(prev)
@@ -362,26 +379,19 @@ export function HistoryTab() {
           {message}
         </p>
       )}
-      {versions.isPending ? (
+      {history.isPending ? (
         <Skeleton className="h-40" />
-      ) : versions.isError ? (
-        <ErrorState error={versions.error} onRetry={() => versions.refetch()} />
+      ) : history.isError ? (
+        <ErrorState error={history.error} onRetry={() => history.refetch()} />
       ) : (
         <ul aria-label={t('listLabel')} className="divide-y overflow-hidden rounded-lg border">
           {entries.map((entry) => (
-            <VersionRow
-              key={entry.id}
-              entry={entry}
-              open={isOpen(entry)}
-              onToggle={() => toggle(entry.id)}
-              blocked={dirty}
-              onRestore={(e, when, blocks) => setTarget({ entry: e, when, blocks })}
-            />
+            <ActionRow key={entry.id} entry={entry} open={isOpen(entry)} onToggle={() => toggle(entry.id)} blocked={dirty} onRestore={setTarget} />
           ))}
         </ul>
       )}
-      {versions.hasNextPage && (
-        <Button type="button" size="sm" variant="ghost" className="justify-self-center" disabled={versions.isFetchingNextPage} onClick={() => versions.fetchNextPage()}>
+      {history.hasNextPage && (
+        <Button type="button" size="sm" variant="ghost" className="justify-self-center" disabled={history.isFetchingNextPage} onClick={() => history.fetchNextPage()}>
           {t('older')}
         </Button>
       )}

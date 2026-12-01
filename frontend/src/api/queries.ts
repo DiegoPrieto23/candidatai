@@ -1,5 +1,14 @@
-import { useCallback } from 'react'
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useCallback, useMemo } from 'react'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+  type Mutation,
+  type QueryClient,
+} from '@tanstack/react-query'
 import { ApiError, api, unwrap, type CvEditInput, type CvRenderOptions, type ReferralStatus, type Schemas, type Stage } from './client'
 import type { operations } from './schema'
 import { portalLang } from '@/lib/i18n'
@@ -52,8 +61,8 @@ export const keys = {
   // Bajo `profile`: al guardar tus puestos se vuelven a pedir (los que añades dejan de sugerirse).
   roleSuggestions: ['profile', 'roleSuggestions'] as const,
   // Fase 44.6: el historial. Bajo `profile`: cada guardado lo refresca.
-  profileVersions: ['profile', 'versions'] as const,
-  profileVersion: (id: number) => ['profile', 'versions', id] as const,
+  profileHistory: ['profile', 'history'] as const,
+  profileAction: (id: number) => ['profile', 'history', id] as const,
   // Fase 27.5: el sueldo mínimo (`private`), solo para la UI. Bajo `profile`: guardar lo refresca.
   salaryFloor: ['profile', 'salary-floor'] as const,
   salaryGap: (id: number) => ['profile', 'salary-gap', id] as const,
@@ -730,11 +739,97 @@ export function useEditPlatform() {
 
 // --- Avisos al usuario (captcha, login…) ---------------------------------------------------------
 
-/** Avisos que esperan tu respuesta. Se pregunta cada pocos segundos: el agente espera 5 minutos. */
+/** Las respuestas a avisos, para saber desde cualquier sitio cuáles se están enviando (fase 52.3). */
+const answerPromptKey = ['answer-prompt'] as const
+
+type AnswerPromptInput = {
+  promptId: number
+  outcome: 'done' | 'skipped'
+  answer?: string
+  // Fase 49.2: la tanda de skills antes del CV.
+  skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
+  doubtAnswers?: string[]
+  // Fase 51.1: una tanda de `ask_user`, una respuesta por pregunta.
+  questionAnswers?: { selected: string[]; text: string }[]
+  // Fase 51.2: «Pedir cambios» en una propuesta del perfil.
+  comment?: string
+  // Fase 52.4: «Guardar los aceptados»: qué cambios entran y, en un texto, el corregido.
+  selection?: Record<string, { accept: boolean; value?: string }>
+}
+
+export type AnswerAttempt = {
+  promptId: number | null
+  status: string
+  error: unknown
+  submittedAt: number
+  variables: AnswerPromptInput | null
+}
+
+function answerAttempt(mutation: Mutation<unknown, Error, unknown, unknown>): AnswerAttempt {
+  const variables = (mutation.state.variables as AnswerPromptInput | undefined) ?? null
+  return {
+    promptId: variables?.promptId ?? null,
+    status: mutation.state.status,
+    error: mutation.state.error,
+    submittedAt: mutation.state.submittedAt,
+    variables,
+  }
+}
+
+/** Todos los envíos de respuestas (en curso, hechos o fallidos), del más antiguo al último. */
+function useAnswerAttempts(): AnswerAttempt[] {
+  return useMutationState({ filters: { mutationKey: answerPromptKey }, select: answerAttempt })
+}
+
+/**
+ * Los avisos cuya respuesta se está enviando: en ningún sitio se pueden volver a contestar (fase
+ * 52.3). Se cierran al momento y, si el envío falla, vuelven (con el error, `usePromptAnswerFailure`).
+ */
+export function useAnsweringPromptIds(): Set<number> {
+  const attempts = useAnswerAttempts()
+  const key = attempts
+    .filter((attempt) => attempt.status === 'pending' && attempt.promptId != null)
+    .map((attempt) => attempt.promptId)
+    .join(',')
+  return useMemo(() => new Set(key ? key.split(',').map(Number) : []), [key])
+}
+
+/**
+ * El último envío de la respuesta a un aviso, si falló: su error y lo que se había contestado, para
+ * que el aviso reabierto lo enseñe y no haya que escribirlo otra vez.
+ */
+export function usePromptAnswerFailure(promptId: number | null): AnswerAttempt | null {
+  const last = useAnswerAttempts()
+    .filter((attempt) => promptId != null && attempt.promptId === promptId)
+    .at(-1)
+  return last?.status === 'error' ? last : null
+}
+
+/** Cuándo se envió la última respuesta que no ha fallado: para el aviso «Respuesta enviada». */
+export function useLastAnswerSent(): number | null {
+  const last = useAnswerAttempts()
+    .filter((attempt) => attempt.status !== 'error')
+    .at(-1)
+  return last ? last.submittedAt : null
+}
+
+type PendingPrompts = Schemas['PendingPrompts']
+
+/**
+ * Avisos que esperan tu respuesta. Se pregunta cada pocos segundos: el agente espera 5 minutos. Los
+ * que se están contestando no salen, aunque una consulta llegue antes que la respuesta (fase 52.3).
+ */
 export function usePendingPrompts() {
+  const answering = useAnsweringPromptIds()
+  const select = useCallback(
+    (data: PendingPrompts): PendingPrompts =>
+      answering.size > 0 ? { ...data, prompts: data.prompts.filter((prompt) => !answering.has(prompt.id)) } : data,
+    [answering],
+  )
   return useQuery({
     queryKey: keys.prompts,
     queryFn: () => unwrap(api.GET('/prompts/pending')),
+    select,
     refetchInterval: 4000,
     refetchIntervalInBackground: true,
   })
@@ -744,26 +839,8 @@ export function usePendingPrompts() {
 export function useAnswerPrompt() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({
-      promptId,
-      outcome,
-      answer,
-      skillAnswers,
-      doubtAnswers,
-      questionAnswers,
-      comment,
-    }: {
-      promptId: number
-      outcome: 'done' | 'skipped'
-      answer?: string
-      // Fase 49.2: la tanda de skills antes del CV.
-      skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
-      doubtAnswers?: string[]
-      // Fase 51.1: una tanda de `ask_user`, una respuesta por pregunta.
-      questionAnswers?: { selected: string[]; text: string }[]
-      // Fase 51.2: «Pedir cambios» en una propuesta del perfil.
-      comment?: string
-    }) =>
+    mutationKey: answerPromptKey,
+    mutationFn: ({ promptId, outcome, answer, skillAnswers, doubtAnswers, questionAnswers, comment, selection }: AnswerPromptInput) =>
       unwrap(
         api.POST('/prompts/{prompt_id}/answer', {
           params: { path: { prompt_id: promptId } },
@@ -774,8 +851,15 @@ export function useAnswerPrompt() {
             doubt_answers: doubtAnswers,
             question_answers: questionAnswers,
             comment,
+            selection,
           },
         }),
+      ),
+    // Contestado: fuera de la lista ya, aunque la consulta de después no llegue (sin red, el
+    // aviso volvería hasta el siguiente sondeo y se podría contestar dos veces).
+    onSuccess: (_data, { promptId }) =>
+      client.setQueryData<PendingPrompts>(keys.prompts, (current) =>
+        current ? { ...current, prompts: current.prompts.filter((prompt) => prompt.id !== promptId) } : current,
       ),
     onSettled: () =>
       Promise.all([
@@ -1900,31 +1984,65 @@ export function useUndoProfile() {
   })
 }
 
-/** Las versiones del perfil, de la más reciente a la más antigua, por páginas («Historial»). */
-export function useProfileVersions() {
-  return useInfiniteQuery({
-    queryKey: keys.profileVersions,
-    queryFn: ({ pageParam }) => unwrap(api.GET('/profile/versions', { params: { query: { offset: pageParam } } })),
-    initialPageParam: 0,
-    getNextPageParam: (last, pages) => (last.has_more ? pages.reduce((n, page) => n + page.versions.length, 0) : undefined),
+/** Fase 52.2: «Importarlo», cuando el fichero del perfil va por delante de la versión importada. */
+export function useImportProfileFile() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (fileHash: string | null) => unwrap(api.POST('/profile/import-file', { body: { file_hash: fileHash } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: keys.profile }),
   })
 }
 
-/** Lo que cambió una versión, por bloques, y lo que cambiaría volver a ella. */
-export function useProfileVersionChanges(id: number, enabled: boolean) {
+/** Fase 52.2: «Sustituirlo por uno nuevo», solo con el perfil de ejemplo (queda una copia). */
+export function useRemoveExampleProfile() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (fileHash: string | null) =>
+      unwrap(api.POST('/profile/remove-example', { body: { file_hash: fileHash } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: keys.profile }),
+  })
+}
+
+/**
+ * Fase 52.2: «Borrar perfil», con el nombre escrito. No refresca nada al terminar: quien lo usa
+ * enseña antes dónde quedó la copia y refresca todo al cerrar (sin perfil, «Mi perfil» cambia entera).
+ */
+export function useEraseProfile() {
+  return useMutation({
+    mutationFn: (body: { file_hash: string | null; confirm: string }) => unwrap(api.POST('/profile/erase', { body })),
+  })
+}
+
+/** El historial del perfil, una fila por acción, de la más reciente a la más antigua, por páginas. */
+export function useProfileHistory() {
+  return useInfiniteQuery({
+    queryKey: keys.profileHistory,
+    queryFn: ({ pageParam }) => unwrap(api.GET('/profile/history', { params: { query: { offset: pageParam } } })),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => (last.has_more ? pages.reduce((n, page) => n + page.actions.length, 0) : undefined),
+  })
+}
+
+/** Lo que cambió una acción, por bloques, y lo que cambiaría volver a como quedó. */
+export function useProfileActionChanges(id: number, enabled: boolean) {
   return useQuery({
-    queryKey: keys.profileVersion(id),
-    queryFn: () => unwrap(api.GET('/profile/versions/{version_id}/changes', { params: { path: { version_id: id } } })),
+    queryKey: keys.profileAction(id),
+    queryFn: () => unwrap(api.GET('/profile/history/{action_id}', { params: { path: { action_id: id } } })),
     enabled,
   })
 }
 
-/** «Volver a esta versión»: una versión nueva, que se puede deshacer. */
-export function useRestoreProfileVersion() {
+/** «Restaurar» una acción entera o, con `blocks`, solo esas secciones: una versión nueva, que se deshace. */
+export function useRestoreProfileAction() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, fileHash }: { id: number; fileHash: string | null }) =>
-      unwrap(api.POST('/profile/versions/{version_id}/restore', { params: { path: { version_id: id } }, body: { file_hash: fileHash } })),
+    mutationFn: ({ id, fileHash, blocks }: { id: number; fileHash: string | null; blocks?: Schemas['ItemChange']['block'][] }) =>
+      unwrap(
+        api.POST('/profile/history/{action_id}/restore', {
+          params: { path: { action_id: id } },
+          body: { file_hash: fileHash, blocks: blocks ?? null },
+        }),
+      ),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: keys.profile })
       void client.invalidateQueries({ queryKey: keys.defaultTemplate })

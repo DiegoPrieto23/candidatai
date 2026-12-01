@@ -202,7 +202,7 @@ layout:                         # fase 25.5: maquetación del PDF del CV y la ca
   target_fill_pct: 90             # `underfilled` (solo el CV): la última página ocupa menos del 90 % de su alto útil
 
 profile_editing:                # fase 25.7: «Mi perfil» editable desde la UI
-  history_keep: 20                # copias de data/profile.yaml en data/profile-history/ antes de cada guardado
+  history_keep: 20                # copias de data/profile.yaml en data/profile-history/ antes de cada acción (no de cada sección)
   style_max_files: 10             # muestras de estilo en data/documentos/estilo/
   style_max_upload_mb: 5          # tamaño máximo de cada muestra (.txt, .md, .docx, .pdf)
   style_max_text_kb: 20           # texto de todas las muestras juntas que recibe el agente (get_context)

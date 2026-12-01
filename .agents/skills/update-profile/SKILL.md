@@ -31,8 +31,18 @@ abajo vale igual, con estos cambios:
   `experience`, `projects`, `education`, `certifications`, `languages`, `skills`, `stories` y
   `preferences`.
 
+**Nunca pidas al usuario que ejecute órdenes** (`uv run`, `cai`…). Si el perfil no se puede leer
+(`get_profile` explica por qué: es el de ejemplo, tiene errores…), haz lo que dice el mensaje o
+explícalo en palabras y para.
+
+**Si el perfil es el de ejemplo** (`get_profile` lo dice: es una candidata ficticia), no lo leas ni
+lo mejores: empieza uno nuevo como si no hubiera perfil. Sin ventana, `propose_profile_create` lo
+sustituye al guardarlo. Con ventana, no escribas encima: pide que se pulse «Sustituirlo por uno
+nuevo» en «Mi perfil» (la app guarda una copia) y, cuando ya no esté, sigue como abajo.
+
 **Si `data/profile.yaml` no existe:**
-1. Ejecuta `uv run --directory backend cai profile init`.
+1. No copies el perfil de ejemplo: el perfil se escribe desde cero, con el formato de
+   `demo/profile.example.yaml` como referencia.
 2. Pide el CV. Mira antes en `data/documentos/` (ver «Documentos fuente»): si ya está ahí, propón
    usarlo. El botón «Crear el perfil desde un CV» de «Mi perfil» deja el CV en
    `data/documentos/cv/`: si hay uno solo, úsalo sin preguntar; si hay varios, propón el más

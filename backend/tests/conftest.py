@@ -1,6 +1,7 @@
 import os
 import re
 from collections.abc import Callable, Iterator
+from datetime import timedelta
 from pathlib import Path
 
 import keyring
@@ -78,6 +79,16 @@ def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pa
     get_engine.cache_clear()
     get_settings.cache_clear()
     secrets.reset()
+
+
+@pytest.fixture
+def separate_profile_actions(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cada guardado del perfil, su propia acción del historial (y su copia para «Deshacer»),
+    como si entre uno y otro pasaran más de 5 minutos."""
+    from app.services import profile_actions
+
+    monkeypatch.setattr(profile_actions, "MANUAL_WINDOW", timedelta(microseconds=-1))
+    monkeypatch.setattr(profile_actions, "AGENT_WINDOW", timedelta(microseconds=-1))
 
 
 @pytest.fixture

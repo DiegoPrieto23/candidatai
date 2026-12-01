@@ -3366,6 +3366,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/import-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Profile File
+         * @description «Importarlo»: el fichero, cambiado a mano y sin importar, pasa a ser la versión vigente.
+         */
+        post: operations["import_profile_file"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/remove-example": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Example Profile
+         * @description «Sustituirlo por uno nuevo»: quita el perfil de ejemplo (con copia). Solo si lo es.
+         */
+        post: operations["remove_example_profile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/erase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Erase Profile
+         * @description «Borrar perfil»: el fichero, la foto y sus copias, con una copia previa en
+         *     `data/backups/`. `confirm` es el nombre del perfil.
+         */
+        post: operations["erase_profile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/profile/undo": {
         parameters: {
             query?: never;
@@ -3386,7 +3447,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/profile/versions": {
+    "/profile/history": {
         parameters: {
             query?: never;
             header?: never;
@@ -3394,10 +3455,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Profile Versions
-         * @description Las versiones del perfil, de la más reciente a la más antigua, con lo que cambió.
+         * List Profile Actions
+         * @description El historial del perfil, una fila por acción (importar desde un CV, una ejecución del
+         *     agente, unos guardados seguidos…), de la más reciente a la más antigua.
          */
-        get: operations["list_profile_versions"];
+        get: operations["list_profile_actions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3406,7 +3468,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/profile/versions/{version_id}/changes": {
+    "/profile/history/{action_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3414,10 +3476,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Profile Version Changes
-         * @description Lo que cambió esa versión, por bloques, y lo que cambiaría volver a ella.
+         * Get Profile Action Changes
+         * @description Lo que cambió esa acción, por bloques, y lo que cambiaría volver a como quedó.
          */
-        get: operations["get_profile_version_changes"];
+        get: operations["get_profile_action_changes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3426,7 +3488,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/profile/versions/{version_id}/restore": {
+    "/profile/history/{action_id}/restore": {
         parameters: {
             query?: never;
             header?: never;
@@ -3436,10 +3498,11 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Restore Profile Version
-         * @description Vuelve a esa versión como una versión nueva, que se puede deshacer.
+         * Restore Profile Action
+         * @description Vuelve a como quedó el perfil tras esa acción (o solo esas secciones), como una versión
+         *     nueva que se puede deshacer.
          */
-        post: operations["restore_profile_version"];
+        post: operations["restore_profile_action"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4145,6 +4208,82 @@ export interface components {
              */
             portal: boolean;
         };
+        /** ActionChanges */
+        ActionChanges: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cv_import" | "agent" | "manual" | "restore" | "undo" | "demo" | "unknown";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version Id */
+            version_id: number;
+            /** Previous Id */
+            previous_id: number | null;
+            /** Current */
+            current: boolean;
+            /** Restorable */
+            restorable: boolean;
+            /** Changes */
+            changes: components["schemas"]["ItemChange"][];
+            /** Restore Blocks */
+            restore_blocks: ("personal" | "experience" | "projects" | "education" | "certifications" | "extra" | "languages" | "skills" | "stories" | "cv" | "letter" | "search" | "private")[];
+            /** Technical Diff */
+            technical_diff: string;
+        };
+        /**
+         * ActionEntry
+         * @description Una fila del historial (fase 52.5): una acción, con todas sus versiones dentro.
+         */
+        ActionEntry: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cv_import" | "agent" | "manual" | "restore" | "undo" | "demo" | "unknown";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Versions */
+            versions: number;
+            /** Version Id */
+            version_id: number;
+            /** First */
+            first: boolean;
+            /** Current */
+            current: boolean;
+            /** Restorable */
+            restorable: boolean;
+            /** Summary */
+            summary: components["schemas"]["BlockCount"][];
+        };
+        /** ActionPage */
+        ActionPage: {
+            /** Actions */
+            actions: components["schemas"]["ActionEntry"][];
+            /** Has More */
+            has_more: boolean;
+        };
         /** ActionPref */
         ActionPref: {
             /** Model */
@@ -4801,6 +4940,10 @@ export interface components {
             question_answers?: components["schemas"]["QuestionAnswerIn"][] | null;
             /** Comment */
             comment?: string | null;
+            /** Selection */
+            selection?: {
+                [key: string]: components["schemas"]["ChangeChoice"];
+            } | null;
         };
         /** AnswersView */
         AnswersView: {
@@ -5293,6 +5436,16 @@ export interface components {
             duplicate_of: number | null;
             /** Message */
             message: string;
+        };
+        /** ChangeChoice */
+        ChangeChoice: {
+            /**
+             * Accept
+             * @default true
+             */
+            accept: boolean;
+            /** Value */
+            value?: string | null;
         };
         /** ChannelFunnel */
         ChannelFunnel: {
@@ -6370,6 +6523,19 @@ export interface components {
              * @default 0
              */
             policy_years_tolerance: number;
+            /**
+             * State
+             * @default missing
+             * @enum {string}
+             */
+            state: "missing" | "example" | "invalid" | "not_imported" | "ok";
+            /**
+             * Example Fields
+             * @default []
+             */
+            example_fields: string[];
+            /** Erase Confirm */
+            erase_confirm?: string | null;
         };
         /**
          * EffectiveAction
@@ -6455,6 +6621,31 @@ export interface components {
              * @description El nombre de la empresa, escrito por el usuario.
              */
             confirm: string;
+        };
+        /** EraseProfileBody */
+        EraseProfileBody: {
+            /**
+             * File Hash
+             * @description El `file_hash` que leyó la UI.
+             */
+            file_hash: string | null;
+            /**
+             * Confirm
+             * @description El nombre del perfil, tal cual se ve.
+             */
+            confirm: string;
+        };
+        /** EraseProfileResult */
+        EraseProfileResult: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+            /** Backup */
+            backup: string;
+            /** Message */
+            message: string;
         };
         /** EraseResult */
         EraseResult: {
@@ -6625,6 +6816,14 @@ export interface components {
             value?: string | null;
             /** Note */
             note?: string | null;
+        };
+        /** FileHashBody */
+        FileHashBody: {
+            /**
+             * File Hash
+             * @description El `file_hash` que leyó la UI.
+             */
+            file_hash: string | null;
         };
         /** FilterCount */
         FilterCount: {
@@ -6926,6 +7125,13 @@ export interface components {
             passed: boolean;
             /** Failures */
             failures: components["schemas"]["FilterFailure"][];
+        };
+        /** ImportFileResult */
+        ImportFileResult: {
+            /** Profile Version Id */
+            profile_version_id: number;
+            /** Created */
+            created: boolean;
         };
         /** ImportResult */
         ImportResult: {
@@ -8954,6 +9160,43 @@ export interface components {
             proposal?: components["schemas"]["ProposalView"] | null;
         };
         /**
+         * ProposalChange
+         * @description Un cambio de una propuesta, para leerlo y decidir sobre él.
+         */
+        ProposalChange: {
+            /** Id */
+            id: string;
+            /** Section */
+            section: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "added" | "removed" | "modified";
+            /** Item */
+            item?: string | null;
+            /** Within */
+            within?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /** Field */
+            field?: string | null;
+            /**
+             * Chip
+             * @default false
+             */
+            chip: boolean;
+            /** Before */
+            before?: unknown;
+            /** After */
+            after?: unknown;
+            /**
+             * Editable
+             * @default false
+             */
+            editable: boolean;
+        };
+        /**
          * ProposalView
          * @description Lo que el agente propone y, contestado, qué decidió el usuario.
          */
@@ -8969,6 +9212,16 @@ export interface components {
             reason: string;
             /** Diff */
             diff: string;
+            /**
+             * Changes
+             * @default []
+             */
+            changes: components["schemas"]["ProposalChange"][];
+            /**
+             * Partial
+             * @default false
+             */
+            partial: boolean;
             /** Outcome */
             outcome?: ("saved" | "changes" | "discarded" | "conflict" | "invalid") | null;
             /** Comment */
@@ -8980,6 +9233,10 @@ export interface components {
             generated_ids: string[];
             /** Profile Version Id */
             profile_version_id?: number | null;
+            /** Accepted */
+            accepted?: string[] | null;
+            /** Discarded */
+            discarded?: string[] | null;
         };
         /**
          * Question
@@ -9800,6 +10057,13 @@ export interface components {
             awaiting_reply: number;
             /** Closed Without Reply */
             closed_without_reply: number;
+        };
+        /** RestoreBody */
+        RestoreBody: {
+            /** File Hash */
+            file_hash: string | null;
+            /** Blocks */
+            blocks?: ("personal" | "experience" | "projects" | "education" | "certifications" | "extra" | "languages" | "skills" | "stories" | "cv" | "letter" | "search" | "private")[] | null;
         };
         /** RestoreResult */
         RestoreResult: {
@@ -11064,57 +11328,6 @@ export interface components {
              * @default
              */
             suggestion: string;
-        };
-        /** VersionChanges */
-        VersionChanges: {
-            /** Id */
-            id: number;
-            /** Previous Id */
-            previous_id: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Origin */
-            origin: ("ui" | "agent" | "undo" | "restore" | "demo") | null;
-            /** Current */
-            current: boolean;
-            /** Restorable */
-            restorable: boolean;
-            /** Changes */
-            changes: components["schemas"]["ItemChange"][];
-            /** Restore Blocks */
-            restore_blocks: ("personal" | "experience" | "projects" | "education" | "certifications" | "extra" | "languages" | "skills" | "stories" | "cv" | "letter" | "search" | "private")[];
-            /** Technical Diff */
-            technical_diff: string;
-        };
-        /** VersionEntry */
-        VersionEntry: {
-            /** Id */
-            id: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Origin */
-            origin: ("ui" | "agent" | "undo" | "restore" | "demo") | null;
-            /** First */
-            first: boolean;
-            /** Current */
-            current: boolean;
-            /** Restorable */
-            restorable: boolean;
-            /** Summary */
-            summary: components["schemas"]["BlockCount"][];
-        };
-        /** VersionPage */
-        VersionPage: {
-            /** Versions */
-            versions: components["schemas"]["VersionEntry"][];
-            /** Has More */
-            has_more: boolean;
         };
         /** WeekFunnel */
         WeekFunnel: {
@@ -28319,6 +28532,294 @@ export interface operations {
             };
         };
     };
+    import_profile_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileHashBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportFileResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    remove_example_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileHashBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EraseProfileResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    erase_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EraseProfileBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EraseProfileResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     undo_profile: {
         parameters: {
             query?: never;
@@ -28415,7 +28916,7 @@ export interface operations {
             };
         };
     };
-    list_profile_versions: {
+    list_profile_actions: {
         parameters: {
             query?: {
                 offset?: number;
@@ -28433,7 +28934,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VersionPage"];
+                    "application/json": components["schemas"]["ActionPage"];
                 };
             };
             /** @description Unauthorized */
@@ -28510,12 +29011,12 @@ export interface operations {
             };
         };
     };
-    get_profile_version_changes: {
+    get_profile_action_changes: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                version_id: number;
+                action_id: number;
             };
             cookie?: never;
         };
@@ -28527,7 +29028,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VersionChanges"];
+                    "application/json": components["schemas"]["ActionChanges"];
                 };
             };
             /** @description Unauthorized */
@@ -28604,18 +29105,18 @@ export interface operations {
             };
         };
     };
-    restore_profile_version: {
+    restore_profile_action: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                version_id: number;
+                action_id: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UndoBody"];
+                "application/json": components["schemas"]["RestoreBody"];
             };
         };
         responses: {

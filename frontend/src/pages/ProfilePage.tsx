@@ -16,6 +16,8 @@ import { PhotoBlock } from '@/components/profile/PhotoBlock'
 import { LanguagesBlock, SkillsBlock } from '@/components/profile/SkillsBlock'
 import { StartByHand } from '@/components/profile/StartByHand'
 import { ImportFromCv } from '@/components/profile/ImportFromCv'
+import { ProfileStateNotice } from '@/components/profile/ProfileStateNotice'
+import { EraseProfileButton } from '@/components/EraseData'
 import { StartFromCv } from '@/components/profile/StartFromCv'
 import { StoriesBlock } from '@/components/profile/StoriesBlock'
 import { focusArrival } from '@/lib/focus'
@@ -265,10 +267,24 @@ export function ProfilePage() {
             perfil todavía, lo primero es crearlo desde el CV. */}
         {editable.data?.exists && (
           <div className="mt-4 flex flex-wrap items-start gap-2">
-            <ImportFromCv />
-            <AgentButton action="expand">
-              {t('expand')}
-            </AgentButton>
+            {/* Fase 52.2: con el perfil de ejemplo, importar un CV es empezar de cero y mejorarlo no
+                tiene sentido; quitarlo va en su aviso, no en «Borrar perfil». */}
+            <ImportFromCv example={editable.data.state === 'example'} />
+            {editable.data.state !== 'example' && (
+              <>
+                <AgentButton action="expand">
+                  {t('expand')}
+                </AgentButton>
+                <div className="ml-auto">
+                  <EraseProfileButton fileHash={editable.data.file_hash} name={editable.data.erase_confirm ?? null} />
+                </div>
+              </>
+            )}
+          </div>
+        )}
+        {editable.data?.exists && (
+          <div className="mt-4">
+            <ProfileStateNotice state={editable.data} />
           </div>
         )}
       </div>

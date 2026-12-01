@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PromptView } from '@/api/client'
-import { useAnswerPrompt } from '@/api/queries'
+import { useAnswerPrompt, usePromptAnswerFailure } from '@/api/queries'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
@@ -19,10 +19,12 @@ const ANSWERS: SkillAnswer[] = ['yes', 'basic', 'no']
 export function SkillCheckForm({ prompt, compact = false }: { prompt: PromptView; compact?: boolean }) {
   const { t } = useTranslation('prompts', { keyPrefix: 'skillCheck' })
   const answer = useAnswerPrompt()
+  const failure = usePromptAnswerFailure(prompt.id)
   const skills = prompt.skills ?? []
   const doubts = prompt.doubts ?? []
-  const [picked, setPicked] = useState<Record<string, SkillAnswer>>({})
-  const [texts, setTexts] = useState<string[]>(() => doubts.map(() => ''))
+  // Si el envío anterior falló, lo contestado sigue ahí (fase 52.3).
+  const [picked, setPicked] = useState<Record<string, SkillAnswer>>(() => failure?.variables?.skillAnswers ?? {})
+  const [texts, setTexts] = useState<string[]>(() => doubts.map((_, index) => failure?.variables?.doubtAnswers?.[index] ?? ''))
   const missing = skills.filter((skill) => !picked[skill.key]).length
   const send = () =>
     answer.mutate({ promptId: prompt.id, outcome: 'done', skillAnswers: picked, doubtAnswers: texts })
@@ -84,9 +86,9 @@ export function SkillCheckForm({ prompt, compact = false }: { prompt: PromptView
         </div>
       )}
       <p className="text-xs text-muted-foreground">{t('marks')}</p>
-      {answer.error && (
+      {failure && (
         <p role="alert" className="text-sm text-destructive">
-          {errorMessage(answer.error)}
+          {errorMessage(failure.error)}
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">

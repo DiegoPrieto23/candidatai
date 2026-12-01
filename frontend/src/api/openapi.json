@@ -20843,6 +20843,342 @@
         }
       }
     },
+    "/profile/import-file": {
+      "post": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Import Profile File",
+        "description": "«Importarlo»: el fichero, cambiado a mano y sin importar, pasa a ser la versión vigente.",
+        "operationId": "import_profile_file",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileHashBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportFileResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile/remove-example": {
+      "post": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Remove Example Profile",
+        "description": "«Sustituirlo por uno nuevo»: quita el perfil de ejemplo (con copia). Solo si lo es.",
+        "operationId": "remove_example_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileHashBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EraseProfileResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile/erase": {
+      "post": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Erase Profile",
+        "description": "«Borrar perfil»: el fichero, la foto y sus copias, con una copia previa en\n`data/backups/`. `confirm` es el nombre del perfil.",
+        "operationId": "erase_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EraseProfileBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EraseProfileResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/profile/undo": {
       "post": {
         "tags": [
@@ -20955,14 +21291,14 @@
         }
       }
     },
-    "/profile/versions": {
+    "/profile/history": {
       "get": {
         "tags": [
           "profile"
         ],
-        "summary": "List Profile Versions",
-        "description": "Las versiones del perfil, de la más reciente a la más antigua, con lo que cambió.",
-        "operationId": "list_profile_versions",
+        "summary": "List Profile Actions",
+        "description": "El historial del perfil, una fila por acción (importar desde un CV, una ejecución del\nagente, unos guardados seguidos…), de la más reciente a la más antigua.",
+        "operationId": "list_profile_actions",
         "parameters": [
           {
             "name": "offset",
@@ -20994,7 +21330,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VersionPage"
+                  "$ref": "#/components/schemas/ActionPage"
                 }
               }
             }
@@ -21082,22 +21418,22 @@
         }
       }
     },
-    "/profile/versions/{version_id}/changes": {
+    "/profile/history/{action_id}": {
       "get": {
         "tags": [
           "profile"
         ],
-        "summary": "Get Profile Version Changes",
-        "description": "Lo que cambió esa versión, por bloques, y lo que cambiaría volver a ella.",
-        "operationId": "get_profile_version_changes",
+        "summary": "Get Profile Action Changes",
+        "description": "Lo que cambió esa acción, por bloques, y lo que cambiaría volver a como quedó.",
+        "operationId": "get_profile_action_changes",
         "parameters": [
           {
-            "name": "version_id",
+            "name": "action_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Version Id"
+              "title": "Action Id"
             }
           }
         ],
@@ -21107,7 +21443,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VersionChanges"
+                  "$ref": "#/components/schemas/ActionChanges"
                 }
               }
             }
@@ -21195,22 +21531,22 @@
         }
       }
     },
-    "/profile/versions/{version_id}/restore": {
+    "/profile/history/{action_id}/restore": {
       "post": {
         "tags": [
           "profile"
         ],
-        "summary": "Restore Profile Version",
-        "description": "Vuelve a esa versión como una versión nueva, que se puede deshacer.",
-        "operationId": "restore_profile_version",
+        "summary": "Restore Profile Action",
+        "description": "Vuelve a como quedó el perfil tras esa acción (o solo esas secciones), como una versión\nnueva que se puede deshacer.",
+        "operationId": "restore_profile_action",
         "parameters": [
           {
-            "name": "version_id",
+            "name": "action_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Version Id"
+              "title": "Action Id"
             }
           }
         ],
@@ -21219,7 +21555,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UndoBody"
+                "$ref": "#/components/schemas/RestoreBody"
               }
             }
           }
@@ -25450,6 +25786,202 @@
         ],
         "title": "Action"
       },
+      "ActionChanges": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cv_import",
+              "agent",
+              "manual",
+              "restore",
+              "undo",
+              "demo",
+              "unknown"
+            ],
+            "title": "Kind"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "version_id": {
+            "type": "integer",
+            "title": "Version Id"
+          },
+          "previous_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Id"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          },
+          "restorable": {
+            "type": "boolean",
+            "title": "Restorable"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ItemChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "restore_blocks": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "personal",
+                "experience",
+                "projects",
+                "education",
+                "certifications",
+                "extra",
+                "languages",
+                "skills",
+                "stories",
+                "cv",
+                "letter",
+                "search",
+                "private"
+              ]
+            },
+            "type": "array",
+            "title": "Restore Blocks"
+          },
+          "technical_diff": {
+            "type": "string",
+            "title": "Technical Diff"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "created_at",
+          "updated_at",
+          "version_id",
+          "previous_id",
+          "current",
+          "restorable",
+          "changes",
+          "restore_blocks",
+          "technical_diff"
+        ],
+        "title": "ActionChanges"
+      },
+      "ActionEntry": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cv_import",
+              "agent",
+              "manual",
+              "restore",
+              "undo",
+              "demo",
+              "unknown"
+            ],
+            "title": "Kind"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "versions": {
+            "type": "integer",
+            "title": "Versions"
+          },
+          "version_id": {
+            "type": "integer",
+            "title": "Version Id"
+          },
+          "first": {
+            "type": "boolean",
+            "title": "First"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          },
+          "restorable": {
+            "type": "boolean",
+            "title": "Restorable"
+          },
+          "summary": {
+            "items": {
+              "$ref": "#/components/schemas/BlockCount"
+            },
+            "type": "array",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "created_at",
+          "updated_at",
+          "versions",
+          "version_id",
+          "first",
+          "current",
+          "restorable",
+          "summary"
+        ],
+        "title": "ActionEntry",
+        "description": "Una fila del historial (fase 52.5): una acción, con todas sus versiones dentro."
+      },
+      "ActionPage": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionEntry"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actions",
+          "has_more"
+        ],
+        "title": "ActionPage"
+      },
       "ActionPref": {
         "properties": {
           "model": {
@@ -27446,6 +27978,21 @@
               }
             ],
             "title": "Comment"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ChangeChoice"
+                },
+                "type": "object",
+                "maxProperties": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selection"
           }
         },
         "additionalProperties": false,
@@ -28952,6 +29499,30 @@
           "message"
         ],
         "title": "CaptureResult"
+      },
+      "ChangeChoice": {
+        "properties": {
+          "accept": {
+            "type": "boolean",
+            "title": "Accept",
+            "default": true
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ChangeChoice"
       },
       "ChannelFunnel": {
         "properties": {
@@ -31786,6 +32357,37 @@
             "type": "integer",
             "title": "Policy Years Tolerance",
             "default": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "example",
+              "invalid",
+              "not_imported",
+              "ok"
+            ],
+            "title": "State",
+            "default": "missing"
+          },
+          "example_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Example Fields",
+            "default": []
+          },
+          "erase_confirm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erase Confirm"
           }
         },
         "type": "object",
@@ -32039,6 +32641,58 @@
           "confirm"
         ],
         "title": "EraseJobBody"
+      },
+      "EraseProfileBody": {
+        "properties": {
+          "file_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Hash",
+            "description": "El `file_hash` que leyó la UI."
+          },
+          "confirm": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Confirm",
+            "description": "El nombre del perfil, tal cual se ve."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_hash",
+          "confirm"
+        ],
+        "title": "EraseProfileBody"
+      },
+      "EraseProfileResult": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          },
+          "backup": {
+            "type": "string",
+            "title": "Backup"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backup",
+          "message"
+        ],
+        "title": "EraseProfileResult"
       },
       "EraseResult": {
         "properties": {
@@ -32497,6 +33151,28 @@
         ],
         "title": "FieldReport",
         "description": "Una fila de la tabla de revisión."
+      },
+      "FileHashBody": {
+        "properties": {
+          "file_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Hash",
+            "description": "El `file_hash` que leyó la UI."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_hash"
+        ],
+        "title": "FileHashBody"
       },
       "FilterCount": {
         "properties": {
@@ -33362,6 +34038,24 @@
           "failures"
         ],
         "title": "HardFilterResult"
+      },
+      "ImportFileResult": {
+        "properties": {
+          "profile_version_id": {
+            "type": "integer",
+            "title": "Profile Version Id"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile_version_id",
+          "created"
+        ],
+        "title": "ImportFileResult"
       },
       "ImportResult": {
         "properties": {
@@ -39743,6 +40437,102 @@
         ],
         "title": "PromptView"
       },
+      "ProposalChange": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed",
+              "modified"
+            ],
+            "title": "Kind"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "within": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Within"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "chip": {
+            "type": "boolean",
+            "title": "Chip",
+            "default": false
+          },
+          "before": {
+            "title": "Before"
+          },
+          "after": {
+            "title": "After"
+          },
+          "editable": {
+            "type": "boolean",
+            "title": "Editable",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "section",
+          "kind"
+        ],
+        "title": "ProposalChange",
+        "description": "Un cambio de una propuesta, para leerlo y decidir sobre él."
+      },
       "ProposalView": {
         "properties": {
           "target": {
@@ -39772,6 +40562,19 @@
           "diff": {
             "type": "string",
             "title": "Diff"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalChange"
+            },
+            "type": "array",
+            "title": "Changes",
+            "default": []
+          },
+          "partial": {
+            "type": "boolean",
+            "title": "Partial",
+            "default": false
           },
           "outcome": {
             "anyOf": [
@@ -39820,6 +40623,34 @@
               }
             ],
             "title": "Profile Version Id"
+          },
+          "accepted": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted"
+          },
+          "discarded": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discarded"
           }
         },
         "type": "object",
@@ -42194,6 +43025,56 @@
           "closed_without_reply"
         ],
         "title": "ResponseTime"
+      },
+      "RestoreBody": {
+        "properties": {
+          "file_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Hash"
+          },
+          "blocks": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "personal",
+                    "experience",
+                    "projects",
+                    "education",
+                    "certifications",
+                    "extra",
+                    "languages",
+                    "skills",
+                    "stories",
+                    "cv",
+                    "letter",
+                    "search",
+                    "private"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_hash"
+        ],
+        "title": "RestoreBody"
       },
       "RestoreResult": {
         "properties": {
@@ -45772,184 +46653,6 @@
           "problem"
         ],
         "title": "VerificationIssue"
-      },
-      "VersionChanges": {
-        "properties": {
-          "id": {
-            "type": "integer",
-            "title": "Id"
-          },
-          "previous_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Previous Id"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "origin": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "ui",
-                  "agent",
-                  "undo",
-                  "restore",
-                  "demo"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Origin"
-          },
-          "current": {
-            "type": "boolean",
-            "title": "Current"
-          },
-          "restorable": {
-            "type": "boolean",
-            "title": "Restorable"
-          },
-          "changes": {
-            "items": {
-              "$ref": "#/components/schemas/ItemChange"
-            },
-            "type": "array",
-            "title": "Changes"
-          },
-          "restore_blocks": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "personal",
-                "experience",
-                "projects",
-                "education",
-                "certifications",
-                "extra",
-                "languages",
-                "skills",
-                "stories",
-                "cv",
-                "letter",
-                "search",
-                "private"
-              ]
-            },
-            "type": "array",
-            "title": "Restore Blocks"
-          },
-          "technical_diff": {
-            "type": "string",
-            "title": "Technical Diff"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "previous_id",
-          "created_at",
-          "origin",
-          "current",
-          "restorable",
-          "changes",
-          "restore_blocks",
-          "technical_diff"
-        ],
-        "title": "VersionChanges"
-      },
-      "VersionEntry": {
-        "properties": {
-          "id": {
-            "type": "integer",
-            "title": "Id"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "origin": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "ui",
-                  "agent",
-                  "undo",
-                  "restore",
-                  "demo"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Origin"
-          },
-          "first": {
-            "type": "boolean",
-            "title": "First"
-          },
-          "current": {
-            "type": "boolean",
-            "title": "Current"
-          },
-          "restorable": {
-            "type": "boolean",
-            "title": "Restorable"
-          },
-          "summary": {
-            "items": {
-              "$ref": "#/components/schemas/BlockCount"
-            },
-            "type": "array",
-            "title": "Summary"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "created_at",
-          "origin",
-          "first",
-          "current",
-          "restorable",
-          "summary"
-        ],
-        "title": "VersionEntry"
-      },
-      "VersionPage": {
-        "properties": {
-          "versions": {
-            "items": {
-              "$ref": "#/components/schemas/VersionEntry"
-            },
-            "type": "array",
-            "title": "Versions"
-          },
-          "has_more": {
-            "type": "boolean",
-            "title": "Has More"
-          }
-        },
-        "type": "object",
-        "required": [
-          "versions",
-          "has_more"
-        ],
-        "title": "VersionPage"
       },
       "WeekFunnel": {
         "properties": {

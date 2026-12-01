@@ -107,8 +107,10 @@ def test_invalid_file_is_not_imported(session: Session, tmp_path: Path) -> None:
 
 
 def test_current_without_profile(session: Session) -> None:
-    with pytest.raises(profile.ProfileNotFoundError, match="cai profile import"):
+    # Sin órdenes de terminal: dice dónde se crea (fase 52.2).
+    with pytest.raises(profile.ProfileNotFoundError, match="«Mi perfil»") as exc:
         profile.current(session)
+    assert "cai " not in str(exc.value)
 
 
 def test_get_version(session: Session) -> None:
@@ -226,13 +228,17 @@ def test_diff_hides_private_values(session: Session, tmp_path: Path) -> None:
 # --- init ---------------------------------------------------------------------------------------
 
 
-def test_init_copies_example_once(isolated_env: Path) -> None:
-    dest = profile.init_profile()
+def test_init_copies_example_once_and_only_when_asked(isolated_env: Path) -> None:
+    """Sin pedirlo, la candidata ficticia no se copia: acababa en «Mi perfil» como si fuera tuya."""
+    with pytest.raises(profile.ExampleNotRequestedError, match="«Mi perfil»"):
+        profile.init_profile()
+    assert not (isolated_env / "profile.yaml").exists()
+    dest = profile.init_profile(example=True)
     assert dest == isolated_env / "profile.yaml"
     assert dest.read_text(encoding="utf-8") == EXAMPLE_PATH.read_text(encoding="utf-8")
     dest.write_text("mío", encoding="utf-8")
     with pytest.raises(FileExistsError):
-        profile.init_profile()
+        profile.init_profile(example=True)
     assert dest.read_text(encoding="utf-8") == "mío"
 
 

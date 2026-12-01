@@ -16,6 +16,11 @@ veces, y el worker, que arranca cuando la API responde, encuentra la base al dí
 
 En macOS y Linux (fase 26.1) cada hijo va en su propio grupo de procesos, para pararlo con todo lo
 que lance, y `SIGTERM` o `SIGHUP` (cerrar la terminal) paran todo como Ctrl+C.
+
+Si el 8000 lo usa otro programa, arranca en el siguiente libre de `AUTO_PORTS` y lo recuerda en
+`data/launcher.json` para el próximo arranque: el portal guarda sus preferencias por dirección y la
+extensión apunta a la última, así que conviene no cambiar de puerto sin motivo. Con `--port`
+explícito no busca otro.
 """
 
 import contextlib
@@ -44,7 +49,10 @@ from app.core.config import REPO_ROOT, Settings, get_settings
 from app.core.processes import kill_tree as _kill_tree
 
 HOST = "127.0.0.1"
-DEFAULT_PORT = 8000  # el de `starting.html` y el acceso directo
+DEFAULT_PORT = 8000
+# Los que prueba `cai start` sin `--port`, en orden, y por los que pregunta `starting.html`.
+AUTO_PORTS = range(DEFAULT_PORT, DEFAULT_PORT + 10)
+PORT_FILE = "launcher.json"  # en la carpeta de datos: el puerto del último arranque
 DEV_UI_URL = "http://127.0.0.1:5173"
 READY_TIMEOUT = 60.0  # la primera vez la API puede tardar (importa mucho)
 
@@ -71,6 +79,16 @@ MESSAGES: dict[str, dict[Lang, str]] = {
         "es": "El puerto {port} lo usa otro programa. Hay que cerrarlo o usar `cai start --port "
         "<otro>`.",
         "en": "Port {port} is used by another program. Close it or use `cai start --port <other>`.",
+    },
+    "port_moved": {
+        "es": "El puerto {busy} está ocupado: CandidatAI arranca en el {port}.",
+        "en": "Port {busy} is in use: CandidatAI starts on port {port}.",
+    },
+    "no_free_port": {
+        "es": "Los puertos del {first} al {last} los usan otros programas. Hay que cerrar alguno "
+        "o usar `cai start --port <otro>`.",
+        "en": "Ports {first} to {last} are used by other programs. Close one of them or use "
+        "`cai start --port <other>`.",
     },
     "starting": {"es": "Arrancando CandidatAI…", "en": "Starting CandidatAI…"},
     "running": {"es": "CandidatAI en marcha: {url}", "en": "CandidatAI is running: {url}"},
@@ -204,6 +222,17 @@ def port_free(port: int) -> bool:
         return sock.connect_ex((HOST, port)) != 0
 
 
+def nobody_listens(port: int) -> bool:
+    """Si se puede escuchar en `127.0.0.1:port`, sin más: al instante. CandidatAI escucha justo ahí,
+    así que si se puede, ahí no está (aunque en Windows pueda haber otro programa en `0.0.0.0`)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        try:
+            sock.bind((HOST, port))
+        except OSError:
+            return False
+    return True
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *_args: Any, **_kwargs: Any) -> None:
         return None  # el 3xx llega como respuesta: un programa ajeno no nos manda a otra web
@@ -243,16 +272,74 @@ def probe(port: int, get: Fetch = fetch, is_free: Callable[[int], bool] = port_f
     return "candidatai" if is_ours else "other"
 
 
+def remembered_port(settings: Settings) -> int | None:
+    """El puerto del último arranque sin `--port`, si es uno de `AUTO_PORTS` (los que conoce
+    `starting.html`). Lo que no se pueda leer cuenta como nada."""
+    try:
+        data = json.loads((settings.data_dir / PORT_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    port = data.get("port") if isinstance(data, dict) else None
+    return port if isinstance(port, int) and port in AUTO_PORTS else None
+
+
+def remember_port(settings: Settings, port: int) -> None:
+    """Sin poder escribirlo no pasa nada: el próximo arranque vuelve a buscar desde el 8000."""
+    with contextlib.suppress(OSError):
+        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        (settings.data_dir / PORT_FILE).write_text(json.dumps({"port": port}), encoding="utf-8")
+
+
+@dataclass
+class PortChoice:
+    port: int
+    state: PortState  # `free` o `candidatai`
+    busy: list[int] = field(default_factory=list)  # los que usaba otro programa antes de este
+
+
+def choose_port(
+    settings: Settings,
+    check: Callable[[int], PortState] | None = None,
+    unused: Callable[[int], bool] | None = None,
+) -> PortChoice:
+    """Una CandidatAI ya en marcha en cualquiera de `AUTO_PORTS` (no se arranca otra sobre los
+    mismos datos) o, si no hay, el primero libre, empezando por el del último arranque.
+
+    Solo se pregunta (`check`) a los puertos en los que alguien escucha (`unused`, al instante) y
+    a los candidatos hasta el primero libre: sondear uno libre cuesta medio segundo en Windows."""
+    check = check or probe
+    unused = unused or nobody_listens
+    last = remembered_port(settings)
+    order = [last] if last is not None else []
+    order += [port for port in AUTO_PORTS if port != last]
+    states: dict[int, PortState] = {}
+
+    def state_of(port: int) -> PortState:
+        if port not in states:
+            states[port] = check(port)
+        return states[port]
+
+    for port in order:
+        if not unused(port) and state_of(port) == "candidatai":
+            return PortChoice(port, "candidatai")
+    busy: list[int] = []
+    for port in order:
+        if state_of(port) == "free":
+            return PortChoice(port, "free", busy)
+        busy.append(port)
+    raise LaunchError(message("no_free_port", first=AUTO_PORTS[0], last=AUTO_PORTS[-1]))
+
+
 def _python_command(*args: str) -> list[str]:
     # El mismo intérprete que ejecuta `cai`: el del entorno del backend.
     return [sys.executable, "-m", "app", *args]
 
 
 def starting_page(settings: Settings, port: int, *, dev: bool = False) -> str | None:
-    """La página «Arrancando…» (`file://`), si se puede usar: solo con la UI compilada y el puerto
-    de siempre, que es al que pregunta (con otro, o con Vite, se abre la app cuando responde)."""
+    """La página «Arrancando…» (`file://`), si se puede usar: solo con la UI compilada y uno de
+    `AUTO_PORTS`, por los que pregunta (con otro, o con Vite, se abre la app cuando responde)."""
     page = settings.ui_dir / "starting.html"
-    if dev or port != DEFAULT_PORT or not page.is_file():
+    if dev or port not in AUTO_PORTS or not page.is_file():
         return None
     return page.resolve().as_uri()
 
@@ -411,16 +498,26 @@ def _exit_code(launch: Launch, name: str) -> int | None:
 
 def start(
     settings: Settings,
-    port: int,
+    port: int | None = None,
     *,
     dev: bool = False,
     open_browser: bool = True,
     say: Callable[[str], None] = print,
     browser: Callable[[str], object] = webbrowser.open,
 ) -> None:
-    """Arranca todo y bloquea hasta Ctrl+C o hasta que un hijo se caiga."""
-    state = probe(port)
+    """Arranca todo y bloquea hasta Ctrl+C o hasta que un hijo se caiga. Sin `port`, elige uno de
+    `AUTO_PORTS` (`choose_port`) y lo recuerda; con `port`, ese o nada."""
+    chosen = port is None
+    if port is None:
+        choice = choose_port(settings)
+        port, state = choice.port, choice.state
+        if choice.busy and state == "free":
+            say(message("port_moved", busy=choice.busy[0], port=port))
+    else:
+        state = probe(port)
     if state == "candidatai":
+        if chosen:
+            remember_port(settings, port)
         say(message("already_running", url=f"http://{HOST}:{port}"))
         if open_browser:
             url = f"http://{HOST}:{port}"
@@ -440,6 +537,8 @@ def start(
                 if child not in later:
                     _spawn(child, settings.logs_dir)
             wait_ready(f"http://{HOST}:{port}", launch)
+            if chosen:
+                remember_port(settings, port)
             for child in later:
                 _spawn(child, settings.logs_dir)
             say(message("running", url=launch.url))

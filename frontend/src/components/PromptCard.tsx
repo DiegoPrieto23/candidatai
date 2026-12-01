@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ChatCircleDotsIcon, LockKeyIcon, UserCircleGearIcon } from '@phosphor-icons/react'
 import type { PromptView } from '@/api/client'
-import { useAnswerPrompt } from '@/api/queries'
+import { useAnswerPrompt, useAnsweringPromptIds, usePromptAnswerFailure } from '@/api/queries'
 import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
@@ -30,13 +30,14 @@ function Answered({ prompt }: { prompt: PromptView }) {
 function Permission({ prompt }: { prompt: PromptView }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
   const answer = useAnswerPrompt()
+  const failure = usePromptAnswerFailure(prompt.id)
   const send = (choice: 'once' | 'always' | 'deny') =>
     answer.mutate({ promptId: prompt.id, outcome: 'done', answer: choice })
   return (
     <div className="space-y-2">
-      {answer.error && (
+      {failure && (
         <p role="alert" className="text-xs text-destructive">
-          {errorMessage(answer.error)}
+          {errorMessage(failure.error)}
         </p>
       )}
       <div className="flex flex-wrap gap-1.5">
@@ -63,7 +64,9 @@ function Permission({ prompt }: { prompt: PromptView }) {
  */
 export function PromptCard({ prompt }: { prompt: PromptView }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
-  const pending = prompt.status === 'pending'
+  // Fase 52.3: con la respuesta enviándose ya no se puede volver a contestar; la tarjeta lo dice.
+  const sending = useAnsweringPromptIds().has(prompt.id)
+  const pending = prompt.status === 'pending' && !sending
   const permission = prompt.kind === 'permission'
   const batch = (prompt.questions ?? []).length > 0
   const proposal = prompt.kind === 'profile_change'
@@ -83,7 +86,9 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
         <ProfileProposal prompt={prompt} />
         {pending && (
           <p role="timer" aria-live="off" className="tabular text-xs text-muted-foreground">
-            {t('proposalExpires', { time: clock(prompt.seconds_left) })}
+            {t('proposalExpires', {
+              time: prompt.seconds_left < 60 ? t('underMinute') : t('minutes', { count: Math.floor(prompt.seconds_left / 60) }),
+            })}
           </p>
         )}
       </li>
@@ -112,7 +117,9 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
         // Una tanda pendiente pinta cada pregunta en su formulario.
         <p className="font-medium whitespace-pre-wrap break-words">{prompt.message}</p>
       )}
-      {pending ? (
+      {sending ? (
+        <p className="text-xs text-muted-foreground">{t('sent')}</p>
+      ) : pending ? (
         <>
           {permission ? (
             <Permission prompt={prompt} />

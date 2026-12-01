@@ -38,9 +38,19 @@ from sqlalchemy.orm import Session
 from app.models import UserPrompt
 from app.models.base import utcnow
 from app.schemas.profile import CandidateProfile
-from app.services import context, profile_editor, source_documents, style_samples, untrusted
+from app.services import (
+    context,
+    profile_editor,
+    profile_proposal_changes,
+    profile_reset,
+    profile_state,
+    source_documents,
+    style_samples,
+    untrusted,
+)
 from app.services import profile as profiles
 from app.services.profile import MinimalProfile, ProfileSection
+from app.services.profile_proposal_changes import ChangeChoice, ProposalChange
 from app.services.source_documents import SourceDocumentInfo, UploadFolder
 
 ProposalTarget = Literal["profile_create", "profile", "context"]
@@ -121,10 +131,17 @@ class ProposalView(BaseModel):
     section: str | None
     reason: str
     diff: str  # unificado; el correo y el teléfono que no cambian salen como `<oculto>`
+    # Fase 52.4: lo mismo, cambio a cambio y sin YAML. Vacío en las propuestas de antes.
+    changes: list[ProposalChange] = []
+    # Se puede guardar solo una parte (cambiar una sección del perfil, no crearlo ni el contexto).
+    partial: bool = False
     outcome: ProposalOutcome | None = None
     comment: str | None = None  # «Pedir cambios»: lo que hay que cambiar
     generated_ids: list[str] = []
     profile_version_id: int | None = None
+    # Guardado en parte: los cambios (por su `id`) que entraron y los que el usuario descartó.
+    accepted: list[str] | None = None
+    discarded: list[str] | None = None
 
 
 # --- Documentos fuente -------------------------------------------------------------------------
@@ -249,6 +266,7 @@ def _create(
     base_hash: str | None,
     run_id: int | None,
     timeout_seconds: int,
+    changes: list[ProposalChange],
 ) -> UserPrompt:
     now = utcnow()
     clean_reason = " ".join(reason.split())[:MAX_REASON]
@@ -262,6 +280,7 @@ def _create(
             "reason": clean_reason,
             "diff": diff,
             "base_hash": base_hash,
+            "changes": [change.model_dump(mode="json") for change in changes],
         },
         run_id=run_id,
         status="pending",
@@ -280,8 +299,9 @@ def propose_create(
     run_id: int | None = None,
     timeout_seconds: int = PROPOSAL_TIMEOUT_SECONDS,
 ) -> UserPrompt:
-    """Crear el perfil con lo mínimo (lo de «Empezar a mano»). Solo si aún no hay perfil."""
-    if profiles.default_path().exists():
+    """Crear el perfil con lo mínimo (lo de «Empezar a mano»). Solo si aún no hay perfil o el que
+    hay es el de ejemplo (fase 52.2): al guardarlo, lo sustituye."""
+    if profile_state.state(session).state not in ("missing", "example"):
         raise ValueError(
             "Ya hay perfil: propón cada cambio con `propose_profile_change` (lee antes el perfil "
             "con `get_profile`)."
@@ -295,9 +315,16 @@ def propose_create(
         )
     )
     content = minimal.model_dump(mode="json")
+    found = [
+        change
+        for key, value in data.items()
+        if key != "schema_version"
+        for change in profile_proposal_changes.changes(key, None, value)
+    ]
     return _create(
-        session, "profile_create", None, content, reason, diff, None, run_id, timeout_seconds
-    )
+        session, "profile_create", None, content, reason, diff, None, run_id, timeout_seconds,
+        found,
+    )  # fmt: skip
 
 
 def _plain(value: Any) -> Any:
@@ -350,6 +377,8 @@ def propose_change(
 ) -> UserPrompt:
     """Una sección entera del perfil, como la da `get_profile` con lo cambiado. Se valida y se
     calcula el diff sin escribir; un error de validación vuelve al agente con cada problema."""
+    # Fase 52.2: no sobre el perfil de ejemplo, y con el fichero importado si iba por delante.
+    profile_reset.ensure_current(session)
     editable = profile_editor.get_editable(session)
     if not editable.exists or editable.profile is None:
         raise profiles.ProfileNotFoundError(
@@ -372,9 +401,11 @@ def propose_change(
     if not result.changed or _same(editable.profile.get(section), content):
         raise ValueError(f"La sección `{section}` quedaría igual: no hay nada que proponer.")
     diff = _mask_private(result.diff, proposed) if section == "personal" else result.diff
+    # El correo y el teléfono que no se proponen no salen: `_resolve_personal` los deja igual.
+    found = profile_proposal_changes.changes(section, editable.profile.get(section), content)
     return _create(
         session, "profile", section, content, reason, diff, editable.file_hash, run_id,
-        timeout_seconds,
+        timeout_seconds, found,
     )  # fmt: skip
 
 
@@ -405,9 +436,19 @@ def propose_context(
             f"{name} (con el cambio)",
         )
     )
+    found = [
+        ProposalChange(
+            id="[]",
+            section=section,
+            kind="modified" if old.strip() else "added",
+            field="context",
+            before=old.replace("\r\n", "\n") or None,
+            after=new,
+        )
+    ]
     return _create(
         session, "context", section, new, reason, diff, document.file_hash, run_id,
-        timeout_seconds,
+        timeout_seconds, found,
     )  # fmt: skip
 
 
@@ -419,29 +460,54 @@ def view(prompt: UserPrompt) -> ProposalView | None:
     if prompt.kind != "profile_change" or "target" not in items:
         return None
     answers = prompt.answers or {}
+    found = [ProposalChange.model_validate(c) for c in items.get("changes") or []]
     return ProposalView(
         target=items["target"],
         section=items.get("section"),
         reason=items.get("reason") or "",
         diff=items.get("diff") or "",
+        changes=found,
+        partial=items["target"] == "profile" and bool(found),
         outcome=answers.get("outcome"),
         comment=answers.get("comment"),
         generated_ids=list(answers.get("generated_ids") or []),
         profile_version_id=answers.get("profile_version_id"),
+        accepted=answers.get("accepted"),
+        discarded=answers.get("discarded"),
     )
 
 
-def decide(session: Session, prompt: UserPrompt, decision: str, comment: str | None) -> None:
+def decide(
+    session: Session,
+    prompt: UserPrompt,
+    decision: str,
+    comment: str | None,
+    selection: dict[str, ChangeChoice] | None = None,
+) -> None:
     """«Guardar», «Pedir cambios» o «Descartar». Al guardar, lo aplica el servicio de «Mi
     perfil»; si el fichero cambió desde la propuesta, no se escribe y queda `conflict`; si ya no
     se puede guardar por otra cosa (una historia cita lo que se quita, el esquema cambió), queda
-    `invalid` con el motivo, para que el agente no se quede esperando."""
+    `invalid` con el motivo, para que el agente no se quede esperando.
+
+    Con `selection` (fase 52.4), solo lo aceptado de una sección del perfil, con los textos que
+    el usuario corrigió. Si lo elegido no se puede guardar (una historia cita un logro que se
+    descarta…), es un error y la propuesta sigue pendiente: lo que falla es la elección, no la
+    propuesta. Sin nada aceptado, es descartarla."""
     if decision not in DECISIONS:
         raise ValueError(f"Una propuesta se contesta con: {', '.join(DECISIONS)}.")
     items = prompt.items or {}
     target: ProposalTarget = items["target"]
     clean = " ".join((comment or "").split())[:MAX_COMMENT] or None
     answers: dict[str, Any] = {"outcome": None, "comment": clean}
+    if decision == "save" and selection:
+        if target != "profile" or not items.get("changes"):
+            raise ValueError("Esta propuesta se guarda entera o se descarta.")
+        content, accepted, discarded = _selected(session, items, selection)
+        if accepted is not None:
+            answers.update(accepted=accepted, discarded=discarded)
+            if not accepted:
+                decision = "discard"
+            items = {**items, "content": content}
     if decision == "discard":
         answers["outcome"] = "discarded"
     elif decision == "changes":
@@ -450,7 +516,7 @@ def decide(session: Session, prompt: UserPrompt, decision: str, comment: str | N
         answers["outcome"] = "changes"
     else:
         try:
-            answers.update(_save(session, target, items))
+            answers.update(_save(session, target, items, prompt.run_id))
             answers["outcome"] = "saved"
         except profile_editor.ProfileConflictError:
             answers["outcome"] = "conflict"
@@ -464,13 +530,53 @@ def decide(session: Session, prompt: UserPrompt, decision: str, comment: str | N
     prompt.answer = answers["outcome"]
 
 
-def _save(session: Session, target: ProposalTarget, items: dict[str, Any]) -> dict[str, Any]:
+def _selected(
+    session: Session, items: dict[str, Any], selection: dict[str, ChangeChoice]
+) -> tuple[Any, list[str] | None, list[str] | None]:
+    """La sección con lo elegido, comprobada sin escribir. Si el perfil cambió desde la
+    propuesta, no se elige nada (`None`): el guardado lo marcará como `conflict`."""
+    section = items["section"]
+    editable = profile_editor.get_editable(session)
+    if editable.profile is None or editable.file_hash != items.get("base_hash"):
+        return items["content"], None, None
+    before = editable.profile.get(section)
+    content, accepted, discarded = profile_proposal_changes.apply(
+        section, before, items["content"], selection
+    )
+    if not accepted:
+        return content, accepted, discarded
+    try:
+        profile_editor.save_section(session, section, content, editable.file_hash, dry_run=True)
+    except profiles.ProfileValidationError as exc:
+        fields = ", ".join(issue.field for issue in exc.issues)
+        raise ValueError(f"Con lo elegido, el perfil no sería válido ({fields}).") from exc
+    except profile_editor.ProfileReferencedError as exc:
+        raise ValueError(f"Con lo elegido no se puede guardar: {exc}") from exc
+    return content, accepted, discarded
+
+
+def _save(
+    session: Session, target: ProposalTarget, items: dict[str, Any], run_id: int | None
+) -> dict[str, Any]:
     content = items["content"]
     if target == "profile_create":
-        created = profile_editor.create_profile(session, MinimalProfile.model_validate(content))
+        # Fase 52.2: si el perfil que hay es el de ejemplo, el nuevo lo sustituye (con copia). Son
+        # dos pasos con su propio lock: si crear fallara, el ejemplo ya se quitó, pero queda su
+        # copia en `data/backups/` y «Mi perfil» vuelve a ofrecer empezar.
+        current = profile_state.state(session)
+        if current.state == "example":
+            raw = profile_editor._read(profiles.default_path())
+            profile_reset.remove_example(
+                session, profile_editor.file_hash(raw) if raw is not None else None
+            )
+        created = profile_editor.create_profile(
+            session, MinimalProfile.model_validate(content), origin="agent", run_id=run_id
+        )
         return {"profile_version_id": created.profile_version_id}
     if target == "profile":
-        saved = profile_editor.save_section(session, items["section"], content, items["base_hash"])
+        saved = profile_editor.save_section(
+            session, items["section"], content, items["base_hash"], origin="agent", run_id=run_id
+        )
         return {
             "profile_version_id": saved.profile_version_id,
             "generated_ids": saved.generated_ids,

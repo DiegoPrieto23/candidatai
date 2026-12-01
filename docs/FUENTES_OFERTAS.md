@@ -249,7 +249,11 @@ found ─► pending_detail ─(detail_captured)─► pending_extraction ─►
   `127.0.0.1` y `localhost`); la extensión lo prueba y solo lo guarda si la app lo acepta. A mano
   sigue valiendo `cai capture token`, que lo muestra una vez para pegarlo en sus opciones.
 - Envía los datos desde su *service worker* a `http://127.0.0.1:8000/capture` con ese token (en
-  `data/capture_token` solo queda su sha256). La API rechaza peticiones sin token
+  `data/capture_token` solo queda su sha256). Si `cai start` arrancó en otro puerto porque el 8000
+  estaba ocupado, la app le dice la dirección de su API al conectar y cada vez que se abre con la
+  extensión puesta. La extensión solo la usa si es de este equipo y de uno de los puertos de
+  `cai start` (8000 a 8009), y si antes contesta CandidatAI sin token (`/status`): el token no
+  sale hacia otro programa. La API rechaza peticiones sin token
   (401) y solo acepta el origen `chrome-extension://<CAI_CAPTURE_EXTENSION_ID>` (403). El id es
   fijo (`hnaofhehllbkghfehnehamjbkcmdjmle`): lo da la clave pública de `manifest.json`, igual en
   Chrome, Edge y cualquier equipo, y es el valor por defecto de `CAI_CAPTURE_EXTENSION_ID`.
@@ -268,7 +272,8 @@ found ─► pending_detail ─(detail_captured)─► pending_extraction ─►
   (texto, `detail_level: full`, `risk_flags` y evento `detail_captured`, actor `user`); una
   oferta ya completa no se toca; lo demás entra con la fuente `browser_capture`.
 - **Permisos mínimos:** sin acceso a cookies, sin scripts permanentes en ningún sitio, sin
-  lecturas en segundo plano. `host_permissions` solo para `http://127.0.0.1:8000/*`.
+  lecturas en segundo plano. `host_permissions` solo para `http://127.0.0.1/*` y
+  `http://localhost/*` (este equipo, en cualquier puerto).
 - **Resultado** en el popup del botón: «Nueva», «Completada» (tenía un resumen de una alerta),
   «Ya estaba» o un error con lo que hay que hacer, y «Abrir ficha». El icono queda marcado en esa
   pestaña (✓, = o !). Instalación y uso: `extension/README.md`.

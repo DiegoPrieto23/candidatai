@@ -168,7 +168,11 @@ def serve(
 
 @app.command()
 def start(
-    port: int = typer.Option(8000, help="Puerto de la app (siempre en 127.0.0.1)."),
+    port: int | None = typer.Option(
+        None,
+        help="Puerto de la app (siempre en 127.0.0.1). Sin él, el 8000 o, si lo usa otro "
+        "programa, el siguiente libre hasta el 8009.",
+    ),
     dev: bool = typer.Option(
         False, "--dev", help="Arranca también Vite (pnpm dev) para desarrollar."
     ),

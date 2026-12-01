@@ -119,7 +119,8 @@ checksum catches a corrupt or tampered download, not a compromised release (see
 
 Double click **CandidatAI**. A window opens (keep it open while you use the app; closing it closes
 CandidatAI) and then your browser at `http://127.0.0.1:8000`. That address is your own computer:
-nothing is online.
+nothing is online. If another program already uses that port, CandidatAI starts on the next free one
+(`8001`, `8002`…), says so in the window and opens your browser there.
 
 ## 3. Install your agent
 

@@ -164,8 +164,26 @@ Una fila por extracción; la vigente es la más reciente.
 | id | int PK | |
 | data | JSON | Validado con `CandidateProfile`, importado desde `data/profile.yaml`. Desde la fase 27.5, `preferences` admite `min_years_required`, `discard_title_keywords`, `contract_types` (`permanent`, `fixed_term`, `freelance`), `employment_types` (`full_time`, `part_time`, `internship`) y `excluded_employer_kinds` (`consultancy`, `agency`), que vacíos no se vuelcan (mismo hash); `private.salary_floor_eur` es un entero > 0 o `null`. Desde la fase 49.5, `education[].title` y `certifications[].name` son un texto o `{es, en}` (al menos uno), y el CV usa el de su idioma; `center` sigue siendo un texto. Sin migración ni cambio de `schema_version`. La extracción gana `employer_kind` (`direct`, `consultancy`, `agency`, `unknown`), opcional |
 | content_hash | str | sha256 del JSON canónico. Importar un contenido igual al de la versión vigente no crea versión; volver a uno anterior sí (índice, no único) |
-| origin | str, null | De dónde viene (migración 0040): `ui` (guardado en «Mi perfil»), `agent` (`cai profile import`), `undo`, `restore` («Volver a esta versión») o `demo`. Las versiones anteriores a la migración, `null` |
+| origin | str, null | De dónde viene (migración 0040): `ui` (guardado en «Mi perfil»), `agent` (`cai profile import`), `undo`, `restore` («Restaurar todo» o «Restaurar solo esta sección» en el historial) o `demo`. Las versiones anteriores a la migración, `null`. Una propuesta del agente aceptada en el portal es `agent` |
+| action_id | FK profile_actions? | La acción del historial a la que pertenece (migración 0052) |
 | created_at | datetime | |
+
+### `profile_actions`
+Una fila del historial de «Mi perfil»: lo que una persona reconoce como un cambio. Agrupa sus
+versiones sin fusionarlas, porque los CVs y los matches citan cada una.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| id | int PK | |
+| kind | str | `cv_import` (una ejecución del agente que trae un CV al perfil), `agent`, `manual` (guardados en «Mi perfil»), `restore`, `undo`, `demo` o `unknown` (versiones sin origen, de antes de la migración 0040) |
+| run_id | FK agent_runs? | La ejecución del agente en el portal, si viene de una |
+| backed_up | bool | Ya tiene su copia en `data/profile-history/`. Una acción que empieza sin escribir el fichero (crear el perfil, «Importarlo», `cai profile import`, la demo) la guarda en su primer guardado desde la app |
+| created_at / updated_at | datetime | La primera y la última versión |
+
+Una versión nueva se suma a la acción de la versión anterior solo si es la última y del mismo tipo:
+la misma ejecución del agente; el agente sin ejecución, a menos de 10 minutos; los guardados en la
+app, a menos de 5. Restaurar, deshacer y la demo siempre empiezan una. La migración 0052 agrupa así
+las versiones que ya había (las que no tienen origen, también a menos de 5 minutos), sin copia.
 
 ### `matches`
 | Columna | Tipo | Notas |
@@ -660,7 +678,7 @@ Ficheros en `data/`:
 
 | Ruta | Qué es |
 |---|---|
-| `profile-history/<AAAAMMDDTHHMMSSffffffZ>.yaml` | Copia de `profile.yaml` antes de cada guardado desde la UI (las `profile_editing.history_keep` últimas, 20 por defecto). «Deshacer» escribe la más reciente y la quita |
+| `profile-history/<AAAAMMDDTHHMMSSffffffZ>.yaml` | Copia de `profile.yaml` antes de cada acción del historial que la UI escribe (una por acción, no por sección: las `profile_editing.history_keep` últimas, 20 por defecto). «Deshacer» escribe la más reciente y la quita, así que deshace la acción entera |
 | `documentos/estilo/<nombre>` | Muestras de estilo (`.txt`, `.md`, `.docx`, `.pdf`), subidas desde «Mi perfil» (límites en `profile_editing`) |
 | `documentos/estilo/.texto/<nombre>.txt` | Su texto, extraído al subirlas: es lo que lee el agente (`get_context.style_samples`) |
 | `documentos/cv/<nombre>`, `documentos/linkedin/<nombre>` | Tu CV (`.pdf`, `.docx`, `.txt`, `.md`) y tu exportación de LinkedIn (`.pdf`, `.zip`, `.csv`), subidos tal cual desde «Mi perfil» (máximo 10 MB, nunca se sobrescriben). Los lee `update-profile` |
@@ -680,7 +698,7 @@ Sin el contenido: solo qué, cuándo y el sha256 del fichero.
 | created_at | datetime | |
 
 Un guardado del perfil que no cambia los datos (comentarios aparte) no crea versión en
-`profile_versions` ni encola `rescore_all`, pero sí deja su copia y su fila.
+`profile_versions` ni encola `rescore_all`, pero sí deja su fila (y su copia, si empieza una acción).
 
 ## Ampliaciones de la fase 14
 

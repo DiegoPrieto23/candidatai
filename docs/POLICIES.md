@@ -239,6 +239,13 @@ Una oferta puede encajar en el papel y aun así no merecer la pena. El código m
   que contesta (`require_ui`) solo frena a otras webs, no a un proceso local con terminal (el mismo
   límite que los permisos de §5.7). En una sesión con terminal, el agente puede usar las mismas
   herramientas para proponer, y lo que haga con su terminal sigue pidiendo permiso.
+- **Borrar el perfil** (fase 52.2): «Borrar perfil» en «Mi perfil» quita `data/profile.yaml`, la
+  foto y las copias de «Deshacer», con dos avisos y escribiendo el nombre del perfil. Antes guarda
+  una copia en `data/backups/profile-<fecha>/` (las 10 más recientes), que es la única forma de
+  recuperarlo. Las versiones anteriores siguen en la base de datos, porque los CVs y cartas ya
+  generados las citan (y se verifican contra ellas), pero ninguna cuenta como el perfil vigente:
+  el agente recibe «no hay perfil» hasta que se cree otro. Para que no quede nada, además hay que
+  borrar esas copias y vaciar las ofertas.
 - **Tu red de LinkedIn** (fase 18): son datos de terceros. Solo entran con la exportación oficial
   `Connections.csv` que descargas tú (`cai contacts import-linkedin` o «Importar» en la ficha); la
   app no navega LinkedIn ni busca perfiles, y no guarda los emails que traiga la exportación. Las

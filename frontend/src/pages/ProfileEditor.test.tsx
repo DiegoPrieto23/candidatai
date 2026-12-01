@@ -1012,29 +1012,34 @@ describe('Mi perfil › Historial', () => {
   const now = new Date()
   const today = (h: number, m: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m).toISOString()
   const hm = (h: number, m: number) => new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' }).format(new Date(2026, 0, 1, h, m))
-  const version = (id: number, changes: Record<string, unknown>) => ({
+  const action = (id: number, changes: Record<string, unknown>) => ({
     id,
+    kind: 'manual',
     created_at: today(10, id),
-    origin: 'ui',
+    updated_at: today(10, id),
+    versions: 1,
+    version_id: id * 10,
     first: false,
     current: false,
     restorable: true,
     summary: [],
     ...changes,
   })
-  const VERSIONS = {
-    versions: [
-      version(3, { current: true, restorable: false, summary: [{ block: 'experience', changes: 2 }, { block: 'private', changes: 1 }] }),
-      version(2, { origin: 'agent', summary: [{ block: 'skills', changes: 7 }] }),
-      version(1, { origin: null, first: true }),
+  const HISTORY = {
+    actions: [
+      action(3, { current: true, restorable: false, summary: [{ block: 'experience', changes: 2 }, { block: 'private', changes: 1 }] }),
+      action(2, { kind: 'cv_import', versions: 6, created_at: today(9, 58), summary: [{ block: 'skills', changes: 7 }] }),
+      action(1, { kind: 'unknown', first: true }),
     ],
     has_more: false,
   }
   const detail = (id: number, changes: unknown[], extra: Record<string, unknown> = {}) => ({
     id,
-    previous_id: id - 1,
+    kind: 'manual',
     created_at: today(10, id),
-    origin: 'ui',
+    updated_at: today(10, id),
+    version_id: id * 10,
+    previous_id: id * 10 - 1,
     current: false,
     restorable: true,
     changes,
@@ -1062,28 +1067,32 @@ describe('Mi perfil › Historial', () => {
     { current: true, restorable: false },
   )
   const SKILLS = Array.from({ length: 7 }, (_, i) => ({ block: 'skills', kind: 'added', label: `Skill ${i + 1}`, fields: [{ path: ['level'], after: 'C' }] }))
-  const OLDER = detail(2, [{ block: 'skills', kind: 'moved', label: 'SQL', position: [3, 1], fields: [] }, ...SKILLS], {
-    restore_blocks: ['personal', 'skills'],
-  })
+  const OLDER = detail(
+    2,
+    [{ block: 'personal', kind: 'changed', fields: [{ path: ['headline'], before: 'A', after: 'B' }] }, { block: 'skills', kind: 'moved', label: 'SQL', position: [3, 1], fields: [] }, ...SKILLS],
+    { kind: 'cv_import', restore_blocks: ['personal', 'skills'] },
+  )
   const routes = {
     ...BASE,
-    'GET /profile/versions': VERSIONS,
-    'GET /profile/versions/3/changes': LATEST,
-    'GET /profile/versions/2/changes': OLDER,
+    'GET /profile/history': HISTORY,
+    'GET /profile/history/3': LATEST,
+    'GET /profile/history/2': OLDER,
   }
 
-  it('lista las versiones con cuándo, de dónde y qué bloques cambiaron, y abre la actual en texto normal', async () => {
+  it('lista una fila por acción, con cuándo, qué fue y qué bloques cambiaron, y abre la actual en texto normal', async () => {
     mockApi(routes)
     renderApp('/perfil')
     await openTab('Historial')
-    const list = await screen.findByRole('list', { name: 'Versiones del perfil' })
+    const list = await screen.findByRole('list', { name: 'Cambios del perfil' })
     const rows = within(list).getAllByRole('listitem')
     expect(rows).toHaveLength(3)
     expect(within(rows[0]).getByText(`Hoy, ${hm(10, 3)}`)).toBeInTheDocument()
     expect(within(rows[0]).getByText('Actual')).toBeInTheDocument()
     expect(within(rows[0]).getByText('Experiencia (2 cambios) · Datos privados (ha cambiado)')).toBeInTheDocument()
     expect(within(rows[0]).getByText('Desde la app')).toBeInTheDocument()
-    expect(within(rows[1]).getByText('El agente')).toBeInTheDocument()
+    // Una importación desde un CV: una sola fila, con la hora en que terminó.
+    expect(within(rows[1]).getByText('Importación desde CV')).toBeInTheDocument()
+    expect(within(rows[1]).getByText(`Hoy, ${hm(10, 2)}`)).toBeInTheDocument()
     expect(within(rows[2]).getByText('Primer perfil')).toBeInTheDocument()
 
     // La actual, abierta: por bloques, «Antes → Ahora», con etiqueta además del color.
@@ -1095,23 +1104,24 @@ describe('Mi perfil › Historial', () => {
     expect(within(experience).getByText('Logro de Data Engineer · Norte Consulting')).toBeInTheDocument()
     expect(within(experience).getByText('Añadido')).toBeInTheDocument()
     expect(within(experience).getByText('Snowflake')).toBeInTheDocument()
+    expect(within(experience).queryByRole('button', { name: /Restaurar solo/ })).not.toBeInTheDocument()
     const hidden = within(rows[0]).getByRole('region', { name: 'Datos privados' })
     expect(within(hidden).getByText(/La cifra no se enseña/)).toBeInTheDocument()
     // Nada de YAML a la vista: el cambio técnico, plegado al final.
     expect(within(rows[0]).queryByText(/headline:/)).not.toBeInTheDocument()
-    expect(within(rows[0]).getByText('Es la versión actual')).toBeInTheDocument()
+    expect(within(rows[0]).getByText('Es el estado actual del perfil')).toBeInTheDocument()
     await userEvent.click(within(rows[0]).getByRole('button', { name: 'Ver el cambio técnico' }))
-    expect(within(rows[0]).getByLabelText('Cambio técnico de esta versión')).toHaveTextContent('+headline: B')
+    expect(within(rows[0]).getByLabelText('Cambio técnico de esta acción')).toHaveTextContent('+headline: B')
   })
 
-  it('una versión con muchos cambios los pliega y se puede volver a ella tras confirmar', async () => {
+  it('una acción con muchos cambios los pliega y se puede restaurar entera tras confirmar', async () => {
     const calls = mockApi({
       ...routes,
-      'POST /profile/versions/2/restore': { file_hash: 'h2', profile_version_id: 4, blocks: ['personal', 'skills'], undo_available: 2 },
+      'POST /profile/history/2/restore': { file_hash: 'h2', profile_version_id: 40, blocks: ['personal', 'skills'], undo_available: 2 },
     })
     renderApp('/perfil')
     await openTab('Historial')
-    const list = await screen.findByRole('list', { name: 'Versiones del perfil' })
+    const list = await screen.findByRole('list', { name: 'Cambios del perfil' })
     const row = within(list).getAllByRole('listitem')[1]
     await userEvent.click(within(row).getByRole('button', { name: new RegExp(`Hoy, ${hm(10, 2)}`) }))
     const skills = await within(row).findByRole('region', { name: 'Skills' })
@@ -1121,26 +1131,47 @@ describe('Mi perfil › Historial', () => {
     await userEvent.click(within(skills).getByRole('button', { name: 'Ver 3 más' }))
     expect(within(skills).getByText('Skill 7')).toBeInTheDocument()
 
-    await userEvent.click(within(row).getByRole('button', { name: /^Volver a esta versión/ }))
-    const dialog = await screen.findByRole('dialog', { name: `¿Volver a la versión de hoy, ${hm(10, 2)}?` })
+    await userEvent.click(within(row).getByRole('button', { name: /^Restaurar todo/ }))
+    const dialog = await screen.findByRole('dialog', { name: `¿Volver a como quedó el perfil hoy, ${hm(10, 2)}?` })
     expect(within(dialog).getByText('Datos y resumen')).toBeInTheDocument()
     expect(within(dialog).getByText('Skills')).toBeInTheDocument()
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Volver a esta versión' }))
-    expect(await screen.findByText(`Hecho: el perfil ha vuelto a la versión de hoy, ${hm(10, 2)}.`)).toBeInTheDocument()
-    const post = calls.find((c) => c.method === 'POST' && c.path === '/profile/versions/2/restore')
-    expect(post?.body).toEqual({ file_hash: 'h1' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Restaurar todo' }))
+    expect(await screen.findByText(`Hecho: el perfil ha vuelto a como quedó hoy, ${hm(10, 2)}.`)).toBeInTheDocument()
+    const post = calls.find((c) => c.method === 'POST' && c.path === '/profile/history/2/restore')
+    expect(post?.body).toEqual({ file_hash: 'h1', blocks: null })
   })
 
-  it('con cambios sin guardar no deja volver a otra versión ni deshacer', async () => {
+  it('se puede restaurar solo una sección de una acción', async () => {
+    const calls = mockApi({
+      ...routes,
+      'POST /profile/history/2/restore': { file_hash: 'h2', profile_version_id: 40, blocks: ['skills'], undo_available: 2 },
+    })
+    renderApp('/perfil')
+    await openTab('Historial')
+    const row = within(await screen.findByRole('list', { name: 'Cambios del perfil' })).getAllByRole('listitem')[1]
+    await userEvent.click(within(row).getByRole('button', { name: new RegExp(`Hoy, ${hm(10, 2)}`) }))
+    const skills = await within(row).findByRole('region', { name: 'Skills' })
+    await userEvent.click(within(skills).getByRole('button', { name: 'Restaurar solo «Skills»' }))
+    const dialog = await screen.findByRole('dialog', { name: `¿Volver a «Skills» como quedó hoy, ${hm(10, 2)}?` })
+    expect(within(dialog).getByText(/el resto del perfil se queda como está/)).toBeInTheDocument()
+    expect(within(dialog).queryByText('Datos y resumen')).not.toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Restaurar solo esta sección' }))
+    expect(await screen.findByText(`Hecho: «Skills» ha vuelto a como quedó hoy, ${hm(10, 2)}.`)).toBeInTheDocument()
+    const post = calls.find((c) => c.method === 'POST' && c.path === '/profile/history/2/restore')
+    expect(post?.body).toEqual({ file_hash: 'h1', blocks: ['skills'] })
+  })
+
+  it('con cambios sin guardar no deja restaurar ni deshacer', async () => {
     mockApi({ ...routes, 'PUT /profile/sections/headline': saved('headline') })
     renderApp('/perfil')
     await userEvent.type(await screen.findByLabelText('Titular'), ' senior')
     await openTab('Historial')
     expect(await screen.findByText('Antes hay que guardar o descartar los bloques con cambios.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Deshacer el último cambio/ })).toBeDisabled()
-    const row = within(screen.getByRole('list', { name: 'Versiones del perfil' })).getAllByRole('listitem')[1]
+    const row = within(screen.getByRole('list', { name: 'Cambios del perfil' })).getAllByRole('listitem')[1]
     await userEvent.click(within(row).getByRole('button', { name: new RegExp(`Hoy, ${hm(10, 2)}`) }))
-    expect(await within(row).findByRole('button', { name: /^Volver a esta versión/ })).toBeDisabled()
+    expect(await within(row).findByRole('button', { name: /^Restaurar todo/ })).toBeDisabled()
+    expect(within(row).getByRole('button', { name: 'Restaurar solo «Skills»' })).toBeDisabled()
   })
 })
 

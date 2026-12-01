@@ -57,6 +57,7 @@ from app.services import (
     policies_text,
     profile,
     profile_proposals,
+    profile_reset,
     profile_suggestions,
     prompts,
     received_offers,
@@ -1060,6 +1061,8 @@ def _save_fit_assessment(
 def _get_profile(
     session: Session, args: GetProfileInput, _ctx: CallContext
 ) -> profile.PublicProfile:
+    # Fase 52.2: lo que hay en el fichero, aunque nadie lo importara (lo importa la app).
+    profile_reset.ensure_current(session)
     return profile.get_public_profile(session, args.sections)
 
 

@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.deps import SessionDep, require_ui
-from app.services import prompts
+from app.services import profile_proposals, prompts
 
 router = APIRouter(prefix="/prompts", tags=["prompts"])
 
@@ -28,6 +28,11 @@ class AnswerBody(BaseModel):
     # Fase 51.2, una propuesta del perfil: `answer` es `save`, `changes` o `discard` y, con
     # `changes`, `comment` dice qué cambiar.
     comment: str | None = Field(default=None, max_length=prompts.MAX_ANSWER)
+    # Fase 52.4: con `save`, qué cambios de la propuesta se aceptan (por su `id`) y, en un texto,
+    # el corregido. Sin ella, se guarda entera.
+    selection: dict[str, profile_proposals.ChangeChoice] | None = Field(
+        default=None, max_length=500
+    )
 
 
 @router.get("/pending", operation_id="list_pending_prompts")
@@ -52,4 +57,5 @@ def answer_prompt(session: SessionDep, prompt_id: int, body: AnswerBody) -> prom
         doubt_answers=body.doubt_answers,
         question_answers=body.question_answers,
         comment=body.comment,
+        selection=body.selection,
     )

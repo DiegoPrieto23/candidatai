@@ -22,7 +22,7 @@ Where: “Home”.
 
 ### How do I create my profile?
 
-In “My profile”, press “Upload my CV” and then “Create my profile from my CV”. Your agent reads the CV, asks you for what is missing and proposes your profile part by part: each part shows in a card with its before and after and is saved with “Save” (or fixed with “Ask for changes”). With Claude Code it all happens in the portal panel, with no window. Afterwards you can adjust each block on the same page.
+In “My profile”, press “Upload my CV” and then “Create my profile from my CV”. Your agent reads the CV, asks you for what is missing and proposes your profile part by part: each part shows in a card with its before and after and is saved with “Save” (or fixed with “Ask for changes”). When it proposes changes to a profile that already exists, you accept, edit or discard each change (an achievement, a skill, a field) separately, and “Save the accepted changes” saves only those. With Claude Code it all happens in the portal panel, with no window. Afterwards you can adjust each block on the same page.
 
 Where: “My profile”.
 
@@ -34,7 +34,13 @@ Where: “My profile”.
 
 ### Can I see what changed in my profile and go back?
 
-Yes. In My profile, the History tab shows when each version was made, who made it and what changed, block by block. Go back to this version restores it as a new version, which you can also undo.
+Yes. In “My profile”, the “History” tab has one row per action (an import from a CV, a run of your agent or a few saves in a row) with when it happened, what it was and which sections changed. Open it to see each section as “Before → Now”. “Restore all” takes your whole profile back to how it was after that action and “Restore only this section” takes back just one; you can undo both. “Undo the last change” undoes the whole last action.
+
+Where: “My profile”.
+
+### What if my profile is the example one, or I want to start from scratch?
+
+If your profile is the fictional candidate, “My profile” says so and “Replace it with a new one” lets you start from a CV or by hand (a copy is kept in the data folder). If your own profile still has text from the example, the notice tells you in which sections. If you edited the profile file by hand, “Import it” validates it and uses it. To start from scratch, “Delete profile” removes the profile, the photo and their copies after two warnings and typing the profile name; it saves a backup first, and your documents, context and the CVs already generated stay.
 
 Where: “My profile”.
 

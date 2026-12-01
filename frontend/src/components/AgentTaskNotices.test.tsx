@@ -429,6 +429,35 @@ describe('Avisos de lo que lanzan los botones', () => {
         expect(screen.getByText(/no pide permisos al portal/)).toBeInTheDocument()
       })
 
+      it('al contestar, la tarjeta deja de pedir respuesta y el aviso deja de esperarla (fase 52.3)', async () => {
+        const question = prompt({ kind: 'question', title: 'Tu agente te pregunta', message: '¿Con foto?', options: ['Sí', 'No'], tool: null })
+        // La respuesta del servidor no llega hasta el final: lo de antes pasa sin esperarla.
+        let release = () => {}
+        const gate = new Promise<void>((resolve) => {
+          release = resolve
+        })
+        mockApi(
+          routes([cv()], {
+            'GET /prompts/pending': { prompts: [question] },
+            'GET /agent/runs/11/events': { ...conversation(), prompts: [question] },
+            'GET /agent/agents': { agents: [] },
+            'POST /prompts/5/answer': async () => {
+              await gate
+              return { status: 200, body: { ...question, status: 'done', answer: 'Sí' } }
+            },
+          }),
+        )
+        renderApp('/como-funciona')
+        expect(await screen.findByText('El agente espera una respuesta.')).toBeInTheDocument()
+        await userEvent.click(screen.getByRole('button', { name: 'Responder' }))
+        const card = await screen.findByRole('listitem', { name: 'Pregunta del agente' })
+        await userEvent.click(within(card).getByRole('button', { name: 'Sí' }))
+        await waitFor(() => expect(within(card).getByText('Respuesta enviada')).toBeInTheDocument())
+        expect(within(card).queryByRole('button', { name: 'No' })).not.toBeInTheDocument()
+        expect(screen.queryByText('El agente espera una respuesta.')).not.toBeInTheDocument()
+        release()
+      })
+
       it('la tanda de skills antes del CV se contesta en su tarjeta y queda resumida', async () => {
         const check = prompt({
           kind: 'skill_check',

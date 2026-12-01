@@ -21,7 +21,7 @@
     "expiresNoWindow": "Sin respuesta en {{time}}, el agente sigue sin ello.",
     "timeUpNoWindow": "Se ha acabado el tiempo: el agente sigue sin ello."
   },
-  "permissionDescription": "Su aviso se ha cerrado, así que el permiso sale aquí. Sin respuesta, se deniega.",
+  "permissionDescription": "El agente solicita un permiso para continuar. Sin respuesta, se deniega.",
   "skillCheck": {
     "title": "Antes de redactar el CV",
     "description": "La oferta pide estas skills y el perfil no las respalda. Las respuestas evitan que el CV deje fuera algo que sí se tiene o incluya algo que no.",
@@ -47,5 +47,7 @@
     "missing_other": "Faltan {{count}} por contestar",
     "send": "Enviar respuestas",
     "inTerminal": "Contestar en la terminal"
-  }
+  },
+  "sent": "Respuesta enviada",
+  "proposalDescription": "El agente propone un cambio. No se guarda nada sin una decisión."
 }

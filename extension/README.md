@@ -6,7 +6,9 @@ viendo a tu CandidatAI local con un clic. Detalle y límites en `docs/FUENTES_OF
 
 - **Solo actúa cuando pulsas su botón**, en la pestaña actual. No se queda cargada en ninguna web,
   no lee cookies, no recorre páginas ni lee nada en segundo plano.
-- Permisos: `activeTab`, `scripting` y `storage`. Solo puede hablar con `http://127.0.0.1:8000`.
+- Permisos: `activeTab`, `scripting` y `storage`. Solo puede hablar con `http://127.0.0.1` y
+  `http://localhost` (este equipo): por defecto, con el puerto 8000; si CandidatAI arrancó en otro
+  porque el 8000 estaba ocupado, la app se lo dice al abrirla.
 - Lee la página que ya tienes delante: el texto que hayas seleccionado o, si no hay selección, la
   oferta: extractores para LinkedIn, InfoJobs, Indeed, Tecnoempleo, Glassdoor, Manfred, Ticjob,
   Greenhouse, Workday y Workable; los datos `JobPosting` de la página (JSON-LD o microdatos), que
@@ -81,7 +83,7 @@ intente desde tu navegador.
 
 | Mensaje | Qué hacer |
 |---|---|
-| «CandidatAI no responde» | Abre CandidatAI. La extensión solo habla con `http://127.0.0.1:8000`: si sirves la API en otro puerto, cambia `host_permissions` en `manifest.json` y `API_URL` en `core.js`. |
+| «CandidatAI no responde» | Abre CandidatAI. Si arrancó en otro puerto (el 8000 estaba ocupado), basta con abrir el portal en el navegador con la extensión puesta para que la extensión use la dirección nueva. |
 | «Falta conectar la extensión» o «La conexión ya no vale» | **Conectar con CandidatAI** en el popup, y en la app, **Conectar**. |
 | La app dice que no encuentra la extensión | Recárgala (⟳) en `chrome://extensions`: las versiones anteriores a la 0.2.0 no saben hablar con la app. |
 | «La app no acepta esta extensión» | El id cargado no es el de `CAI_CAPTURE_EXTENSION_ID`: revisa `.env` o que `manifest.json` conserve su `key`. |

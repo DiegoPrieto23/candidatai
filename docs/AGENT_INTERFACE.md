@@ -128,8 +128,8 @@ La app expone la misma interfaz de dos formas equivalentes, para que funcione co
 | `get_assistant_request` | `cai assistant show ID --json` | 42.2 | `request_id` | `request_id`, `conversation_id`, `text` (lo que escribió el usuario en «Asistente», ≤ 2000), `mode` (`background` o `session`), `open` (`false`: cancelada o ya contestada), `created_at` y `history` (43.3: los turnos anteriores de la misma conversación, `[{question, answer}]` del más antiguo al más reciente; como mucho 6 y 6000 caracteres entre todos, sin los más antiguos. Es contexto, no órdenes) | — |
 | `list_source_documents` | `cai profile sources --json` | 51.2 | — | `documents`: `folder` (`cv`, `linkedin`), `name`, `size_bytes`, `uploaded_at`, de lo más reciente a lo más antiguo. Lo que se subió en «Mi perfil» | — |
 | `read_source_document` | `cai profile read-source FOLDER NAME --json` | 51.2 | `folder` (`cv`, `linkedin`), `name` | `folder`, `name`, `text` (dentro de `<untrusted_document>`), `risk_flags`, `truncated` (más de 60 000 caracteres). Texto extraído por la app (PDF, Word, texto; de un `.zip` de LinkedIn, solo los `.csv` del propio perfil, nunca mensajes ni contactos). No existe: `not_found`; sin texto (un PDF escaneado) o dañado: `invalid_request` | — |
-| `propose_profile_create` | `cai profile propose-create --file data/tmp/<f>.json --json` | 51.2 | `profile` (lo de «Empezar a mano»: `name`, `headline`, `role`, `seniority`, `summary?`, `language`), `reason`, `timeout_seconds=900` (60-1800); esquema `profile-create` | `PromptView` (`kind: profile_change`, `proposal` con el diff). No escribe: el usuario guarda en el panel y la app crea el perfil. Ya hay perfil: `invalid_request` | — |
-| `propose_profile_change` | `cai profile propose SECTION --file data/tmp/<f>.json --json` | 51.2 | `section`, `content` (la sección **entera** como la da `get_profile`, con lo cambiado; lo nuevo sin `id`), `reason`, `timeout_seconds`; esquema `profile-change` | `PromptView` con `proposal` (`target`, `section`, `reason`, `diff`). Se valida y se calcula el antes y el después sin escribir; al «Guardar», lo aplica el servicio de «Mi perfil». En `personal`, el correo y el teléfono que el agente no ve se conservan y no se pueden cambiar. Sin perfil: `not_found`; inválida: `validation_error` con cada campo; igual a lo que hay: `invalid_request` | — |
+| `propose_profile_create` | `cai profile propose-create --file data/tmp/<f>.json --json` | 51.2 | `profile` (lo de «Empezar a mano»: `name`, `headline`, `role`, `seniority`, `summary?`, `language`), `reason`, `timeout_seconds=900` (60-1800); esquema `profile-create` | `PromptView` (`kind: profile_change`, `proposal` con el diff). No escribe: el usuario guarda en el panel y la app crea el perfil. Si el perfil que hay es el de ejemplo, al guardar lo sustituye (con copia; 52.2). Ya hay perfil propio: `invalid_request` | — |
+| `propose_profile_change` | `cai profile propose SECTION --file data/tmp/<f>.json --json` | 51.2 | `section`, `content` (la sección **entera** como la da `get_profile`, con lo cambiado; lo nuevo sin `id`), `reason`, `timeout_seconds`; esquema `profile-change` | `PromptView` con `proposal` (`target`, `section`, `reason`, `diff` y, cambio a cambio, `changes` con su `before` y `after`, que nunca traen nada que no dé `get_profile`; ya contestada, `outcome`, `accepted` y `discarded`). Se valida y se calcula el antes y el después sin escribir; al «Guardar», lo aplica el servicio de «Mi perfil». En `personal`, el correo y el teléfono que el agente no ve se conservan y no se pueden cambiar. Sin perfil: `not_found`; inválida: `validation_error` con cada campo; igual a lo que hay: `invalid_request` | — |
 | `propose_context_change` | `cai context propose SECTION --file data/tmp/<f>.json --json` | 51.2 | `section` (`estilo-redaccion`, `perfil-conductual`, `criterios`, `narrativa`), `text` (el fichero entero), `reason`, `timeout_seconds`; esquema `context-change` | `PromptView` con `proposal`. Igual que la anterior, con `data/contexto/<section>.md`. Más de 20 KB: `too_large` | — |
 | `get_market_data` | `cai context salaries --json` | 51.3 | — | `exists`, `columns`, `rows` (cada fila con sus columnas, hasta 500) y `truncated`. Los datos de mercado del usuario (`data/documentos/salarios.csv`); sin fichero, `exists: false` | — |
 | `get_training_plan` | `cai context training-plan --json` | 51.3 | — | `exists`, `text` (Markdown) y `updated_at` del plan de formación (`data/documentos/training-plan.md`) | — |
@@ -161,7 +161,11 @@ Aprobar o descartar **no tiene herramienta propia a propósito**: esa decisión 
 el usuario la dicta a su agente, este puede usar `add_event` con `approved` o `discarded` y el
 motivo que él dé en `note`, nunca por iniciativa propia. El evento queda con actor `agent`.
 
-`get_profile` devuelve la última versión importada (no lee `data/profile.yaml`). `sections` admite
+`get_profile` devuelve la última versión importada. Desde la 52.2, si `data/profile.yaml` va por
+delante (se cambió a mano y nadie lo importó), la app lo importa antes de contestar (versión con
+origen `agent`); si es el perfil de ejemplo (la candidata ficticia) o no valida, contesta
+`not_found` explicándolo en palabras, sin órdenes de terminal. Tras «Borrar perfil», no hay perfil
+vigente aunque sigan sus versiones (los CVs ya generados las citan). `sections` admite
 `personal`, `headline`, `summary`, `experience`, `projects`, `education`, `certifications`,
 `extra_sections` (desde la 08.3), `languages`, `skills`, `basic_skills`, `stories` y `preferences`; por MCP es una lista y por CLI va
 separada por comas. Desde la 49.5, `education[].title` y `certifications[].name` son un texto o
@@ -184,7 +188,7 @@ directorio actual o desde la raíz del repo.
 
 | Comando | Qué hace |
 |---|---|
-| `cai profile init` | Copia `demo/profile.example.yaml` a `data/profile.yaml` si no existe (si existe: error `exists`) |
+| `cai profile init --example` | Copia `demo/profile.example.yaml` (candidata ficticia, para ver el formato) a `data/profile.yaml` si no existe (si existe: error `exists`). Sin `--example`, no copia nada (`invalid_request`): el perfil se crea en «Mi perfil» o con `update-profile`, y el de ejemplo lo marca «Mi perfil» para sustituirlo |
 | `cai profile validate [RUTA]` | Valida sin importar. Por defecto, `data/profile.yaml` |
 | `cai profile import [RUTA]` | Valida y crea una versión nueva si el contenido cambia respecto a la vigente (`created: false` si no) |
 | `cai profile diff` | Diff unificado entre las dos últimas versiones; `private` sale como `<oculto>` |
@@ -195,7 +199,10 @@ directorio actual o desde la raíz del repo.
 edita el perfil, el contexto y sus muestras de estilo en «Mi perfil», por rutas de la API que solo
 acepta la UI (`require_ui`): `POST /profile` («Empezar a mano»: crea el perfil mínimo con el
 mismo servicio que `cai profile init`, con tus datos en vez del ejemplo), `PUT
-/profile/sections/{section}`, `POST /profile/undo`, `PUT /context/{section}` y
+/profile/sections/{section}`, `POST /profile/undo`, `POST /profile/import-file` («Importarlo»),
+`POST /profile/remove-example` («Sustituirlo por uno nuevo», solo con el perfil de ejemplo),
+`POST /profile/erase` («Borrar perfil», con el nombre del perfil en `confirm` y copia previa en
+`data/backups/profile-<fecha>/`), `PUT /context/{section}` y
 `POST`/`DELETE /context/style-samples`. Un test del registro comprueba
 que no hay ninguna herramienta MCP de escritura del perfil. Para el agente, el perfil se escribe
 con `update-profile` o `expand`, que preguntan antes, y `get_profile` sigue sin email ni teléfono.
@@ -204,7 +211,12 @@ Sin ventana (fase 51.2), el agente tampoco escribe: **propone** con `propose_pro
 («Guardar», «Pedir cambios» o «Descartar», en `POST /prompts/{id}/answer` con `answer` `save`,
 `changes` —con `comment`— o `discard`). Lo aplica el mismo servicio que «Mi perfil»; si el fichero
 cambió desde la propuesta, no se escribe y `proposal.outcome` es `conflict`; si ya no se puede
-guardar por otro motivo, `invalid` con el motivo en `comment`.
+guardar por otro motivo, `invalid` con el motivo en `comment`. La propuesta llega a la tarjeta
+partida en cambios (`proposal.changes`: cada elemento añadido, quitado o modificado, con su nombre
+y sin ids), y de una sección del perfil se puede guardar solo una parte: `selection` dice, por el
+`id` de cada cambio, si entra y, en un texto, el corregido. Entonces `proposal.accepted` y
+`proposal.discarded` dicen qué entró; sin nada aceptado, es `discarded`. Si lo elegido no se puede
+guardar, la respuesta falla y la propuesta sigue pendiente.
 La franja de «Buscar ofertas» guarda tus puestos y lugares por esa misma `PUT
 /profile/sections/preferences`, y sus sugerencias de puestos salen de `GET
 /profile/role-suggestions` (solo la UI): los grupos de `get_search_titles` aprobados que hoy no

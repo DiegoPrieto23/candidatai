@@ -9,6 +9,57 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- «Borrar perfil» en «Mi perfil», para empezar de cero: quita el perfil, la foto y sus copias, con
+  dos avisos y escribiendo el nombre del perfil. Antes guarda una copia en `data/backups/`; los
+  documentos subidos, el contexto y los CVs ya generados se quedan, y la base de datos conserva las
+  versiones anteriores que esos CVs citan, aunque dejan de usarse.
+- «Mi perfil» avisa si el perfil es el de ejemplo (la candidata ficticia) y lo sustituye por uno
+  nuevo con un clic; si el fichero se cambió a mano y no se importó, lo importa con «Importarlo»; y
+  si un perfil propio aún trae datos del de ejemplo, dice en qué apartados.
+- En la ayuda, una pregunta nueva sobre qué hacer si el perfil es el de ejemplo o se quiere empezar
+  de cero; la del historial del perfil y la de crear el perfil, al día.
+
+### Cambiado
+
+- Las propuestas del agente para el perfil se leen sin YAML: una línea de resumen («3 logros
+  reescritos · 2 habilidades añadidas»), cada cambio con el nombre de su elemento («Experiencia ›
+  Empresa · Puesto»), el antes y el después de cada texto con las palabras cambiadas resaltadas y
+  las skills como etiquetas (en verde las que se añaden, tachadas las que se quitan). Cada cambio se
+  acepta, se corrige o se descarta, y «Guardar los aceptados» guarda solo esos. El fichero completo
+  queda en «Ver en detalle», y la cuenta atrás dice solo «Pendiente de decisión · caduca en 14 min».
+- El historial de «Mi perfil» enseña una entrada por acción, no una por sección: una importación
+  desde un CV es una sola fila («Importación desde CV · hoy 18:48 · Experiencia (3 cambios) · Skills
+  (4 cambios)…»), igual que lo que hace el agente en una ejecución o unos guardados seguidos en «Mi
+  perfil» (con menos de 5 minutos entre uno y otro). Al abrirla se ve el detalle por secciones, y se
+  puede volver a como quedó el perfil entero («Restaurar todo») o solo una sección («Restaurar solo
+  esta sección»). Las versiones que ya había se agrupan igual al actualizar.
+- «Deshacer el último cambio» deshace la última acción entera (por ejemplo, toda una importación
+  desde un CV), y las copias guardadas cuentan acciones, no secciones, así que una importación ya no
+  agota el límite.
+- La extensión «Enviar a CandidatAI» (versión 0.4.0) sigue a la app aunque arranque en otro puerto:
+  la app le dice dónde está al abrirla. Hay que recargarla una vez en `chrome://extensions`.
+- `cai profile init` ya no copia la candidata de ejemplo sin pedirlo: hace falta `--example`. El
+  perfil se crea en «Mi perfil» (desde un CV o a mano) o con el agente.
+- El agente ya no pide ejecutar órdenes en una terminal: lo que haga falta lo hace él o la app, y si
+  algo falla lo explica en palabras.
+
+### Corregido
+
+- Si otro programa usa el puerto 8000, CandidatAI ya no se para con un error: arranca en el
+  siguiente libre (8001, 8002… hasta el 8009), lo dice en su ventana, abre el portal en ese puerto y
+  lo recuerda para la próxima vez. Si ya estaba abierta en cualquiera de ellos, la abre en vez de
+  arrancar otra. Con `cai start --port` se usa ese puerto o nada, como hasta ahora.
+- La página «Arrancando CandidatAI…» ya no confunde la app con otro programa que responda en el
+  8000.
+- «Importar información desde un CV» ya no se bloquea con un perfil sin importar ni pide órdenes de
+  terminal: la app importa el fichero antes de que el agente lo lea. Con el perfil de ejemplo, crea
+  uno nuevo desde el CV que lo sustituye, sin rastro de la candidata ficticia.
+- Al contestar una pregunta, un permiso o una propuesta del agente, su ventana se cierra al momento
+  con el aviso «Respuesta enviada» y la pregunta deja de verse en el panel del agente y en su aviso,
+  para no contestarla dos veces. Si el envío falla, la ventana vuelve a abrirse con el error.
+
 ## [1.1.0] - 2026-11-30
 
 ### Añadido

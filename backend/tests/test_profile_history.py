@@ -2,6 +2,7 @@
 
 import copy
 import shutil
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,8 @@ from app.api.main import create_app
 from app.core import migrations
 from app.core.config import REPO_ROOT
 from app.core.db import session_scope
-from app.models import ProfileEdit, ProfileVersion
+from app.models import AgentRun, ProfileAction, ProfileEdit, ProfileVersion
+from app.models.base import utcnow
 from app.schemas.profile import CandidateProfile
 from app.services import profile as profiles
 from app.services import profile_editor as editor
@@ -199,7 +201,7 @@ def test_blocks_follow_the_editor_order_and_are_counted() -> None:
     ]
 
 
-# --- Versiones, origen y restaurar -----------------------------------------------------------
+# --- Acciones, origen y restaurar ------------------------------------------------------------
 
 
 @pytest.fixture
@@ -216,8 +218,41 @@ def _hash(path: Path) -> str:
     return editor.file_hash(path.read_bytes())
 
 
-def _save_headline(session: Session, path: Path, text: str) -> None:
-    editor.save_section(session, "headline", text, _hash(path), path=path)
+def _save_headline(session: Session, path: Path, text: str, **kw: Any) -> None:
+    editor.save_section(session, "headline", text, _hash(path), path=path, **kw)
+
+
+def _bump_skill(session: Session, path: Path, **kw: Any) -> list[dict[str, Any]]:
+    skills = copy.deepcopy(yaml.safe_load(path.read_text(encoding="utf-8"))["skills"])
+    skills[0]["level"] = _other_level(skills[0]["level"])
+    editor.save_section(session, "skills", skills, _hash(path), path=path, **kw)
+    return skills
+
+
+def _run(session: Session, action: str = "import-profile-from-cv") -> int:
+    row = AgentRun(
+        action=action,
+        agent="claude",
+        status="running",
+        prompt="-",
+        command=["claude"],
+        unset_env=[],
+        output_format="stream-json",
+        progress=[],
+        questions=[],
+        cancel_requested=False,
+    )
+    session.add(row)
+    session.flush()
+    return row.id
+
+
+def _age_last_action(session: Session, minutes: int) -> None:
+    """Como si la última acción hubiera terminado hace `minutes` minutos."""
+    action = session.scalars(select(ProfileAction).order_by(ProfileAction.id.desc())).first()
+    assert action is not None
+    action.updated_at = utcnow() - timedelta(minutes=minutes)
+    session.flush()
 
 
 def test_each_version_keeps_where_it_came_from(session: Session, path: Path) -> None:
@@ -227,53 +262,139 @@ def test_each_version_keeps_where_it_came_from(session: Session, path: Path) -> 
     assert origins == ["agent", "ui", "undo"]
 
 
+def test_saves_in_a_row_are_one_entry_with_every_section(session: Session, path: Path) -> None:
+    _save_headline(session, path, "Uno")
+    _bump_skill(session, path)
+    _save_headline(session, path, "Dos")
+    page = history.list_actions(session)
+    assert [a.kind for a in page.actions] == ["manual", "agent"]
+    saved = page.actions[0]
+    assert saved.versions == 3 and saved.current
+    assert [(s.block, s.changes) for s in saved.summary] == [("personal", 1), ("skills", 1)]
+    assert saved.created_at <= saved.updated_at
+
+
+def test_a_manual_save_after_the_window_is_a_new_entry(session: Session, path: Path) -> None:
+    _save_headline(session, path, "Uno")
+    _age_last_action(session, 6)
+    _save_headline(session, path, "Dos")
+    assert [a.kind for a in history.list_actions(session).actions] == ["manual", "manual", "agent"]
+
+
+def test_one_agent_run_is_one_entry_however_long_it_takes(session: Session, path: Path) -> None:
+    run_id = _run(session)
+    _save_headline(session, path, "Uno", origin="agent", run_id=run_id)
+    _age_last_action(session, 30)  # el usuario tardó en contestar la segunda propuesta
+    _bump_skill(session, path, origin="agent", run_id=run_id)
+    first = history.list_actions(session).actions[0]
+    assert (first.kind, first.versions) == ("cv_import", 2)
+    # Otra ejecución, aunque sea seguida, es otra entrada; una que no trae un CV, «agent».
+    other = _run(session, action="improve-profile-item")
+    _save_headline(session, path, "Dos", origin="agent", run_id=other)
+    assert [a.kind for a in history.list_actions(session).actions] == [
+        "agent",
+        "cv_import",
+        "agent",
+    ]
+
+
+def test_a_run_interrupted_by_a_manual_save_starts_a_new_entry(
+    session: Session, path: Path
+) -> None:
+    """«Deshacer» vuelve a como estaba antes de la acción: solo se agrupa lo que va seguido."""
+    run_id = _run(session)
+    _save_headline(session, path, "Uno", origin="agent", run_id=run_id)
+    _bump_skill(session, path)
+    _save_headline(session, path, "Dos", origin="agent", run_id=run_id)
+    kinds = [a.kind for a in history.list_actions(session).actions]
+    assert kinds == ["cv_import", "manual", "cv_import", "agent"]
+
+
+def test_the_agent_without_a_run_groups_by_time(session: Session, path: Path) -> None:
+    _save_headline(session, path, "Uno", origin="agent")  # la del fixture es de hace un momento
+    assert [a.versions for a in history.list_actions(session).actions] == [2]
+    _age_last_action(session, 11)
+    _save_headline(session, path, "Dos", origin="agent")
+    assert [a.versions for a in history.list_actions(session).actions] == [1, 2]
+
+
+def test_restoring_and_undoing_are_always_their_own_entry(session: Session, path: Path) -> None:
+    first = history.list_actions(session).actions[0]
+    _save_headline(session, path, "Uno")
+    editor.restore_version(session, first.version_id, _hash(path), path=path)
+    _save_headline(session, path, "Dos")
+    editor.undo_last(session, _hash(path), path=path)
+    kinds = [a.kind for a in history.list_actions(session).actions]
+    assert kinds == ["undo", "manual", "restore", "manual", "agent"]
+
+
+def test_an_accepted_proposal_goes_to_its_run(session: Session, path: Path) -> None:
+    from app.services import profile_proposals
+    from tests.profile_support import write_own_profile
+
+    assert path == profiles.default_path()
+    profiles.import_profile(session, write_own_profile(path), origin="ui")  # no el de ejemplo
+    run_id = _run(session)
+    for text in ("Uno", "Dos"):
+        prompt = profile_proposals.propose_change(session, "headline", text, "Del CV", run_id)
+        profile_proposals.decide(session, prompt, "save", None)
+        assert (prompt.answers or {}).get("outcome") == "saved"
+    latest = history.list_actions(session).actions[0]
+    assert (latest.kind, latest.versions) == ("cv_import", 2)
+    origins = session.scalars(select(ProfileVersion.origin).order_by(ProfileVersion.id.desc()))
+    assert list(origins)[:2] == ["agent", "agent"]
+
+
+@pytest.mark.usefixtures("separate_profile_actions")
 def test_the_list_goes_newest_first_with_what_changed(session: Session, path: Path) -> None:
     _save_headline(session, path, "Uno")
     _save_headline(session, path, "Dos")
-    page = history.list_versions(session)
-    assert [v.origin for v in page.versions] == ["ui", "ui", "agent"]
-    newest, _, first = page.versions
+    page = history.list_actions(session)
+    assert [a.kind for a in page.actions] == ["manual", "manual", "agent"]
+    newest, _, first = page.actions
     assert newest.current and not newest.restorable
     assert [(s.block, s.changes) for s in newest.summary] == [("personal", 1)]
     assert first.first and first.summary == [] and first.restorable
     assert not page.has_more
 
 
+@pytest.mark.usefixtures("separate_profile_actions")
 def test_the_list_comes_in_pages(session: Session, path: Path) -> None:
     for n in range(4):
         _save_headline(session, path, f"Titular {n}")
-    page = history.list_versions(session, limit=2)
-    assert len(page.versions) == 2 and page.has_more
-    assert not page.versions[1].first  # la de antes viene en la consulta: tiene con qué comparar
-    rest = history.list_versions(session, offset=4, limit=2)
-    assert [v.first for v in rest.versions] == [True] and not rest.has_more
+    page = history.list_actions(session, limit=2)
+    assert len(page.actions) == 2 and page.has_more
+    assert not page.actions[1].first
+    rest = history.list_actions(session, offset=4, limit=2)
+    assert [a.first for a in rest.actions] == [True] and not rest.has_more
 
 
 def test_the_detail_has_changes_restore_blocks_and_the_technical_diff(
     session: Session, path: Path
 ) -> None:
-    first_id = history.list_versions(session).versions[0].id
+    first = history.list_actions(session).actions[0]
     _save_headline(session, path, "Uno")
-    latest = history.list_versions(session).versions[0]
-    detail = history.version_changes(session, latest.id)
-    assert detail.previous_id == first_id and detail.current
-    assert [c.block for c in detail.changes] == ["personal"]
+    _bump_skill(session, path)
+    latest = history.list_actions(session).actions[0]
+    detail = history.action_changes(session, latest.id)
+    assert detail.previous_id == first.version_id and detail.current
+    assert [c.block for c in detail.changes] == ["personal", "skills"]
     assert detail.restore_blocks == []
-    assert "+headline: Uno" in detail.technical_diff
-    old = history.version_changes(session, first_id)
+    assert "+headline: Uno" in detail.technical_diff and "level" in detail.technical_diff
+    old = history.action_changes(session, first.id)
     assert old.changes == [] and old.technical_diff == "" and old.restorable
-    assert old.restore_blocks == ["personal"]
+    assert old.restore_blocks == ["personal", "skills"]
+    with pytest.raises(profiles.ProfileNotFoundError):
+        history.action_changes(session, 999)
 
 
 def test_restoring_writes_only_what_changed_and_can_be_undone(session: Session, path: Path) -> None:
     original = path.read_text(encoding="utf-8")
-    first_id = history.list_versions(session).versions[0].id
+    first = history.list_actions(session).actions[0]
     _save_headline(session, path, "Uno")
-    skills = copy.deepcopy(yaml.safe_load(path.read_text(encoding="utf-8"))["skills"])
-    skills[0]["level"] = _other_level(skills[0]["level"])
-    editor.save_section(session, "skills", skills, _hash(path), path=path)
+    skills = _bump_skill(session, path)
 
-    result = editor.restore_version(session, first_id, _hash(path), path=path)
+    result = editor.restore_version(session, first.version_id, _hash(path), path=path)
 
     assert result.blocks == ["personal", "skills"]
     restored = path.read_text(encoding="utf-8")
@@ -291,24 +412,133 @@ def test_restoring_writes_only_what_changed_and_can_be_undone(session: Session, 
     assert yaml.safe_load(path.read_text(encoding="utf-8"))["skills"] == skills
 
 
+def test_restoring_only_one_section_leaves_the_rest_as_it_is(session: Session, path: Path) -> None:
+    original = yaml.safe_load(path.read_text(encoding="utf-8"))
+    first = history.list_actions(session).actions[0]
+    _save_headline(session, path, "Uno")
+    _bump_skill(session, path)
+
+    result = editor.restore_version(
+        session, first.version_id, _hash(path), path=path, blocks=["skills"]
+    )
+
+    assert result.blocks == ["skills"]
+    now = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert now["skills"] == original["skills"] and now["headline"] == "Uno"
+    assert history.list_actions(session).actions[0].kind == "restore"
+
+
+def test_with_blocks_takes_the_parts_of_preferences_apart() -> None:
+    now, old = _base(), _base()
+    old["preferences"]["cv"] = {**(old["preferences"].get("cv") or {}), "max_pages": 1}
+    old["preferences"]["roles"] = ["Otro puesto"]
+    old["headline"] = "Antes"
+    cv_only = history.with_blocks(now, old, ["cv"])
+    assert cv_only["preferences"]["cv"] == old["preferences"]["cv"]
+    assert cv_only["preferences"]["roles"] == now["preferences"]["roles"]
+    assert cv_only["headline"] == now["headline"]
+    search = history.with_blocks(now, old, ["search", "personal"])
+    assert search["preferences"]["roles"] == ["Otro puesto"]
+    assert search["preferences"]["cv"] == now["preferences"]["cv"]
+    assert search["headline"] == "Antes"
+
+
+def test_with_blocks_covers_every_block_of_the_history() -> None:
+    """Un bloque nuevo en el historial tiene que poder restaurarse por separado."""
+    from typing import get_args
+
+    now = _base()
+    source = copy.deepcopy(now)
+    source["headline"] = "Otro"
+    source["summary"] = {"es": "Otro resumen"}
+    source["experience"] = []
+    source["projects"] = []
+    source["education"] = []
+    source["certifications"] = []
+    source["extra_sections"] = [{"id": "x", "title": "Otra", "items": ["a"]}]
+    source["languages"] = [{"language": "Klingon", "level": "A1"}]
+    source["skills"] = [{"name": "Cobol", "level": "B"}]
+    source["stories"] = []
+    source["private"] = {"salary_floor_eur": 12345}
+    prefs = source["preferences"]
+    prefs["cv"] = {**(prefs.get("cv") or {}), "max_pages": 1}
+    prefs["cover_letter"] = {"tone": "otro"}
+    prefs["roles"] = ["Otro puesto"]
+    for block in get_args(history.Block):
+        restored = history.with_blocks(now, source, [block])
+        assert restored != now, block
+
+
+def _undo_ready(session: Session, path: Path) -> list[Path]:
+    return sorted(editor.history_dir().glob("*.yaml")) if editor.history_dir().exists() else []
+
+
+def test_an_action_that_started_without_a_copy_takes_it_on_its_first_save(
+    session: Session, path: Path
+) -> None:
+    """«Importarlo» o `cai profile import` empiezan una acción sin escribir el fichero: el primer
+    guardado que se suma deja la copia, y deshacer vuelve a ese punto, no a una copia anterior."""
+    _save_headline(session, path, "Viejo")  # una acción anterior, con su copia
+    _age_last_action(session, 30)
+    text = path.read_text(encoding="utf-8").replace("headline: Viejo", "headline: Importado")
+    path.write_text(text, encoding="utf-8")
+    profiles.import_profile(session, path, origin="ui")  # como «Importarlo»: sin copia
+    assert len(_undo_ready(session, path)) == 1
+    _bump_skill(session, path)  # se suma a esa acción y deja su copia
+    assert len(_undo_ready(session, path)) == 2
+    assert history.list_actions(session).actions[0].versions == 2
+    editor.undo_last(session, _hash(path), path=path)
+    assert profiles.load_from_yaml(path).headline == "Importado"
+
+
+def test_a_save_that_changes_no_data_leaves_no_copy(session: Session, path: Path) -> None:
+    """Solo comentarios o formato: sin versión ni acción, la copia se quita; si no, la siguiente
+    copia ya no sería la de antes de la acción."""
+    backup = editor._backup(path.read_bytes())
+    same = profiles.ImportResult(profile_version_id=1, created=False, content_hash="x")
+    editor._settle_backup(session, backup, same)
+    assert not backup.exists()
+
+
+def test_creating_the_profile_from_a_cv_and_its_sections_are_one_entry(
+    isolated_env: Path, session: Session
+) -> None:
+    from app.services.profile import MinimalProfile
+
+    target = profiles.default_path()
+    run_id = _run(session, action="create-profile")
+    minimal = MinimalProfile(
+        name="Candidata de Prueba", headline="Data Engineer", role="Data Engineer",
+        seniority=["mid"],
+    )  # fmt: skip
+    editor.create_profile(session, minimal, origin="agent", run_id=run_id)
+    _save_headline(session, target, "Data Engineer senior", origin="agent", run_id=run_id)
+    summary = {"es": "Resumen desde el CV."}
+    editor.save_section(session, "summary", summary, _hash(target), origin="agent", run_id=run_id)
+    [entry] = history.list_actions(session).actions
+    assert (entry.kind, entry.versions, entry.first) == ("cv_import", 3, True)
+    editor.undo_last(session, _hash(target), path=target)  # vuelve a como quedó al crearlo
+    assert profiles.load_from_yaml(target).headline == "Data Engineer"
+
+
 def test_restoring_a_default_that_the_file_did_not_have(session: Session, path: Path) -> None:
     """`_merge` no escribe `false` en una clave nueva: la restauración tiene que quedar igual."""
-    first_id = history.list_versions(session).versions[0].id
+    first = history.list_actions(session).actions[0]
     experience = copy.deepcopy(yaml.safe_load(path.read_text(encoding="utf-8"))["experience"])
     experience[0]["achievements"][0]["nda"] = True
     editor.save_section(session, "experience", experience, _hash(path), path=path)
-    editor.restore_version(session, first_id, _hash(path), path=path)
+    editor.restore_version(session, first.version_id, _hash(path), path=path)
     restored = profiles.load_from_yaml(path).model_dump(mode="json")
-    first = session.get(ProfileVersion, first_id)
-    assert first is not None
-    assert restored == CandidateProfile.model_validate(first.data).model_dump(mode="json")
+    version = session.get(ProfileVersion, first.version_id)
+    assert version is not None
+    assert restored == CandidateProfile.model_validate(version.data).model_dump(mode="json")
 
 
 def test_restoring_needs_the_hash_the_ui_read(session: Session, path: Path) -> None:
-    first_id = history.list_versions(session).versions[0].id
+    first = history.list_actions(session).actions[0]
     _save_headline(session, path, "Uno")
     with pytest.raises(editor.ProfileConflictError):
-        editor.restore_version(session, first_id, "otro", path=path)
+        editor.restore_version(session, first.version_id, "otro", path=path)
 
 
 def test_an_old_version_that_no_longer_validates_is_not_restorable(
@@ -318,7 +548,7 @@ def test_an_old_version_that_no_longer_validates_is_not_restorable(
     first.data = {**first.data, "headline": ""}  # con el esquema de hoy no valida
     session.flush()
     _save_headline(session, path, "Uno")
-    assert not history.list_versions(session).versions[1].restorable
+    assert not history.list_actions(session).actions[1].restorable
     with pytest.raises(profiles.ProfileValidationError):
         editor.restore_version(session, first.id, _hash(path), path=path)
 
@@ -333,28 +563,36 @@ def test_the_api_lists_shows_and_restores(isolated_env: Path) -> None:
         state = client.get("/profile/editable").json()
         body = {"file_hash": state["file_hash"], "content": "Uno"}
         assert client.put("/profile/sections/headline", json=body, headers=JSON).status_code == 200
-        page = client.get("/profile/versions").json()
-        assert [v["origin"] for v in page["versions"]] == ["ui", "agent"]
-        first = page["versions"][1]["id"]
-        detail = client.get(f"/profile/versions/{first}/changes").json()
+        page = client.get("/profile/history").json()
+        assert [a["kind"] for a in page["actions"]] == ["manual", "agent"]
+        first = page["actions"][1]["id"]
+        detail = client.get(f"/profile/history/{first}").json()
         assert detail["restorable"] and detail["restore_blocks"] == ["personal"]
         file_hash = client.get("/profile/editable").json()["file_hash"]
         restored = client.post(
-            f"/profile/versions/{first}/restore", json={"file_hash": file_hash}, headers=JSON
+            f"/profile/history/{first}/restore",
+            json={"file_hash": file_hash, "blocks": ["personal"]},
+            headers=JSON,
         )
         assert restored.status_code == 200, restored.text
         assert restored.json()["blocks"] == ["personal"]
-        assert client.get("/profile/versions").json()["versions"][0]["origin"] == "restore"
-        assert client.get("/profile/versions/999/changes").status_code == 404
+        assert client.get("/profile/history").json()["actions"][0]["kind"] == "restore"
+        assert client.get("/profile/history/999").status_code == 404
+        bad = client.post(
+            f"/profile/history/{first}/restore",
+            json={"file_hash": file_hash, "blocks": ["nada"]},
+            headers=JSON,
+        )
+        assert bad.status_code == 422
 
 
 def test_restoring_one_section_leaves_the_rest_of_the_file_byte_for_byte(
     session: Session, path: Path
 ) -> None:
     original = path.read_text(encoding="utf-8")
-    first_id = history.list_versions(session).versions[0].id
+    first = history.list_actions(session).actions[0]
     _save_headline(session, path, "Uno")
-    editor.restore_version(session, first_id, _hash(path), path=path)
+    editor.restore_version(session, first.version_id, _hash(path), path=path)
     assert path.read_text(encoding="utf-8") == original
 
 

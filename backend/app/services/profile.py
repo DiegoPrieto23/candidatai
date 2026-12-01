@@ -2,6 +2,9 @@
 
 `data/profile.yaml` es lo que edita la persona (o su agente con el skill `update-profile`); lo
 que usa la app es la última versión importada en `profile_versions`. Ver `docs/POLICIES.md` §1 y §4.
+
+Si se borra el perfil desde «Mi perfil», sus versiones se quedan (los CVs ya generados las citan),
+pero se anota la última (`profile_erased_after`) y ninguna hasta ella cuenta como vigente.
 """
 
 import difflib
@@ -10,7 +13,7 @@ import json
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Literal, get_args
+from typing import TYPE_CHECKING, Any, Literal, get_args
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -19,7 +22,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import REPO_ROOT, get_settings
 from app.core.validation import describe_error
-from app.models import ProfileVersion
+from app.models import AgentPreference, ProfileVersion
+from app.models.base import utcnow
 from app.schemas.profile import (
     LOCALIZED_TAGS,
     CandidateProfile,
@@ -28,6 +32,9 @@ from app.schemas.profile import (
     Seniority,
 )
 from app.services import tasks
+
+if TYPE_CHECKING:
+    from app.services import profile_actions
 
 EXAMPLE_PATH = REPO_ROOT / "demo" / "profile.example.yaml"
 
@@ -82,9 +89,11 @@ class ProfileNotFoundError(LookupError):
 
 
 NO_PROFILE = (
-    "Aún no hay perfil importado: crea data/profile.yaml (skill `update-profile`) y ejecuta "
-    "`cai profile import`."
+    "Aún no hay perfil: se crea en «Mi perfil» (desde un CV o a mano) o con el skill "
+    "`update-profile`."
 )
+SETTING_SCOPE = "setting"
+ERASED_KEY = "profile_erased_after"  # `model`: el id de la última versión cuando se borró
 
 
 class EvidenceNotFoundError(LookupError):
@@ -191,24 +200,80 @@ def _latest(session: Session, limit: int = 1) -> list[ProfileVersion]:
     return list(session.scalars(stmt))
 
 
+def _erased_row(session: Session) -> AgentPreference | None:
+    return session.scalars(
+        select(AgentPreference).where(
+            AgentPreference.scope == SETTING_SCOPE, AgentPreference.key == ERASED_KEY
+        )
+    ).first()
+
+
+def erased_after(session: Session) -> int | None:
+    """La última versión que había al borrar el perfil: ninguna hasta ella es la vigente."""
+    row = _erased_row(session)
+    try:
+        return int(row.model) if row is not None and row.model else None
+    except ValueError:
+        return None
+
+
+def mark_erased(session: Session) -> None:
+    """Tras borrar el perfil: las versiones que hay dejan de contar como vigentes."""
+    latest = _latest(session)
+    if not latest:
+        return
+    row = _erased_row(session)
+    if row is None:
+        session.add(AgentPreference(scope=SETTING_SCOPE, key=ERASED_KEY, model=str(latest[0].id)))
+    else:
+        row.model = str(latest[0].id)
+    session.flush()
+
+
+def current_version(session: Session) -> ProfileVersion:
+    """La versión vigente: la última importada, salvo que el perfil se borrara después."""
+    latest = _latest(session)
+    erased = erased_after(session)
+    if not latest or (erased is not None and latest[0].id <= erased):
+        raise ProfileNotFoundError(NO_PROFILE)
+    return latest[0]
+
+
 def import_profile(
-    session: Session, path: Path, origin: VersionOrigin | None = None
+    session: Session,
+    path: Path,
+    origin: VersionOrigin | None = None,
+    *,
+    run_id: int | None = None,
+    pending: "profile_actions.Pending | None" = None,
 ) -> ImportResult:
     """Valida el fichero y crea una versión nueva, salvo que sea igual a la actual.
 
-    `origin` dice de dónde viene (lo enseña el historial). Una versión nueva encola `rescore_all`:
-    el worker recalcula los matches de las ofertas abiertas.
+    `origin` dice de dónde viene (lo enseña el historial) y, con `run_id` (la ejecución del agente
+    en el portal), a qué acción del historial va (fase 52.5); `pending`, si quien llama ya lo
+    decidió con `profile_actions.begin` (para saber si guardar copia antes). Una versión nueva
+    encola `rescore_all`: el worker recalcula los matches de las ofertas abiertas.
     """
+    from app.services import profile_actions  # importa este módulo
+
     profile = load_from_yaml(path)
     digest = content_hash(profile)
-    latest = _latest(session)
-    if latest and latest[0].content_hash == digest:
-        return ImportResult(profile_version_id=latest[0].id, created=False, content_hash=digest)
+    try:
+        latest: ProfileVersion | None = current_version(session)
+    except ProfileNotFoundError:
+        latest = None  # sin perfil o borrado: aunque sea igual que uno anterior, versión nueva
+    if latest is not None and latest.content_hash == digest:
+        return ImportResult(profile_version_id=latest.id, created=False, content_hash=digest)
+    pending = pending or profile_actions.begin(session, origin, run_id)
     version = ProfileVersion(
-        data=profile.model_dump(mode="json"), content_hash=digest, origin=origin
+        data=profile.model_dump(mode="json"),
+        content_hash=digest,
+        origin=origin,
+        created_at=utcnow(),
     )
     session.add(version)
     session.flush()
+    profile_actions.attach(session, version, pending)
     tasks.enqueue(session, "rescore_all")
     return ImportResult(profile_version_id=version.id, created=True, content_hash=digest)
 
@@ -222,11 +287,8 @@ def _stored(version: ProfileVersion) -> StoredProfile:
 
 
 def current(session: Session) -> StoredProfile:
-    """La versión vigente (la última importada)."""
-    latest = _latest(session)
-    if not latest:
-        raise ProfileNotFoundError(NO_PROFILE)
-    return _stored(latest[0])
+    """La versión vigente (la última importada, si no se borró el perfil después)."""
+    return _stored(current_version(session))
 
 
 def get_version(session: Session, version_id: int) -> StoredProfile:
@@ -270,9 +332,8 @@ def _diffable_yaml(data: dict[str, Any]) -> list[str]:
 
 def diff_last_two(session: Session) -> ProfileDiff:
     """Diff unificado entre las dos últimas versiones. `private` sale como `<oculto>`."""
+    current_version(session)  # sin perfil, o borrado: no hay nada que comparar
     versions = _latest(session, limit=2)
-    if not versions:
-        raise ProfileNotFoundError(NO_PROFILE)
     new = versions[0]
     if len(versions) == 1:
         return ProfileDiff(from_version=None, to_version=new.id, diff="")
@@ -334,10 +395,25 @@ MINIMAL_HEADER = (
 )
 
 
-def init_profile(dest: Path | None = None, minimal: MinimalProfile | None = None) -> Path:
-    """Crea `data/profile.yaml`: con `minimal`, tu perfil mínimo (validado); sin él, una copia del
-    perfil de ejemplo (candidata ficticia). Nunca sobrescribe uno existente (`FileExistsError`)."""
+class ExampleNotRequestedError(ValueError):
+    """`init_profile` sin perfil mínimo ni `example`: la candidata ficticia no se copia sin más."""
+
+
+def init_profile(
+    dest: Path | None = None, minimal: MinimalProfile | None = None, *, example: bool = False
+) -> Path:
+    """Crea `data/profile.yaml`: con `minimal`, tu perfil mínimo (validado); con `example`, una
+    copia del perfil de ejemplo (candidata ficticia, para ver el formato). Nunca sobrescribe uno
+    existente (`FileExistsError`).
+
+    Sin ninguno de los dos, no hace nada (`ExampleNotRequestedError`): antes copiaba el ejemplo, y
+    la candidata ficticia acababa en «Mi perfil» mezclada con los datos de la persona."""
     dest = dest or default_path()
+    if minimal is None and not example:
+        raise ExampleNotRequestedError(
+            "El perfil se crea en «Mi perfil» (desde un CV o a mano) o con el skill "
+            "`update-profile`. Para copiar el perfil de ejemplo (candidata ficticia), `--example`."
+        )
     if dest.exists():
         raise FileExistsError(f"Ya existe {dest}: no se sobrescribe.")
     dest.parent.mkdir(parents=True, exist_ok=True)

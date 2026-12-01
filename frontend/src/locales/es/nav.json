@@ -349,8 +349,12 @@
         "deny": "Denegado."
       },
       "proposalTitle": "Cambio propuesto",
-      "proposalExpires": "Sin decisión en {{time}}, no se guarda.",
-      "ctrlEnter": "Ctrl (⌘ en Mac) + Intro para enviar."
+      "proposalExpires": "Pendiente de decisión · caduca en {{time}}",
+      "ctrlEnter": "Ctrl (⌘ en Mac) + Intro para enviar.",
+      "sent": "Respuesta enviada",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "underMinute": "menos de 1 min"
     },
     "window": {
       "minimized": "En la ventana «{{title}}» (minimizada en la barra de tareas). Si pide permiso, se contesta allí.",
@@ -407,9 +411,78 @@
         "changes": "Se han pedido cambios:",
         "discarded": "Descartado: no se ha guardado.",
         "conflict": "El perfil cambió entre medias: no se ha guardado y el agente lo propondrá de nuevo.",
-        "invalid": "No se ha podido guardar:"
+        "invalid": "No se ha podido guardar:",
+        "savedPart_one": "Guardado en el perfil: {{count}} de {{total}} cambios; el resto, descartado.",
+        "savedPart_other": "Guardado en el perfil: {{count}} de {{total}} cambios; el resto, descartado."
       },
-      "seeProfile": "Ver en «Mi perfil»"
+      "seeProfile": "Ver en «Mi perfil»",
+      "before": "Antes",
+      "after": "Después",
+      "accept": "Aceptar",
+      "edit": "Editar",
+      "reject": "Descartar",
+      "editLabel": "Texto corregido",
+      "editDone": "Usar este texto",
+      "editedMark": "texto corregido",
+      "achievement": "Logro",
+      "nestedItem": "Elemento",
+      "nested": "{{noun}} «{{detail}}»",
+      "kind": {
+        "added": "Añadido",
+        "removed": "Quitado",
+        "modified": "Modificado"
+      },
+      "chip": {
+        "accept": {
+          "added": "Añadir «{{item}}»",
+          "removed": "Quitar «{{item}}»"
+        },
+        "reject": {
+          "added": "No añadir «{{item}}»",
+          "removed": "Mantener «{{item}}»"
+        },
+        "titleAccept": "Sin aceptar: pulsar para aceptarlo",
+        "titleReject": "Aceptado: pulsar para descartarlo"
+      },
+      "summary": {
+        "achievement": {
+          "added_one": "{{count}} logro añadido",
+          "added_other": "{{count}} logros añadidos",
+          "removed_one": "{{count}} logro quitado",
+          "removed_other": "{{count}} logros quitados",
+          "modified_one": "{{count}} logro reescrito",
+          "modified_other": "{{count}} logros reescritos"
+        },
+        "skill": {
+          "added_one": "{{count}} habilidad añadida",
+          "added_other": "{{count}} habilidades añadidas",
+          "removed_one": "{{count}} habilidad quitada",
+          "removed_other": "{{count}} habilidades quitadas",
+          "modified_one": "{{count}} habilidad cambiada",
+          "modified_other": "{{count}} habilidades cambiadas"
+        },
+        "entry": {
+          "added_one": "{{count}} elemento nuevo",
+          "added_other": "{{count}} elementos nuevos",
+          "removed_one": "{{count}} elemento quitado",
+          "removed_other": "{{count}} elementos quitados",
+          "modified_one": "{{count}} elemento cambiado",
+          "modified_other": "{{count}} elementos cambiados"
+        },
+        "field": {
+          "added_one": "{{count}} dato añadido",
+          "added_other": "{{count}} datos añadidos",
+          "removed_one": "{{count}} dato quitado",
+          "removed_other": "{{count}} datos quitados",
+          "modified_one": "{{count}} dato cambiado",
+          "modified_other": "{{count}} datos cambiados"
+        }
+      },
+      "saveAccepted_one": "Guardar el aceptado ({{count}})",
+      "saveAccepted_other": "Guardar los aceptados ({{count}})",
+      "discardAll": "Descartar todo",
+      "showDetail": "Ver en detalle",
+      "hideDetail": "Ocultar el detalle"
     }
   },
   "about": {

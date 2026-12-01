@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon } from '@phosphor-icons/react'
 import type { PromptView } from '@/api/client'
-import { useAnswerPrompt } from '@/api/queries'
+import { useAnswerPrompt, usePromptAnswerFailure } from '@/api/queries'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
@@ -28,6 +28,19 @@ function questionsOf(prompt: PromptView): { questions: Question[]; batch: boolea
     ],
     batch: false,
   }
+}
+
+/** Lo que se envió la vez anterior, si falló; si no, todo en blanco. */
+function previousReplies(questions: Question[], batch: boolean, sent: { answer?: string; questionAnswers?: Reply[] } | null | undefined): Reply[] {
+  return questions.map((question, index) => {
+    if (batch) {
+      const reply = sent?.questionAnswers?.[index]
+      return { selected: reply?.selected ?? [], text: reply?.text ?? '' }
+    }
+    // La forma antigua: una opción se elige con un clic; solo lo escrito se recupera.
+    const answer = sent?.answer ?? ''
+    return { selected: [], text: question.options.some((option) => option.label === answer) ? '' : answer }
+  })
 }
 
 function done(reply: Reply): boolean {
@@ -107,9 +120,11 @@ function Options({
 export function QuestionForm({ prompt, skipLabel, showQuestion }: { prompt: PromptView; skipLabel?: string; showQuestion: boolean }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
   const answer = useAnswerPrompt()
+  const failure = usePromptAnswerFailure(prompt.id)
   const id = useId()
   const { questions, batch } = questionsOf(prompt)
-  const [replies, setReplies] = useState<Reply[]>(() => questions.map(() => ({ selected: [], text: '' })))
+  // Si el envío anterior falló, lo contestado sigue ahí (fase 52.3).
+  const [replies, setReplies] = useState<Reply[]>(() => previousReplies(questions, batch, failure?.variables))
   const missing = replies.filter((reply) => !done(reply)).length
   const pending = answer.isPending
   const update = (index: number, change: Partial<Reply>) =>
@@ -201,9 +216,9 @@ export function QuestionForm({ prompt, skipLabel, showQuestion }: { prompt: Prom
           </fieldset>
         )
       })}
-      {answer.error && (
+      {failure && (
         <p role="alert" className="text-xs text-destructive">
-          {errorMessage(answer.error)}
+          {errorMessage(failure.error)}
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
