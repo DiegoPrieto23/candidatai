@@ -22,6 +22,12 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   falla algo de esos campos.
 - En «Habilidades por desarrollar», «La tengo» se tiñe de verde suave al pasar el ratón y «No la
   tengo», de rojo suave, en modo claro y oscuro.
+- En monitores anchos el portal aprovecha la pantalla, con el mismo tamaño de letra: el contenido
+  crece hasta unos 1600 px y se centra junto a la barra lateral. «Mi perfil» pone los datos al lado
+  de los resúmenes y los apartados cortos de dos en dos; la ficha de una oferta, el encaje al lado
+  de la oferta y las demás pestañas en dos columnas; los portales y las empresas, de dos en dos; y
+  «Buscar ofertas» y «Plantillas de CV», con más tarjetas por fila. «Cómo funciona», «Nueva oferta»
+  y el botón del navegador siguen a un ancho cómodo de leer, centrados.
 
 ### Corregido
 
@@ -29,6 +35,8 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
   secciones»): cada valor se lee en palabras, los textos en dos idiomas salen en el del portal con
   el otro debajo, en gris, y las secciones con elementos, como un título y una lista con fechas. Lo
   mismo en el historial del perfil.
+- En una pantalla estrecha, el aviso «Hace falta un agente de IA» ya no hace que la página se
+  desplace hacia los lados.
 
 
 ## [1.2.0] - 2026-12-01

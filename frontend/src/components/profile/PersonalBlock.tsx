@@ -35,51 +35,56 @@ export function PersonalBlock() {
   const setPersonal = (key: string, value: string) => block.update((d) => ({ ...d, personal: { ...d.personal, [key]: value } }))
   return (
     <Block id="personal" title={t('blocks.personal.title')} hint={t('blocks.personal.hint')}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField label={t('fields.name')} value={personal.name} error={err('personal.name')} onChange={(v) => setPersonal('name', v)} />
-        <TextField
-          label={t('fields.headline')}
-          hint={t('fields.headlineHint')}
-          value={headline}
-          error={err('headline')}
-          onChange={(v) => block.update((d) => ({ ...d, headline: v }))}
-        />
-      </div>
-      <div className="grid gap-4 rounded-lg border border-dashed p-3 sm:grid-cols-2">
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground sm:col-span-2">
-          <LockIcon aria-hidden /> {t('fields.privateContact')}
-        </p>
-        <TextField label={t('fields.email')} type="email" value={personal.email} error={err('personal.email')} onChange={(v) => setPersonal('email', v)} />
-        <TextField label={t('fields.phone')} value={personal.phone} error={err('personal.phone')} onChange={(v) => setPersonal('phone', v)} />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {PUBLIC_FIELDS.map((key) => (
-          <TextField
-            key={key}
-            label={t(`fields.${key}`)}
-            value={personal[key] as string | null | undefined}
-            error={err(`personal.${key}`)}
-            onChange={(v) => setPersonal(key, v)}
+      {/* Fase 53.5: con sitio (el de la página, no el de la ventana: ver `lib/layout.ts`), los datos a la izquierda y los dos resúmenes a la derecha. */}
+      <div className="grid gap-4 @6xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @6xl:gap-6">
+        <div className="grid content-start gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField label={t('fields.name')} value={personal.name} error={err('personal.name')} onChange={(v) => setPersonal('name', v)} />
+            <TextField
+              label={t('fields.headline')}
+              hint={t('fields.headlineHint')}
+              value={headline}
+              error={err('headline')}
+              onChange={(v) => block.update((d) => ({ ...d, headline: v }))}
+            />
+          </div>
+          <div className="grid gap-4 rounded-lg border border-dashed p-3 sm:grid-cols-2">
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground sm:col-span-2">
+              <LockIcon aria-hidden /> {t('fields.privateContact')}
+            </p>
+            <TextField label={t('fields.email')} type="email" value={personal.email} error={err('personal.email')} onChange={(v) => setPersonal('email', v)} />
+            <TextField label={t('fields.phone')} value={personal.phone} error={err('personal.phone')} onChange={(v) => setPersonal('phone', v)} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {PUBLIC_FIELDS.map((key) => (
+              <TextField
+                key={key}
+                label={t(`fields.${key}`)}
+                value={personal[key] as string | null | undefined}
+                error={err(`personal.${key}`)}
+                onChange={(v) => setPersonal(key, v)}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="grid content-start gap-4 sm:grid-cols-2">
+          {(['es', 'en'] as const).map((lang) => (
+            <TextField
+              key={lang}
+              multiline
+              rows={5}
+              label={t(`fields.summary.${lang}`)}
+              value={summary[lang]}
+              error={err(`summary.${lang}`) ?? err('summary')}
+              onChange={(v) => block.update((d) => ({ ...d, summary: { ...d.summary, [lang]: v } }))}
+            />
+          ))}
+          <SummarySuggestion
+            spanish={summary.es}
+            saved={profile?.summary?.es}
+            onUse={(text) => block.update((d) => ({ ...d, summary: { ...d.summary, en: text } }))}
           />
-        ))}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {(['es', 'en'] as const).map((lang) => (
-          <TextField
-            key={lang}
-            multiline
-            rows={5}
-            label={t(`fields.summary.${lang}`)}
-            value={summary[lang]}
-            error={err(`summary.${lang}`) ?? err('summary')}
-            onChange={(v) => block.update((d) => ({ ...d, summary: { ...d.summary, [lang]: v } }))}
-          />
-        ))}
-        <SummarySuggestion
-          spanish={summary.es}
-          saved={profile?.summary?.es}
-          onUse={(text) => block.update((d) => ({ ...d, summary: { ...d.summary, en: text } }))}
-        />
+        </div>
       </div>
       <BlockActions block={block} />
     </Block>

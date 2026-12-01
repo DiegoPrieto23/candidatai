@@ -46,6 +46,7 @@ import { SOURCE_KIND_LABEL, whenLabel } from '@/lib/labels'
 import { platformHome } from '@/lib/searches'
 import { cn } from '@/lib/utils'
 import { BusyLabel } from '@/components/StableLabel'
+import { ROW_LIST } from '@/lib/layout'
 
 type Portal = 'infojobs' | 'adzuna' | 'manfred' | 'freehire'
 /** «Detectarla sola»: la app deduce el ATS de la dirección de su web de empleo. */
@@ -766,7 +767,7 @@ function SourceList() {
   if (sources.isError) return <ErrorState error={sources.error} onRetry={() => sources.refetch()} />
   const items = sources.data.sources.filter((s) => CONNECTOR_KINDS.has(s.kind))
   return (
-    <ul className="divide-y rounded-xl border bg-card">
+    <ul className={ROW_LIST}>
       {items.map((source) => (
         <SourceRow key={source.id} source={source} />
       ))}
@@ -781,10 +782,11 @@ export function SourcesPage() {
   const [adding, setAdding] = useState(false)
   const none = sources.isSuccess && !sources.data.sources.some((s) => CONNECTOR_KINDS.has(s.kind))
   return (
-    <div className="max-w-3xl">
+    // Fase 53.5: la lista, al ancho de la página; la entradilla, a una línea legible.
+    <div>
       <h3 className="sr-only">{t('title')}</h3>
       <div className="mb-6 grid justify-items-start gap-3">
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           <InlineCode text={t('intro')} />
         </p>
         {sources.isSuccess && !none && (

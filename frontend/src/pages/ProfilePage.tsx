@@ -189,16 +189,24 @@ function Editor() {
         <PersonalBlock />
         <PhotoBlock />
       </TabsContent>
-      <TabsContent value="career" forceMount className={cn('grid gap-6', hidden)}>
-        <SectionNav onGo={goTo} />
-        <ExperienceBlock />
+      {/* Fase 53.5: con sitio (el de la página, no el de la ventana: ver `lib/layout.ts`), los bloques cortos de dos en dos; la experiencia y las
+          historias, que son las largas, a lo ancho. */}
+      <TabsContent value="career" forceMount className={cn('grid items-start gap-6 @6xl:grid-cols-2', hidden)}>
+        <div className="@6xl:col-span-2">
+          <SectionNav onGo={goTo} />
+        </div>
+        <div className="@6xl:col-span-2">
+          <ExperienceBlock />
+        </div>
         <SkillsBlock />
         <LanguagesBlock />
         <ProjectsBlock />
         <EducationBlock />
         <CertificationsBlock />
         <ExtraSectionsBlock />
-        <StoriesBlock />
+        <div className="@6xl:col-span-2">
+          <StoriesBlock />
+        </div>
       </TabsContent>
       <TabsContent value="documents" forceMount className={cn('grid gap-6', hidden)}>
         <DocumentsTab />
@@ -257,10 +265,11 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="max-w-4xl animate-in fade-in duration-300">
+    // Fase 53.5: al ancho de la página, como las pestañas de arriba; la entradilla, a una línea legible.
+    <div className="animate-in fade-in duration-300">
       <div className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted-foreground">
           <Trans t={t} i18nKey="intro" components={{ code }} />
         </p>
         {/* Fase 25.2: skill `expand`. Pregunta antes de escribir, así que solo en terminal. Sin

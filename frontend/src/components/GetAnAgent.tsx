@@ -36,7 +36,8 @@ export function GetAnAgent({ linkToAgentPage = true }: { linkToAgentPage?: boole
       <p className="mt-2 max-w-prose text-muted-foreground">
         <Trans t={t} i18nKey="why" components={strong} />
       </p>
-      <ol className="mt-4 grid max-w-prose list-decimal gap-3 pl-5 marker:font-semibold">
+      {/* `minmax(0,1fr)`: la orden de instalación, larga y sin espacios, no ensancha la página (375 px). */}
+      <ol className="mt-4 grid max-w-prose grid-cols-[minmax(0,1fr)] list-decimal gap-3 pl-5 marker:font-semibold">
         <li>
           <Trans t={t} i18nKey="step1" components={strong} />
         </li>

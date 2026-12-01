@@ -36,6 +36,7 @@ import { cn } from '@/lib/utils'
 import { maxOffersOptions } from '@/lib/maxOffers'
 import { numbersOf, useRunText } from '@/components/search/runNumbers'
 import { BusyLabel } from '@/components/StableLabel'
+import { ROW_LIST } from '@/lib/layout'
 
 const ACCESS: readonly BrowseAccess[] = ['free', 'login', 'blocked']
 // Ofertas que abre el agente en cada recorrido (el servidor acepta de 1 a 100).
@@ -706,7 +707,7 @@ export function PlatformsPage() {
       .filter((source) => source.browse)
       .map((source, i) => ({ id: source.id, name: source.name, priority: source.browse?.priority ?? i + 1 }))
     body = (
-      <ul className="divide-y rounded-xl border bg-card">
+      <ul className={ROW_LIST}>
         {sorted.map((source) => (
           <PlatformRow key={source.id} source={source} order={order} limits={platforms.data.agent_browse} />
         ))}
@@ -717,10 +718,11 @@ export function PlatformsPage() {
   // Sin ninguna plataforma, las acciones van en el estado vacío. Buscar, en la sección de arriba.
   const any = (platforms.data?.sources.length ?? 0) > 0
   return (
-    <div className="max-w-3xl">
+    // Fase 53.5: la lista, al ancho de la página; la entradilla, a una línea legible.
+    <div>
       <h3 className="sr-only">{t('title')}</h3>
       <div className="mb-6 grid gap-3">
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           <InlineCode text={t('intro')} />
         </p>
         {any && (

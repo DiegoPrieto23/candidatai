@@ -380,7 +380,7 @@ export function HomePage() {
       {/* Una versión nueva publicada: con el instalador de Windows, se instala desde aquí. */}
       <UpdateNotice />
       {/* Lo más inmediato, arriba: lo pendiente a la izquierda y la agenda a la derecha. */}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] @7xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]">
         <Today />
         <Panel title={t('panels.next7')} more={{ to: '/calendario', label: t('panels.calendar') }}>
           <Upcoming />

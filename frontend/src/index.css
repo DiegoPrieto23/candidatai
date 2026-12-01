@@ -95,6 +95,11 @@
   --flow-closed: #8d9096;
 }
 
+/* Monitores anchos (fase 53.5): un tramo más, desde 1920 px, para el ancho de las páginas. */
+@theme {
+  --breakpoint-3xl: 120rem;
+}
+
 @theme inline {
   --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Code", monospace;

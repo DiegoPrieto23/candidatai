@@ -354,7 +354,8 @@ export function NewJobPage() {
     setTab('text')
   }
   return (
-    <div className="max-w-2xl animate-in fade-in duration-300">
+    // Fase 53.5: un formulario de una columna, centrado en pantallas anchas.
+    <div className="mx-auto w-full max-w-2xl animate-in fade-in duration-300">
       <div className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">

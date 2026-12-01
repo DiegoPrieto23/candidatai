@@ -686,40 +686,74 @@ function JobTabs({ job }: { job: JobView }) {
         </TabsList>
       </div>
 
-      <TabsContent value="overview" className="space-y-6">
-        <MatchPanel job={job} />
-        <ExtractionBlock job={job} />
-        <OriginalText text={job.raw_text} />
+      {/* Fase 53.5: con sitio (el de la página, no el de la ventana: ver `lib/layout.ts`), el encaje al lado de la oferta y, en las demás pestañas,
+          dos columnas. En las estrechas, todo seguido, en el mismo orden. */}
+      {/* Sin encaje (una oferta aún sin leer), la oferta ocupa todo el ancho. */}
+      <TabsContent
+        value="overview"
+        className="grid items-start gap-6 @7xl:[&:has(>[data-side]:not(:empty))]:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]"
+      >
+        <div data-side className="min-w-0 empty:hidden @7xl:col-start-2 @7xl:row-start-1">
+          <MatchPanel job={job} />
+        </div>
+        <div className="grid min-w-0 gap-6 @7xl:col-start-1 @7xl:row-start-1">
+          <ExtractionBlock job={job} />
+          <OriginalText text={job.raw_text} />
+        </div>
       </TabsContent>
 
-      <TabsContent value="application" className="space-y-6">
-        {sent && <ArchivedApplication job={job} />}
-        <CvSection job={job} />
-        <PackageSection job={job} />
-        <ApplySection job={job} />
-        <CoverLetterSection job={job} />
+      <TabsContent value="application" className="grid items-start gap-6 @6xl:grid-cols-2">
+        {sent && (
+          <div className="min-w-0 @6xl:col-span-2">
+            <ArchivedApplication job={job} />
+          </div>
+        )}
+        <div className="min-w-0">
+          <CvSection job={job} />
+        </div>
+        <div className="grid min-w-0 gap-6 empty:hidden">
+          <PackageSection job={job} />
+          <ApplySection job={job} />
+          <CoverLetterSection job={job} />
+        </div>
       </TabsContent>
 
-      <TabsContent value="process" className="space-y-6">
-        {sent && <StatusUpdate job={job} />}
-        <ProcessSection job={job} />
-        <ReceivedOfferSection job={job} />
-        <DraftsSection job={job} />
+      <TabsContent value="process" className="grid items-start gap-6 @6xl:grid-cols-2">
+        {sent && (
+          <div className="min-w-0 @6xl:col-span-2">
+            <StatusUpdate job={job} />
+          </div>
+        )}
+        <div className="min-w-0">
+          <ProcessSection job={job} />
+        </div>
+        <div className="grid min-w-0 gap-6 empty:hidden">
+          <ReceivedOfferSection job={job} />
+          <DraftsSection job={job} />
+        </div>
       </TabsContent>
 
-      <TabsContent value="company" className="space-y-6">
-        <CompanyResearchSection job={job} />
-        <NetworkPanel job={job} />
+      <TabsContent value="company" className="grid items-start gap-6 @6xl:grid-cols-2">
+        <div className="min-w-0">
+          <CompanyResearchSection job={job} />
+        </div>
+        <div className="min-w-0">
+          <NetworkPanel job={job} />
+        </div>
       </TabsContent>
 
-      <TabsContent value="history" className="space-y-6">
-        <section className="rounded-xl border bg-card p-5 sm:p-6">
+      <TabsContent value="history" className="grid items-start gap-6 @6xl:grid-cols-2">
+        <section className="min-w-0 rounded-xl border bg-card p-5 sm:p-6 @6xl:col-start-1 @6xl:row-start-1">
           <NoteForm jobId={job.id} />
         </section>
-        <Panel title={t('timeline.title')}>
-          <Timeline events={job.events} />
-        </Panel>
-        <JobCostPanel jobId={job.id} />
+        <div className="min-w-0 @6xl:col-start-2 @6xl:row-span-2 @6xl:row-start-1">
+          <Panel title={t('timeline.title')}>
+            <Timeline events={job.events} />
+          </Panel>
+        </div>
+        <div className="min-w-0 empty:hidden @6xl:col-start-1 @6xl:row-start-2">
+          <JobCostPanel jobId={job.id} />
+        </div>
       </TabsContent>
     </Tabs>
   )
@@ -747,7 +781,7 @@ export function JobPage() {
   const { data: job, isPending, isError, error, refetch } = useJob(id)
 
   return (
-    <div className="max-w-5xl animate-in fade-in duration-300">
+    <div className="animate-in fade-in duration-300">
       <Link
         to={inboxReturnUrl()}
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -766,9 +800,11 @@ export function JobPage() {
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : (
         <>
-          <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          {/* Título y acciones en fila solo si la página tiene sitio (con el panel del agente
+              abierto encoge): si no, el título se montaba con las acciones. */}
+          <header className="mb-6 flex flex-col gap-4 @4xl:flex-row @4xl:items-start @4xl:justify-between">
             <div className="min-w-0">
-              <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance">
+              <h1 className="text-2xl leading-tight font-semibold tracking-tight text-balance break-words">
                 {job.title}
               </h1>
               <p className="mt-2 text-muted-foreground">
