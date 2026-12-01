@@ -22,7 +22,7 @@ Dónde: «Inicio».
 
 ### ¿Cómo se crea el perfil?
 
-En «Mi perfil», «Subir el CV» y luego «Crear el perfil desde un CV». El agente lee el CV, pregunta lo que falte y propone el perfil por partes: cada una sale en una tarjeta con su antes y después y se guarda con «Guardar» (o se corrige con «Pedir cambios»). Con Claude Code todo pasa en el panel del portal, sin abrir ninguna ventana. Después, cada bloque se puede retocar en la misma página.
+En «Mi perfil», «Subir el CV» y luego «Crear el perfil desde un CV». El agente lee el CV, pregunta lo que falte y propone el perfil por partes: cada una sale en una tarjeta con su antes y después y se guarda con «Guardar» (o se corrige con «Pedir cambios»). Cuando propone cambios a un perfil que ya existe, cada cambio (un logro, una skill, un campo) se acepta, se corrige o se descarta por separado, y «Guardar los aceptados» guarda solo esos. Con Claude Code todo pasa en el panel del portal, sin abrir ninguna ventana. Después, cada bloque se puede retocar en la misma página.
 
 Dónde: «Mi perfil».
 
@@ -34,7 +34,13 @@ Dónde: «Mi perfil».
 
 ### ¿Se puede ver qué ha cambiado en el perfil y volver atrás?
 
-Sí. En «Mi perfil», pestaña «Historial», cada versión indica cuándo se hizo, quién la hizo y qué cambió, bloque a bloque. «Volver a esta versión» la recupera como una versión nueva, que también se puede deshacer.
+Sí. En «Mi perfil», pestaña «Historial», hay una fila por acción (una importación desde un CV, una ejecución del agente o unos guardados seguidos) con cuándo se hizo, qué fue y qué secciones cambió. Al abrirla se ve cada sección como «Antes → Ahora». «Restaurar todo» devuelve el perfil entero a como quedó tras esa acción y «Restaurar solo esta sección» devuelve solo una; las dos se pueden deshacer. «Deshacer el último cambio» deshace la última acción entera.
+
+Dónde: «Mi perfil».
+
+### ¿Qué hacer si el perfil es el de ejemplo o se quiere empezar de cero?
+
+Si el perfil es el de la candidata ficticia, «Mi perfil» lo avisa y «Sustituirlo por uno nuevo» deja empezar desde un CV o a mano (queda una copia en la carpeta de datos). Si en un perfil propio aún quedan textos del ejemplo, el aviso dice en qué apartados. Si el fichero del perfil se cambió a mano, «Importarlo» lo valida y lo usa. Para empezar de cero, «Borrar perfil» quita el perfil, la foto y sus copias tras dos avisos y escribir el nombre del perfil; antes guarda una copia, y los documentos, el contexto y los CVs ya generados se quedan.
 
 Dónde: «Mi perfil».
 

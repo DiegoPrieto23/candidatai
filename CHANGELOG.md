@@ -18,6 +18,8 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 - «Mi perfil» avisa si el perfil es el de ejemplo (la candidata ficticia) y lo sustituye por uno
   nuevo con un clic; si el fichero se cambió a mano y no se importó, lo importa con «Importarlo»; y
   si un perfil propio aún trae datos del de ejemplo, dice en qué apartados.
+- En la ayuda, una pregunta nueva sobre qué hacer si el perfil es el de ejemplo o se quiere empezar
+  de cero; la del historial del perfil y la de crear el perfil, al día.
 
 ### Cambiado
 
