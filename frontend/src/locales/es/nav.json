@@ -55,8 +55,15 @@
     "newJob": "Nueva oferta"
   },
   "reminders": {
-    "running": "El agente trabaja en segundo plano",
-    "queued": "En cola en segundo plano"
+    "running": "El agente trabaja en segundo plano: «{{label}}».",
+    "queued": "En cola en segundo plano: «{{label}}».",
+    "stop": "Detener el agente",
+    "dequeue": "Quitar de la cola",
+    "stopConfirm": "¿Detener «{{label}}»? Lo que el agente ya ha guardado se queda.",
+    "stopYes": "Detener",
+    "stopNo": "Seguir",
+    "stopping": "Deteniendo «{{label}}»…",
+    "stopFailed": "No se ha podido detener. Conviene intentarlo otra vez."
   },
   "demo": {
     "label": "Modo demo",

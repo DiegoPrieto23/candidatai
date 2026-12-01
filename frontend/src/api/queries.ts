@@ -1706,11 +1706,14 @@ export function useCancelAgentRun() {
   return useMutation({
     mutationFn: (runId: number) =>
       unwrap(api.POST('/agent/runs/{run_id}/cancel', { params: { path: { run_id: runId } }, body: {} })),
-    // El aviso de arriba sigue a la ejecución: pasa a «Deteniendo…» y después a «Detenida».
+    // El aviso de arriba sigue a la ejecución: pasa a «Deteniendo…» y después a «Detenida». Una
+    // petición del Asistente queda cancelada con ella (fase 53.2), y sus preguntas, sin responder.
     onSuccess: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: keys.agentRuns }),
         client.invalidateQueries({ queryKey: keys.agentTasks }),
+        client.invalidateQueries({ queryKey: keys.assistant }),
+        client.invalidateQueries({ queryKey: keys.prompts }),
       ]),
   })
 }
