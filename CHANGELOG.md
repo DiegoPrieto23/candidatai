@@ -9,6 +9,8 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.2.0] - 2026-12-01
+
 ### Añadido
 
 - «Borrar perfil» en «Mi perfil», para empezar de cero: quita el perfil, la foto y sus copias, con
@@ -311,7 +313,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.1...v1.0.2

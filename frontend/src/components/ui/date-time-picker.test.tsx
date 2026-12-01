@@ -44,17 +44,20 @@ describe('DateTimePicker', () => {
 
   it('sin hora, elegir un día pone las 14:00 y «Sin hora concreta» las devuelve', async () => {
     const spy = vi.fn()
+    // Sin valor, el calendario se abre en el mes actual: el día 12 de este mes siempre está.
+    const now = new Date()
+    const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-12`
     render(<Controlled spy={spy} />)
     await userEvent.click(screen.getByLabelText('Cuándo'))
     const dialog = await popup()
-    await userEvent.click(dialog.querySelector<HTMLElement>('[data-day="2026-11-12"]')!)
-    expect(spy).toHaveBeenLastCalledWith('2026-11-12T14:00')
+    await userEvent.click(dialog.querySelector<HTMLElement>(`[data-day="${day}"]`)!)
+    expect(spy).toHaveBeenLastCalledWith(`${day}T14:00`)
     const hours = within(dialog).getByRole('textbox', { name: 'Horas' })
     await userEvent.clear(hours)
     await userEvent.type(hours, '08')
-    expect(spy).toHaveBeenLastCalledWith('2026-11-12T08:00')
+    expect(spy).toHaveBeenLastCalledWith(`${day}T08:00`)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Sin hora concreta (14:00)' }))
-    expect(spy).toHaveBeenLastCalledWith('2026-11-12T14:00')
+    expect(spy).toHaveBeenLastCalledWith(`${day}T14:00`)
   })
 
   it('pasa de mes con las flechas y con el teclado, y marca el día elegido', async () => {
