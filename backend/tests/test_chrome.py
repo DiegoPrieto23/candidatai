@@ -36,6 +36,13 @@ def test_find_chrome_on_linux_uses_the_path() -> None:
     assert chrome.find_chrome(platform="linux", which=lambda _name: None) is None
 
 
+def test_find_chrome_reads_the_platform_when_called(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Otros tests simulan Windows cambiando `sys.platform`: en Linux o macOS, `find_chrome` no
+    debe usar con eso el `shutil.which` real, que entonces busca APIs que solo hay en Windows."""
+    monkeypatch.setattr(chrome.sys, "platform", "win32")
+    assert chrome.find_chrome(env={}) is None
+
+
 def test_installed_is_unknown_in_docker(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(container, "in_docker", lambda: True)
     assert chrome.installed() is None

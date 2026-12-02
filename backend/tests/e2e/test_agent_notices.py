@@ -64,8 +64,8 @@ def test_a_question_is_answered_in_the_portal(page: Page, fresh_demo_app: AppSer
     dialog = page.get_by_role("dialog")
     expect(dialog.get_by_text("¿Has trabajado con Airflow?")).to_be_visible(timeout=25_000)
     shot(page, "question")
-    dialog.get_by_role("textbox", name=t("prompts.question.label")).fill("Dos años, en Akkodis")
-    dialog.get_by_role("button", name=t("prompts.question.send")).click()
+    dialog.get_by_role("textbox", name=t("nav.tasks.prompt.label")).fill("Dos años, en Akkodis")
+    dialog.get_by_role("button", name=t("nav.tasks.prompt.send")).click()
     expect(dialog).to_have_count(0)
 
     waited = cai(server, "prompts", "wait", str(asked["id"]), "--max-wait-seconds", "0")
