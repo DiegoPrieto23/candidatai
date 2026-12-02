@@ -4,10 +4,23 @@ Lo que cambia en cada versión de CandidatAI para quien la usa. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones,
 [versionado semántico](https://semver.org/lang/es/). Cómo se versiona y se publica: `CONTRIBUTING.md`.
 
-Cada fase añade lo suyo a «Sin publicar». Al publicar, esa sección pasa a ser la de la versión nueva
-y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
+Cada fase añade lo suyo a «Sin publicar», y lo mismo en inglés a «Unreleased» de
+[`CHANGELOG.en.md`](CHANGELOG.en.md): los dos tienen las mismas versiones, fechas y cambios. Al
+publicar, esa sección pasa a ser la de la versión nueva, y las notas de la release en GitHub son su
+texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
+
+## [1.4.1] - 2026-12-02
+
+### Cambiado
+
+- Las notas de cada versión en GitHub van en inglés, con las de español debajo en «Notas en
+  español». El registro de cambios en inglés es `CHANGELOG.en.md`.
+- «Primeros pasos», en Inicio, explica en un párrafo más corto qué hace la app y qué es el agente, y
+  usa todo el ancho de la tarjeta.
+- Sin ningún portal configurado, «Buscar ofertas» lleva en el menú el mismo punto de aviso que «Mi
+  perfil» sin perfil, y también lo llevan sus pestañas «Dónde buscar» y «Portales».
 
 ## [1.4.0] - 2026-12-02
 
@@ -360,7 +373,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...v1.2.0

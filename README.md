@@ -173,7 +173,7 @@ you are not technical · [the project website](https://diegoprieto23.github.io/c
 - [Agents](docs/AGENTS_COMPAT.md): which agents are supported and how well they have been tested.
 - [All documents](docs/README.md), grouped. Technical documents are in Spanish; the guides
   exist in English and Spanish.
-- [Changelog](CHANGELOG.md): what changed in each version.
+- [Changelog](CHANGELOG.en.md): what changed in each version.
 
 ## How it works
 

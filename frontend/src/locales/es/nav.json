@@ -72,6 +72,7 @@
   },
   "signals": {
     "noProfile": "aún sin crear",
+    "noPlatforms": "sin portales configurados",
     "unsaved": "con cambios sin guardar"
   },
   "entryWithSignal": "{{label}} ({{what}})",

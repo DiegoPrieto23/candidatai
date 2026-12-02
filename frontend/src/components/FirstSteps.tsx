@@ -52,9 +52,8 @@ export function FirstSteps() {
       <h2 id="first-steps" className="text-lg font-semibold tracking-tight">
         {t('title')}
       </h2>
-      <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('whatItDoes')}</p>
-      <p className="mt-2 max-w-prose text-sm text-muted-foreground">
-        <Trans t={t} i18nKey="whatIsTheAgent" components={{ agent: agentLink }} />
+      <p className="mt-2 text-sm text-pretty text-muted-foreground">
+        <Trans t={t} i18nKey="whatItDoes" components={{ agent: agentLink }} />
       </p>
       <p className="mt-2">
         <Link to="/como-funciona" className={LINK}>

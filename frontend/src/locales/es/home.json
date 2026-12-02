@@ -71,8 +71,7 @@
       "manual": "o añadir un portal a mano",
       "done": "Portales configurados: se ven en «Dónde buscar»"
     },
-    "whatItDoes": "CandidatAI ordena la búsqueda de empleo: guarda las ofertas que interesan, indica cuáles encajan con el perfil y prepara un CV para cada una.",
-    "whatIsTheAgent": "La parte que necesita IA (leer las ofertas, valorarlas, escribir los CVs) la hace el agente: el programa de IA instalado en el equipo, como Claude Code o Codex. La app sola no lee ofertas ni escribe CVs. <agent>Qué es y cómo se instala, en «Agente»</agent>."
+    "whatItDoes": "CandidatAI guarda las ofertas, indica cuáles encajan con el perfil y prepara un CV para cada una. Lo que necesita IA lo hace el agente, el programa de IA del equipo (Claude Code, Codex…). <agent>Qué es y cómo se instala, en «Agente»</agent>."
   },
   "update": {
     "label": "Versión nueva",

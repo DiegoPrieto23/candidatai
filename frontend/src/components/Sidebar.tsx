@@ -38,6 +38,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useLanguage } from '@/lib/i18n'
 import { preloadRoute } from '@/lib/pages'
 import { useProfileUnsaved } from '@/lib/profileUnsaved'
+import { useNoPlatforms } from '@/lib/firstSteps'
 import { useTheme, type ThemeChoice } from '@/lib/theme'
 import { languageName } from '@/locales'
 import { SIDEBAR_ICON, SIDEBAR_ITEM } from '@/lib/sidebar'
@@ -49,7 +50,7 @@ import { cn } from '@/lib/utils'
 type CountLabel = 'toReview' | 'agent' | 'followUp'
 type Count = { value: number; strong: boolean; label: CountLabel | null }
 /** Lo que falta en una entrada sin cifra que dar: se ve como un punto y lo dice al lector de pantalla. */
-type Signal = 'noProfile' | 'unsaved'
+type Signal = 'noProfile' | 'unsaved' | 'noPlatforms'
 
 /** Candidaturas que llevan días sin respuesta: toca un seguimiento. */
 function useFollowupsCount(): Count {
@@ -75,6 +76,11 @@ function useProfileSignal(): Signal | null {
   const { data } = useEditableProfile()
   if (data && !data.exists) return 'noProfile'
   return unsaved > 0 ? 'unsaved' : null
+}
+
+/** Sin portales en «Dónde buscar» no hay búsqueda que lanzar: es el otro primer paso. */
+function useSearchSignal(): Signal | null {
+  return useNoPlatforms() ? 'noPlatforms' : null
 }
 
 function CountBadge({ count }: { count: Count }) {
@@ -129,7 +135,7 @@ const NAV_GROUPS: { title: GroupKey | null; entries: Entry[] }[] = [
   {
     title: 'search',
     entries: [
-      { to: '/buscar', label: 'search', icon: MagnifyingGlassIcon, alsoActive: ['/fuentes'] },
+      { to: '/buscar', label: 'search', icon: MagnifyingGlassIcon, alsoActive: ['/fuentes'], useSignal: useSearchSignal },
       { to: '/bandeja', label: 'inbox', icon: TrayIcon, alsoActive: ['/jobs/'] },
     ],
   },

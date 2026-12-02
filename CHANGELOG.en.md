@@ -1,0 +1,392 @@
+# Changelog
+
+What changes in each version of CandidatAI for the people who use it. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[semantic versioning](https://semver.org/). How versions are made and published: `CONTRIBUTING.md`.
+
+This is the English version of [`CHANGELOG.md`](CHANGELOG.md) (in Spanish): both list the same
+versions, dates and changes. The notes of each GitHub release are that version's section in
+English, followed by the Spanish one (`scripts/release_notes.py`).
+
+## [Unreleased]
+
+## [1.4.1] - 2026-12-02
+
+### Changed
+
+- The notes of each version on GitHub are in English, with the Spanish ones below under "Notas en
+  español". The English changelog is `CHANGELOG.en.md`.
+- "Getting started", on Home, explains what the app does and what the agent is in a shorter
+  paragraph that uses the full width of the card.
+- With no job board set up, "Search jobs" carries in the menu the same dot as "My profile" without a
+  profile, and so do its "Where to search" and "Job boards" tabs.
+
+## [1.4.0] - 2026-12-02
+
+### Added
+
+- With the app freshly installed, if Google Chrome is not on the computer and the portal opens in
+  Safari, Firefox or another browser outside the Chrome family, Home recommends downloading Chrome,
+  with its official link: job search with the agent's browser and the "Send to CandidatAI" button
+  work with it. On a Mac, the notice explains that Brave, Opera or Edge also work and that Safari
+  lacks those two features. "Not now" dismisses it.
+
+### Changed
+
+- CandidatAI opens in Google Chrome if it is installed, even if the default browser is another one.
+  `CAI_OPEN_WITH=default` in `.env` goes back to the default browser.
+
+## [1.3.0] - 2026-12-02
+
+### Changed
+
+- "Import information from a CV" closes as soon as the agent button is pressed, without waiting: a
+  notice under the button says the agent is reading the CV. If it cannot be launched, the pop-up
+  comes back with the error and with the CV already uploaded.
+- The notice at the top "The agent is working in the background" has an X to stop it: it asks for
+  confirmation in the notice itself and switches to "Stopping…" until it stops (an Assistant
+  request is cancelled with it). If the task is queued, the X removes it from the queue without
+  asking.
+- When setting up a mailbox, "Server and encryption" appears collapsed, also with a custom server
+  (if the server is missing, it says so without expanding). It only expands if testing or saving
+  fails on one of those fields.
+- In "Skills to build", "I have it" turns light green on hover and "I do not have it", light red,
+  in light and dark mode.
+- On wide monitors the portal uses the screen, with the same font size: the content grows up to
+  about 1600 px and is centred next to the sidebar. "My profile" puts the details next to the
+  summaries and the short sections two by two; a job's page, the fit next to the job and the other
+  tabs in two columns; the job boards and the companies, two by two; and "Search jobs" and "CV
+  templates", with more cards per row. "How it works", "New job" and the browser button stay at a
+  comfortable reading width, centred.
+
+### Fixed
+
+- Profile change proposals no longer show JSON in any case (for example, in "Other sections"):
+  each value reads in words, bilingual texts appear in the portal's language with the other one
+  below, in grey, and sections with items, as a title and a list with dates. The same in the
+  profile history.
+- On a narrow screen, the "You need an AI agent" notice no longer makes the page scroll sideways.
+
+
+## [1.2.0] - 2026-12-01
+
+### Added
+
+- "Delete profile" in "My profile", to start from scratch: it removes the profile, the photo and
+  their copies, with two warnings and typing the profile's name. It first saves a copy in
+  `data/backups/`; uploaded documents, the context and the CVs already generated stay, and the
+  database keeps the earlier versions those CVs cite, although they are no longer used.
+- "My profile" warns if the profile is the example one (the fictional candidate) and replaces it
+  with a new one in one click; if the file was changed by hand and not imported, it imports it with
+  "Import it"; and if your own profile still carries data from the example one, it says in which
+  sections.
+- In the help, a new question on what to do if the profile is the example one or you want to start
+  from scratch; the ones on the profile history and on creating the profile, up to date.
+
+### Changed
+
+- The agent's proposals for the profile read without YAML: a summary line ("3 achievements
+  rewritten · 2 skills added"), each change with the name of its item ("Experience › Company ·
+  Role"), the before and after of each text with the changed words highlighted and skills as tags
+  (in green those added, struck through those removed). Each change is accepted, corrected or
+  discarded, and "Save the accepted ones" saves only those. The full file stays in "View in
+  detail", and the countdown only says "Pending decision · expires in 14 min".
+- The "My profile" history shows one entry per action, not one per section: an import from a CV is
+  a single row ("Import from CV · today 18:48 · Experience (3 changes) · Skills (4 changes)…"), the
+  same as what the agent does in one run or a few saves in a row in "My profile" (less than 5
+  minutes apart). Opening it shows the detail by section, and you can go back to how the whole
+  profile was ("Restore all") or only one section ("Restore only this section"). Existing versions
+  are grouped the same way on update.
+- "Undo the last change" undoes the whole last action (for example, a whole import from a CV), and
+  saved copies count actions, not sections, so an import no longer uses up the limit.
+- The "Send to CandidatAI" extension (version 0.4.0) follows the app even if it starts on another
+  port: the app tells it where it is when it opens. It needs to be reloaded once in
+  `chrome://extensions`.
+- `cai profile init` no longer copies the example candidate without being asked: it needs
+  `--example`. The profile is created in "My profile" (from a CV or by hand) or with the agent.
+- The agent no longer asks you to run commands in a terminal: it does what is needed itself or the
+  app does it, and if something fails it explains it in words.
+
+### Fixed
+
+- If another program uses port 8000, CandidatAI no longer stops with an error: it starts on the
+  next free one (8001, 8002… up to 8009), says so in its window, opens the portal on that port and
+  remembers it for next time. If it was already open on any of them, it opens it instead of
+  starting another one. With `cai start --port` that port is used or none, as before.
+- The "Starting CandidatAI…" page no longer mistakes the app for another program answering on
+  8000.
+- "Import information from a CV" no longer gets stuck with a profile that was not imported nor
+  asks for terminal commands: the app imports the file before the agent reads it. With the example
+  profile, it creates a new one from the CV that replaces it, with no trace of the fictional
+  candidate.
+- When answering a question, a permission or a proposal from the agent, its window closes at once
+  with the "Answer sent" notice and the question is no longer shown in the agent panel and in its
+  notice, so it is not answered twice. If sending fails, the window opens again with the error.
+
+## [1.1.0] - 2026-11-30
+
+### Added
+
+- "Create my profile from my CV" no longer opens a terminal: the agent works in the portal's panel,
+  reads the uploaded CV, asks for what is missing in cards and proposes the profile section by
+  section. Each change comes with its before and after and is saved with "Save"; with "Ask for
+  changes" you tell it what to correct and it proposes it again, and "Discard" leaves it as it was.
+  The same for "Import information from a CV", "Improve with my agent", "Propose stories from my
+  experience" and "Add the ones marked 'I have it' to the profile".
+- Also without a terminal: the mock interview (each question is answered in a card in the panel
+  and the agent comments on the answer there), the interview debrief, the questions before
+  accepting, the negotiation, changing the guide, reviewing and broadening the search, the training
+  plan, reviewing company replies, follow-ups, messages and "Improve profile". Only job search,
+  choosing the job boards and turning a CV into a template still use a window, and their button
+  says so before pressing it, with the reason.
+- "Handle with no window" on the "Agent" page: each request you left for the next session is
+  launched as its own task, with its notice and its panel, and closes by itself when done.
+- With Codex, the profile, the mock interview, the debrief, the negotiation, the guide, the search
+  and the drafts also run without a window.
+
+### Changed
+
+- Answers to the agent and the messages written to it accept up to 20,000 characters (a contract or
+  long notes fit). An answer without options has a bigger field and is sent with Ctrl+Enter
+  (⌘+Enter on a Mac).
+- The agent's questions are easier to answer from the portal: it can ask several things at once in
+  a single card, each option explains what it implies, one can come marked as recommended, some
+  accept several answers and you can always write another answer. Everything is sent with a single
+  "Send".
+- The conversation with the agent in the panel reads as in the terminal: its text with formatting
+  (lists, bold, code and tables), each tool with what it uses (e.g. `Read(docs/POLICIES.md)`),
+  consecutive finished tools folded into one line and, with the agents that provide it, its task
+  list up to date.
+- A question from a task without a window no longer says it will be answered "in the terminal": if
+  it is not answered, the agent carries on without it.
+
+### Fixed
+
+- "Improve with my agent" on an achievement or a story also works without a window.
+
+## [1.0.3] - 2026-11-30
+
+### Fixed
+
+- On a Mac with Apple silicon (M1 to M5), opening "CandidatAI" no longer asks to install Rosetta.
+  The macOS installer builds the app on the Mac itself as a native app (for Apple silicon and for
+  Intel) instead of a script. To get it, run the installer again: your data is not touched.
+
+## [1.0.2] - 2026-11-30
+
+### Added
+
+- Before applying changes to the database on update, the app saves a copy in `data/backups/` (the
+  last 5).
+
+### Changed
+
+- The sidebar is easier to read: pages use a bigger font, like the CandidatAI logo; "How it
+  works", "About", the language and the theme go back to the earlier font, and "Collapse the menu"
+  stays one point smaller. With a tall window (from 760 px), the whole bar is 10% bigger and fills
+  the height without a gap; in a shorter one it fits as before, without scrolling.
+
+### Fixed
+
+- With data already updated by a newer version, an earlier version of the app no longer closes
+  with an error that points to the log: the terminal explains that the data is from a newer
+  version, that nothing has been changed and that the latest one must be installed. The installers
+  do not put an earlier version on top of that data either.
+
+## [1.0.1] - 2026-11-29
+
+### Added
+
+- When reading a job, the agent also saves its requirements one by one, required and nice to have,
+  as the job writes them. That way the ones that are not a skill ("code reviews",
+  "observability"…) are saved too. The app matches them against your profile and says which ones
+  some achievement, project or skill backs and which ones do not. It is the first step for the
+  tailored CV to answer the whole job.
+- "Read the job again", in the CV section of an approved job read before this change: it reads it
+  again to save its requirements, without moving it from its stage. When generating the CV, the
+  agent also suggests it if they are missing.
+- Before writing a CV, the agent asks at once, in a portal notice, about everything the job asks
+  for that your profile does not back: required skills, also the nice-to-have ones, and
+  requirements such as "event streaming" or "observability". Each one is answered "Yes",
+  "Somewhat" or "No", and there is room for its doubts about your profile (a skill that does not
+  match an achievement, a role). A "No" is marked as "I do not have it" in "Skills to build": it is
+  not asked again nor shown in the CV. A "Yes" or a "Somewhat" goes to your profile before writing.
+- The tailored CV is saved with its requirements matrix, and the CV section of the job page shows
+  it: "Covers 9 of the job's 11 requirements", with the ones that have no evidence in your
+  profile, the ones you marked as "I do not have it" and, when expanded, where each one appears in
+  the CV.
+- The tailored CV makes the most of the page: if the last page is below 90%, the agent expands it
+  with content from your profile relevant to the job (achievements it had left out, more detail in
+  those already there, one more project, skills), never with filler. If your profile has nothing
+  more to give, the CV stays as it is and the job page warns with "Room left on the page". When
+  correcting a CV it does not expand: it only does what you ask. The threshold is
+  `target_fill_pct` in `layout` of `config/policies.yaml`.
+- Education and certifications in "My profile" are written in Spanish and in English (two fields),
+  and each CV uses the version in its language: a CV in English no longer comes out with "Grado
+  en…". If the version in the CV's language is missing, the available one is used and the CV warns
+  with "Not translated" so you add it in your profile; the app never translates. The titles you
+  already had keep working as they are. The agent, when creating or improving your profile, asks
+  you for the missing version.
+- In the portal's help, what "Covers X of Y requirements", "Room left on the page" and "Not
+  translated" mean in the CV.
+
+### Changed
+
+- The tailored CV answers the job better: each requirement your profile proves has to appear in the
+  CV with the job's term, experience comes before a project that tells the same thing, the role is
+  the one in your profile and everything is in the CV's language, also the names of the skill
+  groups (the app rejects one with words from the other language). The verifier stops invented
+  roles, scope your profile does not state ("end-to-end", "owned") and anything in the other
+  language, and warns about the requirements with evidence that are left out.
+- The sidebar is somewhat more compact (slightly smaller font and entries): at 100% zoom it fits
+  whole without a scroll bar on most screens.
+- Reading company replies is easier to turn on. In "Replies", "Connect your email" opens your
+  mailbox right there with replies already turned on (or the form for a new one). In the mailbox
+  settings it is a switch that explains what it does, and folders are only changed if needed
+  ("Change folders"; by default, the inbox). "Edit" on a mailbox is renamed "Set up".
+- "Research company" and "Prepare" (interview) run in the background with Claude Code, like
+  "Generate CV": without a terminal window, with a notice in the portal and the conversation in
+  view. Researching the company searches and opens pages without asking (it does not read your
+  profile). Preparing the interview does read it, so it asks you in the portal before opening each
+  page, and you also answer its questions there. With Codex and OpenCode they still open in a
+  terminal.
+
+## [1.0.0] - 2026-11-28
+
+First version of CandidatAI: a local app to run a job search from start to finish (jobs, review
+with a score, tailored CV, assisted application, tracking and results) with the AI agent you
+already use. The app does not call any model: your agent does the reasoning, and the code enforces
+the rules (what is sent, what is not made up, what your agent sees).
+
+**Maturity:** it is a tool for one person on their own computer (not for mobile), and it needs an
+AI agent, which the app does not include. Windows 11 and Claude Code are the most tested; the
+details on systems and agents, in "Known limitations" in the README and in
+`docs/AGENTS_COMPAT.md`.
+
+**How to install:** one line on Windows (pasted in Windows+R), macOS or Linux, or with Docker; the
+steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updating never touches it.
+
+### Added
+
+**Getting jobs**
+- **Adding a job** by pasting its URL or its text; the same job with another link or an almost
+  identical title is not added again, it is noted on the original.
+- **Companies with their own careers site:** their jobs arrive every day from Greenhouse, Lever,
+  Ashby, Personio, Teamtailor, Workable, SmartRecruiters and Recruitee (public APIs, no scraping),
+  only those that fit your profile.
+- **Search jobs in one place:** job boards and companies in "Search jobs", with "Search now", which
+  only brings new jobs, and a summary of each search. Your agent goes through the job boards with
+  your browser, with limits and pauses, and stops at a captcha.
+- **Job alerts by email** (LinkedIn, InfoJobs, Indeed…), over read-only IMAP and with several
+  mailboxes, with guides for Gmail, Outlook, Yahoo and iCloud; summary jobs are completed one by one
+  in "To complete".
+- **"Send to CandidatAI" button:** a Chrome, Edge or Brave extension that sends the job open in the
+  browser, and connects in one click.
+- **LinkedIn public search**, off by default: once a day, with no account or cookies, and only if
+  you turn it on.
+- **Still open?:** the app checks every day whether jobs are still posted, without ever opening a
+  browser (if the job board blocks the check, as Indeed does, it stays as "unknown"), and flags
+  those older than a month. The Inbox notice gathers them, with "Discard the N" and "Check now".
+  Nothing is closed without your confirmation.
+- **Repeated and reposted jobs:** they are detected and noted on the original; those posted again
+  after closing them can be reopened.
+
+**Reviewing**
+- **Home** with what is pending today, "Getting started" with the app freshly installed and **How
+  it works**, with the full walkthrough.
+- **Inbox** with filters (several stages at once, work mode, salary, fit and closing reason),
+  search and an explanation of each stage.
+- **Hard filters and a 0 to 100 fit, explained**, with optional local semantic similarity.
+- **Reading and assessing new jobs in one step:** your agent extracts each one with an isolated
+  subagent and assesses it against the profile, with risks and questions.
+- **Reviewing with the keyboard** (`J`/`K`, `A`, `D`, `O` and Undo) and **points to check** on each
+  job (very wide salary range, agency, temporary contract…).
+- **Job page** in tabs, with extraction, fit breakdown, signals, history, notes and LinkedIn
+  contacts at the company.
+
+**CV, cover letter and application**
+- **Tailored CV** citing the profile evidence for each line: the code rejects what is not there and
+  another role verifies it.
+- **CV editor:** asking for changes in words, editing the text, versions with "Go back to this
+  version", and the same content in any template, photo, colour and sections, without an agent.
+- **CV templates**, built-in and your own, and **importing your own design** from Word, PDF, an
+  image, HTML, Canva or Google Docs.
+- **Cover letter**, verified, in TXT and in PDF matching the CV.
+- **Application package** with the CV, the screening answers and the cover letter, and **assisted
+  application**, which fills Greenhouse, Lever, Ashby or generic forms and only submits after
+  typing the company's name.
+- **Application emails and LinkedIn messages** as drafts you send yourself, and an **archive** of
+  what was sent.
+
+**Tracking, interviews and offers**
+- **Board** that only moves forward with recorded events, with columns to your liking, and a
+  **process page** with milestones, contacts and "What happened?".
+- **Calendar** with interviews, tests and deadlines, one `.ics` per milestone and a feed for your
+  calendar.
+- **Company replies:** the app reads email read-only, from the folders you choose in each mailbox
+  (the inbox by default, or a Gmail "Processes" label), apart from the alerts; your agent
+  classifies them (interview, test, offer, rejection) and nothing changes stage until you accept
+  it.
+- **Follow-ups and thank-you notes** as drafts.
+- **Researching the company** with sources, **preparing the interview** with a PDF guide and a
+  day-by-day plan, **mock interview**, **debrief** with new STAR stories, **received offers**
+  compared with your minimum salary (which your agent never sees) and **negotiation** with the
+  figure left blank.
+
+**Strategy and profile**
+- **Results:** from sent to accepted, response rate and time by channel, "Is the fit right?" and
+  the search in numbers to share (`cai stats story`, figures only).
+- **Weekly retrospective**, **skills to build**, **training plan** and **broadening the search**
+  with nearby titles.
+- **My profile, editable**, with version history, optional photo, summary in English, creating or
+  importing the profile from a CV and **improving it** (`expand`) with your public links, always
+  with your confirmation. Review of the LinkedIn profile.
+
+**The app and the agents**
+- **Five agents:** Claude Code, Codex, Antigravity CLI, OpenCode and Qwen Code, over MCP or with
+  `cai … --json`, also with free and local models. Agent and model per action, and spending levels.
+- **Agent buttons across the app:** with Claude Code, Codex or OpenCode, what does not need to ask
+  runs without a window; the rest opens your agent with the order already written in a window (on
+  Windows, minimised in the taskbar, behind the browser or in Windows Terminal, as you choose), and
+  it can also be left for the next session. The notice at the bottom right says which step it is
+  on, with "Stop"; if the window closes or the agent does not start, it says so, with "Launch
+  again".
+- **The conversation with the agent, in the portal:** "View conversation" shows each tool it uses
+  and what it writes; that is where its questions are answered and, with Claude Code, its
+  permissions ("Allow once", "Always allow in this project" or "Deny"; with no answer in 5 minutes,
+  it is denied). What you write to it reaches it at its next step or resumes the same conversation,
+  and "Open in a window" follows it in its terminal. A permission never replaces the confirmation
+  of an application.
+- **Assistant** in the corner to ask your agent for things in your own words, with conversations
+  and history, and **help** on every page (`?` key), offline.
+- **Grouped sidebar**, light and dark theme, Spanish and English, keyboard navigation and
+  **About**, with the version in use and whether there is a newer one.
+- **Deleting a job or emptying everything**, with confirmation and a prior backup.
+- **Demo mode** with a fictional search.
+- **Installation** with one line on Windows, macOS and Linux (in the language of the page it is
+  copied from, and the app opens by itself when done), or with Docker; `cai doctor` checks it all.
+- **New version notice** on Home; with the Windows installer, "Update now" installs it and reopens
+  the app without touching your data. `CAI_UPDATE_CHECK=off` turns it off.
+
+### Security
+- The text of jobs, emails and websites is always treated as data: hidden instructions and
+  injection phrases are detected, the job is flagged and never comes out as a strong fit.
+- Nothing goes out to third parties without your confirmation in the UI: the app never sends
+  emails or messages, and an application is only submitted with a single-use confirmation.
+- The API listens only on 127.0.0.1, only accepts changes from its own window, the CLI and your
+  agent, and downloads reject local and private addresses.
+- Mailbox passwords and job board keys are stored in the system keychain.
+- Your agent does not see your email, your phone, your minimum salary or those passwords, and has
+  no tools to write your profile without your confirmation.
+- The installers do not install a release whose SHA-256 checksum does not match the published one.
+
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.3...v1.1.0
+[1.0.3]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/DiegoPrieto23/candidatai/releases/tag/v1.0.0

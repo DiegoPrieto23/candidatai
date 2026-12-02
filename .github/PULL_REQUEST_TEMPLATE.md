@@ -15,5 +15,5 @@
 - [ ] New logic lives in `backend/app/services/`; a new MCP tool has its `cai … --json` command
 - [ ] A schema change has its Alembic migration; a job state change goes through an event
 - [ ] UI texts are in `locales/es` and `locales/en`
-- [ ] Anything a user would notice is under `## [Sin publicar]` in `CHANGELOG.md` (English is fine)
+- [ ] Anything a user would notice is under `## [Unreleased]` in `CHANGELOG.en.md` (and, if you can, `## [Sin publicar]` in `CHANGELOG.md`)
 - [ ] The README, start guide, user guide or feature list are updated in both languages, if affected
