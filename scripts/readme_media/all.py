@@ -3,9 +3,9 @@
 Uso (desde backend/):
   uv run --with imageio-ffmpeg python ../scripts/readme_media/all.py IDIOMA [ESCENAS] [--sin-capturas]
   IDIOMA: en o es. ESCENAS: las de recordings.py separadas por comas. Por defecto, todas salvo
-  `start` (necesita su propio `cai start`; ver README.md), `video` (el tour en vídeo, aparte:
-  `all.py es video --sin-capturas`) y `extension` si no hay `LINKEDIN_URL`. `--sin-capturas`: solo
-  las escenas.
+  `start` (necesita su propio `cai start`; ver README.md), `video` y `promo` (el tour en vídeo y el
+  vídeo corto para redes, aparte: `all.py es video,promo --sin-capturas`) y `extension` si no hay
+  `LINKEDIN_URL`. `--sin-capturas`: solo las escenas.
 
 1. Siembra una demo solo para esto (`data-demo-shots` o `data-demo-en-shots`, con `--force`).
 2. Apunta la primera oferta con CV al formulario de `apply-form.html`, servido en 127.0.0.1:8030.
@@ -96,7 +96,7 @@ def main() -> None:
             run(str(HERE / "screenshots.py"), str(OUT), LANG, "light")
             run(str(HERE / "screenshots.py"), str(OUT / "dark"), LANG, "dark")
         for scene in SCENES:
-            target = VIDEO if scene == "video" else OUT / "anim"
+            target = VIDEO if scene in ("video", "promo") else OUT / "anim"
             run(str(HERE / "recordings.py"), str(target), scene, LANG)
     finally:
         for proc in procs:
