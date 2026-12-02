@@ -144,10 +144,11 @@ describe('Primeros pasos (app recién instalada)', () => {
     expect(within(steps).getByRole('button', { name: 'Configurar con el agente' })).toBeInTheDocument()
     expect(within(steps).getByRole('link', { name: 'o añadir un portal a mano' })).toHaveAttribute('href', '/fuentes/plataformas')
     // Qué hace la app y qué es tu agente, con un enlace a «Agente»; y el perfil sin agente.
-    expect(within(steps).getByText(/ordena la búsqueda de empleo/)).toBeInTheDocument()
+    expect(within(steps).getByText(/indica cuáles encajan con el perfil/)).toBeInTheDocument()
     expect(within(steps).getByRole('link', { name: 'Qué es y cómo se instala, en «Agente»' })).toHaveAttribute('href', '/agente')
     expect(within(steps).getByRole('link', { name: /Se puede empezar a mano en «Mi perfil»/ })).toHaveAttribute('href', '/perfil')
-    expect(within(steps).getByRole('link', { name: /en «Cómo funciona»/ })).toHaveAttribute('href', '/como-funciona')
+    expect(within(steps).getByRole('link', { name: /en «Cómo funciona»/ })).toHaveAttribute('href', '/como-funciona')    // Sin portales, «Buscar ofertas» lleva el mismo punto que «Mi perfil».
+    expect(await screen.findByRole('link', { name: 'Buscar ofertas (sin portales configurados)' })).toHaveAttribute('href', '/buscar')
   })
 
   it('sin perfil, el titular cuenta los primeros pasos y la única acción rellena es la del paso', async () => {

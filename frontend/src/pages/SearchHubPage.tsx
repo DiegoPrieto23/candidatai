@@ -13,6 +13,7 @@ import { Hint } from '@/components/Hint'
 import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import { PageTabs } from '@/components/PageTabs'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useNoPlatforms } from '@/lib/firstSteps'
 import { SearchPage } from '@/pages/SearchPage'
 
 /** `/buscar/ajustes` es «Buscar» con «Más ajustes» desplegado. */
@@ -46,6 +47,8 @@ export function WhereSection() {
   const { t: tNav } = useTranslation('nav')
   const { t: tSearch } = useTranslation('search')
   const title = useId()
+  const noPlatforms = useNoPlatforms()
+  const label = t('platforms')
   return (
     <section aria-labelledby={title} className="grid grid-cols-[minmax(0,1fr)] gap-5">
       {/* Cada vista se titula con un `h3`: cuelga de este. */}
@@ -56,7 +59,12 @@ export function WhereSection() {
         label={t('label')}
         level="sub"
         tabs={[
-          { to: '/fuentes/plataformas', label: t('platforms'), icon: CompassIcon },
+          {
+            to: '/fuentes/plataformas',
+            label,
+            icon: CompassIcon,
+            signal: noPlatforms ? tNav('entryWithSignal', { label, what: tNav('signals.noPlatforms') }) : undefined,
+          },
           { to: '/fuentes/empresas', label: t('companies'), icon: BuildingsIcon },
           { to: '/fuentes/correo', label: tNav('tabs.email'), icon: EnvelopeSimpleIcon },
           { to: '/fuentes/extension', label: t('extension'), icon: PuzzlePieceIcon },
@@ -78,7 +86,10 @@ export function WhereSection() {
  */
 export function SearchHubPage() {
   const { t } = useTranslation('search')
+  const { t: tNav } = useTranslation('nav')
   const { pathname } = useLocation()
+  const noPlatforms = useNoPlatforms()
+  const where = t('nav.where')
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 animate-in fade-in duration-300">
       <div>
@@ -91,7 +102,12 @@ export function SearchHubPage() {
         label={t('nav.label')}
         tabs={[
           { to: '/buscar', label: t('nav.search'), icon: MagnifyingGlassIcon },
-          { to: '/fuentes', label: t('nav.where'), icon: GlobeIcon },
+          {
+            to: '/fuentes',
+            label: where,
+            icon: GlobeIcon,
+            signal: noPlatforms ? tNav('entryWithSignal', { label: where, what: tNav('signals.noPlatforms') }) : undefined,
+          },
         ]}
       />
       {/* Si la pestaña falla, el título y las pestañas siguen: puedes ir a la otra. */}

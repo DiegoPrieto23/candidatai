@@ -7,3 +7,9 @@ export function useFirstStepsLeft(): number | null {
   if (!profile.isSuccess || !platforms.isSuccess) return null
   return Number(!profile.data.exists) + Number(platforms.data.sources.length === 0)
 }
+
+/** Sin ningún portal en «Dónde buscar» (`false` mientras no se sabe): se marca con un punto. */
+export function useNoPlatforms(): boolean {
+  const { data } = usePlatforms()
+  return !!data && data.sources.length === 0
+}

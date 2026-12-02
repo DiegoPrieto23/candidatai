@@ -13,6 +13,8 @@ export type PageTab = {
   count?: number
   /** Cómo lo dice un lector de pantalla, porque la cifra sola no se entiende: «Por completar (3)». */
   countLabel?: string
+  /** Algo que falta y no tiene cifra: se ve como un punto y este texto es el nombre accesible. */
+  signal?: string
 }
 
 /**
@@ -38,12 +40,12 @@ export function PageTabs({
   const bar = (
     <nav aria-label={label} className={cn('min-w-0', !actions && 'w-full', main && !actions && 'border-b', className)}>
       <ul className={cn('scroll-row flex max-w-full', main ? '-mb-px gap-5' : 'gap-1')}>
-        {tabs.map(({ to, label: name, icon: Icon, end, count, countLabel }) => (
+        {tabs.map(({ to, label: name, icon: Icon, end, count, countLabel, signal }) => (
           <li key={to} className="flex-none">
             <NavLink
               to={to}
               end={end}
-              aria-label={count ? countLabel : undefined}
+              aria-label={count ? countLabel : signal}
               className={({ isActive }) =>
                 cn(
                   'flex items-center gap-2 text-sm whitespace-nowrap transition-colors',
@@ -64,6 +66,7 @@ export function PageTabs({
                       {count}
                     </span>
                   )}
+                  {signal && !count && <span aria-hidden className="size-2 rounded-full bg-primary" />}
                 </>
               )}
             </NavLink>

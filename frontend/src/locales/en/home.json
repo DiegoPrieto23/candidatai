@@ -71,8 +71,7 @@
       "manual": "or add a job board yourself",
       "done": "Job boards set up: see them in “Where to search”"
     },
-    "whatItDoes": "CandidatAI keeps your job search in order: it stores the jobs you are interested in, tells you which ones fit you and prepares a CV for each one.",
-    "whatIsTheAgent": "The part that needs AI (reading the jobs, assessing them, writing your CVs) is done by your agent: the AI program you have installed on your computer, like Claude Code or Codex. The app alone does not read jobs or write CVs. <agent>What it is and how to install it, in “Agent”</agent>."
+    "whatItDoes": "CandidatAI stores the jobs you are interested in, tells you which ones fit you and prepares a CV for each one. The parts that need AI are done by your agent, the AI program on your computer (Claude Code, Codex…). <agent>What it is and how to install it, in “Agent”</agent>."
   },
   "update": {
     "label": "New version",
