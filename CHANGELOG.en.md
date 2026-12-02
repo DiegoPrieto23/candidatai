@@ -10,6 +10,8 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-02
+
 ### Changed
 
 - The notes of each version on GitHub are in English, with the Spanish ones below under "Notas en
@@ -378,7 +380,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...v1.2.0
