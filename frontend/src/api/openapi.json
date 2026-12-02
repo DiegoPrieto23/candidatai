@@ -27356,6 +27356,17 @@
             "type": "boolean",
             "title": "No Agent Installed"
           },
+          "chrome_installed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chrome Installed"
+          },
           "open_in_window": {
             "type": "boolean",
             "title": "Open In Window",

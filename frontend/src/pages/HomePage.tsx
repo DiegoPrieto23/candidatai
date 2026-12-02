@@ -8,6 +8,7 @@ import { AgentButton } from '@/components/AgentButton'
 import { FirstSteps } from '@/components/FirstSteps'
 import { FunnelFlow } from '@/components/FunnelFlow'
 import { GetAnAgent } from '@/components/GetAnAgent'
+import { GetChrome } from '@/components/GetChrome'
 import { Hint } from '@/components/Hint'
 import { KeyringNotice } from '@/components/KeyringNotice'
 import { UpdateNotice } from '@/components/UpdateNotice'
@@ -373,6 +374,8 @@ export function HomePage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Sin ningún agente instalado, lo primero: sin él la app no lee ofertas ni escribe CVs. */}
       {launcher.data?.no_agent_installed && <GetAnAgent />}
+      {/* Recién instalada, sin Chrome y en Safari o Firefox: se recomienda Chrome para tenerlo todo. */}
+      <GetChrome />
       {/* Con la app recién instalada: perfil y dónde buscar. Se va sola con los dos hechos. */}
       <FirstSteps />
       {/* Contraseñas en un fichero sin cifrar: se ofrece llevarlas al llavero, sin prisa. */}

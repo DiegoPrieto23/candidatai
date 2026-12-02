@@ -9,6 +9,19 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Con la app recién instalada, si Google Chrome no está en el equipo y el portal se abre en Safari,
+  Firefox u otro navegador que no es de la familia de Chrome, Inicio recomienda descargar Chrome,
+  con su enlace oficial: con él funcionan la búsqueda de ofertas con el navegador del agente y el
+  botón «Enviar a CandidatAI». En Mac, el aviso aclara que Brave, Opera o Edge también valen y que
+  en Safari faltan esas dos funciones. «Ahora no» lo quita.
+
+### Cambiado
+
+- CandidatAI se abre en Google Chrome si está instalado, aunque el navegador por defecto sea otro.
+  `CAI_OPEN_WITH=default` en `.env` vuelve al navegador por defecto.
+
 ## [1.3.0] - 2026-12-02
 
 ### Cambiado

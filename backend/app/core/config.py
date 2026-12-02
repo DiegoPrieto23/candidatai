@@ -119,6 +119,11 @@ class Settings(BaseSettings):
     update_check: Literal["auto", "off"] = Field(
         default="auto", validation_alias=_env("UPDATE_CHECK")
     )
+    # Con qué abre `cai start` el portal: `chrome` (si está instalado; si no, el de por defecto) o
+    # `default`, el navegador por defecto del sistema.
+    open_with: Literal["chrome", "default"] = Field(
+        default="chrome", validation_alias=_env("OPEN_WITH")
+    )
     # Idioma de los mensajes de `cai start` en la terminal; sin él, el del sistema.
     lang: Literal["es", "en"] | None = Field(default=None, validation_alias=_env("LANG"))
     # Conectores opcionales de portales (fase 09). Sin claves, esas fuentes se omiten con un aviso.

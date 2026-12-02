@@ -4747,6 +4747,8 @@ export interface components {
             background: components["schemas"]["BackgroundInfo"];
             /** No Agent Installed */
             no_agent_installed: boolean;
+            /** Chrome Installed */
+            chrome_installed?: boolean | null;
             /**
              * Open In Window
              * @default false

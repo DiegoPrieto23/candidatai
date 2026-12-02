@@ -624,7 +624,8 @@ one” puts your preferences back as they were.
 - **`.env`** (at the root, outside git): `CAI_DATA_DIR`, `SOFFICE_PATH`, InfoJobs and Adzuna keys,
   IMAP (`CAI_IMAP_HOST`, `CAI_IMAP_PORT`, `CAI_IMAP_USER`, `CAI_IMAP_PASSWORD`, `CAI_IMAP_FOLDER`),
   `CAI_BROWSER_CHANNEL` (`chrome` or `msedge` for assisted
-  applications), `CAI_EMBEDDINGS=off`, `CAI_UPDATE_CHECK=off` (does not ask GitHub whether a new
+  applications), `CAI_OPEN_WITH=default` (`cai start` opens the portal in your default browser
+  instead of Google Chrome, which it uses when installed), `CAI_EMBEDDINGS=off`, `CAI_UPDATE_CHECK=off` (does not ask GitHub whether a new
   version is out), `UV_PATH` (uv outside the PATH), `CAI_LANG` (`es` or
   `en`: language shown first in the `cai start` messages in the terminal, which appear in both, and of the orders to your agent until
   you choose a language in the portal; without it, your system's). Nothing

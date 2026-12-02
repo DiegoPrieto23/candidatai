@@ -37,7 +37,6 @@ import sys
 import time
 import urllib.error
 import urllib.request
-import webbrowser
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
@@ -47,6 +46,7 @@ from typing import IO, Any, Literal
 
 from app.core.config import REPO_ROOT, Settings, get_settings
 from app.core.processes import kill_tree as _kill_tree
+from app.services import chrome
 
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
@@ -503,10 +503,13 @@ def start(
     dev: bool = False,
     open_browser: bool = True,
     say: Callable[[str], None] = print,
-    browser: Callable[[str], object] = webbrowser.open,
+    browser: Callable[[str], object] | None = None,
 ) -> None:
     """Arranca todo y bloquea hasta Ctrl+C o hasta que un hijo se caiga. Sin `port`, elige uno de
-    `AUTO_PORTS` (`choose_port`) y lo recuerda; con `port`, ese o nada."""
+    `AUTO_PORTS` (`choose_port`) y lo recuerda; con `port`, ese o nada. Sin `browser`, abre el
+    portal con Chrome si está instalado (`chrome.opener`)."""
+    if browser is None:
+        browser = chrome.opener(settings)
     chosen = port is None
     if port is None:
         choice = choose_port(settings)
