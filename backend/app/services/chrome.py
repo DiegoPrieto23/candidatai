@@ -25,17 +25,23 @@ _WINDOWS_ROOTS = ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")
 _WINDOWS_EXE = Path("Google") / "Chrome" / "Application" / "chrome.exe"
 _MAC_APP = "Google Chrome.app"
 _LINUX_COMMANDS = ("google-chrome", "google-chrome-stable")
+# Los de `subprocess` solo existen en Windows; con su valor, se puede probar en cualquier sistema.
+_DETACHED_PROCESS = 0x00000008
+_CREATE_NEW_PROCESS_GROUP = 0x00000200
 
 
 def find_chrome(
     *,
-    platform: str = sys.platform,
+    platform: str | None = None,
     env: Mapping[str, str] | None = None,
     home: Path | None = None,
-    which: Callable[[str], str | None] = shutil.which,
+    which: Callable[[str], str | None] | None = None,
 ) -> Path | None:
     """Dónde está Chrome (el `.exe`, la `.app` o el ejecutable de Linux), o `None` si no está."""
+    # Lo que no se pasa se lee al llamar, no al importar (los tests cambian `sys.platform`).
+    platform = sys.platform if platform is None else platform
     env = os.environ if env is None else env
+    which = shutil.which if which is None else which
     if platform == "win32":
         for root in _WINDOWS_ROOTS:
             if base := env.get(root):
@@ -71,13 +77,14 @@ def _command(chrome: Path, url: str, platform: str) -> list[str]:
 def opener(
     settings: Settings,
     *,
-    platform: str = sys.platform,
+    platform: str | None = None,
     find: Callable[[], Path | None] = find_chrome,
     popen: Callable[..., object] = subprocess.Popen,
     fallback: Callable[[str], object] = webbrowser.open,
 ) -> Callable[[str], object]:
     """Con qué abre `cai start` el portal: Chrome si está instalado y `CAI_OPEN_WITH` no es
     `default`; si no (o si Chrome no arranca), el navegador por defecto del sistema."""
+    platform = sys.platform if platform is None else platform
     chrome = find() if settings.open_with == "chrome" else None
     if chrome is None:
         return fallback
@@ -85,7 +92,7 @@ def opener(
     def open_in_chrome(url: str) -> object:
         # Chrome sigue abierto al cerrar la terminal de `cai start`: va en su propio grupo.
         detach: dict[str, object] = (
-            {"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP}
+            {"creationflags": _DETACHED_PROCESS | _CREATE_NEW_PROCESS_GROUP}
             if platform == "win32"
             else {"start_new_session": True}
         )
