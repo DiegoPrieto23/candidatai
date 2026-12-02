@@ -100,5 +100,16 @@
       "body": "Follow the progress in the updater window. This page reloads by itself when CandidatAI opens again.",
       "slow": "This is taking longer than usual. If the updater window shows an error, open CandidatAI again from its shortcut."
     }
+  },
+  "getChrome": {
+    "title": "CandidatAI works best in Google Chrome",
+    "why": "Chrome has every feature: the agent searches job boards with the browser, and the “Send to CandidatAI” button saves the open job with one click.",
+    "others": {
+      "mac": "Other Chromium-based browsers, such as Brave, Opera or Edge, also work. In Safari, Firefox and the rest, the app works the same, but without the agent search or the browser button.",
+      "other": "Other Chromium-based browsers, such as Edge, Brave or Opera, also work. In Firefox and the rest, the app works the same, but without the agent search or the browser button."
+    },
+    "opensInChrome": "Once Chrome is installed, CandidatAI always opens in Chrome from the next time on.",
+    "download": "Download Chrome",
+    "later": "Not now"
   }
 }

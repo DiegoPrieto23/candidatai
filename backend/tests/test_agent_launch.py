@@ -14,7 +14,7 @@ from app.core import migrations
 from app.core.db import session_scope
 from app.models import Milestone, Source
 from app.models.base import utcnow
-from app.services import agent_launch, events, process, terminals
+from app.services import agent_launch, chrome, container, events, process, terminals
 from app.services.agent_launch import LaunchError
 from app.services.pipeline import Stage
 from tests.applied_support import add_applied_job
@@ -194,6 +194,17 @@ def test_no_agent_installed(monkeypatch: pytest.MonkeyPatch, client: TestClient)
     assert client.get("/agent").json()["no_agent_installed"] is True
     monkeypatch.setattr(agent_launch.container, "in_docker", lambda: True)
     assert client.get("/agent").json()["no_agent_installed"] is False
+
+
+def test_get_agent_says_whether_chrome_is_installed(
+    monkeypatch: pytest.MonkeyPatch, client: TestClient
+) -> None:
+    monkeypatch.setattr(chrome, "find_chrome", lambda: None)
+    assert client.get("/agent").json()["chrome_installed"] is False
+    monkeypatch.setattr(chrome, "find_chrome", lambda: Path("/chrome"))
+    assert client.get("/agent").json()["chrome_installed"] is True
+    monkeypatch.setattr(container, "in_docker", lambda: True)
+    assert client.get("/agent").json()["chrome_installed"] is None
 
 
 def test_get_lists_agent_and_actions(client: TestClient, opened: list[tuple[str, str]]) -> None:

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jobRow, mockApi, renderApp, status } from '@/test/utils'
 
 const page = (items: unknown[]) => ({ items, total: items.length, limit: 50, offset: 0 })
@@ -209,6 +209,87 @@ describe('Primeros pasos (app recién instalada)', () => {
     renderApp('/')
     await screen.findByRole('region', { name: 'Primeros pasos' })
     expect(screen.queryByRole('region', { name: 'Hace falta un agente de IA' })).not.toBeInTheDocument()
+  })
+
+  describe('aviso de Chrome', () => {
+    const SAFARI_MAC =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15'
+    const FIREFOX_WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0'
+    const CHROME_MAC =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
+    const agent = (chrome_installed: boolean) => ({
+      available: true, agent: 'claude', reason: null, actions: [], background: { available: true, agent: 'claude', reason: null },
+      no_agent_installed: false, chrome_installed,
+    })
+    const fresh = (chrome_installed: boolean) => ({
+      ...base,
+      'GET /agent': agent(chrome_installed),
+      'GET /profile/editable': noProfile,
+      'GET /sources': { sources: [], agent_browse: limits },
+      'GET /context/documents/cv': [],
+    })
+    const browser = (userAgent: string) => vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+    afterEach(() => {
+      vi.restoreAllMocks()
+      localStorage.clear()
+    })
+
+    it('en Safari y sin Chrome, recomienda descargarlo y dice qué falta en Safari', async () => {
+      browser(SAFARI_MAC)
+      mockApi(fresh(false))
+      renderApp('/')
+      const notice = await screen.findByRole('region', { name: 'CandidatAI funciona mejor en Google Chrome' })
+      expect(within(notice).getByText(/Brave, Opera o Edge.*En Safari, Firefox y los demás/)).toBeInTheDocument()
+      expect(within(notice).getByRole('link', { name: 'Descargar Chrome' })).toHaveAttribute('href', 'https://www.google.com/chrome/')
+    })
+
+    it('fuera del Mac no habla de Safari', async () => {
+      browser(FIREFOX_WINDOWS)
+      mockApi(fresh(false))
+      renderApp('/')
+      const notice = await screen.findByRole('region', { name: 'CandidatAI funciona mejor en Google Chrome' })
+      expect(within(notice).getByText(/En Firefox y los demás/)).toBeInTheDocument()
+      expect(within(notice).queryByText(/Safari/)).not.toBeInTheDocument()
+    })
+
+    it('«Ahora no» lo quita y no vuelve', async () => {
+      browser(SAFARI_MAC)
+      mockApi(fresh(false))
+      const view = renderApp('/')
+      const notice = await screen.findByRole('region', { name: 'CandidatAI funciona mejor en Google Chrome' })
+      await userEvent.click(within(notice).getByRole('button', { name: 'Ahora no' }))
+      expect(screen.queryByRole('region', { name: 'CandidatAI funciona mejor en Google Chrome' })).not.toBeInTheDocument()
+      view.unmount()
+      renderApp('/')
+      await screen.findByRole('region', { name: 'Primeros pasos' })
+      expect(screen.queryByRole('region', { name: 'CandidatAI funciona mejor en Google Chrome' })).not.toBeInTheDocument()
+    })
+
+    it('con Chrome instalado, en un navegador Chromium o con los primeros pasos hechos, no sale', async () => {
+      const gone = async () => {
+        await screen.findByRole('heading', { level: 1 })
+        expect(screen.queryByRole('region', { name: 'CandidatAI funciona mejor en Google Chrome' })).not.toBeInTheDocument()
+      }
+      browser(SAFARI_MAC)
+      mockApi(fresh(true))
+      let view = renderApp('/')
+      await screen.findByRole('region', { name: 'Primeros pasos' })
+      await gone()
+      view.unmount()
+
+      browser(CHROME_MAC)
+      mockApi(fresh(false))
+      view = renderApp('/')
+      await screen.findByRole('region', { name: 'Primeros pasos' })
+      await gone()
+      view.unmount()
+
+      browser(SAFARI_MAC)
+      const source = { id: 1, kind: 'agent_browse', name: 'InfoJobs' }
+      mockApi({ ...fresh(false), 'GET /profile/editable': withProfile, 'GET /sources': { sources: [source], agent_browse: limits } })
+      renderApp('/')
+      await gone()
+    })
   })
 
   it('con el perfil hecho, ese paso queda marcado; con los dos, desaparece', async () => {

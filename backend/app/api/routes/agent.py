@@ -28,6 +28,7 @@ from app.services import (
     agent_tasks,
     assess_threshold,
     assistant,
+    chrome,
     launch_window,
     local_models,
     search_runs,
@@ -66,6 +67,8 @@ class AgentStatus(agent_launch.AgentInfo):
     actions: list[Action]
     background: agent_launch.BackgroundInfo
     no_agent_installed: bool  # ninguno en el `PATH` (en Docker, siempre `false`)
+    # Google Chrome en este equipo (en Docker, `None`): sin él, Inicio recomienda instalarlo.
+    chrome_installed: bool | None = None
     open_in_window: bool = False  # «Abrir en una ventana» (`launch_window`)
     # Fase 48.1d: cómo se abre la ventana en Windows y qué se puede elegir (nada fuera de Windows).
     window_style: launch_window.WindowStyle | None = None
@@ -157,6 +160,7 @@ def get_agent_launcher(session: SessionDep) -> AgentStatus:
         actions=actions,
         background=agent_launch.background_info(session),
         no_agent_installed=agent_launch.no_agent_installed(),
+        chrome_installed=chrome.installed(),
         open_in_window=in_window,
         window_style=window.window_style,
         window_styles=launch_window.styles(),

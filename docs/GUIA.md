@@ -622,7 +622,8 @@ clic. «Deshacer el último» deja las preferencias como estaban.
   Adzuna, IMAP (`CAI_IMAP_HOST`, `CAI_IMAP_PORT`, `CAI_IMAP_USER`, `CAI_IMAP_PASSWORD`,
   `CAI_IMAP_FOLDER`, y `CAI_IMAP_REPLIES_FOLDER` hasta elegir las carpetas de respuestas en la UI),
   `CAI_BROWSER_CHANNEL` (`chrome` o `msedge` para la
-  candidatura asistida), `CAI_EMBEDDINGS=off`, `CAI_UPDATE_CHECK=off` (no pregunta a GitHub si hay
+  candidatura asistida), `CAI_OPEN_WITH=default` (`cai start` abre el portal en el navegador por
+  defecto en vez de en Google Chrome, que es lo que hace si está instalado), `CAI_EMBEDDINGS=off`, `CAI_UPDATE_CHECK=off` (no pregunta a GitHub si hay
   una versión nueva), `UV_PATH` (uv fuera del PATH), `CAI_LANG` (`es` o
   `en`: idioma que va primero en los mensajes de `cai start` en la terminal, que salen en los dos, y de las órdenes al agente mientras no
   se elija idioma en el portal; sin ella, el del sistema). Nada es obligatorio. Las contraseñas y

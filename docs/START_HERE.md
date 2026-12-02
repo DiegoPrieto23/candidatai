@@ -22,6 +22,7 @@ the demo, your profile and your first search. For everything else, the [user gui
 | 💻 | **A computer** with Windows 11, macOS or Linux, and an internet connection | Windows 11 is the most tested, also installed from scratch; macOS and Linux have an installer and pass the tests, but have not been installed by hand from a release yet |
 | 📦 | **The app** (this project, free) | It keeps your jobs, profile, CVs and processes, applies the rules and does the automatic work |
 | 🤖 | **An AI agent** | It reads the postings, judges the fit and writes your CV and letters. **The app never calls an AI itself**, so without an agent you can review jobs and track, but not write |
+| 🌐 | **Google Chrome** (recommended) | It has every feature: the agent searches job boards with the browser and the "Send to CandidatAI" button saves a job with one click. Edge, Brave, Opera and other Chromium-based browsers also work; in Safari and Firefox the app works, but without those two. Download: [google.com/chrome](https://www.google.com/chrome/) |
 
 An **AI agent** is a program that talks to an AI model and can use tools: here, CandidatAI's. It runs
 in a terminal window, and CandidatAI's buttons open it for you with the right instructions. You
@@ -118,7 +119,8 @@ checksum catches a corrupt or tampered download, not a compromised release (see
 ### Open it
 
 Double click **CandidatAI**. A window opens (keep it open while you use the app; closing it closes
-CandidatAI) and then your browser at `http://127.0.0.1:8000`. That address is your own computer:
+CandidatAI) and then Google Chrome, if it is installed (otherwise your default browser), at
+`http://127.0.0.1:8000`. That address is your own computer:
 nothing is online. If another program already uses that port, CandidatAI starts on the next free one
 (`8001`, `8002`…), says so in the window and opens your browser there.
 
