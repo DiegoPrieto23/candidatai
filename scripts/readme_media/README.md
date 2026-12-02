@@ -8,7 +8,7 @@ las listas de funcionalidades y las guías. Todo sale de la **demo** (datos inve
 |---|---|---|
 | `illustrations.py` | Diagrama «cómo funciona» (SVG, con modo oscuro) e imagen social (PNG 1280×640) en los dos idiomas | `docs/img/*.svg`, `docs/img/social-<idioma>.png` |
 | `screenshots.py` | Capturas de la UI en una ventana de 1440×900, en WebP, en un idioma: las 9 del README (`README`) a ×2 (2880×1800) y el resto a ×1; las de `DARK`, también en oscuro | `docs/img/<idioma>/` y `docs/img/<idioma>/dark/` |
-| `recordings.py` | Animaciones (WebP animado) de una escena: `tour` (la de la sección «Demo», 25-30 s, 1280×800, de hasta 1,5 MB y sin leyendas) o una corta (< 20 s, con leyenda abajo): `triage`, `discard`, `mailbox`, `cv`, `profile`, `apply`, `extension` o `start`. Y `video`: el tour en vídeo | `docs/img/<idioma>/anim/`; el vídeo, en `data/tmp/video/<idioma>/` |
+| `recordings.py` | Animaciones (WebP animado) de una escena: `tour` (la de la sección «Demo», 25-30 s, 1280×800, de hasta 1,5 MB y sin leyendas) o una corta (< 20 s, con leyenda abajo): `triage`, `discard`, `mailbox`, `cv`, `profile`, `apply`, `extension` o `start`. Y `video`: el tour en vídeo; `promo`: el vídeo corto para redes | `docs/img/<idioma>/anim/`; el vídeo, en `data/tmp/video/<idioma>/` |
 | `all.py` | Todo lo de un idioma de una vez: siembra su demo, arranca API y worker, hace capturas y escenas y lo para | lo de las dos filas anteriores |
 | `apply-form.html` | El formulario de prueba que rellenan `apply`, `tour` y `video`, servido en 127.0.0.1:8030 | — |
 
@@ -26,7 +26,9 @@ nadie, bajar la calidad de lo que no está en el README (`QUALITY` en `screensho
 **El vídeo no va al repositorio.** La escena `video` deja en `data/tmp/video/<idioma>/` el tour
 (`candidatai-tour-<idioma>.mp4`, 1080p y 60-90 s, con los subtítulos incrustados), sus subtítulos
 (`.srt` y `.vtt`), una transcripción breve (`.txt`) y un clip cuadrado de 18 s para redes
-(`candidatai-clip-<idioma>.mp4`). Se suben como activos de la release.
+(`candidatai-clip-<idioma>.mp4`). Se suben como activos de la release. La escena `promo` deja ahí
+mismo el vídeo corto para redes (`candidatai-promo-<idioma>.mp4`, 1080p y 25-35 s, sin sonido y con
+una frase breve por paso), pensado para ir adjunto a una publicación.
 
 ## Pasos
 
@@ -63,6 +65,8 @@ Chromium, y un agente puede cortar sus tareas cuando falta memoria. Tu app puede
    uv run --with imageio-ffmpeg python ../scripts/readme_media/all.py en video --sin-capturas
    uv run --with imageio-ffmpeg python ../scripts/readme_media/all.py es video --sin-capturas
    ```
+
+   El vídeo corto para redes, igual (`promo` en vez de `video`, o los dos: `video,promo`).
 
 4. **Ilustraciones** (no dependen de la demo):
 

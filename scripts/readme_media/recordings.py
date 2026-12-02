@@ -1,7 +1,7 @@
 """Animaciones de la demo para el README y la web (WebP animado) y el tour en vídeo (MP4).
 
 Uso (desde backend/, con ffmpeg): uv run --with imageio-ffmpeg python recordings.py OUT_DIR ESCENA IDIOMA
-  ESCENA: tour, triage, discard, mailbox, cv, profile, apply, start, extension o video.
+  ESCENA: tour, triage, discard, mailbox, cv, profile, apply, start, extension, video o promo.
   IDIOMA: en o es.
 La API de la demo en 8010, que sirve también la UI compilada (`pnpm build`), en el mismo origen:
 sin saltarse CORS ni reescribir cabeceras. La app real sigue en 8000/5173 sin tocarse.
@@ -14,6 +14,9 @@ sin saltarse CORS ni reescribir cabeceras. La app real sigue en 8000/5173 sin to
   (`VIDEO_CAPTIONS`) y también en `.srt` y `.vtt`, su transcripción y un clip cuadrado de 15-20 s
   para redes. Todo en `OUT_DIR` (por defecto, `data/tmp/video/<idioma>/`), para subirlo como activo
   de la release.
+- `promo`: el vídeo corto para redes, fuera de git. 25-35 s, 1920×1080, sin sonido y con una frase
+  breve por paso (`PROMO_CAPTIONS`); se graba a velocidad real y se acelera (`SPEED`). Lo mismo que
+  `video`, pero sin pararse en cada pantalla: para enseñar de un vistazo qué hace la app.
 
 Graba un `.webm` con Playwright y lo convierte con ffmpeg (`FFMPEG`, el de `imageio-ffmpeg` o el del
 PATH). Los textos con los que se busca un botón salen de `frontend/src/locales/<idioma>/`. La
@@ -79,7 +82,7 @@ TOUR_MAX = 1.5 * 1024 * 1024
 # Cuántas veces más rápido va el WebP que la grabación. El tour se graba a velocidad real (unos
 # 40 s, porque el CV tarda en renderizarse) y se acelera para quedar en 25-30 s; lo dice la nota
 # bajo la demo en los README y la web.
-SPEED = {"tour": 1.5}
+SPEED = {"tour": 1.5, "promo": 1.6}
 # Lo que se recorta al principio de cada grabación: el fotograma en blanco antes de cargar.
 TRIM = 1.2
 # El clip para redes: cuadrado, de esta duración, desde la revisión de ofertas del vídeo.
@@ -212,6 +215,30 @@ VIDEO_CAPTIONS = {
     },
 }
 
+# Las frases del vídeo corto (`promo`): pocas palabras, porque pasan rápido.
+PROMO_CAPTIONS = {
+    "es": {
+        "home": "Toda tu búsqueda de empleo, en una app",
+        "review": "Cada oferta, con su encaje explicado",
+        "cv": "Un CV a medida para cada oferta",
+        "design": "Con el diseño que elijas",
+        "apply": "Rellena la candidatura. Enviar es tu clic",
+        "board": "Cada proceso, en un tablero",
+        "interview": "Y te prepara cada entrevista",
+        "end": "Gratis y de código abierto · CandidatAI",
+    },
+    "en": {
+        "home": "Your whole job search, in one app",
+        "review": "Every job, with its fit explained",
+        "cv": "A tailored CV for every job",
+        "design": "In the design you choose",
+        "apply": "It fills the application. Sending is your click",
+        "board": "Every process, on one board",
+        "interview": "And it preps you for every interview",
+        "end": "Free and open source · CandidatAI",
+    },
+}
+
 CAPTION_JS = """([text, size]) => {
   let bar = document.getElementById('cai-caption');
   if (!bar) {
@@ -276,8 +303,8 @@ CLOCK: dict[str, float] = {}
 
 def say(page: Page, key: str) -> None:
     """Un subtítulo del vídeo: en la página (incrustado) y en `CUES` (para el `.srt` y el `.vtt`)."""
-    line = VIDEO_CAPTIONS[LANG][key]
-    page.evaluate(CAPTION_JS, [line, 30])
+    line = (PROMO_CAPTIONS if SCENE == "promo" else VIDEO_CAPTIONS)[LANG][key]
+    page.evaluate(CAPTION_JS, [line, 36 if SCENE == "promo" else 30])
     CUES.append((time.monotonic() - CLOCK["start"], line))
 
 
@@ -615,6 +642,54 @@ def scene_tour(page: Page) -> None:
     page.get_by_role("heading", level=1).first.wait_for(timeout=30_000)
     pause(page, 2500)
     mark("resultados")
+
+
+def scene_promo(page: Page) -> None:
+    """El vídeo corto: revisar, el CV, la candidatura, el tablero y la entrevista, sin pararse.
+
+    Las pausas son de la grabación; acelerado (`SPEED`), cada frase queda unos 2 s en pantalla."""
+    goto(page, "/", 600)
+    loaded(page)
+    say(page, "home")
+    pause(page, 3000)
+
+    route(page, "/bandeja/revision")
+    triage_ready(page)
+    say(page, "review")
+    pause(page, 1200)
+    page.keyboard.press("j")
+    pause(page, 700)
+    page.keyboard.press("a")
+    pause(page, 1500)
+
+    route(page, application_tab(CV_JOB))
+    smooth_scroll(page, top_of(page, "#cv"))
+    say(page, "cv")
+    pause(page, 2600)
+    say(page, "design")
+    top = change_design(page)
+    smooth_scroll(page, top + 500)
+    pause(page, 1800)
+
+    say(page, "apply")
+    stop_at_confirmation(page, 1600, 1400)
+
+    nav(page, "processes")
+    say(page, "board")
+    pause(page, 1200)
+    move_card(page)
+    pause(page, 900)
+
+    route(page, f"/jobs/{INTERVIEW_JOB}?tab=process")
+    say(page, "interview")
+    guide = page.get_by_role("heading", name=text("process:title"), exact=True).first
+    smooth_scroll(page, int(guide.evaluate("e => e.getBoundingClientRect().top + window.scrollY - 110")))
+    pause(page, 2600)
+
+    nav(page, "home")
+    say(page, "end")
+    pause(page, 3400)
+    CUES.append((time.monotonic() - CLOCK["start"], ""))
 
 
 def scene_video(page: Page) -> None:
@@ -1060,6 +1135,26 @@ def to_video(webm: Path) -> None:
         print("AVISO: el vídeo no dura entre 60 y 90 s; ajusta las pausas de `scene_video`.")
 
 
+def to_promo(webm: Path) -> None:
+    """El `.webm` del vídeo corto a MP4 (H.264, 1080p), acelerado (`SPEED`) y sin sonido."""
+    speed = SPEED["promo"]
+    mp4 = OUT / f"candidatai-promo-{LANG}.mp4"
+    subprocess.run(
+        [
+            ffmpeg(), "-y", "-loglevel", "error", "-ss", str(TRIM), "-i", str(webm),
+            "-vf", f"setpts=PTS/{speed},fps=30",
+            "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart", "-an", str(mp4),
+        ],
+        check=True,
+    )
+    duration = (CUES[-1][0] - TRIM) / speed
+    print("ok", mp4, f"{mp4.stat().st_size // 1024} KB")
+    print(f"duración del vídeo corto: {duration:.0f} s (25-35 s)")
+    if not 25 <= duration <= 35:
+        print("AVISO: el vídeo corto no dura entre 25 y 35 s; ajusta las pausas de `scene_promo`.")
+
+
 SCENES = {
     "triage": scene_triage,
     "discard": scene_discard,
@@ -1071,6 +1166,7 @@ SCENES = {
     "tour": scene_tour,
     "extension": scene_extension,
     "video": scene_video,
+    "promo": scene_promo,
 }
 # Lo que se prepara antes de grabar, sin vídeo.
 def warm_up(page: Page) -> None:
@@ -1089,13 +1185,14 @@ def warm_triage(page: Page) -> None:
 SETUP = {
     "tour": warm_up,
     "video": warm_up,
+    "promo": warm_up,
     "triage": warm_triage,
     "extension": prepare_extension,
 }
 
 
 def new_context(browser: Browser, video_dir: Path | None) -> BrowserContext:
-    size = VIDEO_SIZE if SCENE == "video" else SIZE
+    size = VIDEO_SIZE if SCENE in ("video", "promo") else SIZE
     ctx = browser.new_context(
         viewport=size,
         locale="en-GB" if LANG == "en" else "es-ES",
@@ -1130,6 +1227,9 @@ def main() -> None:
         browser.close()
     if SCENE == "video":
         to_video(webm)
+        return
+    if SCENE == "promo":
+        to_promo(webm)
         return
     target = OUT / f"{SCENE}.webp"
     to_webp(webm, target, *SHARP.get(SCENE, (WIDTH, FPS, QUALITY)))
