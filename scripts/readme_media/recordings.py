@@ -15,8 +15,8 @@ sin saltarse CORS ni reescribir cabeceras. La app real sigue en 8000/5173 sin to
   para redes. Todo en `OUT_DIR` (por defecto, `data/tmp/video/<idioma>/`), para subirlo como activo
   de la release.
 - `promo`: el vídeo corto para redes, fuera de git. 25-35 s, 1920×1080, sin sonido y con una frase
-  breve por paso (`PROMO_CAPTIONS`) y un cierre con la marca y la web; la app, a ×1,5 para que se
-  lea en el móvil. Se graba a velocidad real, se quitan las esperas (`CUTS`) y se acelera (`SPEED`).
+  sin subtítulos, con un cierre con la marca, qué es (`PROMO_END`) y la web; la app, grabada a
+  1280×720 y ampliada a 1080p para que se lea en el móvil. Se graba a velocidad real, se quitan las esperas (`CUTS`) y se acelera (`SPEED`).
 
 Graba un `.webm` con Playwright y lo convierte con ffmpeg (`FFMPEG`, el de `imageio-ffmpeg` o el del
 PATH). Los textos con los que se busca un botón salen de `frontend/src/locales/<idioma>/`. La
@@ -73,7 +73,8 @@ CV_JOB, INTERVIEW_JOB = 1, 55
 # Ventana de grabación, la misma que la de las capturas (16:10). El vídeo, a 1080p.
 SIZE = {"width": 1440, "height": 900}
 VIDEO_SIZE = {"width": 1920, "height": 1080}
-# El vídeo corto se ve en el móvil: la app a ×1,5 (1280×720 de ventana) y el vídeo, a 1080p.
+# El vídeo corto se ve en el móvil: la app en una ventana de 1280×720, grabada a ese tamaño (el
+# vídeo de Playwright no escala: más grande, deja la imagen en una esquina) y ampliada a 1080p.
 PROMO_VIEWPORT, PROMO_ZOOM = {"width": 1280, "height": 720}, 1.5
 # Ancho, fotogramas por segundo y calidad del WebP: unos 300 KB por escena.
 WIDTH, FPS, QUALITY = 900, 6, 50
@@ -217,33 +218,15 @@ VIDEO_CAPTIONS = {
     },
 }
 
-# Las frases del vídeo corto (`promo`): pocas palabras, porque pasan rápido.
-PROMO_CAPTIONS = {
-    "es": {
-        "home": "Toda tu búsqueda de empleo, en una app",
-        "review": "Cada oferta, con su encaje explicado",
-        "cv": "Un CV a medida para cada oferta",
-        "design": "Con el diseño que elijas",
-        "apply": "Rellena la candidatura. Enviar es tu clic",
-        "board": "Cada proceso, en un tablero",
-        "interview": "Y te prepara cada entrevista",
-        "end": "Gratis y de código abierto",
-    },
-    "en": {
-        "home": "Your whole job search, in one app",
-        "review": "Every job, with its fit explained",
-        "cv": "A tailored CV for every job",
-        "design": "In the design you choose",
-        "apply": "It fills the application. Sending is your click",
-        "board": "Every process, on one board",
-        "interview": "And it preps you for every interview",
-        "end": "Free and open source",
-    },
+# El cierre del vídeo corto (`promo`), que no lleva subtítulos: qué es y qué cuesta.
+PROMO_END = {
+    "es": ("Toda tu búsqueda de empleo, en una app", "Gratis y de código abierto"),
+    "en": ("Your whole job search, in one app", "Free and open source"),
 }
 
 # El cierre del vídeo corto: la marca, la frase final y la web, a pantalla completa.
 PROMO_URL = "diegoprieto23.github.io/candidatai"
-END_CARD_JS = """([line, url]) => {
+END_CARD_JS = """([tagline, line, url]) => {
   const bar = document.getElementById('cai-caption');
   if (bar) bar.remove();
   const card = document.createElement('div');
@@ -257,11 +240,13 @@ END_CARD_JS = """([line, url]) => {
     + '<path d="M26.4 21.6 L30.4 25.6 L37.8 18.2" fill="none" stroke="#fff" stroke-width="3.6" '
     + 'stroke-linecap="round" stroke-linejoin="round"/></svg>'
     + '<div style="font-size:64px;font-weight:700;letter-spacing:-.02em">CandidatAI</div>'
-    + '<div style="font-size:30px;opacity:.92"></div>'
+    + '<div style="font-size:34px;font-weight:600"></div>'
+    + '<div style="font-size:26px;opacity:.9"></div>'
     + '<div style="margin-top:14px;font-size:28px;font-weight:600;background:#fff;color:#0F766E;'
     + 'padding:12px 28px;border-radius:999px"></div>';
-  card.children[2].textContent = line;
-  card.children[3].textContent = url;
+  card.children[2].textContent = tagline;
+  card.children[3].textContent = line;
+  card.children[4].textContent = url;
   document.body.appendChild(card);
   requestAnimationFrame(() => { card.style.opacity = '1'; });
 }"""
@@ -331,9 +316,14 @@ CLOCK: dict[str, float] = {}
 
 
 def say(page: Page, key: str) -> None:
-    """Un subtítulo del vídeo: en la página (incrustado) y en `CUES` (para el `.srt` y el `.vtt`)."""
-    line = (PROMO_CAPTIONS if SCENE == "promo" else VIDEO_CAPTIONS)[LANG][key]
-    page.evaluate(CAPTION_JS, [line, 26 if SCENE == "promo" else 30])
+    """Un subtítulo del vídeo: en la página (incrustado) y en `CUES` (para el `.srt` y el `.vtt`).
+
+    El vídeo corto no lleva subtítulos: solo se apunta el paso, para medir lo que dura."""
+    if SCENE == "promo":
+        CUES.append((time.monotonic() - CLOCK["start"], key))
+        return
+    line = VIDEO_CAPTIONS[LANG][key]
+    page.evaluate(CAPTION_JS, [line, 30])
     CUES.append((time.monotonic() - CLOCK["start"], line))
 
 
@@ -725,7 +715,7 @@ def scene_promo(page: Page) -> None:
     smooth_scroll(page, int(summary.evaluate("e => e.getBoundingClientRect().top + window.scrollY - 90")))
     pause(page, 3000)
 
-    page.evaluate(END_CARD_JS, [PROMO_CAPTIONS[LANG]["end"], PROMO_URL])
+    page.evaluate(END_CARD_JS, [*PROMO_END[LANG], PROMO_URL])
     pause(page, 4600)
     CUES.append((time.monotonic() - CLOCK["start"], ""))
 
@@ -1184,7 +1174,8 @@ def to_promo(webm: Path) -> None:
     subprocess.run(
         [
             ffmpeg(), "-y", "-loglevel", "error", "-ss", str(TRIM), "-i", str(webm),
-            "-vf", f"fps=30,{drop}setpts=PTS/{speed},fps=30",
+            "-vf", f"fps=30,{drop}setpts=PTS/{speed},fps=30,"
+            f"scale={VIDEO_SIZE['width']}:{VIDEO_SIZE['height']}:flags=lanczos",
             "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", "-an", str(mp4),
         ],
@@ -1241,7 +1232,7 @@ def new_context(browser: Browser, video_dir: Path | None) -> BrowserContext:
         device_scale_factor=PROMO_ZOOM if promo else 1,
         locale="en-GB" if LANG == "en" else "es-ES",
         record_video_dir=str(video_dir) if video_dir else None,
-        record_video_size=size if video_dir else None,
+        record_video_size=(PROMO_VIEWPORT if promo else size) if video_dir else None,
     )
     ctx.add_init_script(
         f"try {{ localStorage.setItem('cai-language', '{LANG}');"
