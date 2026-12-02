@@ -83,10 +83,16 @@ def test_the_entries_and_each_section_opens_its_tabs(page: Page, demo_app: AppSe
     expect(page.get_by_role("heading", level=1, name=t("howItWorks.title"))).to_be_visible()
 
 
+# Un formulario de una columna y una página de texto corrido: van centrados en su hueco, a un ancho
+# cómodo, en vez de pegados a la izquierda como las demás.
+CENTERED_PAGES = ("/nueva", "/como-funciona")
+
+
 def test_every_page_starts_at_the_same_distance_from_the_sidebar(
     page: Page, demo_app: AppServer
 ) -> None:
     lefts = {}
+    centered = {}
     for route in (
         "/",
         "/perfil",
@@ -111,10 +117,19 @@ def test_every_page_starts_at_the_same_distance_from_the_sidebar(
         page.goto(route)
         title = page.get_by_role("heading", level=1).first
         expect(title).to_be_visible()
+        if route in CENTERED_PAGES:
+            column = title.locator("xpath=ancestor::div[contains(@class, 'mx-auto')][1]")
+            inner, outer = column.bounding_box(), column.locator("xpath=..").bounding_box()
+            assert inner is not None and outer is not None
+            centered[route] = abs(
+                (inner["x"] + inner["width"] / 2) - (outer["x"] + outer["width"] / 2)
+            )
+            continue
         box = title.bounding_box()
         assert box is not None
         lefts[route] = box["x"]
     assert len(set(lefts.values())) == 1, lefts
+    assert all(offset <= 1 for offset in centered.values()), centered
 
 
 def test_the_funnel_is_seen_on_the_home_page_without_scrolling(
