@@ -4,11 +4,12 @@ name: Release
 # publica `candidatai.zip`: el repositorio (sin datos: `data/` no está en git) más `frontend/dist`,
 # y su suma `candidatai.zip.sha256`, que los instaladores comprueban antes de abrirlo (fase 28.1).
 # Es lo que descargan `install.ps1` (fase 23.4) e `install.sh` (fase 26.2, va dentro con su permiso
-# de ejecución). Las notas de la release son la sección de esa versión
-# en `CHANGELOG.md` (fase 25.6): sin ella, la release falla antes de compilar nada.
+# de ejecución). Las notas de la release son la sección de esa versión en `CHANGELOG.en.md`, con
+# la de `CHANGELOG.md` (español) debajo en un desplegable (fase 25.6): sin ellas, o si los dos
+# changelogs no van a la par, la release falla antes de compilar nada.
 #
 # Prueba en seco: «Run workflow» en Actions, en la rama que quieras, con una versión (p. ej.
-# `v0.1.0`). Usa el CHANGELOG de esa rama; la etiqueta solo elige qué sección sacar y no hace falta
+# `v0.1.0`). Usa los changelogs de esa rama; la etiqueta solo elige qué sección sacar y no hace falta
 # que exista. Escribe las notas en el resumen, compila y comprueba `candidatai.zip` (fase 26.4) y lo
 # deja como artefacto de la ejecución, sin publicar nada.
 on:
@@ -28,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Notas de la release desde CHANGELOG.md
+      - name: Notas de la release desde CHANGELOG.en.md y CHANGELOG.md
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |

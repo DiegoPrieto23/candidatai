@@ -95,9 +95,10 @@ uv run --no-project python scripts/build_site.py --serve   # web del proyecto en
 - Tests con pytest sobre SQLite temporal. Sin red en los tests: usa fixtures y `respx`.
 - Código e identificadores en inglés; docs y mensajes al usuario en español; la UI, en español e
   inglés (ver «Textos de la UI»). Excepción: el
-  README, la guía para empezar, la guía de uso y la lista de funcionalidades existen en inglés
-  (`README.md`, `docs/START_HERE.md`, `docs/GUIDE.md`, `docs/FEATURES.md`) y en español
-  (`README.es.md`, `docs/EMPEZAR.md`, `docs/GUIA.md`, `docs/FUNCIONALIDADES.md`); un cambio en uno
+  README, la guía para empezar, la guía de uso, la lista de funcionalidades y el changelog existen
+  en inglés (`README.md`, `docs/START_HERE.md`, `docs/GUIDE.md`, `docs/FEATURES.md`,
+  `CHANGELOG.en.md`) y en español (`README.es.md`, `docs/EMPEZAR.md`, `docs/GUIA.md`,
+  `docs/FUNCIONALIDADES.md`, `CHANGELOG.md`); un cambio en uno
   va también al otro. `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` y las plantillas de `.github/` van
   solo en inglés, para quien contribuye desde fuera. Una página o un skill nuevos van
   a las dos listas: `scripts/check_readme_coverage.py` (en la CI) lo comprueba.
@@ -139,7 +140,8 @@ uv run --no-project python scripts/build_site.py --serve   # web del proyecto en
    solo si el usuario la ha activado en la UI; el agente no puede activarla.
 7. No inventar datos del candidato. Todo lo que se escriba en un CV sale de `data/profile.yaml`.
 8. Al terminar un cambio: tests en verde, ruff limpio, `sync_agents.py --check` en verde y lo que
-   note quien usa la app en la sección «Sin publicar» de `CHANGELOG.md`. No hagas commit ni push
+   note quien usa la app en «Sin publicar» de `CHANGELOG.md` y en «Unreleased» de
+   `CHANGELOG.en.md`. No hagas commit ni push
    sin que el usuario lo pida.
 
 ## Operar la app desde cualquier agente

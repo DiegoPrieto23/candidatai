@@ -189,27 +189,32 @@ lines.
 
 ## Changelog, versions and releases
 
-- **Every change a user would notice** goes under `## [Sin publicar]` in
-  [`CHANGELOG.md`](CHANGELOG.md), in the group that fits (`Añadido`, `Cambiado`, `Obsoleto`,
-  `Eliminado`, `Corregido`, `Seguridad`), written for the person using the app, not as a commit
-  message. The changelog is in Spanish: write it in English if you prefer and the maintainer will
-  translate it. Its format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and a test
-  checks its structure.
+- **Every change a user would notice** goes under `## [Unreleased]` in
+  [`CHANGELOG.en.md`](CHANGELOG.en.md), in the group that fits (`Added`, `Changed`, `Deprecated`,
+  `Removed`, `Fixed`, `Security`), written for the person using the app, not as a commit message.
+  The same changelog exists in Spanish, [`CHANGELOG.md`](CHANGELOG.md) (`## [Sin publicar]`, with
+  `Añadido`, `Cambiado`, `Obsoleto`, `Eliminado`, `Corregido`, `Seguridad`): add it there too if
+  you can, or the maintainer will translate it. Their format is
+  [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and a test checks their structure and
+  that every released version has the same date, groups and number of entries in both.
 - **Versions** follow [semantic versioning](https://semver.org/). A patch (`1.0.1`) only fixes
   things; a minor (`1.1.0`) brings new features and keeps your data, settings and agent setup
   working; a major (`2.0.0`) is for a change that needs something from you when you update.
 - **Publishing a release** (maintainer only), from an up-to-date `main`:
-  1. Rename `## [Sin publicar]` to `## [X.Y.Z] - YYYY-MM-DD`, add a new empty `## [Sin publicar]`
-     above it and update the links at the end of the file.
+  1. In both changelogs, rename `## [Sin publicar]` (`## [Unreleased]` in `CHANGELOG.en.md`) to
+     `## [X.Y.Z] - YYYY-MM-DD`, add a new empty one above it and update the links at the end of
+     the file.
   2. Set the same version in `backend/pyproject.toml` (a test checks they match).
-  3. Check the notes: `python scripts/release_notes.py vX.Y.Z`, and that no placeholder image
-     is left in the READMEs, guides or website: `python scripts/check_media_final.py` (it lists
-     each `<!-- media:provisional -->` marker and fails while any remains).
+  3. Check the notes: `python scripts/release_notes.py vX.Y.Z` (English first, then the Spanish
+     ones folded below), and that no placeholder image is left in the READMEs, guides or website:
+     `python scripts/check_media_final.py` (it lists each `<!-- media:provisional -->` marker and
+     fails while any remains).
   4. Commit, then `git tag vX.Y.Z && git push origin vX.Y.Z`. The `Release` workflow publishes
-     `candidatai.zip` with that section of the changelog as its notes, and fails if it is missing.
+     `candidatai.zip` with that section of the changelogs as its notes, and fails if it is missing
+     or the two changelogs do not match.
   5. If the release brings a new tour video, upload it and its subtitles (generated outside git, see
      `scripts/readme_media/README.md`): `gh release upload vX.Y.Z candidatai-tour-en.mp4 …`. The
      READMEs and the website link to the `v1.0.0` video until a newer one replaces those links.
   To try the notes without publishing, run the `Release` workflow by hand ("Run workflow") on the
-  branch you want with a version: it uses that branch's changelog (the tag only picks the section
+  branch you want with a version: it uses that branch's changelogs (the tag only picks the section
   and doesn't need to exist) and only writes the notes to the run summary.
