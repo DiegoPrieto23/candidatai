@@ -286,8 +286,113 @@ describe('Mi perfil', () => {
     const launch = await within(dialog).findByRole('button', { name: 'Importar información desde un CV' })
     await waitFor(() => expect(launch).toBeEnabled())
     await userEvent.click(launch)
-    await screen.findByText('Abierto en claude, en una ventana aparte detrás del navegador: si pide un permiso o una respuesta, está en la barra de tareas.')
+    // Fase 53.1: el pop-up se cierra al pulsar, sin esperar a la app, y el aviso queda bajo el botón.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'El agente está leyendo el CV y propondrá los cambios antes de guardar nada. Abierto en claude, en una ventana aparte detrás del navegador',
+    )
     expect(calls.find((c) => c.path === '/agent/launch')?.body).toEqual({ lang: 'es', action: 'import-profile-from-cv' })
+  })
+
+  it('«Importar información desde un CV» se cierra al pulsar y vuelve con el error si no se pudo lanzar (fase 53.1)', async () => {
+    const claude = {
+      agent: 'claude',
+      display_name: 'Claude Code',
+      model: null,
+      preset: null,
+      reason: 'default',
+      reason_text: 'el agente por defecto',
+      blocked: null,
+      blocked_code: null,
+      warning: null,
+    }
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    mockApi({
+      'GET /status': status(),
+      'GET /context': contextStatus(),
+      'GET /profile/editable': UNREADABLE,
+      'GET /context/documents/cv': [{ name: 'cv-demo.pdf', size_bytes: 1000, modified_at: '2026-11-15T08:00:00Z' }],
+      'GET /agent': {
+        available: true,
+        agent: 'claude',
+        reason: null,
+        background: { available: true, agent: 'claude', reason: null },
+        actions: [
+          {
+            id: 'import-profile-from-cv',
+            label: 'Importar información desde un CV',
+            needs_job: false,
+            prompt: 'Usa el skill update-profile…',
+            background: false,
+            agent: claude,
+            alternatives: [],
+          },
+        ],
+      },
+      'POST /agent/launch': async () => {
+        await gate
+        return {
+          status: 503,
+          body: { ok: false, error: { type: 'agent_unavailable', message: 'No se pudo abrir la terminal.', details: [] } },
+        }
+      },
+    })
+    renderApp('/perfil')
+    await userEvent.click(await screen.findByRole('button', { name: 'Importar información desde un CV' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Importar información desde un CV' })
+    const launch = await within(dialog).findByRole('button', { name: 'Importar información desde un CV' })
+    await waitFor(() => expect(launch).toBeEnabled())
+    await userEvent.click(launch)
+    // Cerrado antes de que conteste la app.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('El agente está leyendo el CV')
+    release()
+    // No se pudo: vuelve el pop-up con el error y con el CV subido.
+    const again = await screen.findByRole('dialog', { name: 'Importar información desde un CV' })
+    expect(await within(again).findByRole('alert')).toHaveTextContent('No se pudo abrir la terminal.')
+    expect(within(again).getByText('cv-demo.pdf', { exact: false })).toBeInTheDocument()
+    expect(screen.queryByText(/El agente está leyendo el CV/)).not.toBeInTheDocument()
+  })
+
+  it('si la app devuelve la orden para copiar, el pop-up vuelve con ella (fase 53.1)', async () => {
+    mockApi({
+      'GET /status': status(),
+      'GET /context': contextStatus(),
+      'GET /profile/editable': UNREADABLE,
+      'GET /context/documents/cv': [{ name: 'cv-demo.pdf', size_bytes: 1000, modified_at: '2026-11-15T08:00:00Z' }],
+      'GET /agent': {
+        available: true,
+        agent: 'claude',
+        reason: null,
+        background: { available: true, agent: 'claude', reason: null },
+        actions: [
+          { id: 'import-profile-from-cv', label: 'Importar información desde un CV', needs_job: false, prompt: '…', background: false },
+        ],
+      },
+      'POST /agent/launch': {
+        status: 503,
+        body: {
+          ok: false,
+          error: {
+            type: 'agent_unavailable',
+            message: 'No se encuentra el programa del agente (claude) en el PATH.',
+            details: [{ field: 'prompt', received: 'Usa el skill update-profile de CandidatAI.', reason: '…' }],
+          },
+        },
+      },
+    })
+    renderApp('/perfil')
+    await userEvent.click(await screen.findByRole('button', { name: 'Importar información desde un CV' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Importar información desde un CV' })
+    const launch = await within(dialog).findByRole('button', { name: 'Importar información desde un CV' })
+    await waitFor(() => expect(launch).toBeEnabled())
+    await userEvent.click(launch)
+    const again = await screen.findByRole('dialog', { name: 'Importar información desde un CV' })
+    expect(await within(again).findByText('El agente no se puede abrir desde aquí')).toBeInTheDocument()
+    expect(within(again).getByLabelText('Orden para el agente')).toHaveTextContent('Usa el skill update-profile de CandidatAI.')
   })
 
   it('sin perfil, el CV se sube arrastrándolo a la caja; un formato que no vale no se sube', async () => {

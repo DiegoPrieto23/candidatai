@@ -50,6 +50,7 @@
     "intro": "Upload a CV (PDF or Word) and your agent adds to your profile what it is missing, such as experience or achievements. It shows you the differences before saving.",
     "stepUpload": "Upload the CV",
     "stepAgent": "Your agent reads it and compares it with your profile",
+    "reading": "The agent is reading the CV and will propose the changes before saving anything.",
     "exampleIntro": "The current profile is the example one (a fictional candidate). With a CV (PDF or Word), the agent creates a new one from scratch, which replaces the example when saved. It shows every change before saving."
   },
   "title": "My profile",

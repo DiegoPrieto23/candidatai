@@ -362,7 +362,7 @@ export function TemplatesPage() {
       <h2 className="mb-4 text-lg font-semibold tracking-tight">{t('all')}</h2>
 
       {isPending ? (
-        <div aria-busy="true" aria-label={t('loading')} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div aria-busy="true" aria-label={t('loading')} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 @6xl:grid-cols-4">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="aspect-[210/297] rounded-xl" />
           ))}
@@ -371,7 +371,7 @@ export function TemplatesPage() {
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : (
         <div className="space-y-8">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 @6xl:grid-cols-4">
             {data.templates.map((template) => (
               <TemplateCard key={template.id} template={template} isDefault={defaultTemplate.data?.template_id === template.id} />
             ))}

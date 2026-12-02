@@ -55,8 +55,15 @@
     "newJob": "New job"
   },
   "reminders": {
-    "running": "Your agent is working in the background",
-    "queued": "Queued in the background"
+    "running": "Your agent is working in the background: “{{label}}”.",
+    "queued": "Queued in the background: “{{label}}”.",
+    "stop": "Stop the agent",
+    "dequeue": "Remove from the queue",
+    "stopConfirm": "Stop “{{label}}”? What the agent has already saved stays.",
+    "stopYes": "Stop",
+    "stopNo": "Keep going",
+    "stopping": "Stopping “{{label}}”…",
+    "stopFailed": "It could not be stopped. Please try again."
   },
   "demo": {
     "label": "Demo mode",

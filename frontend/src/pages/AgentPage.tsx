@@ -264,7 +264,7 @@ export function AgentPage() {
           {t('intro')}
         </p>
       </div>
-      <div className="mb-8 max-w-3xl">
+      <div className="mb-8">
         <AgentSummary />
       </div>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -288,7 +288,7 @@ export function AgentPage() {
         </section>
       </div>
       {settings.panel}
-      <section aria-labelledby="semantic-title" className="mt-10 min-w-0 max-w-3xl">
+      <section aria-labelledby="semantic-title" className="mt-10 min-w-0">
         <h2 id="semantic-title" className="mb-3 flex items-center gap-2 text-lg font-semibold tracking-tight">
           <SparkleIcon className="size-5 text-primary" weight="duotone" />
           {t('semantic')}

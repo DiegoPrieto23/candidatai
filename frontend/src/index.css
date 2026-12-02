@@ -33,6 +33,8 @@
   --accent: oklch(0.94 0.02 190);
   --accent-foreground: oklch(0.32 0.06 190);
   --destructive: oklch(0.55 0.2 27);
+  /* Éxito (fase 53.3): el verde de «La tengo»; de fondo, a ~10 %. */
+  --success: oklch(0.55 0.13 150);
 
   --warning: oklch(0.96 0.045 85);
   --warning-border: oklch(0.83 0.1 80);
@@ -72,6 +74,7 @@
   --accent: oklch(0.29 0.04 190);
   --accent-foreground: oklch(0.88 0.06 185);
   --destructive: oklch(0.68 0.18 25);
+  --success: oklch(0.72 0.14 150);
 
   --warning: oklch(0.27 0.045 75);
   --warning-border: oklch(0.5 0.09 75);
@@ -90,6 +93,11 @@
   --flow-4: #c08a20;
   --flow-rejected: #cf6f63;
   --flow-closed: #8d9096;
+}
+
+/* Monitores anchos (fase 53.5): un tramo más, desde 1920 px, para el ancho de las páginas. */
+@theme {
+  --breakpoint-3xl: 120rem;
 }
 
 @theme inline {
@@ -116,6 +124,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-border: var(--warning-border);
   --color-warning-foreground: var(--warning-foreground);

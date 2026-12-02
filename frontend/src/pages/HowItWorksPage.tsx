@@ -7,6 +7,8 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRightIcon, ArrowSquareOutIcon } from '@phosphor-icons/react'
 import { i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
+import { READING_WIDTH } from '@/lib/layout'
+import { cn } from '@/lib/utils'
 
 type Actor = 'you' | 'agent' | 'app'
 
@@ -102,7 +104,8 @@ export function HowItWorksPage() {
   const docsLanguage = i18n.language === SOURCE_LANGUAGE ? 'es' : 'en'
 
   return (
-    <div className="max-w-3xl space-y-10 animate-in fade-in duration-300">
+    // Fase 53.5: texto corrido: un ancho de línea legible, centrado.
+    <div className={cn(READING_WIDTH, 'space-y-10 animate-in fade-in duration-300')}>
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
         <p className="mt-2 max-w-prose text-sm text-muted-foreground">{t('intro')}</p>

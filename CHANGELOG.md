@@ -9,6 +9,36 @@ y su texto son las notas de la release en GitHub (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- «Importar información desde un CV» se cierra en cuanto se pulsa el botón del agente, sin esperar:
+  un aviso bajo el botón dice que el agente está leyendo el CV. Si no se puede lanzar, el pop-up
+  vuelve con el error y con el CV ya subido.
+- El aviso de arriba «El agente trabaja en segundo plano» lleva una X para detenerlo: pide
+  confirmación en el propio aviso y pasa a «Deteniendo…» hasta que para (una petición del Asistente
+  queda cancelada con él). Si la tarea está en cola, la X la quita de la cola sin preguntar.
+- Al configurar un buzón de correo, «Servidor y cifrado» aparece plegado, también con un servidor
+  propio (si falta el servidor, lo dice sin desplegarse). Se despliega solo si al probar o guardar
+  falla algo de esos campos.
+- En «Habilidades por desarrollar», «La tengo» se tiñe de verde suave al pasar el ratón y «No la
+  tengo», de rojo suave, en modo claro y oscuro.
+- En monitores anchos el portal aprovecha la pantalla, con el mismo tamaño de letra: el contenido
+  crece hasta unos 1600 px y se centra junto a la barra lateral. «Mi perfil» pone los datos al lado
+  de los resúmenes y los apartados cortos de dos en dos; la ficha de una oferta, el encaje al lado
+  de la oferta y las demás pestañas en dos columnas; los portales y las empresas, de dos en dos; y
+  «Buscar ofertas» y «Plantillas de CV», con más tarjetas por fila. «Cómo funciona», «Nueva oferta»
+  y el botón del navegador siguen a un ancho cómodo de leer, centrados.
+
+### Corregido
+
+- Las propuestas de cambio del perfil ya no enseñan JSON en ningún caso (por ejemplo, en «Otras
+  secciones»): cada valor se lee en palabras, los textos en dos idiomas salen en el del portal con
+  el otro debajo, en gris, y las secciones con elementos, como un título y una lista con fechas. Lo
+  mismo en el historial del perfil.
+- En una pantalla estrecha, el aviso «Hace falta un agente de IA» ya no hace que la página se
+  desplace hacia los lados.
+
+
 ## [1.2.0] - 2026-12-01
 
 ### Añadido

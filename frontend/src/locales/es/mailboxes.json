@@ -58,6 +58,7 @@
     "testFailed": "No se pudo conectar",
     "envLine": "En Docker, la contraseña se configura en el contenedor, como secreto o como variable de entorno: la guía del correo explica cómo.",
     "advanced": "Servidor y cifrado",
+    "advancedMissing": "falta el servidor",
     "descriptionFile": "La app solo lee: los correos se quedan tal cual. La contraseña se guarda en un fichero del equipo.",
     "descriptionDocker": "La app solo lee: los correos se quedan tal cual. La contraseña se configura en el contenedor.",
     "envLineName": "Nombre que tiene que llevar: {{line}}"

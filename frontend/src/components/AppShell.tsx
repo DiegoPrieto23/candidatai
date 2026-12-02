@@ -1,61 +1,21 @@
-import { Suspense, useEffect, useLayoutEffect, useRef } from 'react'
+import { Suspense, useLayoutEffect, useRef } from 'react'
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router'
-import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CircleNotchIcon, FlaskIcon, PlusIcon } from '@phosphor-icons/react'
-import { keys, useAgentRuns, useStatus } from '@/api/queries'
+import { FlaskIcon, PlusIcon } from '@phosphor-icons/react'
+import { useStatus } from '@/api/queries'
+import { PAGE_WIDTH } from '@/lib/layout'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
 import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import { AgentTaskNotices } from '@/components/AgentTaskNotices'
+import { BackgroundRunNotice } from '@/components/BackgroundRunNotice'
 import { HelpPanel } from '@/components/HelpPanel'
 import { BrowserRemindersWatcher } from '@/components/BrowserReminders'
 import { ReadyNotices } from '@/components/ReadyNotices'
 import { SearchRunNotice } from '@/components/SearchRunNotice'
 import { PromptSentNotice, UserPrompts } from '@/components/UserPrompts'
 import { Brand, MobileNav, Sidebar } from '@/components/Sidebar'
-
-/**
- * En segundo plano (fase 19): aviso mientras tu agente trabaja sin ventana. Cuando termina una
- * ejecución, refresca todo: el agente ha podido extraer ofertas, valorarlas o generar un CV.
- */
-function BackgroundRunReminder() {
-  const { t } = useTranslation('nav')
-  const { data } = useAgentRuns()
-  const client = useQueryClient()
-  // La última que terminó (no un recuento: la lista solo trae las 20 más recientes).
-  const lastFinished = (data?.runs ?? []).reduce(
-    (last, r) => (r.finished_at && r.finished_at > last ? r.finished_at : last),
-    '',
-  )
-  const previous = useRef<string | null>(null)
-  useEffect(() => {
-    if (previous.current !== null && lastFinished > previous.current) {
-      void client.invalidateQueries({
-        predicate: (q) => q.queryKey[0] !== keys.agent[0],
-      })
-    }
-    previous.current = lastFinished
-  }, [lastFinished, client])
-
-  const current = data?.runs.find((r) => r.status === 'running') ?? data?.runs.find((r) => r.status === 'queued')
-  if (!current) return null
-  return (
-    <div
-      role="status"
-      className="flex items-center gap-3 rounded-xl border px-4 py-2.5 text-sm text-muted-foreground animate-in fade-in"
-    >
-      <CircleNotchIcon
-        className={cn('size-4 shrink-0', current.status === 'running' && 'animate-spin')}
-        weight="bold"
-      />
-      <p>
-        {current.status === 'running' ? t('reminders.running') : t('reminders.queued')}: «{current.label}».
-      </p>
-    </div>
-  )
-}
 
 // Modo demo (fase 12.1): la carpeta de datos la creó `cai demo seed`. Fijo en todas las páginas.
 function DemoBanner() {
@@ -68,7 +28,7 @@ function DemoBanner() {
       aria-label={t('demo.label')}
       className="border-b border-warning-border bg-warning text-warning-foreground"
     >
-      <p className="flex max-w-6xl items-center gap-2 px-4 py-1.5 text-xs sm:px-8">
+      <p className={cn(PAGE_WIDTH, 'flex items-center gap-2 px-4 py-1.5 text-xs sm:px-8')}>
         <FlaskIcon className="size-4 shrink-0" weight="duotone" />
         <span>
           <span className="font-semibold">{t('demo.title')}</span> {t('demo.body')}
@@ -145,7 +105,7 @@ export function AppShell() {
         {/* En escritorio la navegación y «Nueva oferta» van en la barra lateral: arriba, solo el aviso de demo. */}
         <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-md empty:hidden supports-[backdrop-filter]:bg-background/65 lg:static lg:border-b-0 lg:bg-transparent lg:backdrop-blur-none">
           <DemoBanner />
-          <div className="flex max-w-6xl items-center gap-3 px-4 py-2 sm:px-8 lg:hidden">
+          <div className={cn(PAGE_WIDTH, 'flex items-center gap-3 px-4 py-2 sm:px-8 lg:hidden')}>
             <MobileNav />
             <Brand />
             <Button asChild size="sm" className="ml-auto shrink-0 active:translate-y-px">
@@ -157,9 +117,9 @@ export function AppShell() {
           </div>
         </header>
         {/* Destino de «Saltar al contenido»: sin anillo, que enmarcaría la página entera. */}
-        <main id={MAIN_ID} tabIndex={-1} className="max-w-6xl px-4 pb-24 pt-6 outline-none sm:px-8 sm:pt-8">
+        <main id={MAIN_ID} tabIndex={-1} className={cn(PAGE_WIDTH, '@container px-4 pb-24 pt-6 outline-none sm:px-8 sm:pt-8')}>
           <div className="mb-6 empty:hidden">
-            <BackgroundRunReminder />
+            <BackgroundRunNotice />
           </div>
           <PageErrorBoundary path={pathname}>
             <Suspense fallback={<PageFallback />}>

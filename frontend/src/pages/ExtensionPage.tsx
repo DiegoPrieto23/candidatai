@@ -14,6 +14,7 @@ import { supportsExtension, useBrowserChoice, type BrowserId } from '@/lib/brows
 import { DemoToggle, ExtensionDemo } from '@/components/ExtensionDemo'
 import { askExtension, compareVersions, desktopOs, useExtensionReply, type ExtensionReply } from '@/lib/extension'
 import { cn } from '@/lib/utils'
+import { READING_WIDTH } from '@/lib/layout'
 
 const strong = { strong: <strong className="font-medium text-foreground" /> }
 
@@ -265,7 +266,8 @@ export function ExtensionPage() {
   }
 
   return (
-    <div className="max-w-3xl">
+    // Fase 53.5: instrucciones paso a paso: un ancho de línea legible, centrado.
+    <div className={READING_WIDTH}>
       <h3 className="sr-only">{t('title')}</h3>
       <p className="mb-6 text-sm text-muted-foreground">{t('intro')}</p>
       {body}

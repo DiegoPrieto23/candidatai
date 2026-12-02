@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { ReadableValue } from '@/components/ReadableValue'
 import { fieldLabel, valueText, type Say } from '@/lib/historyText'
 import { keysOf, nestedLabel, nounOf, pathOf, type ChangeDecision, type ChangeDecisions, type ProposalChange } from '@/lib/proposalChanges'
 import { afterParts, beforeParts, wordDiff, type WordPart } from '@/lib/wordDiff'
@@ -55,46 +56,12 @@ function TextDiff({ before, after }: { before: string; after: string }) {
   )
 }
 
-const MAIN_FIELDS = ['text', 'name', 'title', 'language']
-
-/** Un elemento entero (una experiencia nueva, un logro que se quita) en palabras. */
+/** Un elemento entero (una experiencia nueva, un logro que se quita) en palabras, sin JSON. */
 function ItemValue({ value, path, say, locale }: { value: unknown; path: string[]; say: Say; locale: string }) {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    return <p className="break-words whitespace-pre-wrap">{valueText(path, value, say, locale)}</p>
-  }
-  const entries = Object.entries(value as Record<string, unknown>).filter(
-    ([key, v]) => key !== 'id' && v !== null && v !== '' && v !== false && !(Array.isArray(v) && v.length === 0),
-  )
-  const text = (v: unknown): string => {
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
-      const record = v as Record<string, unknown>
-      const main = MAIN_FIELDS.map((key) => record[key]).find((x) => x)
-      if (main !== undefined) return text(main)
-      return Object.values(record).filter(Boolean).map(String).join(' / ')
-    }
-    return String(v)
-  }
   return (
-    <dl className="space-y-0.5">
-      {entries.map(([key, v]) => (
-        <div key={key} className="flex flex-wrap gap-x-1.5">
-          <dt className="text-muted-foreground">{fieldLabel([key], say, (code) => code)}:</dt>
-          <dd className="min-w-0 break-words whitespace-pre-wrap">
-            {Array.isArray(v) && v.some((x) => x && typeof x === 'object') ? (
-              <ul className="list-disc pl-4">
-                {v.map((x, index) => (
-                  <li key={index}>{text(x)}</li>
-                ))}
-              </ul>
-            ) : typeof v === 'object' && !Array.isArray(v) ? (
-              text(v)
-            ) : (
-              valueText([key], v, say, locale)
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <div className="break-words">
+      <ReadableValue value={value} path={path} say={say} locale={locale} />
+    </div>
   )
 }
 
@@ -145,6 +112,15 @@ function ChangeRow({ change, say, locale, decision, onDecide }: { change: Propos
   const after = edited ?? change.after
   const strings = typeof change.before === 'string' && typeof after === 'string'
   const discarded = decision ? !decision.accept : false
+  // Fase 53.4: un objeto (un texto bilingüe, por ejemplo) se pinta legible, nunca en JSON.
+  const inline = (value: unknown) =>
+    value !== null && typeof value === 'object' ? (
+      <div className="inline-block align-top">
+        <ReadableValue value={value} path={keys} say={say} locale={locale} />
+      </div>
+    ) : (
+      valueText(keys, value, say, locale)
+    )
   return (
     <li className={cn('space-y-1', discarded && 'opacity-60')}>
       <div className="flex flex-wrap items-center justify-between gap-1">
@@ -188,11 +164,12 @@ function ChangeRow({ change, say, locale, decision, onDecide }: { change: Propos
       ) : change.kind === 'modified' && strings && !/^\d{4}-\d{2}$/.test(String(after)) && keys.at(-1) !== 'level' ? (
         <TextDiff before={change.before as string} after={after as string} />
       ) : change.kind === 'modified' ? (
-        <p className="break-words">
-          <del className="text-destructive">{valueText(keys, change.before, say, locale)}</del>
+        // Un `div` y no un `p`: un valor legible puede traer listas (fase 53.4).
+        <div className="break-words">
+          <del className="text-destructive">{inline(change.before)}</del>
           {' → '}
-          <ins className="bg-primary/15 no-underline">{valueText(keys, after, say, locale)}</ins>
-        </p>
+          <ins className="bg-primary/15 no-underline">{inline(after)}</ins>
+        </div>
       ) : (
         <div className={cn('rounded-md border px-2 py-1', change.kind === 'added' ? 'bg-primary/10' : 'bg-destructive/5 text-muted-foreground line-through')}>
           <ItemValue value={change.kind === 'added' ? after : change.before} path={keys} say={say} locale={locale} />

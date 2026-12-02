@@ -58,6 +58,7 @@
     "testFailed": "Could not connect",
     "envLine": "In Docker, the password is set up in the container, as a secret or an environment variable: the email guide explains how.",
     "advanced": "Server and encryption",
+    "advancedMissing": "server missing",
     "descriptionFile": "The app only reads: your emails stay as they are. The password is stored in a file on your computer.",
     "descriptionDocker": "The app only reads: your emails stay as they are. The password is set up in the container.",
     "envLineName": "Name it must have: {{line}}"

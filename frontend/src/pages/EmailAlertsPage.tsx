@@ -46,7 +46,8 @@ export function EmailAlertsPage() {
   const empty = sources.isSuccess && sources.data.sources.length === 0
 
   return (
-    <div className="w-full max-w-3xl">
+    // Fase 53.5: al ancho de la página (la entradilla ya va a una línea legible).
+    <div className="w-full">
       <h3 className="sr-only">{t('email.title')}</h3>
       {/* Aquí también: es donde se configuran las contraseñas de los buzones. */}
       <div className="mb-6 empty:hidden">

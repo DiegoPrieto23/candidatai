@@ -130,7 +130,7 @@ export function SearchPage({ moreOpen = false, onMore = () => {} }: { moreOpen?:
             </label>
           )}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 @7xl:grid-cols-5">
           <ul aria-label={t('platforms')} className="contents">
             {usable.map((source) => (
               <PortalCard
