@@ -23,6 +23,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - Una dirección que no existe (p. ej. `http://127.0.0.1:8000/test`) abre la página «no encontrada»
   del portal, con un botón para volver al inicio, en vez de un texto `{"detail":"Not Found"}`.
 
+### Seguridad
+
+- `lxml-html-clean`, que limpia el HTML de las ofertas al leerlas, pasa a la 0.4.7, que corrige
+  una vulnerabilidad (CVE-2026-141555).
+
 ## [1.4.1] - 2026-12-02
 
 ### Cambiado
