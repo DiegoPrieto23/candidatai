@@ -15,8 +15,8 @@ sin saltarse CORS ni reescribir cabeceras. La app real sigue en 8000/5173 sin to
   para redes. Todo en `OUT_DIR` (por defecto, `data/tmp/video/<idioma>/`), para subirlo como activo
   de la release.
 - `promo`: el vídeo corto para redes, fuera de git. 25-35 s, 1920×1080, sin sonido y con una frase
-  breve por paso (`PROMO_CAPTIONS`); se graba a velocidad real y se acelera (`SPEED`). Lo mismo que
-  `video`, pero sin pararse en cada pantalla: para enseñar de un vistazo qué hace la app.
+  sin subtítulos, con un cierre con la marca, qué es (`PROMO_END`) y la web; la app, grabada a
+  1280×720 y ampliada a 1080p para que se lea en el móvil. Se graba a velocidad real, se quitan las esperas (`CUTS`) y se acelera (`SPEED`).
 
 Graba un `.webm` con Playwright y lo convierte con ffmpeg (`FFMPEG`, el de `imageio-ffmpeg` o el del
 PATH). Los textos con los que se busca un botón salen de `frontend/src/locales/<idioma>/`. La
@@ -73,6 +73,9 @@ CV_JOB, INTERVIEW_JOB = 1, 55
 # Ventana de grabación, la misma que la de las capturas (16:10). El vídeo, a 1080p.
 SIZE = {"width": 1440, "height": 900}
 VIDEO_SIZE = {"width": 1920, "height": 1080}
+# El vídeo corto se ve en el móvil: la app en una ventana de 1280×720, grabada a ese tamaño (el
+# vídeo de Playwright no escala: más grande, deja la imagen en una esquina) y ampliada a 1080p.
+PROMO_VIEWPORT, PROMO_ZOOM = {"width": 1280, "height": 720}, 1.5
 # Ancho, fotogramas por segundo y calidad del WebP: unos 300 KB por escena.
 WIDTH, FPS, QUALITY = 900, 6, 50
 # La animación de la portada, más nítida pero de hasta 1,5 MB (`TOUR_MAX`). La del botón del
@@ -215,29 +218,38 @@ VIDEO_CAPTIONS = {
     },
 }
 
-# Las frases del vídeo corto (`promo`): pocas palabras, porque pasan rápido.
-PROMO_CAPTIONS = {
-    "es": {
-        "home": "Toda tu búsqueda de empleo, en una app",
-        "review": "Cada oferta, con su encaje explicado",
-        "cv": "Un CV a medida para cada oferta",
-        "design": "Con el diseño que elijas",
-        "apply": "Rellena la candidatura. Enviar es tu clic",
-        "board": "Cada proceso, en un tablero",
-        "interview": "Y te prepara cada entrevista",
-        "end": "Gratis y de código abierto · CandidatAI",
-    },
-    "en": {
-        "home": "Your whole job search, in one app",
-        "review": "Every job, with its fit explained",
-        "cv": "A tailored CV for every job",
-        "design": "In the design you choose",
-        "apply": "It fills the application. Sending is your click",
-        "board": "Every process, on one board",
-        "interview": "And it preps you for every interview",
-        "end": "Free and open source · CandidatAI",
-    },
+# El cierre del vídeo corto (`promo`), que no lleva subtítulos: qué es y qué cuesta.
+PROMO_END = {
+    "es": ("Toda tu búsqueda de empleo, en una app", "Gratis y de código abierto"),
+    "en": ("Your whole job search, in one app", "Free and open source"),
 }
+
+# El cierre del vídeo corto: la marca, la frase final y la web, a pantalla completa.
+PROMO_URL = "diegoprieto23.github.io/candidatai"
+END_CARD_JS = """([tagline, line, url]) => {
+  const bar = document.getElementById('cai-caption');
+  if (bar) bar.remove();
+  const card = document.createElement('div');
+  card.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#0F766E;color:#fff;'
+    + 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;'
+    + 'font-family:system-ui,sans-serif;opacity:0;transition:opacity .4s';
+  card.innerHTML = '<svg viewBox="0 0 64 64" width="104" height="104">'
+    + '<rect width="64" height="64" rx="14" fill="#fff"/>'
+    + '<path d="M12 64 C12 47 20.5 40.5 32 40.5 C43.5 40.5 52 47 52 64 Z" fill="#0F766E"/>'
+    + '<circle cx="32" cy="22" r="11.5" fill="#0F766E"/>'
+    + '<path d="M26.4 21.6 L30.4 25.6 L37.8 18.2" fill="none" stroke="#fff" stroke-width="3.6" '
+    + 'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    + '<div style="font-size:64px;font-weight:700;letter-spacing:-.02em">CandidatAI</div>'
+    + '<div style="font-size:34px;font-weight:600"></div>'
+    + '<div style="font-size:26px;opacity:.9"></div>'
+    + '<div style="margin-top:14px;font-size:28px;font-weight:600;background:#fff;color:#0F766E;'
+    + 'padding:12px 28px;border-radius:999px"></div>';
+  card.children[2].textContent = tagline;
+  card.children[3].textContent = line;
+  card.children[4].textContent = url;
+  document.body.appendChild(card);
+  requestAnimationFrame(() => { card.style.opacity = '1'; });
+}"""
 
 CAPTION_JS = """([text, size]) => {
   let bar = document.getElementById('cai-caption');
@@ -298,13 +310,20 @@ def caption(page: Page, n: int) -> None:
 
 # Los subtítulos del vídeo: (segundo en que aparece, texto), contados desde que empieza a grabar.
 CUES: list[tuple[float, str]] = []
+# Tramos que el vídeo corto recorta (inicio, fin), en el mismo reloj: esperas sin nada que ver.
+CUTS: list[tuple[float, float]] = []
 CLOCK: dict[str, float] = {}
 
 
 def say(page: Page, key: str) -> None:
-    """Un subtítulo del vídeo: en la página (incrustado) y en `CUES` (para el `.srt` y el `.vtt`)."""
-    line = (PROMO_CAPTIONS if SCENE == "promo" else VIDEO_CAPTIONS)[LANG][key]
-    page.evaluate(CAPTION_JS, [line, 36 if SCENE == "promo" else 30])
+    """Un subtítulo del vídeo: en la página (incrustado) y en `CUES` (para el `.srt` y el `.vtt`).
+
+    El vídeo corto no lleva subtítulos: solo se apunta el paso, para medir lo que dura."""
+    if SCENE == "promo":
+        CUES.append((time.monotonic() - CLOCK["start"], key))
+        return
+    line = VIDEO_CAPTIONS[LANG][key]
+    page.evaluate(CAPTION_JS, [line, 30])
     CUES.append((time.monotonic() - CLOCK["start"], line))
 
 
@@ -382,12 +401,15 @@ def change_design(page: Page) -> int:
     form.locator("input[name=accent]").nth(1).check(force=True)
     pause(page, 700)
     form.locator("button[type=submit]").click()
+    # Desde aquí hasta que está, solo se espera: el vídeo corto lo recorta (`CUTS`).
+    CLOCK["design_wait"] = time.monotonic() - CLOCK.get("start", 0) + 0.8
     # El del formulario de diseño: en `#cv` hay otros (pedir correcciones) con su propio botón.
     page.wait_for_function(
         "() => !document.querySelector("
         "'#cv form:has(input[name=template]) button[type=submit]').disabled",
         timeout=120_000,
     )
+    CLOCK["design_done"] = time.monotonic() - CLOCK.get("start", 0)
     return top
 
 
@@ -665,11 +687,12 @@ def scene_promo(page: Page) -> None:
     route(page, application_tab(CV_JOB))
     smooth_scroll(page, top_of(page, "#cv"))
     say(page, "cv")
-    pause(page, 2600)
+    pause(page, 4000)
     say(page, "design")
     top = change_design(page)
-    smooth_scroll(page, top + 500)
-    pause(page, 1800)
+    CUTS.append((CLOCK["design_wait"], CLOCK["design_done"]))
+    smooth_scroll(page, top + 380)
+    pause(page, 2000)
 
     say(page, "apply")
     stop_at_confirmation(page, 1600, 1400)
@@ -682,13 +705,18 @@ def scene_promo(page: Page) -> None:
 
     route(page, f"/jobs/{INTERVIEW_JOB}?tab=process")
     say(page, "interview")
-    guide = page.get_by_role("heading", name=text("process:title"), exact=True).first
-    smooth_scroll(page, int(guide.evaluate("e => e.getBoundingClientRect().top + window.scrollY - 110")))
-    pause(page, 2600)
+    # El plan de preparación de la entrevista, desplegado y a la vista.
+    plan = text("status:interview.plan_other").split("·")[0].strip()
+    summary = page.locator("details > summary").filter(has_text=plan).first
+    smooth_scroll(page, int(summary.evaluate("e => e.getBoundingClientRect().top + window.scrollY - 140")))
+    pause(page, 600)
+    summary.click()
+    pause(page, 500)
+    smooth_scroll(page, int(summary.evaluate("e => e.getBoundingClientRect().top + window.scrollY - 90")))
+    pause(page, 3000)
 
-    nav(page, "home")
-    say(page, "end")
-    pause(page, 3400)
+    page.evaluate(END_CARD_JS, [*PROMO_END[LANG], PROMO_URL])
+    pause(page, 4600)
     CUES.append((time.monotonic() - CLOCK["start"], ""))
 
 
@@ -1139,16 +1167,21 @@ def to_promo(webm: Path) -> None:
     """El `.webm` del vídeo corto a MP4 (H.264, 1080p), acelerado (`SPEED`) y sin sonido."""
     speed = SPEED["promo"]
     mp4 = OUT / f"candidatai-promo-{LANG}.mp4"
+    # Fuera los tramos de `CUTS` (en el tiempo ya recortado por `TRIM`), y después, acelerado.
+    cuts = [(start - TRIM, end - TRIM) for start, end in CUTS if end > start]
+    keep = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts)
+    drop = f"select='not({keep})',setpts=N/30/TB," if cuts else ""
     subprocess.run(
         [
             ffmpeg(), "-y", "-loglevel", "error", "-ss", str(TRIM), "-i", str(webm),
-            "-vf", f"setpts=PTS/{speed},fps=30",
+            "-vf", f"fps=30,{drop}setpts=PTS/{speed},fps=30,"
+            f"scale={VIDEO_SIZE['width']}:{VIDEO_SIZE['height']}:flags=lanczos",
             "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", "-an", str(mp4),
         ],
         check=True,
     )
-    duration = (CUES[-1][0] - TRIM) / speed
+    duration = (CUES[-1][0] - TRIM - sum(b - a for a, b in cuts)) / speed
     print("ok", mp4, f"{mp4.stat().st_size // 1024} KB")
     print(f"duración del vídeo corto: {duration:.0f} s (25-35 s)")
     if not 25 <= duration <= 35:
@@ -1193,11 +1226,13 @@ SETUP = {
 
 def new_context(browser: Browser, video_dir: Path | None) -> BrowserContext:
     size = VIDEO_SIZE if SCENE in ("video", "promo") else SIZE
+    promo = SCENE == "promo"
     ctx = browser.new_context(
-        viewport=size,
+        viewport=PROMO_VIEWPORT if promo else size,
+        device_scale_factor=PROMO_ZOOM if promo else 1,
         locale="en-GB" if LANG == "en" else "es-ES",
         record_video_dir=str(video_dir) if video_dir else None,
-        record_video_size=size if video_dir else None,
+        record_video_size=(PROMO_VIEWPORT if promo else size) if video_dir else None,
     )
     ctx.add_init_script(
         f"try {{ localStorage.setItem('cai-language', '{LANG}');"
