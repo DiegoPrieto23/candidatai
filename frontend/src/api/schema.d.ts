@@ -9266,6 +9266,12 @@ export interface components {
              * @default false
              */
             multi_select: boolean;
+            /**
+             * Ranked
+             * @description Se eligen varias por orden de preferencia (la primera, la que más; p. ej. los puestos que busca): la respuesta llega en ese orden. Implica `multi_select`.
+             * @default false
+             */
+            ranked: boolean;
         };
         /**
          * QuestionAnswer
@@ -9281,6 +9287,11 @@ export interface components {
              * @default []
              */
             selected: string[];
+            /**
+             * Ranked
+             * @default false
+             */
+            ranked: boolean;
             /**
              * Text
              * @default

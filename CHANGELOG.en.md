@@ -10,6 +10,16 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Changed
+
+- Creating the profile from a CV, importing information from a CV, improving the profile and
+  suggesting STAR stories, when the agent works without a window, now have their notice at the
+  bottom right, like generating a CV: the steps, the time elapsed, «Respond» when it asks and «Stop».
+- In the agent's questions, a selected option is cleared with another click, and a single option
+  (such as «Skip this story») is a checkbox.
+- The agent can ask for options to be picked in order of preference (e.g. the roles being sought):
+  each one shows its number and the answer reaches it in that order.
+
 ## [1.4.3] - 2026-12-03
 
 ### Added

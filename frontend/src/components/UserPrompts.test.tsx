@@ -142,6 +142,7 @@ describe('Avisos al usuario (captcha)', () => {
             { label: 'Senior', description: null, recommended: false },
           ],
           multi_select: true,
+          ranked: false,
         },
         {
           question: '¿Qué nivel tiene en SQL?',
@@ -151,8 +152,9 @@ describe('Avisos al usuario (captcha)', () => {
             { label: 'C', description: 'Cómodo', recommended: false },
           ],
           multi_select: false,
+          ranked: false,
         },
-        { question: '¿Cuántas personas había en el equipo?', header: null, options: [], multi_select: false },
+        { question: '¿Cuántas personas había en el equipo?', header: null, options: [], multi_select: false, ranked: false },
       ],
     })
 
@@ -186,6 +188,86 @@ describe('Avisos al usuario (captcha)', () => {
             { selected: ['Senior', 'Mid'], text: '' },
             { selected: ['C'], text: 'a diario' },
             { selected: [], text: '6' },
+          ],
+        }),
+      )
+    })
+    const choices = prompt({
+      kind: 'question',
+      title: 'Tu agente te pregunta',
+      message: '1. ¿Qué puestos?\n2. ¿Historia?\n3. ¿SQL?',
+      url: null,
+      source_id: null,
+      source_name: null,
+      run_id: 11,
+      questions: [
+        {
+          question: '¿Qué puestos busca, por orden de preferencia?',
+          header: 'Puestos',
+          options: [
+            { label: 'Data Engineer', description: null, recommended: false },
+            { label: 'Data Analyst', description: null, recommended: false },
+            { label: 'BI Developer', description: null, recommended: false },
+          ],
+          multi_select: true,
+          ranked: true,
+        },
+        {
+          question: '¿Cómo fue la migración?',
+          header: 'Historia',
+          options: [{ label: 'Omitir esta historia', description: null, recommended: false }],
+          multi_select: false,
+          ranked: false,
+        },
+        {
+          question: '¿Qué nivel tiene en SQL?',
+          header: 'SQL',
+          options: [
+            { label: 'F', description: 'Fuerte', recommended: false },
+            { label: 'C', description: 'Cómodo', recommended: false },
+          ],
+          multi_select: false,
+          ranked: false,
+        },
+      ],
+    })
+
+    it('por orden: numera en el orden en que se marcan y se renumera al quitar una', async () => {
+      const calls = mockApi(routes([choices]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      const roles = within(dialog).getByRole('group', { name: 'Puestos' })
+      await userEvent.click(within(roles).getByRole('checkbox', { name: /BI Developer/ }))
+      await userEvent.click(within(roles).getByRole('checkbox', { name: /Data Analyst/ }))
+      await userEvent.click(within(roles).getByRole('checkbox', { name: /Data Engineer/ }))
+      expect(within(roles).getByRole('checkbox', { name: 'Data Engineer (n.º 3)' })).toBeChecked()
+      await userEvent.click(within(roles).getByRole('checkbox', { name: /Data Analyst/ }))
+      expect(within(roles).getByRole('checkbox', { name: 'Data Engineer (n.º 2)' })).toBeChecked()
+
+      // Una opción suelta es una casilla: se marca y se desmarca.
+      const story = within(dialog).getByRole('group', { name: 'Historia' })
+      const skip = within(story).getByRole('checkbox', { name: /Omitir/ })
+      await userEvent.click(skip)
+      expect(skip).toBeChecked()
+      await userEvent.click(skip)
+      expect(skip).not.toBeChecked()
+      await userEvent.type(within(dialog).getByRole('textbox', { name: 'Otra respuesta a «Historia»' }), 'Sin cortes')
+
+      // Un radio marcado se desmarca con otro clic.
+      const sql = within(dialog).getByRole('radiogroup', { name: 'SQL' })
+      await userEvent.click(within(sql).getByRole('radio', { name: /^F/ }))
+      await userEvent.click(within(sql).getByRole('radio', { name: /^F/ }))
+      expect(within(sql).getByRole('radio', { name: /^F/ })).not.toBeChecked()
+      await userEvent.click(within(sql).getByRole('radio', { name: /^C/ }))
+
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Enviar' }))
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({
+          outcome: 'done',
+          question_answers: [
+            { selected: ['BI Developer', 'Data Engineer'], text: '' },
+            { selected: [], text: 'Sin cortes' },
+            { selected: ['C'], text: '' },
           ],
         }),
       )

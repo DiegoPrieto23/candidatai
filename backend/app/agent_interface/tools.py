@@ -257,7 +257,9 @@ class AskUserInput(_Input):
         max_length=prompts.MAX_QUESTIONS,
         description="Una tanda de hasta 4 preguntas que se contestan juntas, cada una con su "
         "`header` corto, sus `options` (`label`, `description` y como mucho una `recommended`) y "
-        "`multi_select` si admite varias. Siempre podrá escribir otra cosa. En vez de `question`.",
+        "`multi_select` si admite varias, o `ranked` si se eligen por orden de preferencia. Una "
+        "opción marcada se puede desmarcar. Siempre podrá escribir otra cosa. En vez de "
+        "`question`.",
     )
     job_id: int | None = Field(default=None, ge=1, description="La oferta de la que va, si es una.")
     timeout_seconds: int = Field(

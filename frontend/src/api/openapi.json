@@ -40710,6 +40710,12 @@
             "title": "Multi Select",
             "description": "Se puede elegir más de una opción (p. ej. varios niveles).",
             "default": false
+          },
+          "ranked": {
+            "type": "boolean",
+            "title": "Ranked",
+            "description": "Se eligen varias por orden de preferencia (la primera, la que más; p. ej. los puestos que busca): la respuesta llega en ese orden. Implica `multi_select`.",
+            "default": false
           }
         },
         "type": "object",
@@ -40743,6 +40749,11 @@
             "type": "array",
             "title": "Selected",
             "default": []
+          },
+          "ranked": {
+            "type": "boolean",
+            "title": "Ranked",
+            "default": false
           },
           "text": {
             "type": "string",

@@ -203,6 +203,22 @@
       "draft-message": {
         "running": "Redactando el mensaje…",
         "done": "Borrador listo"
+      },
+      "create-profile": {
+        "running": "Creando el perfil desde el CV…",
+        "done": "Perfil revisado"
+      },
+      "import-profile-from-cv": {
+        "running": "Importando información del CV…",
+        "done": "Importación revisada"
+      },
+      "expand": {
+        "running": "Revisando el perfil…",
+        "done": "Revisión del perfil lista"
+      },
+      "propose-stories": {
+        "running": "Proponiendo historias STAR…",
+        "done": "Historias propuestas"
       }
     },
     "stop": "Detener",
@@ -337,6 +353,9 @@
       "otherFor": "Otra respuesta a «{{question}}»",
       "recommended": "Recomendada",
       "multi": "Se puede elegir más de una.",
+      "ranked": "Se marcan por orden de preferencia: la 1, la que más. Otro clic la quita.",
+      "single": "Una sola; otro clic la desmarca.",
+      "rankedOption": "{{label}} (n.º {{rank}})",
       "missing_one": "Falta {{count}} por contestar",
       "missing_other": "Faltan {{count}} por contestar",
       "noAnswer": "Sin respuesta",
