@@ -11,6 +11,8 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.4.3] - 2026-12-03
+
 ### Añadido
 
 - Si CandidatAI tarda más de 30 segundos en abrirse, la pantalla de carga avisa de qué pasa: que
@@ -397,7 +399,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.2...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.3...HEAD
+[1.4.3]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.3.0...v1.4.0
