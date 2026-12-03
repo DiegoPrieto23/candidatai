@@ -11,6 +11,8 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.4.5] - 2026-12-03
+
 ### Cambiado
 
 - Cuando el agente pregunta el nivel de cada skill, ya no hay que escribirlo: sale una cuadrícula
@@ -420,7 +422,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.4...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.5...HEAD
+[1.4.5]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.4...v1.4.5
 [1.4.4]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.3...v1.4.4
 [1.4.3]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.1...v1.4.2
