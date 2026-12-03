@@ -274,6 +274,54 @@ describe('Avisos al usuario (captcha)', () => {
     })
   })
 
+  describe('cuadrícula de niveles', () => {
+    const grid = prompt({
+      kind: 'question',
+      title: 'Tu agente te pregunta',
+      message: '¿Qué nivel tiene en cada una?',
+      url: null,
+      source_id: null,
+      source_name: null,
+      run_id: 11,
+      questions: [
+        {
+          question: '¿Qué nivel tiene en cada una?',
+          header: 'Datos',
+          items: ['SQL', 'Python'],
+          options: [
+            { label: 'F', description: 'Fuerte', recommended: false },
+            { label: 'C', description: 'Conozco', recommended: false },
+          ],
+          multi_select: false,
+          ranked: false,
+        },
+      ],
+    })
+
+    it('un nivel por fila con un clic, que otro clic quita', async () => {
+      const calls = mockApi(routes([grid]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('F: Fuerte · C: Conozco')).toBeInTheDocument()
+      const send = within(dialog).getByRole('button', { name: 'Enviar' })
+      const sql = within(dialog).getByRole('radiogroup', { name: 'SQL' })
+      const python = within(dialog).getByRole('radiogroup', { name: 'Python' })
+      await userEvent.click(within(sql).getByRole('radio', { name: 'F (Fuerte)' }))
+      await userEvent.click(within(python).getByRole('radio', { name: 'F (Fuerte)' }))
+      await userEvent.click(within(python).getByRole('radio', { name: 'F (Fuerte)' }))
+      expect(within(python).getByRole('radio', { name: 'F (Fuerte)' })).not.toBeChecked()
+      expect(send).toBeDisabled()
+      await userEvent.click(within(python).getByRole('radio', { name: 'C (Conozco)' }))
+      await userEvent.click(send)
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({
+          outcome: 'done',
+          question_answers: [{ selected: [], rows: ['F', 'C'], text: '' }],
+        }),
+      )
+    })
+  })
+
   describe('cambio propuesto en el perfil (fase 51.2)', () => {
     const change = prompt({
       kind: 'profile_change',

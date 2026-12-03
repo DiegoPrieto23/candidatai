@@ -9267,6 +9267,11 @@ export interface components {
              */
             multi_select: boolean;
             /**
+             * Items
+             * @description Cuadrícula: una fila por elemento (p. ej. cada skill) y, en cada una, se elige una de las `options` (p. ej. los niveles F, C+, C, B). La respuesta, por fila.
+             */
+            items?: string[];
+            /**
              * Ranked
              * @description Se eligen varias por orden de preferencia (la primera, la que más; p. ej. los puestos que busca): la respuesta llega en ese orden. Implica `multi_select`.
              * @default false
@@ -9293,6 +9298,11 @@ export interface components {
              */
             ranked: boolean;
             /**
+             * Rows
+             * @default []
+             */
+            rows: components["schemas"]["RowAnswer"][];
+            /**
              * Text
              * @default
              */
@@ -9305,6 +9315,8 @@ export interface components {
         QuestionAnswerIn: {
             /** Selected */
             selected?: string[];
+            /** Rows */
+            rows?: string[];
             /**
              * Text
              * @default
@@ -10102,6 +10114,16 @@ export interface components {
             title: string;
             /** Count */
             count: number;
+        };
+        /**
+         * RowAnswer
+         * @description Una fila de una cuadrícula: el elemento y la opción elegida (`None`: sin elegir).
+         */
+        RowAnswer: {
+            /** Item */
+            item: string;
+            /** Selected */
+            selected?: string | null;
         };
         /** Salary */
         Salary: {

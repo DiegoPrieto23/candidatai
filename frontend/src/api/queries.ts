@@ -750,7 +750,7 @@ type AnswerPromptInput = {
   skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
   doubtAnswers?: string[]
   // Fase 51.1: una tanda de `ask_user`, una respuesta por pregunta.
-  questionAnswers?: { selected: string[]; text: string }[]
+  questionAnswers?: { selected: string[]; rows?: string[]; text: string }[]
   // Fase 51.2: «Pedir cambios» en una propuesta del perfil.
   comment?: string
   // Fase 52.4: «Guardar los aceptados»: qué cambios entran y, en un texto, el corregido.

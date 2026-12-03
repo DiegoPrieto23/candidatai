@@ -53,6 +53,7 @@ SkillAnswerValue = Literal["yes", "basic", "no"]
 # Fase 51.1: la tanda de `ask_user`.
 MAX_QUESTIONS = 4
 MAX_OPTIONS = 6
+MAX_ITEMS = 16  # filas de una cuadrícula (`items`): p. ej. las skills de un bloque
 MAX_QUESTION = 500
 MAX_HEADER = 30
 MAX_LABEL = 80
@@ -130,6 +131,12 @@ class Question(BaseModel):
     multi_select: bool = Field(
         default=False, description="Se puede elegir más de una opción (p. ej. varios niveles)."
     )
+    items: list[str] = Field(
+        default_factory=list,
+        max_length=MAX_ITEMS,
+        description="Cuadrícula: una fila por elemento (p. ej. cada skill) y, en cada una, se "
+        "elige una de las `options` (p. ej. los niveles F, C+, C, B). La respuesta, por fila.",
+    )
     ranked: bool = Field(
         default=False,
         description="Se eligen varias por orden de preferencia (la primera, la que más; p. ej. los "
@@ -138,6 +145,16 @@ class Question(BaseModel):
 
     @model_validator(mode="after")
     def _check(self) -> "Question":
+        if self.items:
+            if len(self.options) < 2:
+                raise ValueError("Una cuadrícula (`items`) necesita al menos dos opciones.")
+            if self.multi_select or self.ranked:
+                raise ValueError("Una cuadrícula (`items`) elige una opción por fila.")
+            rows = [item.strip() for item in self.items]
+            if any(not row or len(row) > MAX_LABEL for row in rows):
+                raise ValueError(f"Cada fila de `items` lleva texto (hasta {MAX_LABEL}).")
+            if len(set(rows)) != len(rows):
+                raise ValueError("Las filas de una cuadrícula no pueden repetirse.")
         if self.ranked:
             if not self.options:
                 raise ValueError("`ranked` necesita opciones.")
@@ -152,6 +169,13 @@ class Question(BaseModel):
         return self
 
 
+class RowAnswer(BaseModel):
+    """Una fila de una cuadrícula: el elemento y la opción elegida (`None`: sin elegir)."""
+
+    item: str
+    selected: str | None = None
+
+
 class QuestionAnswer(BaseModel):
     """Lo contestado a una pregunta de la tanda: las opciones elegidas y, si escribió, su texto."""
 
@@ -159,6 +183,7 @@ class QuestionAnswer(BaseModel):
     header: str | None = None
     selected: list[str] = []
     ranked: bool = False  # `selected` va por orden de preferencia
+    rows: list[RowAnswer] = []  # en una cuadrícula, lo elegido en cada fila
     text: str = ""
 
 
@@ -168,6 +193,8 @@ class QuestionAnswerIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     selected: list[str] = Field(default_factory=list, max_length=MAX_OPTIONS)
+    # En una cuadrícula, la opción de cada fila, en orden («» si no eligió ninguna).
+    rows: list[str] = Field(default_factory=list, max_length=MAX_ITEMS)
     text: str = Field(default="", max_length=MAX_ANSWER)
 
 
@@ -324,6 +351,7 @@ def _clean_question(question: Question) -> Question:
             for o in question.options
         ],
         multi_select=question.multi_select,
+        items=[item.strip() for item in question.items],
         ranked=question.ranked,
     )
 
@@ -513,7 +541,13 @@ def _answer_batch(
         if len(selected) > 1 and not question.multi_select:
             raise ValueError(f"La pregunta {number} admite una sola opción.")
         clean = reply.text.strip()[:MAX_ANSWER]
-        if not selected and not clean:
+        rows = _rows(number, question, reply.rows)
+        if question.items:
+            if selected:
+                raise ValueError(f"La pregunta {number} se contesta fila a fila.")
+            if not clean and any(row.selected is None for row in rows):
+                raise ValueError(f"Falta elegir alguna fila de la pregunta {number}.")
+        elif not selected and not clean:
             raise ValueError(f"Falta contestar la pregunta {number}.")
         answers.append(
             QuestionAnswer(
@@ -522,11 +556,29 @@ def _answer_batch(
                 # Por orden de preferencia, el suyo; si no, el de las opciones.
                 selected=selected if question.ranked else [s for s in labels if s in selected],
                 ranked=question.ranked,
+                rows=rows,
                 text=clean,
             )
         )
     prompt.answers = {"questions": [a.model_dump() for a in answers]}
     prompt.answer = _batch_answer_text(answers)
+
+
+def _rows(number: int, question: Question, given: list[str]) -> list[RowAnswer]:
+    """Lo elegido en cada fila de una cuadrícula, validado; sin filas, nada."""
+    if not question.items:
+        if given:
+            raise ValueError(f"La pregunta {number} no tiene filas.")
+        return []
+    if given and len(given) != len(question.items):
+        raise ValueError(f"La pregunta {number} tiene {len(question.items)} filas.")
+    labels = {o.label for o in question.options}
+    rows: list[RowAnswer] = []
+    for item, value in zip(question.items, given or [""] * len(question.items), strict=True):
+        if value and value not in labels:
+            raise ValueError(f"La pregunta {number} no tiene la opción «{value}».")
+        rows.append(RowAnswer(item=item, selected=value or None))
+    return rows
 
 
 def _batch_answer_text(answers: list[QuestionAnswer]) -> str:
@@ -536,6 +588,8 @@ def _batch_answer_text(answers: list[QuestionAnswer]) -> str:
     lines: list[str] = []
     for number, a in enumerate(answers, start=1):
         chosen = [f"{i}. {s}" for i, s in enumerate(a.selected, 1)] if a.ranked else a.selected
+        if any(r.selected for r in a.rows):
+            chosen = [", ".join(f"{r.item}: {r.selected or 'sin elegir'}" for r in a.rows)]
         parts = list(chosen) + ([a.text] if a.text else [])
         name = a.header or (a.question if len(answers) == 1 else f"Pregunta {number}")
         line = " ".join(f"{name}: {'; '.join(parts)}".split("\n"))

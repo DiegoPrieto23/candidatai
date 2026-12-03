@@ -11,6 +11,15 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Cuando el agente pregunta el nivel de cada skill, ya no hay que escribirlo: sale una cuadrícula
+  con una fila por skill y los niveles (F, C+, C, B) como botones, con lo que significa cada uno
+  encima. Se elige con un clic y otro clic lo quita.
+- El panel de la conversación con el agente (a la derecha) se ensancha o se estrecha arrastrando su
+  borde izquierdo (o con las flechas del teclado), y recuerda la anchura. Doble clic en el borde: la
+  de siempre.
+
 ## [1.4.4] - 2026-12-03
 
 ### Cambiado
