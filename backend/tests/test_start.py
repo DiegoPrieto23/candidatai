@@ -522,6 +522,84 @@ def test_the_starting_page_asks_the_app_and_opens_it() -> None:
     assert "Arrancando" not in page and "Starting" not in page
 
 
+def test_the_starting_page_warns_what_fails_after_30_seconds() -> None:
+    """Si tarda, la página avisa a los 30 s de qué pasa, con lo que deja `cai start` junto a ella
+    (una imagen, como la que reconoce la app): los mismos estados y un aviso en cada idioma."""
+    page = (REPO_ROOT / "frontend" / "public" / "starting.html").read_text(encoding="utf-8")
+    assert "var SLOW = 30" in page
+    assert f"image.src = '{launcher.STATUS_FILE}?_=' + Date.now()" in page
+    codes = ", ".join(f"{code}: '{name}'" for name, code in launcher.STATUS_CODES.items())
+    assert f"var states = {{ {codes} }}" in page
+    for lang in ("es", "en"):
+        block = page.split(f"        {lang}: {{", 1)[1].split("        },", 1)[0]
+        keys = re.findall(r"^\s+(\w+): '", block, re.MULTILINE)
+        assert set(keys) == {"slow", "silent"} | (set(launcher.STATUS_CODES) - {"starting"})
+
+
+def _status(ui_dir: Path) -> tuple[int, int] | None:
+    path = ui_dir / launcher.STATUS_FILE
+    if not path.exists():
+        return None
+    found = re.search(r'width="(\d+)" height="(\d+)"', path.read_text(encoding="utf-8"))
+    assert found is not None
+    return int(found[1]), int(found[2])
+
+
+def test_start_tells_the_starting_page_it_is_starting_and_clears_it_when_ready(
+    ui_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (ui_dir / "starting.html").write_text("<!doctype html>", encoding="utf-8")
+    seen: list[tuple[int, int] | None] = []
+    monkeypatch.setattr(launcher, "_open", lambda *_args: seen.append(_status(ui_dir)))
+    _record_start(monkeypatch)
+    assert seen == [(launcher.STATUS_CODES["starting"], 1)]  # ya está al abrir la página
+    assert _status(ui_dir) is None
+
+
+@pytest.mark.parametrize("reason", ["child_died", "data_too_new", "timeout"])
+def test_a_failed_start_leaves_its_reason_for_the_starting_page(
+    ui_dir: Path, monkeypatch: pytest.MonkeyPatch, reason: str
+) -> None:
+    """También sin abrir el navegador: el acceso directo abre la página antes de `cai start`."""
+    (ui_dir / "starting.html").write_text("<!doctype html>", encoding="utf-8")
+    monkeypatch.setenv("CAI_LANG", "en")
+    get_settings.cache_clear()
+    monkeypatch.setattr(launcher, "probe", lambda _port: "free")
+    monkeypatch.setattr(launcher, "_spawn", lambda _child, _logs: None)
+    monkeypatch.setattr(launcher, "stop", lambda _launch: None)
+
+    def fail(_url: str, _launch: object) -> None:
+        raise launcher.LaunchError("no", reason)
+
+    monkeypatch.setattr(launcher, "wait_ready", fail)
+    with pytest.raises(launcher.LaunchError):
+        launcher.start(get_settings(), 8000, open_browser=False, say=lambda _line: None)
+    assert _status(ui_dir) == (launcher.STATUS_CODES[reason], 2)
+
+
+def test_ports_taken_and_a_start_already_running_also_reach_the_starting_page(
+    ui_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (ui_dir / "starting.html").write_text("<!doctype html>", encoding="utf-8")
+    monkeypatch.setattr(launcher, "probe", lambda _port: "other")
+    monkeypatch.setattr(launcher, "nobody_listens", lambda _port: False)
+    with pytest.raises(launcher.LaunchError):
+        launcher.start(get_settings(), open_browser=False, say=lambda _line: None)
+    assert _status(ui_dir) == (launcher.STATUS_CODES["no_free_port"], 1)
+    # Un fallo de antes no se queda si esta vez ya está en marcha.
+    monkeypatch.setattr(launcher, "probe", lambda _port: "candidatai")
+    launcher.start(get_settings(), 8000, open_browser=False, say=lambda _line: None)
+    assert _status(ui_dir) is None
+
+
+def test_without_the_starting_page_no_status_is_written(
+    ui_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _record_start(monkeypatch)
+    launcher.write_status(get_settings(), "timeout")
+    assert _status(ui_dir) is None
+
+
 @pytest.mark.parametrize("script", ["install.ps1", "install.sh"])
 def test_installers_compile_the_app_so_the_first_start_is_not_slow(script: str) -> None:
     text = (REPO_ROOT / script).read_text(encoding="utf-8-sig")

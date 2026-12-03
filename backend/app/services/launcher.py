@@ -186,7 +186,43 @@ def message(key: str, **values: Any) -> str:
 
 
 class LaunchError(RuntimeError):
-    """No se puede arrancar; el mensaje dice qué hacer."""
+    """No se puede arrancar; el mensaje dice qué hacer. `reason` es uno de `STATUS_CODES`: lo que
+    cuenta la página de carga."""
+
+    def __init__(self, text: str, reason: str = "failed") -> None:
+        super().__init__(text)
+        self.reason = reason
+
+
+# Lo que lee `starting.html`, que se abre desde el disco y solo carga imágenes: una SVG junto a
+# ella con el estado en el ancho y el idioma del portal en el alto (1 español, 2 inglés). Así, si
+# tarda, dice qué pasa sin cargar nada que se ejecute.
+STATUS_FILE = "starting-status.svg"
+STATUS_CODES = {
+    "starting": 1,  # arrancando la API
+    "child_died": 2,  # la API se ha cerrado al arrancar
+    "data_too_new": 3,
+    "timeout": 4,
+    "no_free_port": 5,
+    "failed": 6,  # cualquier otro motivo: la terminal dice cuál
+}
+
+
+def write_status(settings: Settings, reason: str) -> None:
+    """Deja el estado para la página de carga, si está. Sin poder escribirlo, la página solo dice
+    que tarda."""
+    if not (settings.ui_dir / "starting.html").is_file():
+        return
+    code = STATUS_CODES.get(reason, STATUS_CODES["failed"])
+    height = 1 if console_language() == "es" else 2
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{code}" height="{height}"/>'
+    with contextlib.suppress(OSError):
+        (settings.ui_dir / STATUS_FILE).write_text(svg, encoding="utf-8")
+
+
+def clear_status(settings: Settings) -> None:
+    with contextlib.suppress(OSError):
+        (settings.ui_dir / STATUS_FILE).unlink(missing_ok=True)
 
 
 @dataclass
@@ -327,7 +363,9 @@ def choose_port(
         if state_of(port) == "free":
             return PortChoice(port, "free", busy)
         busy.append(port)
-    raise LaunchError(message("no_free_port", first=AUTO_PORTS[0], last=AUTO_PORTS[-1]))
+    raise LaunchError(
+        message("no_free_port", first=AUTO_PORTS[0], last=AUTO_PORTS[-1]), "no_free_port"
+    )
 
 
 def _python_command(*args: str) -> list[str]:
@@ -471,15 +509,17 @@ def wait_ready(
             if child.process is not None and child.process.poll() is not None:
                 code = child.process.returncode
                 if child.name == "api" and code == EXIT_DATA_TOO_NEW:
-                    raise LaunchError(message("data_too_new", data_dir=get_settings().data_dir))
-                raise LaunchError(message("child_died", name=child.name, code=code))
+                    raise LaunchError(
+                        message("data_too_new", data_dir=get_settings().data_dir), "data_too_new"
+                    )
+                raise LaunchError(message("child_died", name=child.name, code=code), "child_died")
         try:
             if fetch(f"{url}/status", 2.0)[0] == 200:
                 return
         except FETCH_ERRORS:
             pass
         sleep(0.25)
-    raise LaunchError(message("timeout", seconds=timeout))
+    raise LaunchError(message("timeout", seconds=timeout), "timeout")
 
 
 def supervise(launch: Launch, sleep: Callable[[float], None] = time.sleep) -> str:
@@ -507,7 +547,27 @@ def start(
 ) -> None:
     """Arranca todo y bloquea hasta Ctrl+C o hasta que un hijo se caiga. Sin `port`, elige uno de
     `AUTO_PORTS` (`choose_port`) y lo recuerda; con `port`, ese o nada. Sin `browser`, abre el
-    portal con Chrome si está instalado (`chrome.opener`)."""
+    portal con Chrome si está instalado (`chrome.opener`).
+
+    Lo que pasa al arrancar lo deja también para la página de carga (`write_status`): el acceso
+    directo la abre antes de llamar a `cai start`, y si este no llega a abrir la app, ella lo
+    cuenta."""
+    try:
+        _start(settings, port, dev=dev, open_browser=open_browser, say=say, browser=browser)
+    except LaunchError as exc:
+        write_status(settings, exc.reason)
+        raise
+
+
+def _start(
+    settings: Settings,
+    port: int | None,
+    *,
+    dev: bool,
+    open_browser: bool,
+    say: Callable[[str], None],
+    browser: Callable[[str], object] | None,
+) -> None:
     if browser is None:
         browser = chrome.opener(settings)
     chosen = port is None
@@ -519,6 +579,7 @@ def start(
     else:
         state = probe(port)
     if state == "candidatai":
+        clear_status(settings)
         if chosen:
             remember_port(settings, port)
         say(message("already_running", url=f"http://{HOST}:{port}"))
@@ -530,6 +591,7 @@ def start(
         raise LaunchError(message("port_busy", port=port))
     launch = plan(settings, port, dev=dev)
     say(message("starting"))
+    write_status(settings, "starting")
     waiting_page = starting_page(settings, port, dev=dev) if open_browser else None
     if waiting_page is not None:
         _open(browser, waiting_page, say, launch.url)
@@ -540,6 +602,7 @@ def start(
                 if child not in later:
                     _spawn(child, settings.logs_dir)
             wait_ready(f"http://{HOST}:{port}", launch)
+            clear_status(settings)
             if chosen:
                 remember_port(settings, port)
             for child in later:
@@ -554,6 +617,7 @@ def start(
             else:
                 say(message("child_ended", name=ended))
         except KeyboardInterrupt:
+            clear_status(settings)
             say(message("closing"))
         finally:
             stop(launch)

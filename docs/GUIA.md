@@ -73,7 +73,8 @@ El instalador:
 Habla en el idioma de ` -Lang` (` -Lang en`, en inglés); sin él, en el de Windows.
 
 Al abrir el acceso directo (también al terminar de instalar) se abre enseguida el navegador con el logo de CandidatAI cargando, y en cuanto
-la app responde pasa sola a `http://127.0.0.1:8000`. La ventana que aparece debe quedarse abierta
+la app responde pasa sola a `http://127.0.0.1:8000`. Si tarda más de 30 segundos, avisa debajo del
+logo de qué pasa (que sigue arrancando, que se ha cerrado al arrancar…). La ventana que aparece debe quedarse abierta
 mientras se usa la app; al cerrarla, se cierra CandidatAI. Si otro programa ya usa el puerto 8000,
 CandidatAI arranca en el siguiente libre (8001, 8002… hasta el 8009), lo dice en esa ventana y la
 próxima vez vuelve a usar ese mismo.

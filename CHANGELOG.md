@@ -11,6 +11,13 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Si CandidatAI tarda más de 30 segundos en abrirse, la pantalla de carga avisa de qué pasa: que
+  sigue arrancando, que se ha cerrado al arrancar (y dónde están los detalles), que los datos son de
+  una versión más nueva, que los puertos están ocupados o que su ventana no ha llegado a arrancarla.
+  Si la app se cierra al arrancar, el aviso sale enseguida, sin esperar.
+
 ## [1.4.2] - 2026-12-03
 
 ### Cambiado

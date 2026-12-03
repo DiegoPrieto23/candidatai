@@ -10,6 +10,13 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Added
+
+- If CandidatAI takes more than 30 seconds to open, the loading screen says what is going on: that
+  it is still starting, that it stopped while starting (and where the details are), that the data
+  comes from a newer version, that the ports are taken or that its window never got to start it. If
+  the app stops while starting, the warning appears straight away, without waiting.
+
 ## [1.4.2] - 2026-12-03
 
 ### Changed
