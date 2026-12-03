@@ -10,7 +10,8 @@ dice que no hay noticias: nunca se queda en «Trabajando…» para siempre.
 Con una ejecución en segundo plano manda además cómo acaba esa ejecución (`agent_runs`).
 
 Solo se siguen las acciones que dejan un resultado. Las conversaciones (un simulacro, ampliar el
-perfil…) ocurren a la vista, en su ventana, y no tienen un final que avisar.
+perfil…) ocurren a la vista, en su ventana, y no tienen un final que avisar. Sin ventana, las largas
+del perfil (crearlo desde un CV, ampliarlo) sí se siguen: su final lo dice la ejecución.
 
 Fase 48.1d: la ventana deja su PID al abrirse (`console_window`). Si ese proceso termina sin que
 el agente haya acabado, el aviso pasa a `closed` («La ventana se cerró»). Si en `SILENT_AFTER` el
@@ -62,6 +63,9 @@ class _Track:
     done_tools: tuple[str, ...]  # un guardado correcto: uno más hecho, o terminado si no es lote
     stop_tools: tuple[str, ...] = ()  # lo cierra sin resultado (p. ej. rechazar una corrección)
     batch: bool = False  # cuenta frente a lo pendiente al empezar (`_pending`)
+    # Solo sin ventana: el final lo dice la ejecución. En una terminal es una conversación sin un
+    # guardado que marque el final, así que no se sigue.
+    background_only: bool = False
 
 
 TRACKED: dict[ActionId, _Track] = {
@@ -80,6 +84,11 @@ TRACKED: dict[ActionId, _Track] = {
     "correct-interview-guide": _Track(("save_interview_guide",)),
     "draft-follow-up": _Track(("save_message_draft",)),
     "draft-message": _Track(("save_message_draft",)),
+    # El perfil: largas y con preguntas por el camino; el aviso enseña los pasos y «Responder».
+    "create-profile": _Track((), background_only=True),
+    "import-profile-from-cv": _Track((), background_only=True),
+    "expand": _Track((), background_only=True),
+    "propose-stories": _Track((), background_only=True),
 }
 
 
@@ -184,7 +193,7 @@ def start(
     """Empieza a seguir lo que acaba de lanzar un botón. Si ya se seguía lo mismo, deja de avisar de
     lo anterior. Lo que no deja un resultado que detectar no se sigue."""
     track = TRACKED.get(action)
-    if track is None:
+    if track is None or (track.background_only and run_id is None):
         return None
     now = utcnow()
     earlier = select(AgentTask).where(

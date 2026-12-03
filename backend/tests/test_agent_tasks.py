@@ -306,6 +306,25 @@ def test_conversations_are_not_followed(session: Session) -> None:
     assert agent_tasks.current(session).tasks == []
 
 
+def test_profile_work_is_followed_only_without_a_window(session: Session) -> None:
+    # En una terminal es una conversación: no se sigue.
+    assert agent_tasks.start(session, "create-profile") is None
+    run = _run(session, job(session))
+    run.action, run.job_id = "create-profile", None
+    session.flush()
+    task = agent_tasks.start(session, "create-profile", run_id=run.id)
+    assert task is not None
+    view = seen(session)
+    assert (view.background, view.status, [s.id for s in view.steps]) == (
+        True,
+        "running",
+        ["read", "profile", "done"],
+    )
+    run.status = "needs_user"
+    session.flush()
+    assert (seen(session).status, seen(session).outcome) == ("finished", "needs_user")
+
+
 @pytest.fixture
 def client() -> Iterator[TestClient]:
     migrations.upgrade()

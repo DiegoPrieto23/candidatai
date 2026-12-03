@@ -24,6 +24,7 @@ function questionsOf(prompt: PromptView): { questions: Question[]; batch: boolea
         header: null,
         options: prompt.options.map((label) => ({ label, description: null, recommended: false })),
         multi_select: false,
+        ranked: false,
       },
     ],
     batch: false,
@@ -47,7 +48,12 @@ function done(reply: Reply): boolean {
   return reply.selected.length > 0 || reply.text.trim().length > 0
 }
 
-/** Las opciones de una pregunta como filas: radio o casilla, con su descripción y la recomendada. */
+/**
+ * Las opciones de una pregunta como filas, con su descripción y la recomendada. Una sola: radio, que
+ * se desmarca con otro clic (y una opción suelta, «Omitir esta historia», es una casilla). Varias:
+ * casillas. Por orden (`ranked`): cada una marcada lleva su número, en el orden en que se marcan; al
+ * quitar una, las demás se renumeran.
+ */
 function Options({
   question,
   name,
@@ -62,11 +68,23 @@ function Options({
   onChange: (selected: string[]) => void
 }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
-  const multi = question.multi_select
+  const ranked = question.ranked === true
+  const multi = question.multi_select || ranked
+  // Una opción suelta se marca y se desmarca: una casilla, no un radio.
+  const toggle = multi || question.options.length === 1
+  const choose = (label: string, checked: boolean) =>
+    onChange(
+      checked
+        ? reply.selected.filter((selected) => selected !== label)
+        : multi
+          ? [...reply.selected, label]
+          : [label],
+    )
   return (
-    <div role={multi ? 'group' : 'radiogroup'} aria-label={question.header ?? question.question} className="space-y-1">
+    <div role={toggle ? 'group' : 'radiogroup'} aria-label={question.header ?? question.question} className="space-y-1">
       {question.options.map((option) => {
         const checked = reply.selected.includes(option.label)
+        const rank = reply.selected.indexOf(option.label) + 1
         return (
           <label
             key={option.label}
@@ -78,22 +96,28 @@ function Options({
             )}
           >
             <input
-              type={multi ? 'checkbox' : 'radio'}
+              type={toggle ? 'checkbox' : 'radio'}
               name={name}
               value={option.label}
               checked={checked}
               disabled={disabled}
-              className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
-              onChange={() =>
-                onChange(
-                  multi
-                    ? checked
-                      ? reply.selected.filter((label) => label !== option.label)
-                      : [...reply.selected, option.label]
-                    : [option.label],
-                )
-              }
+              aria-label={ranked && checked ? t('rankedOption', { rank, label: option.label }) : undefined}
+              className={cn('mt-0.5 size-4 shrink-0 accent-[var(--primary)]', ranked && 'sr-only')}
+              // Un radio marcado no avisa con `onChange` al pulsarlo otra vez: el clic lo desmarca.
+              onClick={toggle || !checked ? undefined : () => choose(option.label, true)}
+              onChange={() => choose(option.label, checked)}
             />
+            {ranked && (
+              <span
+                aria-hidden
+                className={cn(
+                  'tabular mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-xs font-semibold',
+                  checked ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40',
+                )}
+              >
+                {checked ? rank : ''}
+              </span>
+            )}
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-baseline gap-x-2">
                 <span className="font-medium break-words">{option.label}</span>
@@ -163,7 +187,13 @@ export function QuestionForm({ prompt, skipLabel, showQuestion }: { prompt: Prom
                   </span>
                 )}
                 <span className="block font-medium break-words whitespace-pre-wrap">{question.question}</span>
-                {question.multi_select && <span className="block text-xs text-muted-foreground">{t('multi')}</span>}
+                {question.ranked ? (
+                  <span className="block text-xs text-muted-foreground">{t('ranked')}</span>
+                ) : question.multi_select ? (
+                  <span className="block text-xs text-muted-foreground">{t('multi')}</span>
+                ) : (
+                  batch && question.options.length > 1 && <span className="block text-xs text-muted-foreground">{t('single')}</span>
+                )}
               </legend>
             )}
             {legacyChoices ? (
@@ -246,7 +276,9 @@ export function QuestionAnswered({ prompt }: { prompt: PromptView }) {
         <div key={index}>
           <dt className="text-muted-foreground">{item.header ?? item.question}</dt>
           <dd className="break-words whitespace-pre-wrap">
-            {[...(item.selected ?? []), item.text].filter(Boolean).join(' · ') || t('noAnswer')}
+            {[...(item.ranked ? (item.selected ?? []).map((label, i) => `${i + 1}. ${label}`) : (item.selected ?? [])), item.text]
+              .filter(Boolean)
+              .join(' · ') || t('noAnswer')}
           </dd>
         </div>
       ))}

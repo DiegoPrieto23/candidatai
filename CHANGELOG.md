@@ -11,6 +11,16 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Crear el perfil desde un CV, importar información de un CV, mejorar el perfil y proponer historias
+  STAR, cuando el agente trabaja sin ventana, tienen ahora su aviso abajo a la derecha, como generar
+  un CV: los pasos, el tiempo que lleva, «Responder» cuando pregunta y «Detener».
+- En las preguntas del agente, una opción marcada se desmarca con otro clic, y una opción suelta
+  (como «Omitir esta historia») es una casilla.
+- El agente puede pedir que se marquen opciones por orden de preferencia (p. ej. los puestos que se
+  buscan): cada una lleva su número y la respuesta le llega en ese orden.
+
 ## [1.4.3] - 2026-12-03
 
 ### Añadido

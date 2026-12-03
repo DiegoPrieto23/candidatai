@@ -191,6 +191,35 @@ def test_a_batch_of_questions_is_answered_one_by_one(session: Session) -> None:
     assert again.question_answers == answered.question_answers
 
 
+def test_a_ranked_question_keeps_the_order_given(session: Session) -> None:
+    ranked = prompts.Question(
+        question="¿Qué puestos busca, por orden de preferencia?",
+        header="Puestos",
+        options=[
+            prompts.QuestionOption(label="Data Engineer"),
+            prompts.QuestionOption(label="Data Analyst"),
+            prompts.QuestionOption(label="BI Developer"),
+        ],
+        ranked=True,
+    )
+    asked = prompts.ask(session, questions=[ranked])
+    assert asked.questions[0].ranked and asked.questions[0].multi_select
+    answered = prompts.answer(
+        session,
+        asked.id,
+        "done",
+        question_answers=[prompts.QuestionAnswerIn(selected=["BI Developer", "Data Engineer"])],
+    )
+    assert answered.question_answers is not None
+    assert answered.question_answers[0].selected == ["BI Developer", "Data Engineer"]
+    assert answered.answer == "Puestos: 1. BI Developer; 2. Data Engineer"
+
+
+def test_a_ranked_question_needs_options() -> None:
+    with pytest.raises(ValueError, match="`ranked` necesita opciones"):
+        prompts.Question(question="¿Orden?", ranked=True)
+
+
 @pytest.mark.parametrize(
     ("given", "error"),
     [

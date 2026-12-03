@@ -130,9 +130,18 @@ class Question(BaseModel):
     multi_select: bool = Field(
         default=False, description="Se puede elegir más de una opción (p. ej. varios niveles)."
     )
+    ranked: bool = Field(
+        default=False,
+        description="Se eligen varias por orden de preferencia (la primera, la que más; p. ej. los "
+        "puestos que busca): la respuesta llega en ese orden. Implica `multi_select`.",
+    )
 
     @model_validator(mode="after")
     def _check(self) -> "Question":
+        if self.ranked:
+            if not self.options:
+                raise ValueError("`ranked` necesita opciones.")
+            self.multi_select = True
         labels = [o.label.strip() for o in self.options]
         if len(set(labels)) != len(labels):
             raise ValueError("Las opciones de una pregunta no pueden repetirse.")
@@ -149,6 +158,7 @@ class QuestionAnswer(BaseModel):
     question: str
     header: str | None = None
     selected: list[str] = []
+    ranked: bool = False  # `selected` va por orden de preferencia
     text: str = ""
 
 
@@ -314,6 +324,7 @@ def _clean_question(question: Question) -> Question:
             for o in question.options
         ],
         multi_select=question.multi_select,
+        ranked=question.ranked,
     )
 
 
@@ -508,7 +519,9 @@ def _answer_batch(
             QuestionAnswer(
                 question=question.question,
                 header=question.header,
-                selected=[s for s in labels if s in selected],  # en el orden de las opciones
+                # Por orden de preferencia, el suyo; si no, el de las opciones.
+                selected=selected if question.ranked else [s for s in labels if s in selected],
+                ranked=question.ranked,
                 text=clean,
             )
         )
@@ -522,7 +535,8 @@ def _batch_answer_text(answers: list[QuestionAnswer]) -> str:
     share = MAX_ANSWER // max(len(answers), 1) - 1
     lines: list[str] = []
     for number, a in enumerate(answers, start=1):
-        parts = list(a.selected) + ([a.text] if a.text else [])
+        chosen = [f"{i}. {s}" for i, s in enumerate(a.selected, 1)] if a.ranked else a.selected
+        parts = list(chosen) + ([a.text] if a.text else [])
         name = a.header or (a.question if len(answers) == 1 else f"Pregunta {number}")
         line = " ".join(f"{name}: {'; '.join(parts)}".split("\n"))
         lines.append(line if len(line) <= share else line[: share - 1] + "…")
