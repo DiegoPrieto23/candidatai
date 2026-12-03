@@ -64,6 +64,20 @@ def test_ui_pages_get_index_and_the_api_still_answers(client: TestClient) -> Non
     assert client.get("/favicon.svg", params={"file": str(Path(__file__))}).text == "<svg/>"
 
 
+def test_an_unknown_address_opened_in_the_browser_shows_the_ui_not_found_page(
+    client: TestClient,
+) -> None:
+    for path in ("/test", "/jobs/abc", "/renders/999/pdf", "/jobs/7/approve"):
+        page = client.get(path, headers=HTML)
+        assert page.status_code == 404, path
+        assert "<title>CandidatAI" in page.text and page.headers["cache-control"] == "no-cache"
+    # Para la UI y los agentes sigue siendo el error de la API.
+    api = client.get("/test", headers={"Accept": "application/json"})
+    assert api.status_code == 404 and api.json() == {"detail": "Not Found"}
+    # Lo que la API sí encuentra pasa tal cual aunque el navegador acepte HTML.
+    assert client.get("/status", headers=HTML).json()["total"] == 0
+
+
 def test_hashed_assets_are_cached_forever_and_index_is_not(client: TestClient) -> None:
     """Fase 29.2: lo de `/assets` (nombre con hash) no se vuelve a pedir; `index.html` sí."""
     asset = client.get("/assets/app.js")
@@ -503,7 +517,9 @@ def test_the_starting_page_asks_the_app_and_opens_it() -> None:
     # Nada de otro programa se ejecuta en esta página: solo se cargan imágenes.
     assert "createElement('script')" not in page and "<script src" not in page
     assert not re.search(r"""(src|href)=["']https?://(?!127\.0\.0\.1)""", page)
-    assert "Arrancando CandidatAI" in page and "Starting CandidatAI" in page
+    # Solo el logo con su anillo y el nombre; el botón de reintentar, si no arranca.
+    assert "<h1>CandidatAI</h1>" in page and "Reintentar / Try again" in page
+    assert "Arrancando" not in page and "Starting" not in page
 
 
 @pytest.mark.parametrize("script", ["install.ps1", "install.sh"])

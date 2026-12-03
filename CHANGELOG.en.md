@@ -10,6 +10,19 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-03
+
+### Changed
+
+- The loading screen when opening CandidatAI now shows only the logo, its spinning ring and the
+  name, without the Spanish and English texts. If the app does not start, the retry button still
+  appears.
+
+### Fixed
+
+- An address that does not exist (e.g. `http://127.0.0.1:8000/test`) opens the portal's "not
+  found" page, with a button back to the home page, instead of a bare `{"detail":"Not Found"}`.
+
 ## [1.4.1] - 2026-12-02
 
 ### Changed
@@ -380,7 +393,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.2.0...v1.3.0
