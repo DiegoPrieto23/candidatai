@@ -2,8 +2,9 @@
 <!--
   Lo primero que ves al abrir CandidatAI: el acceso directo (y `cai start`) abren esta página nada
   más pulsarlo, desde el disco, mientras la app arranca. Pregunta a la app cada medio segundo y,
-  en cuanto responde, pasa a ella; si tarda demasiado, ofrece reintentar. Solo el logo con su
-  anillo y el nombre, sin más texto. Sin nada externo: tiene que funcionar sin la app en marcha.
+  en cuanto responde, pasa a ella. Solo el logo con su anillo y el nombre; si pasa de 30 segundos,
+  un aviso de qué falla (lo que deja `cai start` en `starting-status.svg`) y, si no arranca,
+  reintentar. Sin nada externo: tiene que funcionar sin la app en marcha.
   El logo es el de `favicon.svg`, en línea para no depender de otro fichero.
 -->
 <html lang="es">
@@ -62,6 +63,9 @@
       @keyframes spin { to { transform: rotate(360deg); } }
 
       h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+      .note p { margin: 12px auto 0; max-width: 38ch; color: var(--muted); animation: rise 0.4s ease-out both; }
+      .note p:not([hidden]) ~ p:not([hidden]) { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--track); font-size: 13px; }
+      .note p[hidden] { display: none; }
 
       button {
         margin-top: 22px;
@@ -105,6 +109,11 @@
         </svg>
       </div>
       <h1>CandidatAI</h1>
+      <!-- El aviso, si tarda: en el idioma del portal si `cai start` lo ha dicho; si no, en los dos. -->
+      <div class="note" role="status">
+        <p id="note-es" lang="es" hidden></p>
+        <p id="note-en" lang="en" hidden></p>
+      </div>
       <!-- Solo si no ha arrancado en dos minutos; en los dos idiomas: esta página se abre desde el
            disco y no puede saber cuál usa la app. -->
       <button id="retry" type="button" hidden>Reintentar / Try again</button>
@@ -114,20 +123,83 @@
       var ports = []
       for (var p = 8000; p < 8010; p++) ports.push(p)
       var retry = document.getElementById('retry')
+      var SLOW = 30 // segundos sin respuesta hasta el aviso
+      var GIVE_UP = 120
+
+      // Los avisos. Los estados de `starting-status.svg` son los de `STATUS_CODES` en el launcher.
+      var texts = {
+        es: {
+          slow: 'Está tardando más de lo normal. La primera vez tras instalar o actualizar puede llegar al minuto.',
+          silent: 'CandidatAI aún no responde. Si su ventana se ha cerrado, hay que abrir de nuevo el acceso directo; si muestra un error, indica qué hacer.',
+          child_died: 'CandidatAI se ha cerrado al arrancar. Su ventana muestra el motivo, y los detalles están en data/logs/start-api.log.',
+          data_too_new: 'Los datos son de una versión de CandidatAI más nueva que la instalada. No se ha cambiado nada en ellos: hay que instalar la versión más reciente.',
+          timeout: 'CandidatAI no ha respondido en un minuto y se ha detenido. Los detalles están en data/logs/start-api.log.',
+          no_free_port: 'Los puertos del 8000 al 8009 los usan otros programas. Hay que cerrar alguno y abrir de nuevo CandidatAI.',
+          failed: 'CandidatAI no ha arrancado. Su ventana muestra el motivo y qué hacer.',
+        },
+        en: {
+          slow: 'This is taking longer than usual. The first start after installing or updating can take up to a minute.',
+          silent: 'CandidatAI is not answering yet. If its window has closed, open the shortcut again; if it shows an error, it says what to do.',
+          child_died: 'CandidatAI stopped while starting. Its window shows why, and the details are in data/logs/start-api.log.',
+          data_too_new: 'The data comes from a newer version of CandidatAI than the one installed. Nothing in it has been changed: install the latest version.',
+          timeout: 'CandidatAI did not answer within a minute and has stopped. The details are in data/logs/start-api.log.',
+          no_free_port: 'Ports 8000 to 8009 are used by other programs. Close one of them and open CandidatAI again.',
+          failed: 'CandidatAI did not start. Its window shows why and what to do.',
+        },
+      }
+      var states = { 1: 'starting', 2: 'child_died', 3: 'data_too_new', 4: 'timeout', 5: 'no_free_port', 6: 'failed' }
+
+      function show(mode, key, lang) {
+        document.body.className = mode
+        ;['es', 'en'].forEach(function (l) {
+          var note = document.getElementById('note-' + l)
+          note.hidden = !key || (lang && lang !== l)
+          note.textContent = key ? texts[l][key] : ''
+        })
+      }
 
       var started = Date.now()
+      var launcherSeen = false // si ya ha dicho que arranca, un fallo es de ahora y se avisa ya
       function check() {
         var seconds = (Date.now() - started) / 1000
-        if (seconds > 120) {
-          document.body.className = 'failed'
-          retry.hidden = false
-          return
-        }
-        if (seconds > 20) document.body.className = 'slow'
-        ask(function (found) {
-          if (found) location.replace(found)
-          else setTimeout(check, 500)
+        status(function (state, lang) {
+          if (state === 'starting') launcherSeen = true
+          // Un fallo sin haber visto arrancar puede ser del arranque anterior: espera al aviso.
+          var failure = state && state !== 'starting' && (launcherSeen || seconds > SLOW) ? state : null
+          if (seconds > GIVE_UP) {
+            show('failed', failure || 'failed', lang)
+            retry.hidden = false
+            return
+          }
+          if (failure) show('failed', failure, lang)
+          else if (seconds > SLOW) show('slow', state === 'starting' ? 'slow' : 'silent', lang)
+          // Aunque haya fallado, sigue preguntando: si se abre de nuevo, pasa a la app.
+          ask(function (found) {
+            if (found) location.replace(found)
+            else setTimeout(check, 500)
+          })
         })
+      }
+
+      // Lo que ha dejado `cai start` junto a esta página: el estado en el ancho y el idioma del
+      // portal en el alto. Sin fichero (aún no ha arrancado, o ya responde), nada.
+      function status(done) {
+        var image = new Image()
+        var finished = false
+        function finish(state, lang) {
+          if (finished) return
+          finished = true
+          done(state, lang)
+        }
+        setTimeout(finish, 1000)
+        image.onload = function () {
+          var lang = { 1: 'es', 2: 'en' }[image.naturalHeight] || null
+          finish(states[image.naturalWidth] || null, lang)
+        }
+        image.onerror = function () {
+          finish(null, null)
+        }
+        image.src = 'starting-status.svg?_=' + Date.now()
       }
 
       // Pregunta a todos los puertos a la vez cargando `candidatai-ready.svg`, una imagen de 3×7 que solo
@@ -157,8 +229,9 @@
         })
       }
       retry.addEventListener('click', function () {
-        document.body.className = ''
+        show('', null, null)
         retry.hidden = true
+        launcherSeen = false
         started = Date.now()
         check()
       })

@@ -76,7 +76,8 @@ The installer:
 It speaks the language of ` -Lang` (` -Lang es`, Spanish); without it, your Windows language.
 
 Opening the shortcut (also when the installation finishes) opens your browser straight away with the CandidatAI logo loading, and as soon as
-the app answers it moves on to `http://127.0.0.1:8000` by itself. Keep the window that appears open
+the app answers it moves on to `http://127.0.0.1:8000` by itself. If it takes more than 30
+seconds, a note under the logo says what is going on (still starting, stopped while starting…). Keep the window that appears open
 while you use it; to close CandidatAI, close that window. If another program already uses port 8000,
 CandidatAI starts on the next free one (8001, 8002… up to 8009), says so in that window and uses the
 same one next time.
