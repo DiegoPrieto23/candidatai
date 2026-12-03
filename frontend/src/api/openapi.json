@@ -40711,6 +40711,15 @@
             "description": "Se puede elegir más de una opción (p. ej. varios niveles).",
             "default": false
           },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Items",
+            "description": "Cuadrícula: una fila por elemento (p. ej. cada skill) y, en cada una, se elige una de las `options` (p. ej. los niveles F, C+, C, B). La respuesta, por fila."
+          },
           "ranked": {
             "type": "boolean",
             "title": "Ranked",
@@ -40755,6 +40764,14 @@
             "title": "Ranked",
             "default": false
           },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RowAnswer"
+            },
+            "type": "array",
+            "title": "Rows",
+            "default": []
+          },
           "text": {
             "type": "string",
             "title": "Text",
@@ -40777,6 +40794,14 @@
             "type": "array",
             "maxItems": 6,
             "title": "Selected"
+          },
+          "rows": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Rows"
           },
           "text": {
             "type": "string",
@@ -43164,6 +43189,31 @@
           "count"
         ],
         "title": "RoleSuggestion"
+      },
+      "RowAnswer": {
+        "properties": {
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item"
+        ],
+        "title": "RowAnswer",
+        "description": "Una fila de una cuadrícula: el elemento y la opción elegida (`None`: sin elegir)."
       },
       "Salary": {
         "properties": {

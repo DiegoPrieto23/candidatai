@@ -338,6 +338,26 @@ describe('Avisos de lo que lanzan los botones', () => {
       expect(screen.queryByRole('complementary', { name: 'Generando el CV…' })).not.toBeInTheDocument()
     })
 
+    it('el panel se ensancha o se estrecha desde su borde, y se recuerda', async () => {
+      localStorage.removeItem('cai-agent-panel-width')
+      mockApi(routes([cv()], { 'GET /agent/runs/11/events': conversation(), 'GET /agent/agents': { agents: [] } }))
+      renderApp('/como-funciona')
+      await userEvent.click(await screen.findByRole('button', { name: 'Ver conversación' }))
+      const panel = await screen.findByRole('complementary', { name: 'Generando el CV…' })
+      const edge = within(panel).getByRole('separator', { name: 'Anchura del panel' })
+      expect(edge).toHaveAttribute('aria-valuenow', '440')
+      edge.focus()
+      await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')
+      expect(edge).toHaveAttribute('aria-valuenow', '504')
+      expect(panel.style.width).toBe('504px')
+      expect(document.documentElement.style.getPropertyValue('--agent-panel-width')).toBe('504px')
+      expect(localStorage.getItem('cai-agent-panel-width')).toBe('504')
+      // Nunca más estrecho que el mínimo.
+      await userEvent.keyboard('{Home}{ArrowRight}')
+      expect(edge).toHaveAttribute('aria-valuenow', '360')
+      localStorage.removeItem('cai-agent-panel-width')
+    })
+
     it('al terminar, el resultado con el enlace y la conversación se siguen viendo', async () => {
       const done = conversation('done')
       done.events.push(event('tool_result', { tool: 'save_cv_content', ok: true, sub: true }), event('result', { ok: true }))

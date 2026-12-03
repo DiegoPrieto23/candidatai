@@ -8,15 +8,17 @@ import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
-type Question = Omit<NonNullable<PromptView['questions']>[number], 'options'> & {
+type Question = Omit<NonNullable<PromptView['questions']>[number], 'options' | 'items'> & {
   options: NonNullable<NonNullable<PromptView['questions']>[number]['options']>
+  items: string[]
 }
-type Reply = { selected: string[]; text: string }
+/** `rows`: en una cuadrícula (`items`), la opción de cada fila («» sin elegir). */
+type Reply = { selected: string[]; rows: string[]; text: string }
 
 /** Una tanda (`questions`) o, si es la forma antigua, la pregunta con sus opciones de un clic. */
 function questionsOf(prompt: PromptView): { questions: Question[]; batch: boolean } {
   if (prompt.questions && prompt.questions.length > 0)
-    return { questions: prompt.questions.map((question) => ({ ...question, options: question.options ?? [] })), batch: true }
+    return { questions: prompt.questions.map((question) => ({ ...question, options: question.options ?? [], items: question.items ?? [] })), batch: true }
   return {
     questions: [
       {
@@ -24,6 +26,7 @@ function questionsOf(prompt: PromptView): { questions: Question[]; batch: boolea
         header: null,
         options: prompt.options.map((label) => ({ label, description: null, recommended: false })),
         multi_select: false,
+        items: [],
         ranked: false,
       },
     ],
@@ -32,20 +35,101 @@ function questionsOf(prompt: PromptView): { questions: Question[]; batch: boolea
 }
 
 /** Lo que se envió la vez anterior, si falló; si no, todo en blanco. */
-function previousReplies(questions: Question[], batch: boolean, sent: { answer?: string; questionAnswers?: Reply[] } | null | undefined): Reply[] {
+function previousReplies(
+  questions: Question[],
+  batch: boolean,
+  sent: { answer?: string; questionAnswers?: { selected: string[]; rows?: string[]; text: string }[] } | null | undefined,
+): Reply[] {
   return questions.map((question, index) => {
+    const blankRows = question.items.map(() => '')
     if (batch) {
       const reply = sent?.questionAnswers?.[index]
-      return { selected: reply?.selected ?? [], text: reply?.text ?? '' }
+      return { selected: reply?.selected ?? [], rows: reply?.rows ?? blankRows, text: reply?.text ?? '' }
     }
     // La forma antigua: una opción se elige con un clic; solo lo escrito se recupera.
     const answer = sent?.answer ?? ''
-    return { selected: [], text: question.options.some((option) => option.label === answer) ? '' : answer }
+    return { selected: [], rows: blankRows, text: question.options.some((option) => option.label === answer) ? '' : answer }
   })
 }
 
-function done(reply: Reply): boolean {
-  return reply.selected.length > 0 || reply.text.trim().length > 0
+/** Contestada: con alguna opción o texto; una cuadrícula, con todas las filas elegidas o texto. */
+function done(question: Question, reply: Reply): boolean {
+  if (reply.text.trim().length > 0) return true
+  return question.items.length > 0 ? reply.rows.every(Boolean) : reply.selected.length > 0
+}
+
+/**
+ * Una cuadrícula (`items`): una fila por elemento (cada skill) y, en ella, las opciones como botones
+ * (los niveles). Se elige una por fila con un clic y otro clic la quita. Encima, qué significa cada
+ * opción, si el agente lo dice.
+ */
+function Grid({
+  question,
+  name,
+  rows,
+  disabled,
+  onChange,
+}: {
+  question: Question
+  name: string
+  rows: string[]
+  disabled: boolean
+  onChange: (rows: string[]) => void
+}) {
+  const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
+  const set = (row: number, value: string) => onChange(rows.map((current, i) => (i === row ? value : current)))
+  const legend = question.options.filter((option) => option.description)
+  return (
+    <div className="space-y-1.5">
+      {legend.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          {legend.map((option) => t('gridLegend', { label: option.label, description: option.description })).join(' · ')}
+        </p>
+      )}
+      <div className="divide-y rounded-md border bg-card">
+        {question.items.map((item, row) => (
+          <div
+            key={item}
+            role="radiogroup"
+            aria-label={item}
+            className={cn('flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2.5 py-1.5', disabled && 'pointer-events-none opacity-60')}
+          >
+            <span className="min-w-0 flex-1 break-words">{item}</span>
+            <span className="flex shrink-0 gap-1">
+              {question.options.map((option) => {
+                const checked = rows[row] === option.label
+                return (
+                  <label
+                    key={option.label}
+                    title={option.description ?? undefined}
+                    className={cn(
+                      'min-w-9 cursor-pointer rounded-md border px-2 py-1 text-center text-xs font-semibold transition-colors',
+                      'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                      checked ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-accent/60',
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name={`${name}-r${row}`}
+                      value={option.label}
+                      checked={checked}
+                      disabled={disabled}
+                      aria-label={option.description ? `${option.label} (${option.description})` : option.label}
+                      className="sr-only"
+                      // Otro clic en la elegida la quita (un radio marcado no avisa con `onChange`).
+                      onClick={checked ? () => set(row, '') : undefined}
+                      onChange={() => set(row, option.label)}
+                    />
+                    {option.label}
+                  </label>
+                )
+              })}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 /**
@@ -149,7 +233,7 @@ export function QuestionForm({ prompt, skipLabel, showQuestion }: { prompt: Prom
   const { questions, batch } = questionsOf(prompt)
   // Si el envío anterior falló, lo contestado sigue ahí (fase 52.3).
   const [replies, setReplies] = useState<Reply[]>(() => previousReplies(questions, batch, failure?.variables))
-  const missing = replies.filter((reply) => !done(reply)).length
+  const missing = replies.filter((reply, index) => !done(questions[index], reply)).length
   const pending = answer.isPending
   const update = (index: number, change: Partial<Reply>) =>
     setReplies((current) => current.map((reply, i) => (i === index ? { ...reply, ...change } : reply)))
@@ -159,7 +243,11 @@ export function QuestionForm({ prompt, skipLabel, showQuestion }: { prompt: Prom
       answer.mutate({
         promptId: prompt.id,
         outcome: 'done',
-        questionAnswers: replies.map((reply) => ({ selected: reply.selected, text: reply.text.trim() })),
+        questionAnswers: replies.map((reply, index) =>
+          questions[index].items.length > 0
+            ? { selected: [], rows: reply.rows, text: reply.text.trim() }
+            : { selected: reply.selected, text: reply.text.trim() },
+        ),
       })
     } else {
       answer.mutate({ promptId: prompt.id, outcome: 'done', answer: replies[0].text.trim() || replies[0].selected[0] })
@@ -182,12 +270,14 @@ export function QuestionForm({ prompt, skipLabel, showQuestion }: { prompt: Prom
               <legend className="mb-1.5 w-full">
                 {question.header && (
                   <span className="mb-0.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                    {batch && questions.length > 1 && done(reply) && <CheckIcon className="size-3.5 text-primary" weight="bold" aria-hidden />}
+                    {batch && questions.length > 1 && done(question, reply) && <CheckIcon className="size-3.5 text-primary" weight="bold" aria-hidden />}
                     {question.header}
                   </span>
                 )}
                 <span className="block font-medium break-words whitespace-pre-wrap">{question.question}</span>
-                {question.ranked ? (
+                {question.items.length > 0 ? (
+                  <span className="block text-xs text-muted-foreground">{t('grid')}</span>
+                ) : question.ranked ? (
                   <span className="block text-xs text-muted-foreground">{t('ranked')}</span>
                 ) : question.multi_select ? (
                   <span className="block text-xs text-muted-foreground">{t('multi')}</span>
@@ -212,6 +302,8 @@ export function QuestionForm({ prompt, skipLabel, showQuestion }: { prompt: Prom
                   </Button>
                 ))}
               </div>
+            ) : question.items.length > 0 ? (
+              <Grid question={question} name={`${id}-q${index}`} rows={reply.rows} disabled={pending} onChange={(rows) => update(index, { rows })} />
             ) : (
               question.options.length > 0 && (
                 <Options
@@ -225,7 +317,7 @@ export function QuestionForm({ prompt, skipLabel, showQuestion }: { prompt: Prom
             )}
             <Textarea
               aria-label={questions.length > 1 ? t('otherFor', { question: question.header ?? index + 1 }) : t('label')}
-              placeholder={question.options.length > 0 ? t('placeholderOther') : t('placeholder')}
+              placeholder={question.items.length > 0 ? t('placeholderNote') : question.options.length > 0 ? t('placeholderOther') : t('placeholder')}
               value={reply.text}
               maxLength={20000}
               rows={question.options.length > 0 ? 1 : 4}
@@ -276,7 +368,9 @@ export function QuestionAnswered({ prompt }: { prompt: PromptView }) {
         <div key={index}>
           <dt className="text-muted-foreground">{item.header ?? item.question}</dt>
           <dd className="break-words whitespace-pre-wrap">
-            {[...(item.ranked ? (item.selected ?? []).map((label, i) => `${i + 1}. ${label}`) : (item.selected ?? [])), item.text]
+            {[
+              ...(item.rows ?? []).filter((row) => row.selected).map((row) => `${row.item}: ${row.selected}`),
+              ...(item.ranked ? (item.selected ?? []).map((label, i) => `${i + 1}. ${label}`) : (item.selected ?? [])), item.text]
               .filter(Boolean)
               .join(' · ') || t('noAnswer')}
           </dd>

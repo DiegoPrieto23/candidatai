@@ -215,6 +215,79 @@ def test_a_ranked_question_keeps_the_order_given(session: Session) -> None:
     assert answered.answer == "Puestos: 1. BI Developer; 2. Data Engineer"
 
 
+def test_a_grid_question_is_answered_row_by_row(session: Session) -> None:
+    grid = prompts.Question(
+        question="¿Qué nivel tiene en cada una?",
+        header="Datos",
+        items=["SQL", "Python", "DuckDB"],
+        options=[
+            prompts.QuestionOption(label="F", description="Fuerte"),
+            prompts.QuestionOption(label="C"),
+            prompts.QuestionOption(label="B"),
+        ],
+    )
+    asked = prompts.ask(session, questions=[grid])
+    assert asked.questions[0].items == ["SQL", "Python", "DuckDB"]
+    with pytest.raises(ValueError, match="Falta elegir alguna fila"):
+        prompts.answer(
+            session,
+            asked.id,
+            "done",
+            question_answers=[prompts.QuestionAnswerIn(rows=["F", "", "B"])],
+        )
+    with pytest.raises(ValueError, match="no tiene la opción «X»"):
+        prompts.answer(
+            session,
+            asked.id,
+            "done",
+            question_answers=[prompts.QuestionAnswerIn(rows=["F", "X", "B"])],
+        )
+    answered = prompts.answer(
+        session,
+        asked.id,
+        "done",
+        question_answers=[
+            prompts.QuestionAnswerIn(rows=["F", "C", "B"], text="DuckDB, solo en un proyecto")
+        ],
+    )
+    assert answered.question_answers is not None
+    assert [(r.item, r.selected) for r in answered.question_answers[0].rows] == [
+        ("SQL", "F"),
+        ("Python", "C"),
+        ("DuckDB", "B"),
+    ]
+    assert answered.answer == "Datos: SQL: F, Python: C, DuckDB: B; DuckDB, solo en un proyecto"
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "error"),
+    [
+        (
+            {"items": ["SQL"], "options": [prompts.QuestionOption(label="F")]},
+            "al menos dos opciones",
+        ),
+        (
+            {
+                "items": ["SQL"],
+                "options": [prompts.QuestionOption(label="F"), prompts.QuestionOption(label="C")],
+                "multi_select": True,
+            },
+            "una opción por fila",
+        ),
+        (
+            {
+                "items": ["SQL", "SQL "],
+                "options": [prompts.QuestionOption(label="F"), prompts.QuestionOption(label="C")],
+            },
+            "no pueden repetirse",
+        ),
+    ],
+)
+def test_a_grid_needs_options_and_distinct_rows(kwargs: dict, error: str) -> None:
+    with pytest.raises(ValueError, match=error):
+        prompts.Question(question="¿Nivel?", **kwargs)
+
+
 def test_a_ranked_question_needs_options() -> None:
     with pytest.raises(ValueError, match="`ranked` necesita opciones"):
         prompts.Question(question="¿Orden?", ranked=True)

@@ -589,7 +589,7 @@ las marcas de `skill_gap_marks`.
 | job_id | int? | Pregunta: la oferta de la que va |
 | run_id | FK agent_runs? | La ejecución sin ventana que preguntó o pidió permiso (de `CAI_RUN_ID`) |
 | tool | str? | Permiso: la herramienta (`Bash`, `Read`…) |
-| items | JSON? | `profile_change` (fase 51.2): `{target: profile_create\|profile\|context, section, content, reason, diff, base_hash}` (lo que se aplicará al guardar y el hash del fichero al proponer). `skill_check`: `{skills: [{skill, key, kind, requirement}], doubts: [str]}`. Pregunta en tanda (fase 51.1): `{questions: [{question, header, options: [{label, description, recommended}], multi_select, ranked}]}` |
+| items | JSON? | `profile_change` (fase 51.2): `{target: profile_create\|profile\|context, section, content, reason, diff, base_hash}` (lo que se aplicará al guardar y el hash del fichero al proponer). `skill_check`: `{skills: [{skill, key, kind, requirement}], doubts: [str]}`. Pregunta en tanda (fase 51.1): `{questions: [{question, header, options: [{label, description, recommended}], multi_select, items, ranked}]}` |
 | answers | JSON? | `profile_change` decidido: `{outcome: saved\|changes\|discarded\|conflict\|invalid, comment, generated_ids, profile_version_id}` (y `outcome` también en `answer`). `skill_check` contestado: `{skills: [{skill, key, answer}], doubts: [{doubt, answer}]}`. Tanda contestada: `{questions: [{question, header, selected: [str], text}]}` (y `answer`, en texto, una línea por pregunta) |
 | message | text | Qué hacer y dónde; en un permiso, lo que quiere hacer (el comando, el fichero…, hasta 500 caracteres) |
 | url | str? | La página afectada |

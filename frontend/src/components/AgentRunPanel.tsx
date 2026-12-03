@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { PANEL_DEFAULT, PANEL_MIN, PANEL_STEP, clampPanel, loadPanelWidth, panelMax, savePanelWidth } from '@/lib/panelWidth'
 import { errorMessage } from '@/lib/errors'
 import { Elapsed, StepBar } from '@/components/agentTaskParts'
 import { PromptCard } from '@/components/PromptCard'
@@ -264,6 +265,80 @@ function Compose({ runId, reply }: { runId: number; reply: 'live' | 'resume' | '
 const STATUS_KEYS = ['queued', 'running', 'done', 'needs_user', 'failed', 'cancelled', 'timeout'] as const
 
 /**
+ * El borde izquierdo del panel, que se arrastra para hacerlo más ancho o más estrecho. Con el
+ * teclado, las flechas (izquierda, más ancho); Inicio y Fin, lo mínimo y lo máximo. Doble clic: la
+ * anchura de siempre.
+ */
+function ResizeHandle({ width, onResize, onDone }: { width: number; onResize: (width: number) => void; onDone: (width: number) => void }) {
+  const { t } = useTranslation('nav', { keyPrefix: 'tasks' })
+  const drag = useRef<{ x: number; width: number } | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const viewport = typeof window === 'undefined' ? 1920 : window.innerWidth
+  const set = (next: number, done: boolean) => {
+    const clamped = clampPanel(next, window.innerWidth)
+    onResize(clamped)
+    if (done) onDone(clamped)
+  }
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={t('panel.resize')}
+      aria-valuemin={PANEL_MIN}
+      aria-valuemax={panelMax(viewport)}
+      aria-valuenow={width}
+      tabIndex={0}
+      title={t('panel.resizeHint')}
+      className="group absolute inset-y-0 -left-1.5 z-10 hidden w-3 cursor-col-resize touch-none outline-none sm:block"
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        event.preventDefault()
+        event.currentTarget.setPointerCapture(event.pointerId)
+        drag.current = { x: event.clientX, width }
+        setDragging(true)
+      }}
+      onPointerMove={(event) => {
+        if (drag.current) set(drag.current.width + drag.current.x - event.clientX, false)
+      }}
+      onPointerUp={(event) => {
+        if (!drag.current) return
+        set(drag.current.width + drag.current.x - event.clientX, true)
+        drag.current = null
+        setDragging(false)
+      }}
+      onPointerCancel={() => {
+        drag.current = null
+        setDragging(false)
+      }}
+      onDoubleClick={() => set(PANEL_DEFAULT, true)}
+      onKeyDown={(event) => {
+        const next =
+          event.key === 'ArrowLeft'
+            ? width + PANEL_STEP
+            : event.key === 'ArrowRight'
+              ? width - PANEL_STEP
+              : event.key === 'Home'
+                ? PANEL_MIN
+                : event.key === 'End'
+                  ? panelMax(window.innerWidth)
+                  : null
+        if (next === null) return
+        event.preventDefault()
+        set(next, true)
+      }}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          'absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-transparent transition-colors group-hover:bg-primary/60 group-focus-visible:bg-primary',
+          dragging && 'bg-primary',
+        )}
+      />
+    </div>
+  )
+}
+
+/**
  * El panel lateral con la conversación de una ejecución sin ventana (fase 48.1a): los pasos, cada
  * herramienta que usa el agente y lo que escribe, sus preguntas y permisos (48.1b), lo que se le
  * escribe y la pestaña «Terminal» (48.1c). No es modal: la página se sigue usando y, en pantallas
@@ -288,6 +363,7 @@ export function AgentRunPanel({
   const body = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const stick = useRef(true)
+  const [width, setWidth] = useState(() => clampPanel(loadPanelWidth(), window.innerWidth))
 
   const list = events.data?.events ?? []
   const status = events.data?.status
@@ -304,7 +380,17 @@ export function AgentRunPanel({
     document.documentElement.dataset.agentPanel = 'open'
     return () => {
       delete document.documentElement.dataset.agentPanel
+      document.documentElement.style.removeProperty('--agent-panel-width')
     }
+  }, [])
+  // Su anchura, para que la página se aparte lo justo (y no más de lo que cabe si la ventana encoge).
+  useEffect(() => {
+    document.documentElement.style.setProperty('--agent-panel-width', `${width}px`)
+  }, [width])
+  useEffect(() => {
+    const fit = () => setWidth((current) => clampPanel(current, window.innerWidth))
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
   }, [])
   useEffect(() => heading.current?.focus(), [])
   useEffect(() => {
@@ -334,8 +420,10 @@ export function AgentRunPanel({
   return createPortal(
     <aside
       aria-labelledby={titleId}
-      className="fixed inset-y-0 right-0 z-50 flex w-[27.5rem] max-w-full flex-col border-l bg-card shadow-2xl animate-in slide-in-from-right duration-200"
+      style={{ width }}
+      className="fixed inset-y-0 right-0 z-50 flex max-w-full flex-col border-l bg-card shadow-2xl animate-in slide-in-from-right duration-200"
     >
+      <ResizeHandle width={width} onResize={setWidth} onDone={savePanelWidth} />
       <div className="flex flex-col gap-3 border-b px-4 pt-3.5 pb-3">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">

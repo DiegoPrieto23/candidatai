@@ -10,6 +10,14 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Changed
+
+- When the agent asks for the level of each skill, it no longer has to be typed: a grid appears with
+  one row per skill and the levels (F, C+, C, B) as buttons, with what each one means above. One
+  click picks it and another click clears it.
+- The agent conversation panel (on the right) gets wider or narrower by dragging its left edge (or
+  with the arrow keys), and remembers its width. Double-click the edge: the default one.
+
 ## [1.4.4] - 2026-12-03
 
 ### Changed
