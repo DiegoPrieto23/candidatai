@@ -5,7 +5,8 @@ Solo si existe la UI construida (`Settings.ui_dir`, por defecto `frontend/dist`)
 navegador (`Accept: text/html`) a una ruta de la UI recibe `index.html` y el enrutado lo hace el
 cliente. Todo lo demás sigue siendo la API: `/jobs/7` es la ficha si la pide el navegador y el JSON
 de la oferta si la pide la UI con `fetch`; y un PDF abierto en una pestaña (`/renders/…/pdf`) no es
-una ruta de la UI, así que llega a la API aunque el navegador acepte HTML.
+una ruta de la UI, así que llega a la API aunque el navegador acepte HTML. Si una navegación acaba
+en un 404 de la API (`/test`), recibe la UI con ese 404, que enseña su página de «no encontrada».
 """
 
 import mimetypes
@@ -19,7 +20,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException
-from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 # Rutas de la UI (`frontend/src/App.tsx`). Un test comprueba que no falta ninguna.
 UI_ROUTES = re.compile(
@@ -29,6 +30,8 @@ UI_ROUTES = re.compile(
 )
 # `index.html` no se guarda en caché: tras actualizar, la UI nueva carga a la primera.
 _NO_CACHE = {"Cache-Control": "no-cache"}
+# Lo que la API contesta a una navegación del navegador a una dirección donde no hay página.
+_NOT_A_PAGE = {404, 405, 422}
 # Lo de `/assets` lleva un hash en el nombre (lo pone Vite): un fichero nunca cambia y el navegador
 # lo guarda para siempre, sin volver a preguntar. Una UI nueva trae nombres nuevos en `index.html`.
 IMMUTABLE = "public, max-age=31536000, immutable"
@@ -89,16 +92,36 @@ class _SpaMiddleware:
         self.index = index
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] != "GET":
+            await self.app(scope, receive, send)
+            return
         # Solo se mira la petición entera si puede ser una navegación (un GET a una ruta de la UI).
-        if (
-            scope["type"] == "http"
-            and scope["method"] == "GET"
-            and UI_ROUTES.match(scope["path"])
-            and is_ui_navigation(Request(scope))
-        ):
+        if UI_ROUTES.match(scope["path"]) and is_ui_navigation(Request(scope)):
             await FileResponse(self.index, headers=_NO_CACHE)(scope, receive, send)
             return
-        await self.app(scope, receive, send)
+        if "text/html" not in Headers(scope=scope).get("accept", ""):
+            await self.app(scope, receive, send)
+            return
+        await self._navigate_elsewhere(scope, receive, send)
+
+    async def _navigate_elsewhere(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """El navegador abre una dirección que no es de la UI (`/test`, `/jobs/abc`, un PDF que ya
+        no existe). Si la API no tiene nada ahí (404, o 405/422: la ruta existe pero no así), en vez
+        de su JSON va la UI con un 404 y enseña su página de «no encontrada». Lo demás pasa tal
+        cual."""
+        not_found = False
+
+        async def watch(message: Message) -> None:
+            nonlocal not_found
+            if message["type"] == "http.response.start" and message["status"] in _NOT_A_PAGE:
+                not_found = True
+            if not not_found:
+                await send(message)
+
+        await self.app(scope, receive, watch)
+        if not_found:
+            response = FileResponse(self.index, status_code=404, headers=_NO_CACHE)
+            await response(scope, receive, send)
 
 
 def _file_endpoint(path: Path) -> Callable[[], FileResponse]:

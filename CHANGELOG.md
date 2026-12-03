@@ -11,6 +11,16 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- La pantalla de carga al abrir CandidatAI se queda solo con el logo, su anillo girando y el nombre,
+  sin los textos en español e inglés. Si la app no arranca, sigue saliendo el botón para reintentar.
+
+### Corregido
+
+- Una dirección que no existe (p. ej. `http://127.0.0.1:8000/test`) abre la página «no encontrada»
+  del portal, con un botón para volver al inicio, en vez de un texto `{"detail":"Not Found"}`.
+
 ## [1.4.1] - 2026-12-02
 
 ### Cambiado

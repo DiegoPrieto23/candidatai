@@ -10,6 +10,17 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Changed
+
+- The loading screen when opening CandidatAI now shows only the logo, its spinning ring and the
+  name, without the Spanish and English texts. If the app does not start, the retry button still
+  appears.
+
+### Fixed
+
+- An address that does not exist (e.g. `http://127.0.0.1:8000/test`) opens the portal's "not
+  found" page, with a button back to the home page, instead of a bare `{"detail":"Not Found"}`.
+
 ## [1.4.1] - 2026-12-02
 
 ### Changed

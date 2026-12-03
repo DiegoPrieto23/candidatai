@@ -2,7 +2,8 @@
 <!--
   Lo primero que ves al abrir CandidatAI: el acceso directo (y `cai start`) abren esta página nada
   más pulsarlo, desde el disco, mientras la app arranca. Pregunta a la app cada medio segundo y,
-  en cuanto responde, pasa a ella; si tarda demasiado, ofrece reintentar. Sin nada externo: tiene que funcionar sin la app en marcha.
+  en cuanto responde, pasa a ella; si tarda demasiado, ofrece reintentar. Solo el logo con su
+  anillo y el nombre, sin más texto. Sin nada externo: tiene que funcionar sin la app en marcha.
   El logo es el de `favicon.svg`, en línea para no depender de otro fichero.
 -->
 <html lang="es">
@@ -60,11 +61,7 @@
       }
       @keyframes spin { to { transform: rotate(360deg); } }
 
-      h1 { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
-      p { margin: 0 auto; max-width: 36ch; color: var(--muted); }
-      .second { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--track); }
-      h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--muted); }
-      .second p { font-size: 13px; }
+      h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 
       button {
         margin-top: 22px;
@@ -107,62 +104,26 @@
           <path d="M26.4 21.6 L30.4 25.6 L37.8 18.2" fill="none" stroke="#0F766E" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </div>
-      <section lang="es">
-        <h1 id="title-es"></h1>
-        <p id="body-es" role="status"></p>
-      </section>
-      <section lang="en" class="second">
-        <h2 id="title-en"></h2>
-        <p id="body-en"></p>
-      </section>
-      <button id="retry" type="button" hidden></button>
+      <h1>CandidatAI</h1>
+      <!-- Solo si no ha arrancado en dos minutos; en los dos idiomas: esta página se abre desde el
+           disco y no puede saber cuál usa la app. -->
+      <button id="retry" type="button" hidden>Reintentar / Try again</button>
     </main>
     <script>
       // Los puertos de `cai start` (`AUTO_PORTS`): el 8000 o, si lo usa otro programa, el siguiente libre.
       var ports = []
       for (var p = 8000; p < 8010; p++) ports.push(p)
-      // Los dos idiomas a la vez: esta página se abre desde el disco y no puede saber cuál usa la app.
-      var text = {
-        es: {
-          title: 'Arrancando CandidatAI',
-          body: 'Se abrirá en unos segundos.',
-          slow: 'Está tardando más de lo normal. La primera vez tras instalar o actualizar puede llegar al minuto.',
-          failedTitle: 'CandidatAI no ha arrancado',
-          failed: 'Revisa la ventana de CandidatAI: si muestra un error, indica qué hacer.',
-          retry: 'Reintentar',
-        },
-        en: {
-          title: 'Starting CandidatAI',
-          body: 'It will open in a few seconds.',
-          slow: 'This is taking longer than usual. The first start after installing or updating can take up to a minute.',
-          failedTitle: 'CandidatAI didn’t start',
-          failed: 'Check the CandidatAI window: if it shows an error, it says what to do.',
-          retry: 'Try again',
-        },
-      }
       var retry = document.getElementById('retry')
-      function show(titleKey, bodyKey) {
-        ;['es', 'en'].forEach(function (l) {
-          document.getElementById('title-' + l).textContent = text[l][titleKey]
-          document.getElementById('body-' + l).textContent = text[l][bodyKey]
-        })
-      }
-      show('title', 'body')
-      retry.textContent = text.es.retry + ' / ' + text.en.retry
 
       var started = Date.now()
       function check() {
         var seconds = (Date.now() - started) / 1000
         if (seconds > 120) {
           document.body.className = 'failed'
-          show('failedTitle', 'failed')
           retry.hidden = false
           return
         }
-        if (seconds > 20) {
-          document.body.className = 'slow'
-          show('title', 'slow')
-        }
+        if (seconds > 20) document.body.className = 'slow'
         ask(function (found) {
           if (found) location.replace(found)
           else setTimeout(check, 500)
@@ -197,7 +158,6 @@
       }
       retry.addEventListener('click', function () {
         document.body.className = ''
-        show('title', 'body')
         retry.hidden = true
         started = Date.now()
         check()
