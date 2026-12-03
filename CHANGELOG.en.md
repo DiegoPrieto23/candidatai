@@ -23,6 +23,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - An address that does not exist (e.g. `http://127.0.0.1:8000/test`) opens the portal's "not
   found" page, with a button back to the home page, instead of a bare `{"detail":"Not Found"}`.
 
+### Security
+
+- `lxml-html-clean`, which cleans the HTML of job postings when reading them, moves to 0.4.7, which
+  fixes a vulnerability (CVE-2026-141555).
+
 ## [1.4.1] - 2026-12-02
 
 ### Changed
