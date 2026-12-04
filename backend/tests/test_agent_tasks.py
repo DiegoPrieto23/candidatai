@@ -12,7 +12,17 @@ from app.api.deps import UI_ORIGIN
 from app.api.main import create_app
 from app.core import migrations
 from app.core.db import session_scope
-from app.models import AgentRun, AgentTask, Application, Company, Job, McpCall, Source
+from app.models import (
+    AgentRun,
+    AgentTask,
+    Application,
+    Company,
+    Job,
+    Match,
+    McpCall,
+    ProfileVersion,
+    Source,
+)
 from app.models.base import utcnow
 from app.services import agent_launch, agent_tasks
 from app.services.pipeline import Stage
@@ -118,6 +128,47 @@ def test_process_jobs_waits_for_one_round_not_for_everything(session: Session) -
     agent_tasks.start(session, "process-jobs")
     # Lee y valora una tanda: el doble de lo que lee.
     assert seen(session).total == 2 * agent_tasks.PROCESS_BATCH
+
+
+def assessed(session: Session, job_id: int, questions: list[str]) -> None:
+    profile = ProfileVersion(data={}, content_hash=f"tareas-{job_id}")
+    session.add(profile)
+    session.flush()
+    assessment = {"verdict": "possible", "questions_for_user": questions}
+    session.add(
+        Match(
+            job_id=job_id,
+            profile_version_id=profile.id,
+            hard_filters={},
+            score=70,
+            breakdown={},
+            assessment=assessment,
+        )
+    )
+    session.flush()
+
+
+def test_assessing_counts_the_jobs_left_with_questions(session: Session) -> None:
+    """Fase 54.1: «Ofertas valoradas · N con preguntas pendientes», sin parar la valoración."""
+    asks, clear = (
+        job(session, Stage.PENDING_TRIAGE, "Uno"),
+        job(session, Stage.PENDING_TRIAGE, "Dos"),
+    )
+    agent_tasks.start(session, "assess-fit")
+    assessed(session, asks, ["¿Hay experiencia con Databricks?"])
+    assessed(session, clear, [])
+    call(session, "save_fit_assessment", job_id=asks)
+    call(session, "save_fit_assessment", job_id=clear)
+    view = seen(session)
+    assert (view.status, view.outcome, view.questions) == ("finished", "done", 1)
+
+
+def test_only_assessing_tasks_count_questions(session: Session) -> None:
+    job_id = job(session, Stage.APPROVED)
+    agent_tasks.start(session, "research-company", job_id)
+    assessed(session, job_id, ["¿Algo?"])
+    call(session, "save_fit_assessment", job_id=job_id)
+    assert seen(session).questions == 0
 
 
 def test_the_agent_can_close_it_early(session: Session) -> None:

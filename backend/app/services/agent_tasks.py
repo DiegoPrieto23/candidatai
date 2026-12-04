@@ -34,6 +34,7 @@ from app.models import (
     Application,
     Company,
     Job,
+    Match,
     McpCall,
     Reply,
 )
@@ -141,6 +142,8 @@ class AgentTaskView(BaseModel):
     outcome: TaskOutcome | None
     done: int
     total: int  # 0: no es por lotes
+    # Fase 54.1: de las ofertas que ha valorado, cuántas dejan preguntas en su ficha.
+    questions: int = 0
     # Los pasos de la acción (`agent_actions.Step`), si los tiene, y la última herramienta de la
     # app que ha llamado el agente (la actividad, para las que no tienen pasos).
     steps: list[TaskStep] = []
@@ -286,6 +289,7 @@ def _run_silent(session: Session, run: AgentRun | None) -> bool:
 
 def _view(session: Session, row: AgentTask, subject: str | None) -> AgentTaskView:
     track = TRACKED[row.action]  # type: ignore[index]
+    spec = ACTIONS[row.action]  # type: ignore[index]
     calls = _calls_since(session, row)
     saved = [
         call
@@ -343,6 +347,7 @@ def _view(session: Session, row: AgentTask, subject: str | None) -> AgentTaskVie
         status=status,
         outcome=outcome,
         done=min(done, row.total) if row.total else done,
+        questions=_with_questions(session, saved) if spec.job_questions else 0,
         total=row.total,
         steps=_steps(row.action, called, outcome == "done"),
         last_tool=mine[-1].tool if mine else None,
@@ -352,6 +357,24 @@ def _view(session: Session, row: AgentTask, subject: str | None) -> AgentTaskVie
         started_at=row.started_at,
         finished_at=finished_at if status == "finished" else None,
     )
+
+
+def _with_questions(session: Session, saved: list[McpCall]) -> int:
+    """Las ofertas valoradas (`save_fit_assessment`) cuya valoración vigente trae preguntas para
+    el usuario (`questions_for_user`): se contestan en su ficha."""
+    job_ids = {c.job_id for c in saved if c.tool == "save_fit_assessment" and c.job_id is not None}
+    if not job_ids:
+        return 0
+    rows = session.execute(
+        select(Match.job_id, Match.assessment)
+        .where(Match.job_id.in_(job_ids))
+        .order_by(Match.id.desc())
+    )
+    latest: dict[int, dict[str, object]] = {}
+    for job_id, assessment in rows:
+        if assessment and job_id not in latest:  # la más reciente con valoración
+            latest[job_id] = assessment
+    return sum(1 for a in latest.values() if a.get("questions_for_user"))
 
 
 def _window_view(row: AgentTask, alive: bool | None) -> WindowView | None:

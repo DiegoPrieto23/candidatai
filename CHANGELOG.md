@@ -19,6 +19,17 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - En las preguntas del agente, «Que siga sin ello» pasa a ser «Saltar la pregunta» o «Saltar todas
   las preguntas», con una explicación al pasar el ratón: salta la tanda entera; para saltar solo una
   parte, se dice en su respuesta.
+- Al terminar «Valorar las ofertas nuevas», el aviso dice «Ofertas valoradas» con su check y, si
+  alguna oferta deja preguntas, cuántas: se contestan en la ficha de cada una.
+- El simulacro de entrevista sin ventana propone los hechos nuevos al perfil con la tarjeta de
+  siempre (aceptar, editar o descartar), en vez de mandar a «Mi perfil».
+
+### Corregido
+
+- «Valorar las ofertas nuevas» ya no pide permiso para usar la valoración (`assess-fit`) a mitad
+  de la ejecución.
+- Al terminar de valorar, el aviso ya no dice «El agente necesita un dato» con un triángulo cuando
+  lo único que queda son las preguntas de las ofertas: la valoración ha terminado.
 
 ## [1.4.5] - 2026-12-03
 

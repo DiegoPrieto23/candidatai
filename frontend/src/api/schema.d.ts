@@ -4808,6 +4808,11 @@ export interface components {
             /** Total */
             total: number;
             /**
+             * Questions
+             * @default 0
+             */
+            questions: number;
+            /**
              * Steps
              * @default []
              */

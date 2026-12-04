@@ -144,6 +144,9 @@ class Action:
     # Otros skills que puede usar en segundo plano, además del suyo (p. ej. investigar la empresa
     # antes de preparar la entrevista).
     extra_skills: tuple[str, ...] = ()
+    # Fase 54.1: valora ofertas. Sus preguntas son de cada oferta (`questions_for_user`, en su
+    # ficha): si ha guardado alguna valoración, unas «PREGUNTA:» al final no la dejan esperando.
+    job_questions: bool = False
 
     def __post_init__(self) -> None:
         background = self.background
@@ -265,6 +268,9 @@ ACTIONS: dict[ActionId, Action] = {
             "save_fit_assessment",
         ),
         roles=("extractor",),
+        # Su fase 2 sigue el skill `assess-fit`: sin él aquí, el agente pide permiso para usarlo.
+        extra_skills=("assess-fit",),
+        job_questions=True,
     ),
     # Solo la valoración, para las que ya están leídas y esperan en «Por revisar». «Valorar las
     # ofertas nuevas» ya la hace en su fase 2, así que ya no se ofrece como botón.
@@ -280,6 +286,7 @@ ACTIONS: dict[ActionId, Action] = {
             "save_fit_assessment",
         ),
         hidden=True,
+        job_questions=True,
     ),
     # La misma valoración para una sola oferta, desde su ficha: la UI solo la ofrece sin valoración
     # o con la valoración desfasada (con los mismos datos, repetirla solo gasta y varía al azar).
@@ -298,6 +305,7 @@ ACTIONS: dict[ActionId, Action] = {
             "save_fit_assessment",
         ),
         skill="assess-fit",
+        job_questions=True,
     ),
     # Fase 49: volver a leer una oferta ya aprobada cuya extracción es anterior a los requisitos
     # uno a uno. La sesión solo delega en el rol `extractor`; no la valora otra vez.
@@ -622,10 +630,12 @@ ACTIONS: dict[ActionId, Action] = {
         needs_job=True,
         milestone="upcoming",
         # Fase 51.3: cada pregunta del simulacro se contesta en una tarjeta del panel; el resumen se
-        # queda en la conversación (sin `add_event`, que no va sin ventana).
+        # queda en la conversación (sin `add_event`, que no va sin ventana). Los hechos nuevos que
+        # cuente, propuestos al perfil con su tarjeta (sin ventana no hay `update-profile`).
         background=(
             *("get_interviews", "get_extraction", "get_profile", "get_context"),
             "get_interview_guide",
+            "propose_profile_change",
         ),
     ),
     "debrief-interview": Action(

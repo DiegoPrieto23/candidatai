@@ -241,6 +241,8 @@ function TaskNotice({
     <WarningIcon className="size-4 shrink-0 text-warning-foreground" weight="fill" aria-hidden />
   )
   const counted = task.total > 0
+  // Fase 54.1: lo que deja preguntas en la ficha de una oferta ha terminado igual.
+  const questions = good ? task.questions : 0
   const stepped = task.steps.length > 0
   const step = stepText(t, task.steps)
 
@@ -254,6 +256,7 @@ function TaskNotice({
       >
         {icon}
         {title}
+        {questions > 0 && <span className="text-xs font-normal text-muted-foreground">· {t('questionsLeft', { count: questions })}</span>}
         {running && (counted || step) && (
           <span className="tabular text-xs font-normal text-muted-foreground">
             {counted ? `${task.done}/${task.total}` : step}
@@ -299,6 +302,7 @@ function TaskNotice({
         <p className="font-medium">{title}</p>
         {task.subject && <p className="truncate text-muted-foreground">{task.subject}</p>}
         <p className={cn('text-muted-foreground', task.subject && 'mt-1 text-xs')}>{body}</p>
+        {questions > 0 && <p className="mt-1 text-xs text-muted-foreground">{t('questionsNote', { count: questions })}</p>}
         {running && counted && (
           <>
             <Progress done={task.done} total={task.total} />

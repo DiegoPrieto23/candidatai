@@ -22,8 +22,9 @@ Argumentos: `job_id` y, opcionales, la entrevista (`milestone_id`) y el tipo (`r
   de `ask_user` con `questions`;
 - no tienes `add_event`: el resumen se queda en la conversación, que se guarda en la ficha. Un
   dosier antiguo de `data/entrevistas/` no lo puedes leer: sigue sin él;
-- los hechos nuevos no los escribes: dile que puede añadirlos con «Mejorar con el agente» en «Mi
-  perfil».
+- los hechos nuevos no pasan por `update-profile`: tras su sí, propón cada uno en su sección
+  (`experience`, `projects` o `stories`) con `propose_profile_change` (lo nuevo sin `id`) y espera
+  su decisión con `wait_user_action` (`saved`, `changes` con lo que hay que cambiar, `discarded`).
 
 ## 1. Preparación
 1. `get_interviews(job_id)`: la entrevista (la de los argumentos o la próxima programada), su plan,

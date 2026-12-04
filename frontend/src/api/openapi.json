@@ -27567,6 +27567,11 @@
             "type": "integer",
             "title": "Total"
           },
+          "questions": {
+            "type": "integer",
+            "title": "Questions",
+            "default": 0
+          },
           "steps": {
             "items": {
               "$ref": "#/components/schemas/TaskStep"

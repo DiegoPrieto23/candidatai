@@ -19,6 +19,7 @@ function task(overrides: Partial<AgentTaskView> = {}): AgentTaskView {
     outcome: null,
     done: 2,
     total: 5,
+    questions: 0,
     steps: [],
     last_tool: null,
     agent: null,
@@ -78,6 +79,19 @@ describe('Avisos de lo que lanzan los botones', () => {
     renderApp('/como-funciona')
     await waitFor(() => expect(calls.some((c) => c.path === '/agent/tasks/3/dismiss')).toBe(true))
     expect(screen.queryByText('CV generado')).not.toBeInTheDocument()
+  })
+
+  it('la valoración con preguntas de ofertas ha terminado: lo dice sin aviso de problema', async () => {
+    const user = userEvent.setup()
+    mockApi(routes([task({ total: 4, done: 4, status: 'finished', outcome: 'done', questions: 2 })]))
+    renderApp('/como-funciona')
+    expect(await screen.findByText('Ofertas valoradas')).toBeInTheDocument()
+    expect(screen.getByText('2 ofertas con preguntas pendientes: se contestan en la ficha de cada una.')).toBeInTheDocument()
+    expect(screen.queryByText('El agente necesita un dato')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Minimizar el aviso' }))
+    const chip = screen.getByRole('button', { name: 'Abrir el aviso: Ofertas valoradas' })
+    expect(chip).toHaveTextContent('Ofertas valoradas· 2 con preguntas pendientes')
+    expect(chip.querySelector('.text-warning-foreground')).toBeNull()
   })
 
   it('si tu agente para antes de acabar, lo dice', async () => {

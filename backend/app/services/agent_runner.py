@@ -46,6 +46,7 @@ from app.core.policies import get_policies
 from app.models import AgentRun, AgentRunEvent
 from app.models.base import utcnow
 from app.services import agent_permissions, agent_registry, agent_run_config
+from app.services.agent_actions import ACTIONS
 from app.services.agent_launch import CLIENT_ENV, QUESTION_PREFIX, QUESTION_PREFIX_EN
 from app.services.agent_output import PARSERS, RunEvent, short
 from app.services.agent_runs import INTERRUPTED, ProgressKind, RunStatus
@@ -514,8 +515,22 @@ def _execute(run: AgentRun, timeout: float | None, poll: float) -> AgentRunOutco
         reason = short(state.result or "sin detalle")
         return finish("failed", f"El agente terminó con error{kind}: {reason}", told=True, **common)
     questions = questions_in(state.result or "")
+    if questions and _questions_are_jobs(run.action, state.progress):
+        # Son las de cada oferta valorada: están en su ficha y la valoración ha terminado.
+        questions = []
     note("info", "Terminada.")
     return finish("needs_user" if questions else "done", questions=questions, **common)
+
+
+def _questions_are_jobs(action: str, progress: list[tuple[ProgressKind, str]]) -> bool:
+    """Fase 54.1: una acción que valora ofertas y, en esta ejecución, ha guardado alguna
+    valoración. Sus «PREGUNTA:» finales son las de esas ofertas (`questions_for_user`, en su
+    ficha), no algo que la haya parado. Se mira en su propia actividad, no en las llamadas a la
+    app: otra ejecución en paralelo podría haber guardado una."""
+    spec = ACTIONS.get(action)  # type: ignore[call-overload]
+    if spec is None or not spec.job_questions:
+        return False
+    return any(kind == "tool" and text == "save_fit_assessment" for kind, text in progress)
 
 
 def _run_claimed(run: AgentRun, timeout: float | None, poll: float) -> AgentRunOutcome:

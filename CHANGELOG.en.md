@@ -18,6 +18,17 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - In the agent's questions, «Continue without it» becomes «Skip the question» or «Skip all the
   questions», with an explanation on hover: it skips the whole batch; to skip only part of it, say so
   in the answer.
+- When «Assess new jobs» finishes, the notice says «Jobs assessed» with its check mark and, if any
+  job has questions, how many: they are answered on each job page.
+- The mock interview without a window proposes new facts to the profile with the usual card
+  (accept, edit or discard) instead of sending you to «My profile».
+
+### Fixed
+
+- «Assess new jobs» no longer asks for permission to use the assessment (`assess-fit`) halfway
+  through the run.
+- When assessing finishes, the notice no longer says «Your agent needs to know something» with a
+  warning triangle when all that is left are the jobs' questions: the assessment has finished.
 
 ## [1.4.5] - 2026-12-03
 
