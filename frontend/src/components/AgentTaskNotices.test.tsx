@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { AgentTaskView } from '@/api/client'
@@ -424,6 +424,37 @@ describe('Avisos de lo que lanzan los botones', () => {
         await waitFor(() =>
           expect(calls.find((c) => c.path === '/prompts/5/answer')?.body).toEqual({ outcome: 'done', answer: 'once' }),
         )
+      })
+
+      it('una petición nueva baja la conversación, aunque se hubiera subido a leer', async () => {
+        const question = prompt({ kind: 'question', title: 'Tu agente te pregunta', message: '¿Con foto?', options: ['Sí', 'No'], tool: null })
+        let asked = false
+        let first = true
+        mockApi(
+          routes([cv()], {
+            'GET /prompts/pending': () => ({ prompts: asked ? [question] : [] }),
+            'GET /agent/runs/11/events': () => {
+              // Los eventos, una vez (se piden desde el último); la pregunta, cuando llega.
+              const page = { ...conversation(), prompts: asked ? [question] : [] }
+              const events = first ? page.events : []
+              first = false
+              return { ...page, events }
+            },
+            'GET /agent/agents': { agents: [] },
+          }),
+        )
+        renderApp('/como-funciona')
+        await userEvent.click(await screen.findByRole('button', { name: 'Ver conversación' }))
+        const panel = await screen.findByRole('complementary', { name: 'Generando el CV…' })
+        const body = within(panel).getByRole('tabpanel')
+        Object.defineProperty(body, 'scrollHeight', { configurable: true, get: () => (asked ? 2000 : 1000) })
+        Object.defineProperty(body, 'clientHeight', { configurable: true, get: () => 300 })
+        // Sube a leer algo anterior: lo que llega ya no la arrastra hacia abajo.
+        body.scrollTop = 0
+        fireEvent.scroll(body)
+        asked = true
+        await within(panel).findByRole('listitem', { name: 'Pregunta del agente' }, { timeout: 4000 })
+        await waitFor(() => expect(body.scrollTop).toBe(2000))
       })
 
       it('una pregunta se contesta en su tarjeta, con opciones o escrita', async () => {

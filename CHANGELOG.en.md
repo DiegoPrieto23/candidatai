@@ -10,6 +10,15 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Changed
+
+- The agent conversation panel scrolls down by itself when a new request arrives (a question, a
+  permission, a proposed change), even if it had been scrolled up to read something earlier, and
+  stays at the bottom while the latest item grows.
+- In the agent's questions, «Continue without it» becomes «Skip the question» or «Skip all the
+  questions», with an explanation on hover: it skips the whole batch; to skip only part of it, say so
+  in the answer.
+
 ## [1.4.5] - 2026-12-03
 
 ### Changed

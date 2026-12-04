@@ -11,6 +11,15 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- El panel de la conversación con el agente baja solo cuando llega una petición nueva (una
+  pregunta, un permiso, un cambio propuesto), aunque se hubiera subido a leer algo anterior, y
+  sigue abajo mientras lo último crece.
+- En las preguntas del agente, «Que siga sin ello» pasa a ser «Saltar la pregunta» o «Saltar todas
+  las preguntas», con una explicación al pasar el ratón: salta la tanda entera; para saltar solo una
+  parte, se dice en su respuesta.
+
 ## [1.4.5] - 2026-12-03
 
 ### Cambiado
