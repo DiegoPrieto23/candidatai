@@ -89,6 +89,8 @@ policy:
     - mcp:propose_profile_create
     - mcp:propose_profile_change
     - mcp:propose_context_change
+    # Fase 54.7: un portal propuesto; lo guarda el clic del usuario.
+    - mcp:propose_source
     # Fase 51.3: leen lo que el usuario guarda en data/documentos/.
     - mcp:get_market_data
     - mcp:get_training_plan

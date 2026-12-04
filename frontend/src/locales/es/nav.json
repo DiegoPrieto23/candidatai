@@ -336,7 +336,8 @@
       "get_skill_questions": "Preparando las preguntas de skills",
       "get_skill_gaps": "Leyendo las skills que faltan",
       "propose_profile_change": "Proponiendo un cambio del perfil",
-      "render_cv": "Generando el PDF del CV"
+      "render_cv": "Generando el PDF del CV",
+      "propose_source": "Proponiendo un portal"
     },
     "panel": {
       "conversation": "Conversación",
@@ -438,13 +439,15 @@
       "sent": "Respuesta enviada",
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
-      "underMinute": "menos de 1 min"
+      "underMinute": "menos de 1 min",
+      "sourceProposalTitle": "Portal propuesto"
     },
     "window": {
       "minimized": "En la ventana «{{title}}» (minimizada en la barra de tareas). Si pide permiso, se contesta allí.",
       "behind": "En la ventana «{{title}}», detrás del navegador. Si pide permiso, se contesta allí.",
       "wt": "En una pestaña de Windows Terminal («{{title}}»). Si pide permiso, se contesta allí.",
-      "terminal": "En la ventana «{{title}}» de la terminal. Si pide permiso, se contesta allí."
+      "terminal": "En la ventana «{{title}}» de la terminal. Si pide permiso, se contesta allí.",
+      "front": "En la ventana «{{title}}», delante del navegador. Se contesta y se aprueba allí."
     },
     "silent": {
       "title": "El agente no ha empezado",
@@ -574,6 +577,30 @@
       "extractor": "Leyendo la oferta",
       "classifier": "Clasificando el correo",
       "other": "Trabajando en una parte de la tarea"
+    },
+    "sourceProposal": {
+      "create": "Portal nuevo: «{{name}}»",
+      "update": "Cambiar el portal «{{name}}»",
+      "searches_one": "{{count}} búsqueda",
+      "searches_other": "{{count}} búsquedas",
+      "access": {
+        "free": "Sin iniciar sesión",
+        "login": "Con sesión iniciada",
+        "blocked": "Bloqueado: no se recorre"
+      },
+      "maxOffers_one": "{{count}} oferta nueva por búsqueda",
+      "maxOffers_other": "{{count}} ofertas nuevas por búsqueda",
+      "expired": "Nadie decidió a tiempo: no se ha guardado.",
+      "outcome": {
+        "saved": "Guardado en «Dónde buscar».",
+        "changes": "Se han pedido cambios:",
+        "discarded": "Descartado: no se ha guardado.",
+        "invalid": "No se ha podido guardar:"
+      },
+      "seePlatforms": "Ver los portales",
+      "site": "Sitio: {{host}}",
+      "unknownSite": "Sitio que la app no conoce: el agente lo recorrerá con el navegador igual que los demás.",
+      "notBrowsed": "Sin búsqueda con el navegador"
     }
   },
   "about": {

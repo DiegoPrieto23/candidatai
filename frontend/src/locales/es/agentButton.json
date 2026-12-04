@@ -1,5 +1,6 @@
 {
   "opened": "Abierto en {{agent}}, en una ventana aparte detrás del navegador: si pide un permiso o una respuesta, está en la barra de tareas.",
+  "openedFront": "Abierto en {{agent}}, en una ventana aparte delante del navegador: se contesta y se aprueba ahí.",
   "openFailed": "No se pudo abrir el agente.",
   "alreadyRunning": "Ya se está ejecutando en segundo plano.",
   "queued": "En cola en segundo plano.",

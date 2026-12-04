@@ -41,6 +41,7 @@ const NAMED_TOOLS = new Set([
   'get_skill_questions',
   'get_skill_gaps',
   'propose_profile_change',
+  'propose_source',
   'render_cv',
   'get_profile',
   'get_context',

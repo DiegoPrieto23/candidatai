@@ -1,5 +1,6 @@
 {
   "opened": "Opened in {{agent}} in a separate window behind your browser: if it asks for permission or an answer, find it on the taskbar.",
+  "openedFront": "Opened in {{agent}}, in a separate window in front of the browser: answer and approve there.",
   "openFailed": "Could not open your agent.",
   "alreadyRunning": "Already running in the background.",
   "queued": "Queued in the background.",

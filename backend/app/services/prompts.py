@@ -35,14 +35,15 @@ from app.core.db import session_scope
 from app.models import ApplicationAttempt, Source, UserPrompt
 from app.models.base import utcnow
 from app.schemas.profile import SkillLevel
-from app.services import profile_proposals
+from app.services import profile_proposals, source_proposals
 from app.services.profile_proposals import ProposalView
 from app.services.skill_answers import SkillAnswerIn, SkillTarget
+from app.services.source_proposals import SourceProposalView
 
 PromptKind = Literal["captcha", "anti_bot", "login_required"]
 PromptViewKind = Literal[
     "captcha", "anti_bot", "login_required", "question", "permission", "skill_check",
-    "profile_change",
+    "profile_change", "source_change",
 ]  # fmt: skip
 # Fase 48.1b: lo que se contesta a un permiso.
 PermissionAnswer = Literal["once", "always", "deny"]
@@ -76,6 +77,7 @@ _TITLES: dict[str, str] = {
     "permission": "El agente pide permiso",
     "skill_check": "Antes de redactar el CV",
     "profile_change": "Cambio propuesto en el perfil",
+    "source_change": "Portal propuesto",
 }
 
 
@@ -243,6 +245,8 @@ class PromptView(BaseModel):
     # Fase 51.2, `profile_change`: lo que el agente propone para el perfil o el contexto y,
     # contestado, lo que decidió el usuario (`profile_proposals`).
     proposal: ProposalView | None = None
+    # Fase 54.7: un portal propuesto (`source_change`) y, contestado, lo que decidió el usuario.
+    source_proposal: SourceProposalView | None = None
 
 
 class PendingPrompts(BaseModel):
@@ -280,6 +284,7 @@ def _view(session: Session, prompt: UserPrompt, now: datetime | None = None) -> 
         **_check_fields(prompt),
         **_question_fields(prompt),
         proposal=profile_proposals.view(prompt),
+        source_proposal=source_proposals.view(prompt),
     )
 
 
@@ -726,6 +731,10 @@ def answer(
             (text or "").strip() if outcome == "done" else "discard",
             comment,
             selection if outcome == "done" else None,
+        )
+    if prompt.kind == source_proposals.KIND:
+        source_proposals.decide(
+            session, prompt, (text or "").strip() if outcome == "done" else "discard", comment
         )
     if prompt.kind == "permission":
         # «Saltar» un permiso es denegarlo.

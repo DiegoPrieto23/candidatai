@@ -496,16 +496,21 @@ subagentes no tienen más. Hay dos formas de ponerlo (`ceiling`):
   sesión puede leer un correo con `get_reply`), seguimientos, mensajes y `expand` (web con `ask`).
   `add_event` y `save_source` no van sin ventana: el resumen del simulacro y de la negociación se
   queda en la conversación, y las búsquedas nuevas de una plataforma se dan para añadirlas en
-  «Dónde buscar». Siguen en ventana `search-jobs`, `configure-platforms`, `import-cv-template` y
-  `handle-requests`.
+  «Dónde buscar». Siguen en ventana `search-jobs`, `import-cv-template` y `handle-requests`, que
+  se abren delante y con el foco (salvo con «Abrir en una ventana», que manda la forma elegida).
+- **«Configurar con el agente» sin ventana** (fase 54.7): `configure-platforms` conversa en el
+  panel con `ask_user` y comprueba los portales con la web (`ask`: lee el perfil). Como lee páginas
+  web, no tiene `save_source`: cada portal lo **propone** con `propose_source` y la app lo guarda con
+  «Guardar» en su tarjeta, con las mismas reglas que `save_source`.
 - **Fase 51.4**: Codex lanza sin ventana también las acciones del perfil, las conversacionales y los
   borradores (`launch.headless.actions`), salvo las que usan la web (no puede preguntar cada
   página) y `review-replies` (su subagente lee correos y Codex no acota los subagentes). Sin probar
   con un modelo real. Los encargos se atienden sin ventana uno a uno («Atender sin ventana»,
   `POST /agent/requests/launch`): cada uno es su propia ejecución con `request_id` y el runner lo
   cierra al terminar bien; `handle-requests` queda para la ventana. Siguen solo en ventana
-  `search-jobs` y `configure-platforms` (el navegador del usuario) e `import-cv-template` (ve las
-  imágenes del CV y trabaja con ficheros de `data/`), y su botón lo dice antes de pulsarlo.
+  `search-jobs` (el navegador del usuario) e `import-cv-template` (ve las imágenes del CV y trabaja
+  con ficheros de `data/`), y su botón lo dice antes de pulsarlo; `configure-platforms` va sin
+  ventana desde la fase 54.7.
 - **Escribirle al agente** (fase 48.1c): mientras trabaja, el mensaje llega con la respuesta MCP de
   su siguiente herramienta (`user_messages`), igual con todos los agentes. Al terminar, se retoma
   la misma sesión sin ventana con `launch.headless.resume_after` + `resume_args`: Claude Code

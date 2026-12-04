@@ -7787,6 +7787,8 @@ export interface components {
             warning?: string | null;
             /** Job Id */
             job_id?: number | null;
+            /** Style */
+            style?: ("minimized" | "behind" | "wt" | "terminal" | "front") | null;
         };
         /** LaunchedRequest */
         LaunchedRequest: {
@@ -9210,7 +9212,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "captcha" | "anti_bot" | "login_required" | "question" | "permission" | "skill_check" | "profile_change";
+            kind: "captcha" | "anti_bot" | "login_required" | "question" | "permission" | "skill_check" | "profile_change" | "source_change";
             /** Title */
             title: string;
             /** Message */
@@ -9289,6 +9291,7 @@ export interface components {
             /** Question Answers */
             question_answers?: components["schemas"]["QuestionAnswer"][] | null;
             proposal?: components["schemas"]["ProposalView"] | null;
+            source_proposal?: components["schemas"]["SourceProposalView"] | null;
         };
         /**
          * ProposalChange
@@ -10915,6 +10918,30 @@ export interface components {
             agent_browse: components["schemas"]["AgentBrowseLimits"];
         };
         /**
+         * SourceProposalView
+         * @description El portal que propone el agente y, contestado, qué decidió el usuario.
+         */
+        SourceProposalView: {
+            source: components["schemas"]["AgentBrowseSource"];
+            /** Reason */
+            reason: string;
+            /** Existing */
+            existing: boolean;
+            /** Host */
+            host?: string | null;
+            /**
+             * Known Site
+             * @default true
+             */
+            known_site: boolean;
+            /** Outcome */
+            outcome?: ("saved" | "changes" | "discarded" | "invalid") | null;
+            /** Comment */
+            comment?: string | null;
+            /** Source Id */
+            source_id?: number | null;
+        };
+        /**
          * SourceResolution
          * @description Lo que la app ha deducido de la dirección de una web de empleo.
          *
@@ -11585,7 +11612,7 @@ export interface components {
              * Style
              * @enum {string}
              */
-            style: "minimized" | "behind" | "wt" | "terminal";
+            style: "minimized" | "behind" | "wt" | "terminal" | "front";
             /** Title */
             title: string;
             /** Can Show */

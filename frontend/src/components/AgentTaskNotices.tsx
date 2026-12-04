@@ -293,7 +293,7 @@ function TaskNotice({
   let body: string
   if (asking)
     body =
-      waiting.kind === 'permission' ? t('waitingPermission') : waiting.kind === 'profile_change' ? t('waitingProposal') : t('waitingQuestion')
+      waiting.kind === 'permission' ? t('waitingPermission') : waiting.kind === 'profile_change' || waiting.kind === 'source_change' ? t('waitingProposal') : t('waitingQuestion')
   else if (running && task.stopping) body = t('stoppingBody')
   else if (running && task.background) body = (stepped ? step : now) ?? t('runningBackground')
   else if (running) body = task.window ? t(`window.${task.window.style}`, { title: task.window.title }) : t('runningTerminal')

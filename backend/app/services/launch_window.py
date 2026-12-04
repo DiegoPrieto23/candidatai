@@ -23,9 +23,10 @@ from app.core.config import get_settings
 from app.models import AgentPreference
 
 SCOPE, KEY, STYLE_KEY = "setting", "open_in_window", "window_style"
-# `terminal`: macOS y Linux, la terminal que toque; no se elige aquí.
+# `terminal`: macOS y Linux, la terminal que toque; no se elige aquí. `front`: a la vista y con el
+# foco, para lo que solo va en una ventana y espera que se escriba en ella (no se elige).
 WindowStyle = Literal["minimized", "behind", "wt"]
-OpenedStyle = Literal["minimized", "behind", "wt", "terminal"]
+OpenedStyle = Literal["minimized", "behind", "wt", "terminal", "front"]
 WINDOWS_TERMINAL = ("wt", "windows-terminal", "windowsterminal")
 
 
@@ -69,6 +70,16 @@ def style(session: Session) -> OpenedStyle:
     if chosen == "wt" and not has_windows_terminal():
         return "minimized"
     return chosen  # type: ignore[return-value]
+
+
+def style_for(session: Session, window_only: bool) -> OpenedStyle:
+    """Cómo se abre la ventana de una acción. Lo que solo va en una ventana (no admite ir sin ella)
+    y espera que se escriba ahí se abre delante y con el foco: minimizada, nadie la ve. Quien ha
+    elegido «Abrir en una ventana» para todo conserva su forma de abrirla."""
+    chosen = style(session)
+    if not window_only or chosen in ("wt", "terminal") or get(session).open_in_window:
+        return chosen
+    return "front"
 
 
 def get(session: Session) -> WindowPreference:

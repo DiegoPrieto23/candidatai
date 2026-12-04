@@ -49,7 +49,6 @@ type Feedback = {
 /** Las acciones que solo pueden ir en una ventana (fase 51.4) y por qué. */
 const WINDOW_ONLY: Partial<Record<string, 'browser' | 'files'>> = {
   'search-jobs': 'browser',
-  'configure-platforms': 'browser',
   'import-cv-template': 'files',
 }
 
@@ -194,7 +193,8 @@ export function AgentButton({
         .mutateAsync(agentName ? { ...scoped, agent: agentName } : scoped)
         .then(
           (result) => {
-            const opened = t('opened', { agent: result.agent })
+            // Fase 54.7: lo que solo va en una ventana se abre delante, para escribir en ella.
+            const opened = t(result.style === 'front' ? 'openedFront' : 'opened', { agent: result.agent })
             const warning = result.warning ? warningText(result) : null
             const watched = WATCHED_ACTIONS[action] ? ` ${t('ready.watching')}` : ''
             const text = (warning ? `${opened} ${t('warning', { warning })}` : opened) + watched

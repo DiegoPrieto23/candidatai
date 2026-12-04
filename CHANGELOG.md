@@ -29,6 +29,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Cambiado
 
+- «Configurar con el agente» (en «Dónde buscar → Portales de empleo») ya no abre una terminal: la
+  conversación va en el panel y cada portal se propone en una tarjeta con sus búsquedas, que se
+  guarda con «Guardar» (o se piden cambios o se descarta). Lo que sigue necesitando una ventana
+  («Buscar ofertas», «Atender encargos», «Convertir en plantilla») se abre delante y con el foco, no
+  minimizado en la barra de tareas.
 - El panel de la conversación con el agente se lee de un vistazo: frases en vez de nombres de
   herramientas («Leyendo las reglas de la app», no «Usando get_policies»), cada subagente en una
   línea («Redactando el CV», con su rueda) que se despliega, y sin los fallos que el agente

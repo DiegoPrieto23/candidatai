@@ -324,6 +324,46 @@ describe('Avisos al usuario (captcha)', () => {
     })
   })
 
+  describe('portal propuesto (fase 54.7)', () => {
+    const source = prompt({
+      kind: 'source_change',
+      title: 'Portal propuesto',
+      message: 'Tecnoempleo: Mucho empleo de datos.',
+      url: null,
+      source_id: null,
+      source_name: null,
+      run_id: 11,
+      source_proposal: {
+        source: {
+          name: 'Tecnoempleo',
+          platform: 'tecnoempleo',
+          search_urls: ['https://www.tecnoempleo.com/ofertas-trabajo/?te=data'],
+          access: 'free',
+          priority: null,
+          allow_agent_browsing: null,
+          max_offers: null,
+          notes: null,
+        },
+        reason: 'Mucho empleo de datos.',
+        existing: false,
+      },
+    })
+
+    it('enseña el portal y sus búsquedas como texto y se guarda con un clic', async () => {
+      const calls = mockApi(routes([source]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('Portal nuevo: «Tecnoempleo»')).toBeInTheDocument()
+      expect(within(dialog).getByText('https://www.tecnoempleo.com/ofertas-trabajo/?te=data')).toBeInTheDocument()
+      // Las búsquedas vienen de lo que leyó el agente: texto, nunca enlaces.
+      expect(within(dialog).queryByRole('link', { name: /tecnoempleo\.com/ })).not.toBeInTheDocument()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({ outcome: 'done', answer: 'save' }),
+      )
+    })
+  })
+
   describe('cambio propuesto en el perfil (fase 51.2)', () => {
     const change = prompt({
       kind: 'profile_change',

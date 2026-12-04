@@ -81,7 +81,7 @@ def _normalized(name: str) -> str:
     return " ".join(name.split()).casefold()
 
 
-def _find_by_name(session: Session, name: str) -> Source | None:
+def find_by_name(session: Session, name: str) -> Source | None:
     target = _normalized(name)
     for source in session.scalars(select(Source).where(Source.kind == KIND)):
         if _normalized(source.name) == target:
@@ -193,7 +193,12 @@ def source_for_job(
     return source
 
 
-def _bare_host(url: str) -> str:
+def known_platform(platform: str) -> bool:
+    """Si la app conoce la plataforma (y comprueba el dominio de cada búsqueda)."""
+    return platform in platforms.PLATFORM_LABELS
+
+
+def bare_host(url: str) -> str:
     host = (_host(url) or "").lower().rstrip(".")
     return host.removeprefix("www.")
 
@@ -212,7 +217,7 @@ def _check_domains(data: AgentBrowseSource) -> None:
                 f"La búsqueda «{url}» es de {platforms.PLATFORM_LABELS[of_url]}: usa "
                 f"`platform: {of_url}`."
             )
-    if not known and len({_bare_host(url) for url in data.search_urls}) > 1:
+    if not known and len({bare_host(url) for url in data.search_urls}) > 1:
         raise ValueError(
             "Las búsquedas de una plataforma deben ser todas del mismo sitio: guarda cada sitio "
             "como una plataforma distinta."
@@ -225,7 +230,7 @@ def add_platform(session: Session, data: AgentBrowseSource) -> SaveSourceResult:
     misma pantalla, aceptando el riesgo para la cuenta."""
     from app.services.ingestion.service import SourceExistsError
 
-    if (existing := _find_by_name(session, data.name)) is not None:
+    if (existing := find_by_name(session, data.name)) is not None:
         raise SourceExistsError(
             f"Ya hay una plataforma «{existing.name}»: hace falta otro nombre o editar la "
             f"existente."
@@ -235,9 +240,10 @@ def add_platform(session: Session, data: AgentBrowseSource) -> SaveSourceResult:
     return save_source(session, data)
 
 
-def save_source(session: Session, data: AgentBrowseSource) -> SaveSourceResult:
-    """Crea o actualiza (por `name`) una plataforma. Nunca activa la navegación en LinkedIn; si el
-    usuario ya la activó, se conserva."""
+def check_source(session: Session, data: AgentBrowseSource) -> AgentBrowseSource:
+    """Las reglas de `save_source`, sin guardar nada: LinkedIn nunca activada por el agente, cada
+    búsqueda de su plataforma y LinkedIn no pasa a ser otra. Devuelve el portal como se guardaría
+    (LinkedIn, con su `platform`). También la usa `propose_source` (fase 54.7)."""
     linkedin = is_linkedin(data)
     if linkedin and data.allow_agent_browsing:
         raise BrowsingNotAllowedError(
@@ -248,13 +254,21 @@ def save_source(session: Session, data: AgentBrowseSource) -> SaveSourceResult:
     if linkedin and data.platform != LINKEDIN:
         data = data.model_copy(update={"platform": LINKEDIN})
     _check_domains(data)
-
-    existing = _find_by_name(session, data.name)
+    existing = find_by_name(session, data.name)
     if existing is not None and is_linkedin(existing.config or {}) and not linkedin:
         raise ValueError(
             f"«{existing.name}» es la plataforma LinkedIn y no puede pasar a ser otra: guarda la "
             "nueva con otro nombre."
         )
+    return data
+
+
+def save_source(session: Session, data: AgentBrowseSource) -> SaveSourceResult:
+    """Crea o actualiza (por `name`) una plataforma. Nunca activa la navegación en LinkedIn; si el
+    usuario ya la activó, se conserva."""
+    data = check_source(session, data)
+    linkedin = is_linkedin(data)
+    existing = find_by_name(session, data.name)
     allow = not linkedin if data.allow_agent_browsing is None else data.allow_agent_browsing
     kept = False
     if existing is not None and linkedin and (existing.config or {}).get("allow_agent_browsing"):
@@ -430,15 +444,15 @@ def edit_platform(
     from app.services.ingestion.service import SourceExistsError
 
     source = browse_source(session, source_id)
-    clash = _find_by_name(session, name)
+    clash = find_by_name(session, name)
     if clash is not None and clash.id != source.id:
         raise SourceExistsError(f"Ya hay una plataforma «{clash.name}»: hace falta otro nombre.")
     config = dict(source.config or {})
     data = AgentBrowseSource.model_validate({**config, "name": name, "search_urls": search_urls})
     _check_domains(data)
     # Un portal que la app no conoce se reconoce por su sitio: sigue siendo el mismo.
-    before = {_bare_host(url) for url in config.get("search_urls") or []}
-    after = {_bare_host(url) for url in data.search_urls}
+    before = {bare_host(url) for url in config.get("search_urls") or []}
+    after = {bare_host(url) for url in data.search_urls}
     if data.platform not in platforms.PLATFORM_LABELS and before and after != before:
         raise ValueError(
             f"Las búsquedas tienen que seguir siendo de {', '.join(sorted(before))}: para otro "

@@ -67,6 +67,7 @@ from app.services import (
     skill_check,
     skill_gaps,
     source_documents,
+    source_proposals,
     status,
     tracking,
     user_documents,
@@ -720,6 +721,23 @@ class ProposeProfileChangeInput(_Input):
     timeout_seconds: int = _PROPOSAL_TIMEOUT
 
 
+class ProposeSourceInput(_Input):
+    source: AgentBrowseSource = Field(
+        description="El portal como lo guardaría `save_source` (mismos campos y reglas)."
+    )
+    reason: str = Field(
+        min_length=1,
+        max_length=source_proposals.MAX_REASON,
+        description="Por qué este portal para el perfil, en una o dos frases.",
+    )
+    timeout_seconds: int = Field(
+        default=source_proposals.PROPOSAL_TIMEOUT_SECONDS,
+        ge=60,
+        le=1800,
+        description="Cuánto esperar la decisión (por defecto, 15 min).",
+    )
+
+
 class SaveTrainingPlanInput(_Input):
     text: str = Field(
         min_length=1,
@@ -784,6 +802,19 @@ def _propose_profile_change(
         session,
         args.section,
         args.content,
+        args.reason,
+        run_id=agent_permissions.current_run_id(session),
+        timeout_seconds=args.timeout_seconds,
+    )
+    return prompts.just_created(session, prompt)
+
+
+def _propose_source(
+    session: Session, args: ProposeSourceInput, _ctx: CallContext
+) -> prompts.PromptView:
+    prompt = source_proposals.propose(
+        session,
+        args.source,
         args.reason,
         run_id=agent_permissions.current_run_id(session),
         timeout_seconds=args.timeout_seconds,
@@ -2424,6 +2455,23 @@ TOOLS: tuple[ToolSpec, ...] = (
             path=("profile", "propose"), arguments=("section",), file_keys=("content", "reason")
         ),
         audit_fields=("section",),
+    ),
+    ToolSpec(
+        name="propose_source",
+        description=(
+            "Propone guardar o actualizar (por `name`) un portal de búsqueda con navegador, con "
+            "las mismas reglas que `save_source` (los errores vuelven al proponer). La app enseña "
+            "el portal y sus búsquedas en una tarjeta y no guarda nada hasta que el usuario pulsa "
+            "«Guardar». Después llama a `wait_user_action` hasta que deje de estar `pending`: en "
+            "`source_proposal.outcome`, `saved` (`source_id`), `changes` (en `comment`, lo que hay "
+            "que cambiar: vuelve a proponer), `discarded` o `invalid` (el motivo, en `comment`). "
+            "Con `expired`, no se guardó nada. Un portal por propuesta."
+        ),
+        input_model=ProposeSourceInput,
+        output_model=prompts.PromptView,
+        handler=_propose_source,
+        cli=CliSpec(path=("sources", "propose"), file_keys=("source", "reason")),
+        audit_fields=("reason",),
     ),
     ToolSpec(
         name="propose_context_change",

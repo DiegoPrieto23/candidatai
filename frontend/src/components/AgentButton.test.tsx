@@ -185,6 +185,17 @@ describe('Botones «en tu agente»', () => {
     expect(screen.queryByText(/aviso de abajo a la derecha/)).not.toBeInTheDocument()
   })
 
+  it('lo que solo va en una ventana dice que se abre delante (fase 54.7)', async () => {
+    home({
+      'GET /status': status(2, 0),
+      'GET /agent': { ...launcher, open_in_window: true },
+      'POST /agent/launch': { ok: true, agent: 'claude', prompt: 'Usa…', message: 'ok', style: 'front' },
+    })
+    renderApp('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Valorar las ofertas nuevas' }))
+    expect(await screen.findByText(/en una ventana aparte delante del navegador/)).toBeInTheDocument()
+  })
+
   it('con «Abrir en una ventana», el botón principal vuelve a abrir la ventana', async () => {
     const calls = home({
       'GET /status': status(2, 0),

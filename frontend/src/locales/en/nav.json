@@ -336,7 +336,8 @@
       "get_skill_questions": "Preparing the skill questions",
       "get_skill_gaps": "Reading the missing skills",
       "propose_profile_change": "Proposing a profile change",
-      "render_cv": "Generating the CV PDF"
+      "render_cv": "Generating the CV PDF",
+      "propose_source": "Proposing a job board"
     },
     "panel": {
       "conversation": "Conversation",
@@ -438,13 +439,15 @@
       "sent": "Answer sent",
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
-      "underMinute": "less than 1 min"
+      "underMinute": "less than 1 min",
+      "sourceProposalTitle": "Proposed job board"
     },
     "window": {
       "minimized": "In the “{{title}}” window (minimized in the taskbar). If it asks for permission, answer there.",
       "behind": "In the “{{title}}” window, behind the browser. If it asks for permission, answer there.",
       "wt": "In a Windows Terminal tab (“{{title}}”). If it asks for permission, answer there.",
-      "terminal": "In the “{{title}}” terminal window. If it asks for permission, answer there."
+      "terminal": "In the “{{title}}” terminal window. If it asks for permission, answer there.",
+      "front": "In the “{{title}}” window, in front of the browser. Answer and approve there."
     },
     "silent": {
       "title": "The agent has not started",
@@ -574,6 +577,30 @@
       "extractor": "Reading the job",
       "classifier": "Classifying the email",
       "other": "Working on part of the task"
+    },
+    "sourceProposal": {
+      "create": "New job board: “{{name}}”",
+      "update": "Change the job board “{{name}}”",
+      "searches_one": "{{count}} search",
+      "searches_other": "{{count}} searches",
+      "access": {
+        "free": "No sign-in",
+        "login": "Signed in",
+        "blocked": "Blocked: not browsed"
+      },
+      "maxOffers_one": "{{count}} new job per search",
+      "maxOffers_other": "{{count}} new jobs per search",
+      "expired": "Nobody decided in time: it was not saved.",
+      "outcome": {
+        "saved": "Saved in “Where to search”.",
+        "changes": "Changes requested:",
+        "discarded": "Discarded: it was not saved.",
+        "invalid": "It could not be saved:"
+      },
+      "seePlatforms": "See the job boards",
+      "site": "Site: {{host}}",
+      "unknownSite": "A site the app does not know: your agent will browse it with your browser like the others.",
+      "notBrowsed": "No browser search"
     }
   },
   "about": {

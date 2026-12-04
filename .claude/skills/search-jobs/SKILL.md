@@ -16,17 +16,23 @@ llega de la página «Buscar ofertas» puede traer además los `id` de las plata
 búsqueda puntual con puesto, ubicación o ambos (ver «Modo búsqueda»).
 
 ## Requisitos
-- Necesitas acceso al navegador del usuario. Si no lo tienes,
+- Para buscar (no para configurar) necesitas acceso al navegador del usuario. Si no lo tienes,
   dilo, propón las alternativas (alertas por correo y el botón «Enviar a CandidatAI») y llama a
   `finish_search` con `outcome: no_browser`: la app está enseñando «Buscando…» y, si no, no lo sabe.
 - Ejecuta este skill en una sesión dedicada, no en una de desarrollo.
 
 ## Modo `configurar` (elegir dónde buscar)
+No hace falta el navegador del usuario. Sin ventana (la orden lo dice), la conversación va en el
+panel del portal: cada pregunta, con `ask_user` (con opciones cuando las haya, y siempre otra
+respuesta posible), y cada portal se **propone** con `propose_source` en vez de guardarlo (ver el
+paso 4): lo guarda el usuario con «Guardar» en su tarjeta.
 1. `get_profile()` y `list_sources(kind="agent_browse")`.
 2. Pregunta primero: en qué portales busca, en cuáles tiene cuenta y cuáles no quiere usar.
 3. Recomienda de 3 a 6 plataformas nuevas, cada una con un motivo de una línea ligado a su perfil
    (zona, idioma, tipo de puesto, remoto…). Comprueba que siguen activas y tienen ofertas de su
-   perfil; si no puedes comprobarlo, dilo. Avisa si alguna es de pago.
+   perfil (con la búsqueda web; sin ventana, cada página que abras se pregunta antes); si no
+   puedes comprobarlo, dilo. Avisa si alguna es de pago. Pregunta cuáles quiere antes de
+   preparar sus búsquedas.
 4. Para cada plataforma aprobada, construye con él las `search_urls` (búsquedas ya filtradas por
    puesto y ubicación) y guárdala con `save_source`: `name`, `platform` (id corto: `infojobs`,
    `tecnoempleo`…), `search_urls`, `priority` (puesto en el orden, sin empates: 1 = primera; sin
@@ -37,6 +43,12 @@ búsqueda puntual con puesto, ubicación o ambos (ver «Modo búsqueda»).
    eligió el usuario para todos sus portales) y `notes`. Las `search_urls`
    deben ser del dominio de la plataforma (una plataforma por sitio). Guardar otra vez con el
    mismo `name` la actualiza. Por defecto queda con la búsqueda con navegador activada.
+   **Sin ventana** no tienes `save_source`: llama a `propose_source` con el mismo portal
+   (`source`) y una línea de por qué (`reason`), y espera con `wait_user_action`. Con `saved`,
+   sigue con el siguiente; con `changes`, rehazlo como diga `comment` y vuelve a proponerlo; con
+   `discarded`, no insistas; con `invalid`, corrige lo que diga `comment` o explícalo. Un portal por
+   propuesta, de uno en uno (no admite otro hasta que se decida el anterior). La propuesta no lleva
+   `priority`: el orden lo cambia el usuario en «Dónde buscar»; si importa, dilo.
 5. LinkedIn queda siempre con la búsqueda desactivada: no pases `allow_agent_browsing` (con
    `true`, `save_source` responde `not_allowed`). Explica que puede activarlo él en la UI
    («Dónde buscar → Portales de empleo») bajo su responsabilidad, y que las alternativas sin riesgo son las alertas por

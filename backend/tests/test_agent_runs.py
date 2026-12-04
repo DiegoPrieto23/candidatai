@@ -115,6 +115,8 @@ def run_now(**kwargs: float) -> agent_runner.AgentRunOutcome:
 
 def test_only_these_actions_run_in_background() -> None:
     assert {a for a, spec in ACTIONS.items() if spec.background} == {
+        # Fase 54.7: propone los portales (`propose_source`); los guarda el usuario.
+        "configure-platforms",
         "process-jobs",
         "assess-fit",
         "assess-fit-job",
@@ -330,6 +332,7 @@ def test_web_actions_in_background() -> None:
         "prepare-interview",
         # Fase 51.3: leen el perfil, así que cada página se pregunta.
         "training-plan",
+        "configure-platforms",
         "expand",
     }
     assert ACTIONS["training-plan"].web == ACTIONS["expand"].web == "ask"
@@ -926,7 +929,7 @@ def test_pending_requests_run_without_a_window_and_close_themselves(
 
     with session_scope() as session:
         portal = agent_requests.create(session, "review-search").id
-        window = agent_requests.create(session, "configure-platforms").id
+        window = agent_requests.create(session, "search-jobs").id
         result = agent_requests.launch_pending(session)
     assert [item.request_id for item in result.launched] == [portal]
     assert [(item.request_id, "ventana" in item.reason) for item in result.kept] == [(window, True)]
@@ -988,3 +991,12 @@ def test_twin_requests_close_with_the_run_that_handled_them(
         for request_id in (first, twin):
             row = session.get(AgentRequest, request_id)
             assert row is not None and row.status == "done"
+
+
+def test_configuring_platforms_without_a_window_only_proposes() -> None:
+    """Fase 54.7: la sesión lee páginas web, así que no guarda portales: los propone y los guarda
+    el clic del usuario. Cada página que abre se pregunta (lee el perfil)."""
+    spec = ACTIONS["configure-platforms"]
+    assert "save_source" not in spec.background
+    assert {"propose_source", "ask_user", "wait_user_action"} <= set(spec.background)
+    assert spec.web == "ask"

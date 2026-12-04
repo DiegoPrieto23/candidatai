@@ -90,6 +90,8 @@ TRACKED: dict[ActionId, _Track] = {
     "import-profile-from-cv": _Track((), background_only=True),
     "expand": _Track((), background_only=True),
     "propose-stories": _Track((), background_only=True),
+    # Fase 54.7: una conversación en el panel; termina con la ejecución.
+    "configure-platforms": _Track((), background_only=True),
 }
 
 

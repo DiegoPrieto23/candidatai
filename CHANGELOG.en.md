@@ -28,6 +28,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Changed
 
+- **Set up with my agent** (in **Where to search → Job boards**) no longer opens a terminal: the
+  conversation happens in the panel and each job board is proposed in a card with its searches,
+  saved with **Save** (or you ask for changes or discard it). What still needs a window (**Search
+  jobs**, **Handle requests**, **Turn into a template**) opens in front with focus, not minimized
+  in the taskbar.
 - The agent conversation panel reads at a glance: plain words instead of tool names ("Reading the
   app rules", not "Using get_policies"), each subagent in one line ("Writing the CV", with its
   spinner) that expands, and no failures your agent retries successfully. **Show details** shows

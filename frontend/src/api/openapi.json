@@ -36438,6 +36438,24 @@
               }
             ],
             "title": "Job Id"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "minimized",
+                  "behind",
+                  "wt",
+                  "terminal",
+                  "front"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style"
           }
         },
         "type": "object",
@@ -40656,7 +40674,8 @@
               "question",
               "permission",
               "skill_check",
-              "profile_change"
+              "profile_change",
+              "source_change"
             ],
             "title": "Kind"
           },
@@ -40897,6 +40916,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ProposalView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceProposalView"
               },
               {
                 "type": "null"
@@ -45581,6 +45610,84 @@
         ],
         "title": "SourceList"
       },
+      "SourceProposalView": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/AgentBrowseSource"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "existing": {
+            "type": "boolean",
+            "title": "Existing"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "known_site": {
+            "type": "boolean",
+            "title": "Known Site",
+            "default": true
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "saved",
+                  "changes",
+                  "discarded",
+                  "invalid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "reason",
+          "existing"
+        ],
+        "title": "SourceProposalView",
+        "description": "El portal que propone el agente y, contestado, qué decidió el usuario."
+      },
       "SourceResolution": {
         "properties": {
           "url": {
@@ -47474,7 +47581,8 @@
               "minimized",
               "behind",
               "wt",
-              "terminal"
+              "terminal",
+              "front"
             ],
             "title": "Style"
           },

@@ -243,14 +243,18 @@ ACTIONS: dict[ActionId, Action] = {
         "Usa el skill search-jobs de CandidatAI para buscar ofertas en las plataformas activas.",
         search_scope=True,
     ),
-    # «Dónde buscar»: el modo configurar del mismo skill. Pregunta dónde buscas y te recomienda
-    # portales antes de guardar nada, así que solo en terminal.
+    # «Dónde buscar»: el modo configurar del mismo skill. Fase 54.7: sin ventana, la conversación va
+    # en el panel (`ask_user`): pregunta dónde se busca, propone los portales y solo guarda
+    # (`save_source`) los aprobados. No abre el navegador del usuario: comprueba los portales
+    # buscando en la web y cada página que abre se pregunta en el portal.
     "configure-platforms": Action(
         "Configurar con el agente",
         "Usa el skill search-jobs de CandidatAI en modo configurar: ayúdame a elegir en qué "
         "portales de empleo buscar y prepara sus búsquedas a partir de los puestos y las "
         "ubicaciones de mi perfil.",
         skill="search-jobs",
+        background=("get_profile", "list_sources", "propose_source"),
+        web="ask",
     ),
     # Las tres que admiten segundo plano (fase 19). Cada lista es lo mínimo que usan el skill y
     # sus roles: con un comodín, una oferta con una inyección podría llamar a herramientas que
