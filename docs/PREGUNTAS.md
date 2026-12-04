@@ -88,7 +88,7 @@ Dónde: «Agente».
 
 ### ¿Dónde está la ventana del agente?
 
-Lo que se abre en una ventana va detrás del navegador: en Windows, minimizada en la barra de tareas, con el nombre de la acción («CandidatAI · Generar CV»). El aviso de abajo a la derecha dice cuál es y «Mostrar la ventana» la trae delante. Si se cierra antes de terminar, el aviso lo dice; si en 3 minutos el agente no ha hecho nada, suele estar esperando una respuesta en su ventana, y el aviso ofrece mostrarla, lanzarlo de nuevo o marcarlo como terminado. En la página «Agente», «Cómo se abre la ventana» permite dejarla a la vista detrás del navegador o usar Windows Terminal.
+Lo que solo se puede hacer en una ventana (p. ej. «Buscar ofertas», que usa el navegador) se abre delante y con el foco. Lo demás, si se abre en una ventana, va detrás del navegador: en Windows, minimizada en la barra de tareas, con el nombre de la acción («CandidatAI · Generar CV»). El aviso de abajo a la derecha dice cuál es y «Mostrar la ventana» la trae delante. Si se cierra antes de terminar, el aviso lo dice; si en 3 minutos el agente no ha hecho nada, suele estar esperando una respuesta en su ventana, y el aviso ofrece mostrarla, lanzarlo de nuevo o marcarlo como terminado. En la página «Agente», «Cómo se abre la ventana» permite dejarla a la vista detrás del navegador o usar Windows Terminal.
 
 Dónde: «Agente».
 
@@ -138,7 +138,7 @@ Dónde: «Empresas con portal propio».
 
 ### ¿Cómo se buscan ofertas en los portales?
 
-En «Buscar ofertas», «Buscar ahora»: el agente recorre con el navegador los portales elegidos y da de alta lo que encuentra. Un aviso indica cuándo termina.
+En «Buscar ofertas», «Buscar ahora»: el agente recorre con el navegador los portales elegidos y da de alta lo que encuentra. Un aviso indica cuándo termina. Los portales se eligen en «Dónde buscar → Portales de empleo»: «Configurar con el agente» los propone uno a uno en su panel (se guardan con «Guardar») y «Añadir portal» pide solo el nombre y las direcciones de sus búsquedas, una por línea.
 
 Dónde: «Buscar ofertas».
 

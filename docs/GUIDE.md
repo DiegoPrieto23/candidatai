@@ -609,7 +609,9 @@ OpenCode with a local model to process postings and Claude Code for the CV). Eac
 If an agent is not suited to an action (it has no browser to search for postings, say), the button
 says so and does not launch it. With nothing chosen, `CAI_AGENT` from `.env` or the first installed
 agent is used.
-Your agent's window opens behind your browser, which stays in view: on Windows, a PowerShell window
+What can only be done in a window (e.g. **Search jobs**, **Handle requests** or **Turn into a template**)
+opens in front, with the focus. Anything else that goes in a window opens behind your browser, which
+stays in view: on Windows, a PowerShell window
 minimized on the taskbar, named after the action (approve the permissions it asks for there). On the
 “Agent” page, **How the window opens** lets you pick another way: **visible, behind the browser**, or
 **in Windows Terminal**, which does come to the front (the same as `CAI_TERMINAL=wt` in `.env`, as

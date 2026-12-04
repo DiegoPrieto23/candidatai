@@ -606,8 +606,9 @@ acción», otro agente o modelo para una acción concreta (p. ej. OpenCode con u
 procesar ofertas y Claude Code para el CV). El desplegable de cada botón (la flecha ▾) indica con qué
 agente se abre y permite usar otro solo esa vez. Si un agente no sirve para una acción (le falta el
 navegador para buscar ofertas, p. ej.), el botón lo indica y no lo lanza. Sin nada elegido, se usa
-`CAI_AGENT` del `.env` o el primero instalado. La ventana del agente se abre detrás del navegador,
-que sigue a la vista: en Windows, una ventana de PowerShell minimizada en la barra de tareas, con el
+`CAI_AGENT` del `.env` o el primero instalado. Lo que solo se puede hacer en una ventana (p. ej.
+«Buscar ofertas», «Atender encargos» o «Convertir en plantilla») se abre delante y con el foco. Lo
+demás, si va en una ventana, se abre detrás del navegador, que sigue a la vista: en Windows, una ventana de PowerShell minimizada en la barra de tareas, con el
 nombre de la acción (ahí se aprueban los permisos que pida). En la página «Agente», **Cómo se abre la
 ventana** permite elegir otra forma: **a la vista, detrás del navegador**, o **en Windows Terminal**,
 que sí se pone delante (lo mismo que `CAI_TERMINAL=wt` en el `.env`, mientras no se elija otra
