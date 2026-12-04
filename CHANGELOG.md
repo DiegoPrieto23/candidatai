@@ -29,6 +29,12 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Cambiado
 
+- «Mi perfil → Experiencia y formación»: cada apartado ocupa todo el ancho, también en pantallas
+  grandes, y las skills se reparten en tantas columnas como quepan. «Añadir skill» abre una ventana
+  (nombre, nivel y categoría) que la guarda al aceptar. Skills e Idiomas ya no enseñan el recuadro
+  «Así cambiará el perfil»: se guardan como los demás bloques, y el cambio se ve y se deshace en
+  «Historial».
+- «Revisión rápida»: se mueve entre ofertas solo con las flechas arriba y abajo (ya no con J/K).
 - «Configurar con el agente» (en «Dónde buscar → Portales de empleo») ya no abre una terminal: la
   conversación va en el panel y cada portal se propone en una tarjeta con sus búsquedas, que se
   guarda con «Guardar» (o se piden cambios o se descarta). Lo que sigue necesitando una ventana

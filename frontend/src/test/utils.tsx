@@ -196,6 +196,7 @@ export function matchView(changes: Partial<MatchView> = {}): MatchView {
     score: 78,
     triage_threshold: 55,
     below_threshold: false,
+    answered_questions: [],
     hard_filters: { passed: true, failures: [] },
     signals: [],
     breakdown: {

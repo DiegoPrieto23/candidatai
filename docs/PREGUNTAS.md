@@ -168,7 +168,7 @@ Dónde: «Bandeja de ofertas».
 
 ### ¿Cómo se aprueban o descartan ofertas con rapidez?
 
-En «Revisión rápida», con el teclado: J y K para moverse, A para aprobar, D para descartar y O para abrir la ficha. Un descarte se deshace desde su aviso; una aprobación, con «Reabrir» en la ficha.
+En «Revisión rápida», con el teclado: las flechas arriba y abajo para moverse, A para aprobar, D para descartar y O para abrir la ficha. Un descarte se deshace desde su aviso; una aprobación, con «Reabrir» en la ficha.
 
 Dónde: «Revisión rápida».
 

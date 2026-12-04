@@ -76,14 +76,6 @@
     "conflict": "Your profile changed since you opened this page (you edited it by hand, or your agent did). Press Reload to see it and make your change again.",
     "partial": "Part of this block was saved and part was not: your profile has been reloaded. Check the block and save what is missing again."
   },
-  "preview": {
-    "title": "This is how your profile will change",
-    "rescore": "Saving recalculates the fit of your open jobs.",
-    "diff": "Changes to your profile",
-    "confirm": "Save these changes",
-    "cancel": "Back to editing",
-    "noChanges": "No changes in the file."
-  },
   "agent": {
     "improve": "Improve with my agent",
     "propose": "Propose stories from my experience"
@@ -152,7 +144,14 @@
       "noCategoryMatch": "No category matches “{{query}}”.",
       "clearFilters": "Clear filters",
       "noneMatch": "No skills match these filters.",
-      "reorderHint": "To change the order, clear the filters."
+      "reorderHint": "To change the order, clear the filters.",
+      "addTitle": "Add skill",
+      "addDescription": "The level is private: it decides what a CV can claim. It is saved when accepted.",
+      "addName": "Name",
+      "addRepeated": "This skill is already in the profile.",
+      "addCategory": "Category (optional)",
+      "addCancel": "Cancel",
+      "addSave": "Add"
     },
     "stories": {
       "title": "STAR stories",

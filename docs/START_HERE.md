@@ -175,7 +175,7 @@ data.
    the first line is `cd ~/"Library/Application Support/CandidatAI/app/backend"`, on Linux
    `cd ~/.local/share/candidatai/app/backend`, and the last line is
    `CAI_DATA_DIR=data-demo-en uv run cai start`.
-3. Your browser opens with a **"Demo mode"** banner. Try **Quick review**, in the Inbox (move with `J`/`K`, approve
+3. Your browser opens with a **"Demo mode"** banner. Try **Quick review**, in the Inbox (move with the `↑`/`↓` arrows, approve
    with `A`, discard with `D`), open a job, change the CV template and press **Generate**, and look at
    the **Board** and the **Results**.
 

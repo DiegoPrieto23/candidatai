@@ -293,8 +293,9 @@ export function TriagePage() {
       if (discarding || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return
       if (!current) return
       const key = e.key.toLowerCase()
-      if (key === 'j' || e.key === 'ArrowDown') select(index + 1)
-      else if (key === 'k' || e.key === 'ArrowUp') select(index - 1)
+      // Fase 54.8: moverse, solo con las flechas.
+      if (e.key === 'ArrowDown') select(index + 1)
+      else if (e.key === 'ArrowUp') select(index - 1)
       else if (key === 'a') act(current)
       else if (key === 'd') setDiscarding(true)
       else if (key === 'o' || (e.key === 'Enter' && !isActivatable(e.target)))
@@ -319,7 +320,7 @@ export function TriagePage() {
         </div>
         {remaining > 0 && (
           <p className="hidden items-center gap-3 text-xs text-muted-foreground md:flex" aria-label={t('shortcuts.label')}>
-            <span className="flex items-center gap-1"><Kbd>J</Kbd><Kbd>K</Kbd> {t('shortcuts.move')}</span>
+            <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> {t('shortcuts.move')}</span>
             <span className="flex items-center gap-1"><Kbd>A</Kbd> {t('shortcuts.approve')}</span>
             <span className="flex items-center gap-1"><Kbd>D</Kbd> {t('shortcuts.discard')}</span>
             <span className="flex items-center gap-1"><Kbd>O</Kbd> {t('shortcuts.detail')}</span>

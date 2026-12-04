@@ -76,14 +76,6 @@
     "conflict": "El perfil ha cambiado desde que se abrió la página (a mano o por el agente). «Recargar» lo muestra y después se repite el cambio.",
     "partial": "Una parte de este bloque ya se guardó y otra no: el perfil se ha recargado. Conviene revisar el bloque y volver a guardar lo que falte."
   },
-  "preview": {
-    "title": "Así cambiará el perfil",
-    "rescore": "Al guardar se recalcula el encaje de las ofertas abiertas.",
-    "diff": "Cambios en el perfil",
-    "confirm": "Guardar estos cambios",
-    "cancel": "Volver a editar",
-    "noChanges": "Sin cambios en el fichero."
-  },
   "agent": {
     "improve": "Mejorar con el agente",
     "propose": "Proponer historias desde la experiencia"
@@ -152,7 +144,14 @@
       "noCategoryMatch": "Ninguna categoría con «{{query}}».",
       "clearFilters": "Quitar filtros",
       "noneMatch": "Ninguna skill con estos filtros.",
-      "reorderHint": "Para cambiar el orden, hay que quitar los filtros."
+      "reorderHint": "Para cambiar el orden, hay que quitar los filtros.",
+      "addTitle": "Añadir skill",
+      "addDescription": "El nivel es privado: decide qué puede afirmar un CV. Se guarda al aceptar.",
+      "addName": "Nombre",
+      "addRepeated": "Esta skill ya está en el perfil.",
+      "addCategory": "Categoría (opcional)",
+      "addCancel": "Cancelar",
+      "addSave": "Añadir"
     },
     "stories": {
       "title": "Historias STAR",

@@ -83,7 +83,7 @@ export function PersonalBlock() {
             if (lang === 'es') return field
             // Fase 54.5: «Generar resumen en inglés» pegado a su caja, no al final del bloque.
             return (
-              <div key={lang} className="grid content-start gap-2">
+              <div key={lang} className="grid content-start gap-1">
                 {field}
                 <SummarySuggestion
                   spanish={summary.es}

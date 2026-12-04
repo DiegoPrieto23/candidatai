@@ -189,24 +189,18 @@ function Editor() {
         <PersonalBlock />
         <PhotoBlock />
       </TabsContent>
-      {/* Fase 53.5: con sitio (el de la página, no el de la ventana: ver `lib/layout.ts`), los bloques cortos de dos en dos; la experiencia y las
-          historias, que son las largas, a lo ancho. */}
-      <TabsContent value="career" forceMount className={cn('grid items-start gap-6 @6xl:grid-cols-2', hidden)}>
-        <div className="@6xl:col-span-2">
-          <SectionNav onGo={goTo} />
-        </div>
-        <div className="@6xl:col-span-2">
-          <ExperienceBlock />
-        </div>
+      {/* Fase 54.8: cada apartado a todo el ancho, también en pantallas grandes: de dos en dos,
+          Skills e Idiomas no se leían. Lo que tiene filas (Skills) reparte su sitio dentro. */}
+      <TabsContent value="career" forceMount data-testid="career-blocks" className={cn('grid items-start gap-6', hidden)}>
+        <SectionNav onGo={goTo} />
+        <ExperienceBlock />
         <SkillsBlock />
         <LanguagesBlock />
         <ProjectsBlock />
         <EducationBlock />
         <CertificationsBlock />
         <ExtraSectionsBlock />
-        <div className="@6xl:col-span-2">
-          <StoriesBlock />
-        </div>
+        <StoriesBlock />
       </TabsContent>
       <TabsContent value="documents" forceMount className={cn('grid gap-6', hidden)}>
         <DocumentsTab />

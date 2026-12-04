@@ -647,7 +647,10 @@ describe('Mi perfil editable', () => {
   })
 
   it('filtra las skills por nivel y una nueva se ve aunque hubiera filtro', async () => {
-    mockApi(withSkills([{ name: 'Python', level: 'F' }, { name: 'Go', level: 'B' }]))
+    const calls = mockApi({
+      ...withSkills([{ name: 'Python', level: 'F', category: 'Lenguajes' }, { name: 'Go', level: 'B' }]),
+      'PUT /profile/sections/skills': saved('skills'),
+    })
     renderApp('/perfil')
     await openTab('Experiencia y formación')
     const block = await screen.findByRole('region', { name: 'Skills' })
@@ -662,10 +665,39 @@ describe('Mi perfil editable', () => {
     // La que editas con un filtro puesto no desaparece aunque deje de casar.
     await userEvent.selectOptions(within(block).getByRole('group', { name: 'Go' }).querySelector('select')!, 'F')
     expect(rows().map((r) => (r as HTMLInputElement).value)).toEqual(['Go'])
+    // Fase 54.8: «Añadir skill» es un pop-up (nombre, nivel y categoría) que guarda al aceptar.
+    // «Cancelar» lo deja vacío para la próxima vez.
     await userEvent.click(within(block).getByRole('button', { name: 'Añadir skill' }))
+    await userEvent.type(within(await screen.findByRole('dialog')).getByRole('textbox', { name: 'Nombre' }), 'Borrador')
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancelar' }))
+    await userEvent.click(within(block).getByRole('button', { name: 'Añadir skill' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Añadir skill' })
+    expect(within(dialog).getByRole('textbox', { name: 'Nombre' })).toHaveValue('')
+    const add = within(dialog).getByRole('button', { name: 'Añadir' })
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Nombre' }), 'python')
+    expect(within(dialog).getByText('Esta skill ya está en el perfil.')).toBeInTheDocument()
+    await userEvent.clear(within(dialog).getByRole('textbox', { name: 'Nombre' }))
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Nombre' }), 'Kafka')
+    expect(add).toBeDisabled() // falta el nivel
+    await userEvent.click(within(dialog).getByRole('button', { name: 'C+ · usada en proyectos' }))
+    await userEvent.type(within(dialog).getByRole('combobox', { name: 'Categoría (opcional)' }), 'Streaming')
+    await userEvent.click(add)
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT' && c.path === '/profile/sections/skills')).toBe(true))
+    const body = calls.find((c) => c.method === 'PUT')?.body as { content: unknown[]; dry_run?: boolean }
+    expect(body.content).toContainEqual({ name: 'Kafka', level: 'C+', category: 'Streaming' })
+    expect(body.dry_run).toBe(false) // se guarda sin un paso de confirmación
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(within(filters).getByRole('button', { name: /^Todas/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(rows()).toHaveLength(3)
-    expect(within(filters).getByRole('button', { name: /^Todas/ })).toHaveTextContent('3')
+    expect(screen.queryByText('Así cambiará el perfil')).not.toBeInTheDocument()
+  })
+
+  it('cada apartado de «Experiencia y formación» va a todo el ancho (fase 54.8)', async () => {
+    mockApi(BASE)
+    renderApp('/perfil')
+    await openTab('Experiencia y formación')
+    const blocks = await screen.findByTestId('career-blocks')
+    expect(blocks.className).not.toMatch(/grid-cols-2/)
+    expect(screen.getByTestId('skill-rows').className).toMatch(/auto-fill/)
   })
 
   it('combina el filtro de nivel con el de categoría, con recuentos, atenuados y «Quitar filtros»', async () => {
@@ -775,7 +807,7 @@ describe('Mi perfil editable', () => {
     const calls = mockApi({
       ...BASE,
       'GET /profile/editable': { ...EDITABLE, profile: { ...PROFILE, languages: [{ language: 'Gallego', level: 'C1', regional: 'Galicia' }] } },
-      'PUT /profile/sections/languages': saved('languages', { dry_run: true, diff: 'Nivel: C1 → C2' }),
+      'PUT /profile/sections/languages': saved('languages'),
     })
     renderApp('/perfil')
     await openTab('Experiencia y formación')

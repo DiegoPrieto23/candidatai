@@ -24,6 +24,8 @@ function prompt(changes: Partial<PromptView> = {}): PromptView {
     job_id: null,
     skills: [],
     doubts: [],
+    skill_targets: [],
+    skill_categories: [],
     questions: [],
     ...changes,
   }
@@ -346,6 +348,8 @@ describe('Avisos al usuario (captcha)', () => {
         },
         reason: 'Mucho empleo de datos.',
         existing: false,
+        host: 'tecnoempleo.com',
+        known_site: true,
       },
     })
 
@@ -530,8 +534,8 @@ describe('Avisos al usuario (captcha)', () => {
       source_name: null,
       job_id: 7,
       skills: [
-        { skill: 'event streaming', key: 'event streaming', kind: 'basic', requirement: 'Experience with event streaming' },
-        { skill: 'Scala', key: 'scala', kind: 'preferred', requirement: null },
+        { skill: 'event streaming', key: 'event streaming', kind: 'basic', requirement: 'Experience with event streaming', have_marked: false },
+        { skill: 'Scala', key: 'scala', kind: 'preferred', requirement: null, have_marked: false },
       ],
       doubts: ['¿Se usó ADF en el proyecto de Brétema?'],
     })

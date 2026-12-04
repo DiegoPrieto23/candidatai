@@ -28,6 +28,12 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Changed
 
+- "My profile → Experience and education": each section takes the full width, also on large
+  screens, and skills spread over as many columns as fit. "Add skill" opens a pop-up (name, level
+  and category) that saves it when accepted. Skills and Languages no longer show the "This is how
+  the profile will change" box: they save like the other blocks, and the change is shown and undone
+  in "History".
+- "Quick review": moving between jobs is done only with the up and down arrows (no longer J/K).
 - **Set up with my agent** (in **Where to search → Job boards**) no longer opens a terminal: the
   conversation happens in the panel and each job board is proposed in a card with its searches,
   saved with **Save** (or you ask for changes or discard it). What still needs a window (**Search

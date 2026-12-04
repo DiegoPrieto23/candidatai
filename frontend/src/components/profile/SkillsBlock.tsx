@@ -3,6 +3,7 @@ import { PlusIcon, XIcon } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { ALL, CATEGORY_CHIPS_MAX, NO_CATEGORY, NO_FILTER, categoriesOf, countWith, isFiltered, matches, type SkillFilter } from '@/lib/skillFilters'
 import { Block, BlockActions, FieldError, ItemControls, SELECT, TagsField } from './fields'
@@ -106,7 +107,7 @@ function LanguageRow({
  *  `regional` sigue en el YAML (lo usa el CV si está relleno), pero ya no se edita aquí. */
 export function LanguagesBlock() {
   const { t } = useTranslation('profileEditor')
-  const block = useBlockEditor('languages', readLanguages, writeLanguages, { preview: true })
+  const block = useBlockEditor('languages', readLanguages, writeLanguages)
   const languages = block.draft
   const setLanguage = (i: number, change: Partial<Language>) =>
     block.update((d) => replaceAt(d, i, { ...d[i], ...change }))
@@ -239,10 +240,118 @@ function FilterRow({ heading, label, children }: { heading: string; label?: stri
   )
 }
 
+/**
+ * «Añadir skill» en un pop-up (fase 54.8): nombre, nivel con un clic y categoría (con las que ya usa
+ * el perfil como sugerencia). Se guarda al aceptar, sin pasos técnicos.
+ */
+function AddSkillDialog({
+  open,
+  onOpenChange,
+  categories,
+  existing,
+  saving,
+  onAdd,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  categories: string[]
+  existing: string[]
+  saving: boolean
+  onAdd: (skill: Skill) => void
+}) {
+  const { t } = useTranslation('profileEditor')
+  const listId = useId()
+  const levelId = useId()
+  const [name, setName] = useState('')
+  const [level, setLevel] = useState<Skill['level'] | null>(null)
+  const [category, setCategory] = useState('')
+  const clean = name.trim()
+  const repeated = existing.some((other) => other.trim().toLowerCase() === clean.toLowerCase())
+  const ready = clean !== '' && level !== null && !repeated
+  const reset = () => {
+    setName('')
+    setLevel(null)
+    setCategory('')
+  }
+  const close = () => {
+    reset()
+    onOpenChange(false)
+  }
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) reset()
+        onOpenChange(next)
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('blocks.skills.addTitle')}</DialogTitle>
+          <DialogDescription>{t('blocks.skills.addDescription')}</DialogDescription>
+        </DialogHeader>
+        <form
+          className="grid gap-4"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!ready || level === null) return
+            onAdd({ name: clean, level, ...(category.trim() ? { category: category.trim() } : {}) })
+            reset()
+          }}
+        >
+          <div className="grid gap-1.5">
+            <label className="grid gap-1.5 text-sm font-medium">
+              {t('blocks.skills.addName')}
+              <Input value={name} autoFocus maxLength={80} aria-invalid={repeated} onChange={(event) => setName(event.target.value)} />
+            </label>
+            {repeated && <p role="alert" className="text-xs text-destructive">{t('blocks.skills.addRepeated')}</p>}
+          </div>
+          <div role="group" aria-labelledby={levelId} className="grid gap-1.5">
+            <span id={levelId} className="text-sm font-medium">
+              {t('blocks.skills.levelHeading')}
+            </span>
+            <div className="grid grid-cols-2 gap-1.5">
+              {SKILL_LEVELS.map((value) => (
+                <Button
+                  key={value}
+                  type="button"
+                  aria-pressed={level === value}
+                  variant={level === value ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setLevel(value)}
+                >
+                  {t(`levels.${value}`)}
+                </Button>
+              ))}
+            </div>
+          </div>
+          <label className="grid gap-1.5 text-sm font-medium">
+            {t('blocks.skills.addCategory')}
+            <Input value={category} list={listId} maxLength={60} onChange={(event) => setCategory(event.target.value)} />
+            <datalist id={listId}>
+              {categories.map((value) => (
+                <option key={value} value={value} />
+              ))}
+            </datalist>
+          </label>
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={close}>
+              {t('blocks.skills.addCancel')}
+            </Button>
+            <Button type="submit" disabled={!ready || saving}>
+              {t('blocks.skills.addSave')}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 /** Skills con su nivel privado y skills básicas. Cambiarlas recalcula los scores. */
 export function SkillsBlock() {
   const { t } = useTranslation('profileEditor')
-  const block = useBlockEditor('skills', read, write, { preview: true })
+  const block = useBlockEditor('skills', read, write)
   const { skills, basic_skills } = block.draft
   const [filter, setChosen] = useState<SkillFilter>(NO_FILTER)
   // Cómo se llamaba la categoría elegida: si la renombras o la vacías, el filtro sigue (a 0) hasta que lo cambies.
@@ -250,6 +359,7 @@ export function SkillsBlock() {
   // Las filas que editas con un filtro puesto siguen a la vista aunque ya no casen (p. ej. al
   // cambiarles el nivel), para que no desaparezcan mientras escribes. Se olvidan al cambiar el filtro.
   const [kept, setKept] = useState<ReadonlySet<number>>(new Set())
+  const [adding, setAdding] = useState(false)
   const present = categoriesOf(skills)
   const categories =
     filter.category === ALL || present.some((c) => c.key === filter.category)
@@ -348,7 +458,8 @@ export function SkillsBlock() {
           )}
         </div>
         {shown.length === 0 && skills.length > 0 && <p className="py-2 text-sm text-muted-foreground">{t('blocks.skills.noneMatch')}</p>}
-        <div className="grid gap-1 2xl:grid-cols-2">
+        {/* Tantas columnas como quepan sin partir una fila (nombre, nivel y categoría). */}
+        <div data-testid="skill-rows" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,34rem),1fr))] gap-x-6 gap-y-1">
           {shown.map(({ skill, index }) => (
             <SkillRow
               key={index}
@@ -369,14 +480,23 @@ export function SkillsBlock() {
           size="sm"
           variant="ghost"
           className="justify-self-start"
-          onClick={() => {
-            // Una nueva nace en C y sin categoría: con un filtro puesto, desaparecería nada más añadirla.
-            setFilter(NO_FILTER)
-            block.update((d) => ({ ...d, skills: [...d.skills, { name: '', level: 'C' }] }))
-          }}
+          onClick={() => setAdding(true)}
         >
           <PlusIcon /> {t('blocks.skills.addSkill')}
         </Button>
+        <AddSkillDialog
+          open={adding}
+          onOpenChange={setAdding}
+          categories={[...new Set(skills.map((s) => s.category?.trim() ?? '').filter(Boolean))]}
+          existing={skills.map((s) => s.name)}
+          saving={block.saving}
+          onAdd={(skill) => {
+            // Con un filtro puesto, la nueva podría no verse: se quita.
+            setFilter(NO_FILTER)
+            setAdding(false)
+            block.saveWith((d) => ({ ...d, skills: [...d.skills, skill] }))
+          }}
+        />
       </div>
       <TagsField
         label={t('fields.basicSkills')}

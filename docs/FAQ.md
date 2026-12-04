@@ -168,7 +168,7 @@ Where: “Job inbox”.
 
 ### How do I approve or discard jobs quickly?
 
-In “Quick review”, with the keyboard: J and K to move, A to approve, D to discard and O to open the job. A discard is undone from its notice; an approval, with “Reopen” on the job's page.
+In “Quick review”, with the keyboard: the up and down arrows to move, A to approve, D to discard and O to open the job. A discard is undone from its notice; an approval, with “Reopen” on the job's page.
 
 Where: “Quick review”.
 

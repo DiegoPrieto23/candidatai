@@ -409,28 +409,11 @@ export function ItemControls({
   )
 }
 
-/** Guardar y descartar de un bloque, con su estado (guardado, error, conflicto, diff). */
+/** Guardar y descartar de un bloque, con su estado (guardado, error, conflicto). */
 export function BlockActions<T>({ block, blocked = false }: { block: BlockEditor<T>; blocked?: boolean }) {
   const { t } = useTranslation('profileEditor')
   return (
     <div className="grid gap-2 border-t pt-3">
-      {block.preview !== null && (
-        <div className="grid gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40">
-          <p className="text-sm font-medium">{t('preview.title')}</p>
-          <p className="text-xs text-muted-foreground">{t('preview.rescore')}</p>
-          <pre aria-label={t('preview.diff')} className="max-h-72 overflow-auto rounded bg-background p-2 font-mono text-xs leading-relaxed">
-            {block.preview}
-          </pre>
-          <div className="flex gap-2">
-            <Button type="button" size="sm" onClick={block.confirmPreview} disabled={block.saving}>
-              {t('preview.confirm')}
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={block.cancelPreview}>
-              {t('preview.cancel')}
-            </Button>
-          </div>
-        </div>
-      )}
       {block.message && (
         <p role="alert" className="text-sm text-destructive">
           {block.conflict ? t('errors.conflict') : block.message}
@@ -442,7 +425,7 @@ export function BlockActions<T>({ block, blocked = false }: { block: BlockEditor
         </p>
       ))}
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" size="sm" onClick={block.save} disabled={blocked || !block.dirty || block.saving || block.preview !== null}>
+        <Button type="button" size="sm" onClick={block.save} disabled={blocked || !block.dirty || block.saving}>
           {block.saving ? t('actions.saving') : t('actions.save')}
         </Button>
         {(block.dirty || block.conflict) && (
