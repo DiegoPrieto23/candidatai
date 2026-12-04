@@ -169,6 +169,22 @@ describe('Botones «en tu agente»', () => {
     expect(calls.find((c) => c.method === 'POST' && c.path === '/agent/runs')?.body).toEqual({ lang: 'es', action: 'process-jobs' })
   })
 
+  it('sin aviso abajo a la derecha, el texto dice dónde aparecerá el resultado (fase 54.5)', async () => {
+    home({
+      'GET /status': status(2, 0),
+      'GET /agent': {
+        ...launcher,
+        actions: [launcher.actions[0], { ...launcher.actions[1], portal: true, notice: false }],
+      },
+      'POST /agent/runs': { status: 202, body: { id: 1, status: 'queued', agent: 'claude' } },
+    })
+    renderApp('/')
+    const button = await screen.findByRole('button', { name: 'Valorar las ofertas nuevas' })
+    await userEvent.click(button)
+    expect(await screen.findByText('En marcha con claude: el resultado aparecerá en su sitio al terminar.', { exact: false })).toBeInTheDocument()
+    expect(screen.queryByText(/aviso de abajo a la derecha/)).not.toBeInTheDocument()
+  })
+
   it('con «Abrir en una ventana», el botón principal vuelve a abrir la ventana', async () => {
     const calls = home({
       'GET /status': status(2, 0),

@@ -64,6 +64,9 @@ class Action(BaseModel):
     # El botón principal la lanza sin ventana y se sigue en el portal: la acción y su agente pueden
     # ir en segundo plano y no se ha elegido «Abrir en una ventana».
     portal: bool = False
+    # Fase 54.5: sin ventana, se sigue en el aviso de abajo a la derecha (`agent_tasks`). Si no,
+    # el botón dice dónde aparecerá el resultado.
+    notice: bool = False
 
 
 class AgentStatus(agent_launch.AgentInfo):
@@ -156,6 +159,7 @@ def get_agent_launcher(session: SessionDep) -> AgentStatus:
                 ],
                 background_agent=background,
                 portal=background is not None and background.available and not in_window,
+                notice=agent_tasks.followed_in_background(action_id),
             )
         )
     return AgentStatus(

@@ -234,7 +234,7 @@ export function AgentButton({
             result.status === 'running'
               ? t('alreadyRunning')
               : portal
-                ? t('startedPortal', { agent: result.agent })
+                ? startedText(result.agent)
                 : t('queued')
           show({ tone: 'ok', text })
           watchFor(action, result.job_id ?? jobId, milestoneId)
@@ -256,6 +256,12 @@ export function AgentButton({
     }), null)
 
   const spec = launcher.data?.actions.find((a) => a.id === action)
+  // Fase 54.5: lo que no sale en el aviso de abajo a la derecha dice dónde aparecerá el resultado.
+  const notice = spec?.notice ?? true
+  const startedText = (agentName: string) =>
+    notice
+      ? t('startedPortal', { agent: agentName })
+      : t(`startedNoNotice.${action}` as never, { agent: agentName, defaultValue: t('startedNoNotice.default', { agent: agentName }) })
   const agent = launcher.data?.available ? launcher.data.agent : null
   const canBackground = spec?.background ?? false
   const background = spec?.background_agent ?? launcher.data?.background
@@ -271,7 +277,7 @@ export function AgentButton({
   // Fase 51.4: lo que solo puede ir en una ventana lo dice antes de pulsar, con el porqué.
   const windowWhy = WINDOW_ONLY[action]
   const mechanism = portal
-    ? t('titlePortal', { agent: shownAgent ?? background?.agent ?? agent })
+    ? t(notice ? 'titlePortal' : 'titlePortalNoNotice', { agent: shownAgent ?? background?.agent ?? agent })
     : agent
       ? [t('titleAgent', { agent: shownAgent ?? agent }), windowWhy && t(`windowWhy.${windowWhy}`)]
           .filter(Boolean)

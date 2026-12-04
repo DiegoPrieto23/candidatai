@@ -252,6 +252,11 @@ def _steps(action: str, called: set[str], finished_ok: bool) -> list[TaskStep]:
     return steps
 
 
+def followed_in_background(action: str) -> bool:
+    """Si lo que lanza sin ventana sale en el aviso de abajo a la derecha (fase 54.5)."""
+    return action in TRACKED
+
+
 def asks_permissions(agent: str) -> bool:
     try:
         spec = agent_registry.get(agent)
@@ -307,14 +312,24 @@ def _view(session: Session, row: AgentTask, subject: str | None) -> AgentTaskVie
     if outcome is None and run is not None and run.status in _RUN_OUTCOMES:
         outcome = _RUN_OUTCOMES[run.status]
         finished_at = run.finished_at
-    if outcome is None and stopped:
+    # Fase 54.5: sin ventana, termina cuando termina la ejecución. Lo guardado a mitad (una
+    # verificación que falla y se repite) no es el final: el panel y el aviso de arriba cambian a
+    # la vez. Con el agente en una ventana no hay otra señal que lo guardado. Una ejecución que
+    # lleva `STALE_AFTER` sin hacer nada (el worker murió sin cerrarla) tampoco espera: vale lo
+    # guardado, para que el aviso no se quede colgado.
+    activity = max([row.started_at, *(call.called_at for call in calls)])
+    running = (
+        run is not None
+        and run.status in ("queued", "running")
+        and utcnow() - activity <= STALE_AFTER
+    )
+    if outcome is None and stopped and not running:
         outcome = "stopped"
-    if outcome is None and saved and (not track.batch or 0 < row.total <= done):
+    if outcome is None and saved and not running and (not track.batch or 0 < row.total <= done):
         outcome = "done"
         finished_at = saved[-1].called_at
 
     status: TaskStatus
-    activity = max([row.started_at, *(call.called_at for call in calls)])
     alive = _window_alive(row) if run is None and outcome is None else None
     if outcome is not None:
         status = "finished"

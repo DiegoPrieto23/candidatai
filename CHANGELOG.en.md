@@ -40,6 +40,12 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   its level and a «Somewhat» to the basic skills, in a version that can be undone in the history
   («Answers before the CV»). The CV keeps being written in the same run, without sending you to
   «My profile» or asking for it to be generated again.
+- On the job page, under «Application», the CV takes the full width; the package, the assisted
+  application and the cover letter go below. While your agent writes or corrects the CV, the page
+  says so instead of showing half-done versions and checks: only the final CV appears.
+- When launching something that is not shown in the bottom-right notice, the button says where the
+  result will appear (e.g. «Generating the English summary: it will appear in its box when it
+  finishes.»). In «My profile», «Generate English summary» sits right below its box.
 - The mock interview without a window proposes new facts to the profile with the usual card
   (accept, edit or discard) instead of sending you to «My profile».
 
@@ -49,6 +55,8 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   through the run.
 - When assessing finishes, the notice no longer says «Your agent needs to know something» with a
   warning triangle when all that is left are the jobs' questions: the assessment has finished.
+- When generating a CV, the panel no longer says «Done» while your agent is still working (for
+  example, correcting after a check): «Done» and the end of the top notice arrive together.
 - A job whose open status cannot be checked (the website prevents it) no longer shows up as a
   problem when generating the CV.
 

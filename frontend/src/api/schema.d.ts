@@ -4249,6 +4249,11 @@ export interface components {
              * @default false
              */
             portal: boolean;
+            /**
+             * Notice
+             * @default false
+             */
+            notice: boolean;
         };
         /** ActionChanges */
         ActionChanges: {

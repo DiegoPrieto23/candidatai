@@ -26026,6 +26026,11 @@
             "type": "boolean",
             "title": "Portal",
             "default": false
+          },
+          "notice": {
+            "type": "boolean",
+            "title": "Notice",
+            "default": false
           }
         },
         "type": "object",

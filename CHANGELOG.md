@@ -41,6 +41,12 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   un «Por encima», a las skills básicas, en una versión que se puede deshacer en el historial
   («Respuestas antes del CV»). El CV sigue redactándose en la misma ejecución, sin mandar a
   «Mi perfil» ni pedir que se vuelva a generar.
+- En la ficha, en «Candidatura», el CV ocupa todo el ancho; el paquete, la candidatura asistida y la
+  carta van debajo. Mientras el agente redacta o corrige el CV, la ficha dice que lo está haciendo
+  en vez de enseñar versiones y verificaciones a medias: solo aparece el CV final.
+- Al lanzar algo que no sale en el aviso de abajo a la derecha, el botón dice dónde aparecerá el
+  resultado (p. ej. «Generando el resumen en inglés: aparecerá en su caja al terminar.»). En
+  «Mi perfil», «Generar resumen en inglés» está justo debajo de su caja.
 - El simulacro de entrevista sin ventana propone los hechos nuevos al perfil con la tarjeta de
   siempre (aceptar, editar o descartar), en vez de mandar a «Mi perfil».
 
@@ -50,6 +56,8 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   de la ejecución.
 - Al terminar de valorar, el aviso ya no dice «El agente necesita un dato» con un triángulo cuando
   lo único que queda son las preguntas de las ofertas: la valoración ha terminado.
+- Al generar un CV, el panel ya no dice «Listo» mientras el agente sigue trabajando (por ejemplo,
+  corrigiendo tras una verificación): «Listo» y el fin del aviso de arriba llegan a la vez.
 - Una oferta que no se puede comprobar si sigue abierta (la web lo impide) ya no sale como un
   problema al generar el CV.
 

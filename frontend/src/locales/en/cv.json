@@ -1,5 +1,6 @@
 {
   "title": "CV",
+  "writing": "Your agent is writing the CV. The final version, already verified, will appear here when it finishes.",
   "verification": {
     "pending": "Not verified yet. Versions your agent writes or corrects are verified automatically; the ones you edit, with this button.",
     "passed": "Verified: nothing made up or exaggerated",

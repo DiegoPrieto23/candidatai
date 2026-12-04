@@ -329,6 +329,23 @@ describe('Pestañas de la ficha', () => {
     expect(await screen.findByRole('tab', { name: 'Candidatura', selected: true })).toBeInTheDocument()
   })
 
+  it('el CV va a todo el ancho y, mientras el agente lo redacta, no enseña lo intermedio (fase 54.5)', async () => {
+    const writing = {
+      id: 7, action: 'generate-cv', label: 'Generar CV', job_id: 1, milestone_id: null, agent: 'claude', model: null,
+      status: 'running', prompt: 'Usa…', allowed_tools: [], progress: [], result: null, questions: [], error: null,
+      usage: null, cancel_requested: false, can_resume: false, asks_permissions: false,
+      created_at: new Date().toISOString(), started_at: new Date().toISOString(), finished_at: null,
+    }
+    mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': jobView({ stage: 'approved' }),
+      'GET /agent/runs': { active: 1, runs: [writing] },
+    })
+    renderApp('/jobs/1')
+    expect(await screen.findByText('El agente está redactando el CV. La versión final, ya verificada, aparecerá aquí al terminar.')).toBeInTheDocument()
+    expect(screen.getByTestId('application-cv')).toHaveClass('@6xl:col-span-2')
+  })
+
   it('enviada, se abre en el proceso con «¿Qué ha pasado?» y lo demás no se carga hasta abrirlo', async () => {
     const calls = mockApi({
       'GET /status': status(),
