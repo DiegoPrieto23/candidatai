@@ -20,16 +20,71 @@ import { errorMessage } from '@/lib/errors'
 import { buildSearches, canBuildSearches, searchLabel, type SearchPreferences } from '@/lib/searches'
 import { BusyLabel } from '@/components/StableLabel'
 
-/** Portales conocidos: rellenan el id y una búsqueda de ejemplo. «Otra» deja escribir el id. */
-const KNOWN: { id: string; name: string; example: string }[] = [
-  { id: 'infojobs', name: 'InfoJobs', example: 'https://www.infojobs.net/ofertas-trabajo/madrid?keyword=data%20engineer' },
-  { id: 'tecnoempleo', name: 'Tecnoempleo', example: 'https://www.tecnoempleo.com/ofertas-trabajo/?te=data+engineer' },
-  { id: 'indeed', name: 'Indeed', example: 'https://es.indeed.com/jobs?q=data+engineer&l=Madrid' },
-  { id: 'glassdoor', name: 'Glassdoor', example: 'https://www.glassdoor.es/Empleo/madrid-data-engineer-empleos-SRCH_IL.0,6_IC2664239_KO7,20.htm' },
-  { id: 'manfred', name: 'Manfred', example: 'https://www.getmanfred.com/ofertas-empleo' },
-  { id: 'linkedin', name: 'LinkedIn', example: 'https://www.linkedin.com/jobs/search/?keywords=data%20engineer&location=Madrid' },
+/**
+ * Portales conocidos: su id, sus dominios y una búsqueda de ejemplo. Fase 54.9: no se eligen de una
+ * lista; se reconocen por la dirección de las búsquedas o, sin ella, por el nombre.
+ */
+// Los dominios, como los reconoce el servidor (Indeed: `indeed.com`, `es.indeed.com`, `indeed.es`,
+// `uk.indeed.co.uk`, `br.indeed.com.br`…).
+const domain = (base: string) => (host: string) => host === base || host.endsWith(`.${base}`)
+const INDEED = /(?:^|\.)indeed\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/
+const KNOWN: { id: string; name: string; isHost: (host: string) => boolean; example: string }[] = [
+  { id: 'infojobs', name: 'InfoJobs', isHost: domain('infojobs.net'), example: 'https://www.infojobs.net/ofertas-trabajo/madrid?keyword=data%20engineer' },
+  { id: 'tecnoempleo', name: 'Tecnoempleo', isHost: domain('tecnoempleo.com'), example: 'https://www.tecnoempleo.com/ofertas-trabajo/?te=data+engineer' },
+  { id: 'indeed', name: 'Indeed', isHost: (host) => INDEED.test(host), example: 'https://es.indeed.com/jobs?q=data+engineer&l=Madrid' },
+  { id: 'glassdoor', name: 'Glassdoor', isHost: (host) => /(?:^|\.)glassdoor\.[a-z.]+$/.test(host), example: 'https://www.glassdoor.es/Empleo/madrid-data-engineer-empleos-SRCH_IL.0,6_IC2664239_KO7,20.htm' },
+  { id: 'manfred', name: 'Manfred', isHost: domain('getmanfred.com'), example: 'https://www.getmanfred.com/ofertas-empleo' },
+  { id: 'linkedin', name: 'LinkedIn', isHost: (host) => domain('linkedin.com')(host) || domain('lnkd.in')(host), example: 'https://www.linkedin.com/jobs/search/?keywords=data%20engineer&location=Madrid' },
 ]
-const OTHER = 'otra'
+
+const hostOf = (raw: string): string | null => {
+  try {
+    return new URL(raw.trim()).hostname.toLowerCase().replace(/^www\./, '')
+  } catch {
+    return null
+  }
+}
+const fold = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+/** El portal conocido de una búsqueda, por su dominio (también sus subdominios: `es.indeed.com`). */
+function knownByUrl(url: string | undefined) {
+  const host = url ? hostOf(url) : null
+  if (!host) return undefined
+  return KNOWN.find((k) => k.isHost(host))
+}
+
+/**
+ * El portal conocido: con búsquedas, solo por el dominio de la primera (así el id siempre casa con
+ * ellas, que es lo que comprueba el servidor); sin búsquedas todavía, por el nombre.
+ */
+function recognize(name: string, urls: string[]) {
+  if (urls.length > 0) return knownByUrl(urls[0])
+  return KNOWN.find((k) => fold(k.name) === fold(name.trim()))
+}
+
+const slug = (text: string) =>
+  fold(text)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/, '')
+
+/**
+ * El id corto que guarda la app: el del portal conocido o, si no, sacado del nombre (o del sitio).
+ * Nunca el de un portal conocido sin serlo («InfoJobs (2)» con otra web): el servidor lo rechazaría.
+ */
+function platformId(name: string, urls: string[]): string {
+  const known = recognize(name, urls)
+  if (known) return known.id
+  const host = (urls[0] && hostOf(urls[0])) || ''
+  const base = slug(name) || slug(host) || 'portal'
+  const taken = KNOWN.some((k) => base === k.id || base.startsWith(`${k.id}-`))
+  return taken ? `portal-${base}`.slice(0, 40).replace(/-+$/, '') : base
+}
 
 function LinkedInNotice() {
   const { t } = useTranslation('platforms', { keyPrefix: 'add' })
@@ -91,6 +146,14 @@ function SearchesField({
       </div>
       <Textarea id="platform-urls" value={urls} onChange={(e) => setUrls(e.target.value)} placeholder={example} rows={4} />
       <p className="text-xs text-muted-foreground">{t(hint)}</p>
+      {/* Fase 54.9: el formato, con dos búsquedas de ejemplo (una por línea). */}
+      {lines.length === 0 && (
+        <div className="text-xs text-muted-foreground">
+          <p>{t('urlsFormat')}</p>
+          <pre className="mt-1 overflow-x-auto rounded-md border bg-muted/40 px-2 py-1 font-mono">{`${t('exampleOne')}
+${t('exampleTwo')}`}</pre>
+        </div>
+      )}
       {lines.length > 0 && (
         <div className="text-xs">
           <p className="font-medium">{t('willSearch')}</p>
@@ -117,38 +180,30 @@ function AddPlatformForm({ onDone }: { onDone: () => void }) {
     .flatMap((s) => (s.browse?.priority ? [{ name: s.name, priority: s.browse.priority }] : []))
     .sort((a, b) => a.priority - b.priority)
   const last = taken.length + 1
-  const [known, setKnown] = useState('')
   const [name, setName] = useState('')
-  const [platform, setPlatform] = useState('')
-  // Lo que escribes; sin tocarlo, en un portal conocido, las búsquedas que salen de tu perfil.
+  // Lo que se escribe; sin tocarlo, en un portal conocido por su nombre, las búsquedas del perfil.
   const [ownUrls, setUrls] = useState<string | null>(null)
-  const [access, setAccess] = useState<BrowseAccess>('free')
+  const [ownAccess, setAccess] = useState<BrowseAccess | null>(null)
   const [chosen, setChosen] = useState<number | null>(null) // sin elegir: la última
   const priority = chosen ?? last
-  const linkedin = platform === 'linkedin'
   const prefs = useSearchPreferences()
-  const urls = ownUrls ?? buildSearches(platform, prefs).join('\n')
+  const byName = KNOWN.find((k) => fold(k.name) === fold(name.trim()))
+  const urls = ownUrls ?? (byName ? buildSearches(byName.id, prefs).join('\n') : '')
   const searchUrls = toLines(urls)
-  const ready = name.trim() !== '' && /^[a-z0-9][a-z0-9_-]{0,39}$/.test(platform) && searchUrls.length > 0
-
-  const pick = (value: string) => {
-    setKnown(value)
-    const found = KNOWN.find((k) => k.id === value)
-    if (found) {
-      setName(found.name)
-      setPlatform(found.id)
-      if (found.id === 'linkedin') setAccess('login')
-    } else {
-      setPlatform('')
-    }
-  }
+  const known = recognize(name, searchUrls)
+  // Sin nombre, el del portal que se reconoce por sus búsquedas.
+  const finalName = name.trim() || (known?.name ?? '')
+  const platform = platformId(finalName, searchUrls)
+  const linkedin = platform === 'linkedin'
+  const access = ownAccess ?? (linkedin ? 'login' : 'free')
+  const ready = finalName !== '' && searchUrls.length > 0
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!ready) return
     add.mutate(
       {
-        name: name.trim(),
+        name: finalName,
         platform,
         search_urls: searchUrls,
         access,
@@ -162,7 +217,7 @@ function AddPlatformForm({ onDone }: { onDone: () => void }) {
     )
   }
 
-  const example = KNOWN.find((k) => k.id === known)?.example ?? t('examplePlaceholder')
+  const example = known?.example ?? t('examplePlaceholder')
   return (
     <form onSubmit={submit} className="grid gap-4">
       <DialogHeader>
@@ -173,79 +228,49 @@ function AddPlatformForm({ onDone }: { onDone: () => void }) {
       </DialogHeader>
 
       <div className="grid gap-1.5">
-        <Label htmlFor="platform-known">{t('portal')}</Label>
-        <select
-          id="platform-known"
-          value={known}
-          onChange={(e) => pick(e.target.value)}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-        >
-          <option value="" disabled>
-            {t('pick')}
-          </option>
-          {KNOWN.map((k) => (
-            <option key={k.id} value={k.id}>
-              {k.name}
-            </option>
-          ))}
-          <option value={OTHER}>{t('other')}</option>
-        </select>
+        <Label htmlFor="platform-name">{t('name')}</Label>
+        <Input
+          id="platform-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={known?.name ?? t('namePlaceholder')}
+          maxLength={120}
+        />
       </div>
-
-      {known !== '' && (
-        <>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="grid gap-1.5">
-              <Label htmlFor="platform-name">{t('name')}</Label>
-              <Input id="platform-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="platform-id">{t('id')}</Label>
-              <Input
-                id="platform-id"
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value.toLowerCase())}
-                disabled={known !== OTHER}
-                placeholder={t('idPlaceholder')}
-                maxLength={40}
-              />
-            </div>
-          </div>
-          {linkedin && <LinkedInNotice />}
-          <SearchesField platform={platform} urls={urls} setUrls={setUrls} example={example} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="grid gap-1.5">
-              <Label htmlFor="platform-access">{t('access')}</Label>
-              <select
-                id="platform-access"
-                value={access}
-                onChange={(e) => setAccess(e.target.value as BrowseAccess)}
-                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-              >
-                <option value="free">{t('free')}</option>
-                <option value="login">{t('login')}</option>
-                <option value="blocked">{t('blocked')}</option>
-              </select>
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="platform-priority">{t('priority')}</Label>
-              <select
-                id="platform-priority"
-                value={priority}
-                onChange={(e) => setChosen(Number(e.target.value))}
-                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-              >
-                {taken.map((slot) => (
-                  <option key={slot.name} value={slot.priority}>
-                    {t('before', { position: slot.priority, name: slot.name })}
-                  </option>
-                ))}
-                <option value={last}>{t('last', { position: last })}</option>
-              </select>
-            </div>
-          </div>
-        </>
-      )}
+      {linkedin && <LinkedInNotice />}
+      <SearchesField platform={platform} urls={urls} setUrls={setUrls} example={example} />
+      {known && <p className="-mt-2 text-xs text-muted-foreground">{t('recognized', { name: known.name })}</p>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-1.5">
+          <Label htmlFor="platform-access">{t('access')}</Label>
+          <select
+            id="platform-access"
+            value={access}
+            onChange={(e) => setAccess(e.target.value as BrowseAccess)}
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+          >
+            <option value="free">{t('free')}</option>
+            <option value="login">{t('login')}</option>
+            <option value="blocked">{t('blocked')}</option>
+          </select>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="platform-priority">{t('priority')}</Label>
+          <select
+            id="platform-priority"
+            value={priority}
+            onChange={(e) => setChosen(Number(e.target.value))}
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+          >
+            {taken.map((slot) => (
+              <option key={slot.name} value={slot.priority}>
+                {t('before', { position: slot.priority, name: slot.name })}
+              </option>
+            ))}
+            <option value={last}>{t('last', { position: last })}</option>
+          </select>
+        </div>
+      </div>
 
       {add.error && (
         <p role="alert" className="text-sm text-destructive">

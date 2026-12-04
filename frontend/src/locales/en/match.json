@@ -100,6 +100,11 @@
       "disabled": "Meaning-based comparison: disabled",
       "docker": "Meaning-based comparison: not available",
       "what": "what is it for?"
+    },
+    "done": {
+      "title": "Meaning-based comparison installed: fit recalculated",
+      "body": "The fit of open jobs now also compares the meaning of the profile with that of each job.",
+      "close": "Close the notice"
     }
   },
   "assessAgain": "Assess again",

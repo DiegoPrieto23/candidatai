@@ -439,17 +439,20 @@ describe('Añadir portal', () => {
     renderApp('/plataformas')
     await userEvent.click(await within(await screen.findByRole('region', { name: 'Dónde buscar' })).findByRole('button', { name: 'Añadir portal' }))
     const dialog = await screen.findByRole('dialog')
-    await userEvent.selectOptions(within(dialog).getByLabelText('Portal'), 'linkedin')
-    expect(within(dialog).getByRole('note')).toHaveTextContent('puede restringir o cerrar la cuenta')
+    // Fase 54.9: sin desplegable; LinkedIn se reconoce por la dirección y el nombre sale solo.
+    expect(within(dialog).queryByLabelText('Portal')).not.toBeInTheDocument()
     const add = within(dialog).getByRole('button', { name: 'Añadir' })
     expect(add).toBeDisabled()
     await userEvent.type(
       within(dialog).getByLabelText('Búsquedas'),
       'https://www.linkedin.com/jobs/search/?keywords=data',
     )
+    expect(within(dialog).getByRole('note')).toHaveTextContent('puede restringir o cerrar la cuenta')
+    expect(within(dialog).getByText('Se reconoce como LinkedIn.')).toBeInTheDocument()
+    expect(within(dialog).getByLabelText('Acceso')).toHaveValue('login')
     await userEvent.click(add)
     const call = calls.find((c) => c.method === 'POST' && c.path === '/sources/platforms')
-    expect(call?.body).toMatchObject({ name: 'LinkedIn', platform: 'linkedin', allow_agent_browsing: false })
+    expect(call?.body).toMatchObject({ name: 'LinkedIn', platform: 'linkedin', access: 'login', allow_agent_browsing: false })
   })
 
   it('la prioridad de una nueva es por defecto la última; se puede poner delante de otra (fase 27.3)', async () => {
@@ -461,7 +464,7 @@ describe('Añadir portal', () => {
     renderApp('/plataformas')
     await userEvent.click(await within(await screen.findByRole('region', { name: 'Dónde buscar' })).findByRole('button', { name: 'Añadir portal' }))
     const dialog = await screen.findByRole('dialog')
-    await userEvent.selectOptions(within(dialog).getByLabelText('Portal'), 'indeed')
+    await userEvent.type(within(dialog).getByLabelText('Nombre'), 'Indeed')
     const priority = within(dialog).getByLabelText('Prioridad (1 = primero)')
     expect(priority).toHaveValue('3')
     expect(within(priority).getAllByRole('option').map((o) => o.textContent)).toEqual([
@@ -491,7 +494,7 @@ describe('Añadir portal', () => {
     renderApp('/plataformas')
     await userEvent.click(await within(await screen.findByRole('region', { name: 'Dónde buscar' })).findByRole('button', { name: 'Añadir portal' }))
     const dialog = await screen.findByRole('dialog')
-    await userEvent.selectOptions(within(dialog).getByLabelText('Portal'), 'indeed')
+    await userEvent.type(within(dialog).getByLabelText('Nombre'), 'indeed')
     const searches = within(dialog).getByLabelText('Búsquedas')
     await waitFor(() =>
       expect(searches).toHaveValue('https://es.indeed.com/jobs?q=Data%20Engineer&l=Vigo\nhttps://es.indeed.com/jobs?q=Data%20Engineer&l=Remoto'),
@@ -526,18 +529,43 @@ describe('Añadir portal', () => {
     expect(call?.body).toEqual({ name: 'Tecnoempleo España', search_urls: ['https://www.tecnoempleo.com/ofertas-trabajo/?te=bi'] })
   })
 
-  it('otro portal: hay que escribir su id', async () => {
+  it.each([
+    ['un nombre conocido con la web de otro sitio no toma su id', 'Indeed', 'https://miportal.example/q', 'Indeed', 'portal-indeed', false],
+    ['un nombre que daría el id de un portal conocido', 'InfoJobs (2)', 'https://otro.example/q', 'InfoJobs (2)', 'portal-infojobs-2', false],
+    ['solo símbolos: el id sale del sitio', '***', 'https://empleo.example/q', '***', 'empleo-example', false],
+    ['un subdominio de Indeed de otro país', 'Indeed UK', 'https://uk.indeed.co.uk/jobs?q=data', 'Indeed UK', 'indeed', true],
+    ['sin nombre, el del portal reconocido', '', 'https://www.tecnoempleo.com/ofertas-trabajo/?te=bi', 'Tecnoempleo', 'tecnoempleo', true],
+  ])('id corto: %s (fase 54.9)', async (_case, name, url, savedName, platform, recognized) => {
     const calls = mockApi(routes())
     renderApp('/plataformas')
     await userEvent.click(await within(await screen.findByRole('region', { name: 'Dónde buscar' })).findByRole('button', { name: 'Añadir portal' }))
     const dialog = await screen.findByRole('dialog')
-    await userEvent.selectOptions(within(dialog).getByLabelText('Portal'), 'otra')
-    await userEvent.type(within(dialog).getByLabelText('Nombre'), 'Mi portal')
-    await userEvent.type(within(dialog).getByLabelText('Id corto'), 'miportal')
-    await userEvent.type(within(dialog).getByLabelText('Búsquedas'), 'https://miportal.example/q')
+    if (name) await userEvent.type(within(dialog).getByLabelText('Nombre'), name.replace(/[[{]/g, '$&$&'))
+    await userEvent.type(within(dialog).getByLabelText('Búsquedas'), url)
+    expect(within(dialog).queryByText(/^Se reconoce como/) !== null).toBe(recognized)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Añadir' }))
     const call = calls.find((c) => c.method === 'POST' && c.path === '/sources/platforms')
-    expect(call?.body).toMatchObject({ name: 'Mi portal', platform: 'miportal', search_urls: ['https://miportal.example/q'] })
+    expect(call?.body).toMatchObject({ name: savedName, platform })
+  })
+
+  it('otro portal: basta con el nombre y las búsquedas; el id corto lo pone la app (fase 54.9)', async () => {
+    const calls = mockApi(routes())
+    renderApp('/plataformas')
+    await userEvent.click(await within(await screen.findByRole('region', { name: 'Dónde buscar' })).findByRole('button', { name: 'Añadir portal' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByLabelText('Id corto')).not.toBeInTheDocument()
+    // El formato, con dos búsquedas de ejemplo.
+    expect(within(dialog).getByText(/Una dirección por línea/)).toBeInTheDocument()
+    await userEvent.type(within(dialog).getByLabelText('Nombre'), 'Empleo Galicia Técnico')
+    await userEvent.type(within(dialog).getByLabelText('Búsquedas'), 'https://miportal.example/q{Enter}https://miportal.example/r')
+    expect(within(dialog).queryByText(/Una dirección por línea/)).not.toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Añadir' }))
+    const call = calls.find((c) => c.method === 'POST' && c.path === '/sources/platforms')
+    expect(call?.body).toMatchObject({
+      name: 'Empleo Galicia Técnico',
+      platform: 'empleo-galicia-tecnico',
+      search_urls: ['https://miportal.example/q', 'https://miportal.example/r'],
+    })
     expect(call ? (call.body as Record<string, unknown>).allow_agent_browsing : 'sin llamada').toBeUndefined()
     // Sin elegir prioridad no se manda: el servidor la pone al final (fase 27.3).
     expect(call ? (call.body as Record<string, unknown>).priority : 'sin llamada').toBeUndefined()

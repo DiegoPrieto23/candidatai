@@ -422,7 +422,8 @@ export interface paths {
         put?: never;
         /**
          * Confirm Job Open
-         * @description «Sigue abierta»: quita el aviso de posible cierre; ese motivo ya no vuelve a avisar.
+         * @description «Sigue abierta»: quita el aviso de posible cierre (ese motivo ya no vuelve a avisar) o, si
+         *     no se pudo comprobar, la deja comprobada a mano, con una nota en el historial.
          */
         post: operations["confirm_job_open"];
         delete?: never;

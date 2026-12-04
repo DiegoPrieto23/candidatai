@@ -29,6 +29,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Cambiado
 
+- «Añadir portal» ya no tiene el desplegable «Elegir un portal…»: basta con el nombre y las
+  búsquedas (una dirección por línea, con un ejemplo); la app reconoce el portal y pone su id.
+- Una oferta que no se pudo comprobar si sigue abierta se resuelve desde su ficha: «Sigue abierta»
+  (queda comprobada a mano, con una nota en el historial), «Está cerrada» (se descarta como
+  cerrada) o la X, que solo cierra el aviso.
 - «Mi perfil → Experiencia y formación»: cada apartado ocupa todo el ancho, también en pantallas
   grandes, y las skills se reparten en tantas columnas como quepan. «Añadir skill» abre una ventana
   (nombre, nivel y categoría) que la guarda al aceptar. Skills e Idiomas ya no enseñan el recuadro
@@ -68,6 +73,9 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Corregido
 
+- Al terminar de instalarse la comparación por significado, la rueda de «Instalando…» no se iba
+  hasta recargar la página. Ahora cambia sola (también con la pestaña en segundo plano) y avisa:
+  «Comparación por significado instalada: encaje recalculado».
 - «Valorar las ofertas nuevas» ya no pide permiso para usar la valoración (`assess-fit`) a mitad
   de la ejecución.
 - Al terminar de valorar, el aviso ya no dice «El agente necesita un dato» con un triángulo cuando

@@ -288,5 +288,6 @@ def check_job_open(session: SessionDep, job_id: int, body: CheckOpenBody) -> liv
     "/{job_id}/still-open", operation_id="confirm_job_open", dependencies=[Depends(require_ui)]
 )
 def confirm_job_open(session: SessionDep, job_id: int, body: EmptyBody) -> liveness.LivenessView:
-    """«Sigue abierta»: quita el aviso de posible cierre; ese motivo ya no vuelve a avisar."""
+    """«Sigue abierta»: quita el aviso de posible cierre (ese motivo ya no vuelve a avisar) o, si
+    no se pudo comprobar, la deja comprobada a mano, con una nota en el historial."""
     return liveness.confirm_open(session, job_id)

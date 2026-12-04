@@ -529,19 +529,36 @@ def check_job(
     return _view(job, cached=False)
 
 
+MANUAL_DETAIL = "comprobada a mano: sigue abierta"
+MANUAL_NOTE = "Comprobada a mano: la oferta sigue abierta."
+
+
 def confirm_open(session: Session, job_id: int, now: datetime | None = None) -> LivenessView:
-    """«Sigue abierta» (solo desde la UI): quita el aviso y ese motivo ya no vuelve a avisar."""
+    """«Sigue abierta» (solo desde la UI): quita el aviso y ese motivo ya no vuelve a avisar.
+    Si la última comprobación no pudo decir nada (fase 54.9), queda como comprobada a mano, con una
+    nota en el historial: la ficha ya no enseña «No se ha podido comprobar»."""
     job = session.get(Job, job_id)
     if job is None:
         raise JobNotFoundError(f"No existe la oferta {job_id}.")
     signals = read(job)
+    now = now or utcnow()
+    unchecked = signals.liveness is not None and signals.liveness.status == "unknown"
+    if signals.possibly_closed is None and unchecked:
+        set_signal(
+            job,
+            "liveness",
+            LivenessCheck(checked_at=now, status="open", reason="manual", detail=MANUAL_DETAIL),
+        )
+        record(session, job.id, EventType.NOTE, Actor.USER, {"note": MANUAL_NOTE}, occurred_at=now)
+        session.flush()
+        return _view(job, cached=True)
     if signals.possibly_closed is None and signals.open_confirmed is not None:
         return _view(job, cached=True)  # nada que confirmar: se conserva la confirmación anterior
     if signals.possibly_closed is not None:
         reason: str | None = signals.possibly_closed.reason
     else:
         reason = signals.liveness.reason if signals.liveness else None
-    set_signal(job, "open_confirmed", OpenConfirmed(at=now or utcnow(), reason=reason))
+    set_signal(job, "open_confirmed", OpenConfirmed(at=now, reason=reason))
     set_signal(job, "possibly_closed", None)
     session.flush()
     return _view(job, cached=True)

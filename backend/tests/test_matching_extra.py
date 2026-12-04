@@ -150,3 +150,16 @@ def test_half_imported_package_is_imported_again(monkeypatch: pytest.MonkeyPatch
     embedder = embeddings.SentenceTransformerEmbedder("m", Path("unused"))
     monkeypatch.setattr(Path, "mkdir", lambda *_a, **_k: None)
     assert embedder._load() is model
+
+
+def test_the_api_sees_what_the_worker_installed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fase 54.9: lo instala otro proceso (el worker); el estado vuelve a mirar el entorno sin
+    reiniciar la API, y la UI quita «Instalando…» sola."""
+    import importlib
+
+    refreshed: list[bool] = []
+    monkeypatch.setattr(importlib, "invalidate_caches", lambda: refreshed.append(True))
+    monkeypatch.setattr(embeddings, "is_installed", lambda: bool(refreshed))
+    with session_scope() as session:
+        assert extra.status(session).installed is True
+    assert refreshed == [True]

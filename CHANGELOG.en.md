@@ -28,6 +28,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Changed
 
+- "Add job board" no longer has the "Pick a job board…" drop-down: the name and the searches are
+  enough (one address per line, with an example); the app recognises the board and sets its id.
+- A job whose open status could not be checked is settled from its page: "Still open" (marked as
+  checked by hand, with a note in the history), "It is closed" (discarded as closed) or the X, which
+  only closes the notice.
 - "My profile → Experience and education": each section takes the full width, also on large
   screens, and skills spread over as many columns as fit. "Add skill" opens a pop-up (name, level
   and category) that saves it when accepted. Skills and Languages no longer show the "This is how
@@ -67,6 +72,9 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Fixed
 
+- When the meaning-based comparison finished installing, the "Installing…" spinner stayed until the
+  page was reloaded. It now updates by itself (also with the tab in the background) and shows a
+  notice: "Meaning-based comparison installed: fit recalculated".
 - «Assess new jobs» no longer asks for permission to use the assessment (`assess-fit`) halfway
   through the run.
 - When assessing finishes, the notice no longer says «Your agent needs to know something» with a

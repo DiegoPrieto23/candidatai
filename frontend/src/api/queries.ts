@@ -1579,11 +1579,17 @@ export function useSemanticMatching(enabled = true) {
       const previous = client.getQueryData<Schemas['MatchingExtraStatus']>(keys.semanticMatching)
       const data = await unwrap(api.GET('/matching/semantic'))
       // Recién instalada: los scores se recalculan con similitud; todo lo que los muestra, al día.
-      if (previous?.installing && data.installed) void client.invalidateQueries()
+      // Fase 54.9: menos esta consulta, que está en marcha; invalidarla la cancelaba y repetía, y
+      // la repetición volvía a ver «instalando» → «instalada» sin fin: la rueda no se iba.
+      if (previous?.installing && data.installed)
+        void client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== keys.semanticMatching[0] })
       return data
     },
     enabled,
+    // Fase 54.9: también con la pestaña en segundo plano, y al volver a ella, aunque no toque.
     refetchInterval: (query) => (query.state.data?.installing ? 5_000 : false),
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: (query) => (query.state.data?.installing ? 'always' : true),
   })
 }
 

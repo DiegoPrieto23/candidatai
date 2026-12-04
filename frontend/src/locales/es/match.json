@@ -100,6 +100,11 @@
       "disabled": "Comparación por significado: desactivada",
       "docker": "Comparación por significado: no disponible",
       "what": "¿para qué sirve?"
+    },
+    "done": {
+      "title": "Comparación por significado instalada: encaje recalculado",
+      "body": "El encaje de las ofertas abiertas ya compara también el sentido del perfil con el de cada oferta.",
+      "close": "Cerrar el aviso"
     }
   },
   "assessAgain": "Volver a valorar",

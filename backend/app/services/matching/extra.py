@@ -62,8 +62,13 @@ def _last_task(session: Session) -> Task | None:
 def status(session: Session) -> MatchingExtraStatus:
     task = _last_task(session)
     installing = task is not None and task.status in ("queued", "running")
+    installed = embeddings.is_installed()
+    if not installed and not installing:
+        # Lo instaló el worker, otro proceso: sin esto, la API podría no verlo hasta reiniciar.
+        importlib.invalidate_caches()
+        installed = embeddings.is_installed()
     return MatchingExtraStatus(
-        installed=embeddings.is_installed(),
+        installed=installed,
         wanted=_wanted(session),
         disabled=get_settings().embeddings == "off",
         in_docker=container.in_docker(),

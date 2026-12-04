@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircleIcon, CircleNotchIcon, SparkleIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, CircleNotchIcon, SparkleIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react'
 import type { MatchView } from '@/api/client'
 import { useInstallSemanticMatching, useSemanticMatching } from '@/api/queries'
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { errorMessage } from '@/lib/errors'
+import { notifyIfHidden } from '@/lib/notify'
 import { cn } from '@/lib/utils'
 import { BusyLabel } from '@/components/StableLabel'
 
@@ -111,6 +112,44 @@ export function SemanticScoreHint({ match }: { match: MatchView }) {
   if (state === 'off' || state === 'failed') return <SemanticStatus state={state} compact prefix="semantic.score" />
   if (state === 'installing') return <SemanticStatus state={state} compact />
   return null
+}
+
+/**
+ * Fase 54.9: el aviso de abajo a la derecha cuando termina de instalarse (en esta sesión del
+ * portal), esté donde esté la persona: los scores ya se han pedido de nuevo (`useSemanticMatching`).
+ */
+export function SemanticInstalledNotice() {
+  const { t } = useTranslation('match', { keyPrefix: 'semantic.done' })
+  const { data } = useSemanticMatching()
+  const wasInstalling = useRef(false)
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    if (!data) return
+    if (data.installing) wasInstalling.current = true
+    else if (wasInstalling.current) {
+      wasInstalling.current = false
+      if (data.installed) {
+        setShown(true)
+        notifyIfHidden(t('title'), t('body'))
+      }
+    }
+  }, [data, t])
+  if (!shown) return null
+  return (
+    <div
+      role="status"
+      className="pointer-events-auto flex w-80 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-lg border bg-card p-3 text-sm shadow-lg"
+    >
+      <CheckCircleIcon className="mt-0.5 size-5 shrink-0 text-emerald-700 dark:text-emerald-400" weight="duotone" aria-hidden />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium">{t('title')}</p>
+        <p className="text-muted-foreground">{t('body')}</p>
+      </div>
+      <Button variant="ghost" size="icon" className="-mt-1 -mr-1 size-7" aria-label={t('close')} onClick={() => setShown(false)}>
+        <XIcon />
+      </Button>
+    </div>
+  )
 }
 
 /** En la página «Agente»: la opción siempre a mano, esté como esté. */
