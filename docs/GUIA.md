@@ -539,10 +539,13 @@ Muchas pantallas tienen botones que lanzan el agente con la orden ya escrita:
 - **Sin ventana, en el portal (por defecto):** si la acción puede ir en segundo plano con el agente
   elegido (ver más abajo), el botón principal la lanza sin abrir ninguna ventana. El aviso de abajo a
   la derecha dice en qué paso va («3/6 · Redactar» en «Generar CV») o qué herramienta usa, y el
-  tiempo que lleva; **Ver conversación** abre un panel lateral con cada herramienta que usa el agente
-  (con lo que usa, como en la terminal: `Read(docs/POLICIES.md)`) y lo que escribe, con su formato
-  (listas, negritas, código, tablas); las herramientas seguidas ya terminadas se pliegan en una
-  línea y, si el agente lleva una lista de tareas, se ve al día (en pantallas anchas, la página se
+  tiempo que lleva; **Ver conversación** abre un panel lateral con lo que hace el agente, en frases
+  («Leyendo el perfil», «Redactando el CV») y lo que escribe, con su formato (listas, negritas,
+  código, tablas). Las herramientas seguidas ya terminadas se pliegan en una línea; lo que hace un
+  subagente va en la suya, que se despliega; un fallo que el agente reintenta bien no sale, y
+  **Ver detalles** enseña todo lo técnico (`Read(docs/POLICIES.md)`, los reintentos). Mientras
+  trabaja, una rueda al final lo dice; si se ha subido a leer, **Ir a lo último** baja y dice cuánto
+  ha llegado. Si el agente lleva una lista de tareas, se ve al día (en pantallas anchas, la página se
   aparta para dejarle sitio). Si falla, el aviso
   ofrece **Abrir en una ventana**, que retoma la misma sesión. Con **Abrir en una ventana** activado
   en la página «Agente», el botón principal vuelve a abrir la ventana del agente.

@@ -28,6 +28,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Changed
 
+- The agent conversation panel reads at a glance: plain words instead of tool names ("Reading the
+  app rules", not "Using get_policies"), each subagent in one line ("Writing the CV", with its
+  spinner) that expands, and no failures your agent retries successfully. **Show details** shows
+  everything technical. While it works, a spinner at the end of the chat; if you have scrolled up,
+  **Go to latest** takes you down and says how many new messages there are.
 - The agent conversation panel scrolls down by itself when a new request arrives (a question, a
   permission, a proposed change), even if it had been scrolled up to read something earlier, and
   stays at the bottom while the latest item grows.

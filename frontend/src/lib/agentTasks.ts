@@ -34,8 +34,14 @@ export function resultLink(task: Pick<AgentTaskView, 'action' | 'job_id'>): stri
   return `/jobs/${task.job_id}`
 }
 
-/** Las herramientas con nombre propio en el aviso; las demás, «Usando get_x». */
+/** Las herramientas con nombre propio en el aviso; las demás, una frase general por su tipo. */
 const NAMED_TOOLS = new Set([
+  'get_policies',
+  'get_requirements_coverage',
+  'get_skill_questions',
+  'get_skill_gaps',
+  'propose_profile_change',
+  'render_cv',
   'get_profile',
   'get_context',
   'get_extraction',
@@ -65,24 +71,38 @@ const NAMED_TOOLS = new Set([
   'save_message_draft',
   'get_interviews',
   'Skill',
-  'Agent',
-  'Task',
   'Read',
   'WebSearch',
   'WebFetch',
   'skill',
-  'task',
   'command_execution',
   'web_search',
   'file_change',
-  'collab_tool_call',
 ])
 
-/** Lo que hace una herramienta, en palabras: «Leyendo el perfil», «Subagente writer». */
+/** Los subagentes de los skills, con lo que hacen (fase 54.6). */
+const SUBAGENTS = new Set(['writer', 'verifier', 'extractor', 'classifier'])
+
+function isSubagentTool(tool: string | null | undefined): boolean {
+  return tool === 'Agent' || tool === 'Task' || tool === 'task' || tool === 'collab_tool_call'
+}
+
+/**
+ * Lo que hace una herramienta, en palabras: «Leyendo el perfil», «Redactando el CV». Nunca el
+ * nombre técnico (fase 54.6): lo que no tiene frase propia dice si consulta o guarda en la app.
+ */
 export function toolLabel(t: TasksT, tool: string | null | undefined, detail?: string | null): string {
   if (!tool) return t('tools.unknown' as never)
-  if (!NAMED_TOOLS.has(tool)) return t('tools.other' as never, { tool })
-  const key = tool.toLowerCase() === 'task' ? 'agent' : tool.toLowerCase()
+  if (isSubagentTool(tool)) {
+    return detail && SUBAGENTS.has(detail) ? t(`subagents.${detail}` as never) : t('subagents.other' as never)
+  }
+  const name = tool.replace(/^mcp__.+?__/, '')
+  if (!NAMED_TOOLS.has(name)) {
+    if (/^(get|list|read|check|search)_/.test(name)) return t('tools.consulting' as never)
+    if (/^(save|propose|mark|record|add|render|complete|finish|decline)_/.test(name)) return t('tools.saving' as never)
+    return t('tools.unknown' as never)
+  }
+  const key = name.toLowerCase()
   return t(`tools.${key}` as never, { detail: detail ?? '?' })
 }
 
@@ -124,14 +144,55 @@ export function pairTools(events: AgentRunEvent[]): RunItem[] {
 }
 
 
+/** Un subagente con lo que hizo dentro: una sola línea en la conversación (fase 54.6). */
+export type SubagentItem = { kind: 'subagent'; start: AgentRunEvent; result: AgentRunEvent | null; children: RunItem[] }
+
+/**
+ * Lo que lee quien no quiere detalles (fase 54.6): un fallo seguido de un reintento correcto de la
+ * misma herramienta no sale, y lo que hace un subagente va dentro de su línea. Con «Ver detalles»,
+ * todo tal cual.
+ */
+export function simplify(items: RunItem[]): (RunItem | SubagentItem)[] {
+  // Solo el reintento: la siguiente llamada a la misma herramienta, con lo mismo, que sale bien. Una
+  // denegación no se oculta nunca: es una decisión de quien usa la app.
+  const retried = (index: number): boolean => {
+    const item = items[index]
+    if (item.kind !== 'tool' || item.result?.ok !== false || item.result.text === 'denied') return false
+    const next = items
+      .slice(index + 1)
+      .find((later) => later.kind === 'tool' && later.start.tool === item.start.tool && later.start.sub === item.start.sub)
+    return next?.kind === 'tool' && next.start.text === item.start.text && next.result?.ok === true
+  }
+  const kept = items.filter((_, index) => !retried(index))
+  // Los eventos no dicen de qué subagente son: lo de un subagente va con el último abierto. Con
+  // varios a la vez, alguno puede ir en la línea de otro; «Ver detalles» lo enseña tal cual.
+  const out: (RunItem | SubagentItem)[] = []
+  let open: SubagentItem | null = null
+  for (const item of kept) {
+    const sub = item.kind === 'tool' ? item.start.sub : item.event.sub
+    if (sub && open) {
+      open.children.push(item)
+      continue
+    }
+    if (item.kind === 'tool' && !item.start.sub && isSubagentTool(item.start.tool)) {
+      open = { kind: 'subagent', start: item.start, result: item.result, children: [] }
+      out.push(open)
+      continue
+    }
+    if (!sub) open = null
+    out.push(item)
+  }
+  return out
+}
+
 /** Las herramientas con que el agente pregunta o pide permiso: en el panel las sustituye su tarjeta. */
 export const PROMPT_TOOLS = new Set(['ask_user', 'ask_skills', 'wait_user_action', 'request_permission'])
 
 /** Un paso de la conversación o una pregunta/permiso, para pintarlos juntos en orden. */
-export type PanelEntry = { kind: 'item'; item: RunItem } | { kind: 'prompt'; prompt: PromptView }
+export type PanelEntry = { kind: 'item'; item: RunItem | SubagentItem } | { kind: 'prompt'; prompt: PromptView }
 
-function itemTime(item: RunItem): number {
-  return Date.parse(item.kind === 'tool' ? item.start.at : item.event.at)
+function itemTime(item: RunItem | SubagentItem): number {
+  return Date.parse(item.kind === 'other' ? item.event.at : item.start.at)
 }
 
 /**
@@ -139,7 +200,7 @@ function itemTime(item: RunItem): number {
  * guardado después de ella (los pasos se guardan por tandas, unos segundos tarde); con la misma
  * hora, primero el paso.
  */
-export function mergeByTime(items: RunItem[], prompts: PromptView[]): PanelEntry[] {
+export function mergeByTime(items: (RunItem | SubagentItem)[], prompts: PromptView[]): PanelEntry[] {
   const merged: PanelEntry[] = []
   const queue = [...prompts].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
   for (const item of items) {

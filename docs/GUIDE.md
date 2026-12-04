@@ -540,11 +540,15 @@ Many pages have buttons that launch your agent with the instruction already writ
 - **No window, in the portal (the default):** if the action can run in the background with the
   chosen agent (see below), the main button starts it without opening any window. The notice at
   the bottom right says which step it is on ("3/6 · Write" in **Generate CV**) or which tool it is
-  using, and how long it has taken; **View conversation** opens a side panel with every tool your
-  agent uses (with what it uses, as in the terminal: `Read(docs/POLICIES.md)`) and what it writes,
-  with its formatting (lists, bold, code, tables); several tools in a row that have finished fold
-  into one line and, if your agent keeps a task list, you see it up to date (on wide screens the
-  page moves aside to make room for it). If it
+  using, and how long it has taken; **View conversation** opens a side panel with what your agent
+  does, in plain words ("Reading the profile", "Writing the CV") and what it writes, with its
+  formatting (lists, bold, code, tables). Several tools in a row that have finished fold into one
+  line; what a subagent does goes in its own line, which expands; a failure your agent retries
+  successfully is not shown, and **Show details** shows everything technical
+  (`Read(docs/POLICIES.md)`, the retries). While it works, a spinner at the end says so; if you have
+  scrolled up to read, **Go to latest** takes you down and says how much has arrived. If your agent
+  keeps a task list, you see it up to date (on wide screens the page moves aside to make room for
+  it). If it
   fails, the notice offers **Open in a window**, which continues the same session. With **Open in a
   window** turned on in the **Agent** page, the main button opens your agent's window again.
   You can **write** to your agent in the panel: while it works, it gets your message at its next

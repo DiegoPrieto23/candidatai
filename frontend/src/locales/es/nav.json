@@ -294,7 +294,6 @@
     },
     "tools": {
       "unknown": "Trabajando",
-      "other": "Usando {{tool}}",
       "get_profile": "Leyendo el perfil",
       "get_context": "Leyendo el contexto del perfil",
       "get_extraction": "Leyendo la oferta",
@@ -316,14 +315,12 @@
       "get_job": "Leyendo el texto de la oferta",
       "get_status": "Consultando el estado",
       "skill": "Siguiendo el skill {{detail}}",
-      "agent": "Subagente {{detail}}",
       "read": "Leyendo {{detail}}",
       "websearch": "Buscando en la web «{{detail}}»",
       "webfetch": "Abriendo {{detail}}",
       "command_execution": "Comando en la terminal",
       "web_search": "Búsqueda web",
       "file_change": "Editando ficheros",
-      "collab_tool_call": "Subagente",
       "list_source_documents": "Buscando los documentos subidos",
       "read_source_document": "Leyendo el documento subido",
       "get_market_data": "Leyendo los datos de mercado",
@@ -331,7 +328,15 @@
       "save_training_plan": "Guardando el plan de formación",
       "save_interview_notes": "Guardando el repaso de la entrevista",
       "save_message_draft": "Guardando el borrador",
-      "get_interviews": "Leyendo las entrevistas"
+      "get_interviews": "Leyendo las entrevistas",
+      "consulting": "Consultando la app",
+      "saving": "Guardando en la app",
+      "get_policies": "Leyendo las reglas de la app",
+      "get_requirements_coverage": "Revisando los requisitos de la oferta",
+      "get_skill_questions": "Preparando las preguntas de skills",
+      "get_skill_gaps": "Leyendo las skills que faltan",
+      "propose_profile_change": "Proponiendo un cambio del perfil",
+      "render_cv": "Generando el PDF del CV"
     },
     "panel": {
       "conversation": "Conversación",
@@ -380,7 +385,12 @@
         "hintResume": "Retoma la misma conversación: no empieza de cero.",
         "windowOnly": "Este agente no retoma la conversación sin ventana: se sigue en una ventana, en la misma sesión.",
         "openWindow": "Abrir en una ventana"
-      }
+      },
+      "showDetails": "Ver detalles",
+      "working": "El agente está trabajando…",
+      "jumpLatest": "Ir a lo último",
+      "newMessages_one": "{{count}} nuevo",
+      "newMessages_other": "{{count}} nuevos"
     },
     "waitingQuestion": "El agente espera una respuesta.",
     "waitingPermission": "El agente pide permiso para seguir.",
@@ -557,6 +567,13 @@
       "discardAll": "Descartar todo",
       "showDetail": "Ver en detalle",
       "hideDetail": "Ocultar el detalle"
+    },
+    "subagents": {
+      "writer": "Redactando el CV",
+      "verifier": "Verificando el CV",
+      "extractor": "Leyendo la oferta",
+      "classifier": "Clasificando el correo",
+      "other": "Trabajando en una parte de la tarea"
     }
   },
   "about": {

@@ -29,6 +29,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Cambiado
 
+- El panel de la conversación con el agente se lee de un vistazo: frases en vez de nombres de
+  herramientas («Leyendo las reglas de la app», no «Usando get_policies»), cada subagente en una
+  línea («Redactando el CV», con su rueda) que se despliega, y sin los fallos que el agente
+  reintenta bien. **Ver detalles** enseña todo lo técnico. Mientras trabaja, una rueda al final del
+  chat; si se ha subido a leer, **Ir a lo último** baja y dice cuántos mensajes nuevos hay.
 - El panel de la conversación con el agente baja solo cuando llega una petición nueva (una
   pregunta, un permiso, un cambio propuesto), aunque se hubiera subido a leer algo anterior, y
   sigue abajo mientras lo último crece.

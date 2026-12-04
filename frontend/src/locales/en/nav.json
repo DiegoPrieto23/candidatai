@@ -294,7 +294,6 @@
     },
     "tools": {
       "unknown": "Working",
-      "other": "Using {{tool}}",
       "get_profile": "Reading the profile",
       "get_context": "Reading the profile context",
       "get_extraction": "Reading the job",
@@ -316,14 +315,12 @@
       "get_job": "Reading the job text",
       "get_status": "Checking the status",
       "skill": "Following the {{detail}} skill",
-      "agent": "Subagent {{detail}}",
       "read": "Reading {{detail}}",
       "websearch": "Searching the web for “{{detail}}”",
       "webfetch": "Opening {{detail}}",
       "command_execution": "Terminal command",
       "web_search": "Web search",
       "file_change": "Editing files",
-      "collab_tool_call": "Subagent",
       "list_source_documents": "Looking for the uploaded documents",
       "read_source_document": "Reading the uploaded document",
       "get_market_data": "Reading the market data",
@@ -331,7 +328,15 @@
       "save_training_plan": "Saving the training plan",
       "save_interview_notes": "Saving the interview debrief",
       "save_message_draft": "Saving the draft",
-      "get_interviews": "Reading the interviews"
+      "get_interviews": "Reading the interviews",
+      "consulting": "Checking the app",
+      "saving": "Saving to the app",
+      "get_policies": "Reading the app rules",
+      "get_requirements_coverage": "Reviewing the job requirements",
+      "get_skill_questions": "Preparing the skill questions",
+      "get_skill_gaps": "Reading the missing skills",
+      "propose_profile_change": "Proposing a profile change",
+      "render_cv": "Generating the CV PDF"
     },
     "panel": {
       "conversation": "Conversation",
@@ -380,7 +385,12 @@
         "hintResume": "It continues the same conversation: it does not start from scratch.",
         "windowOnly": "This agent does not continue the conversation without a window: it is followed in a window, in the same session.",
         "openWindow": "Open in a window"
-      }
+      },
+      "showDetails": "Show details",
+      "working": "Your agent is working…",
+      "jumpLatest": "Go to latest",
+      "newMessages_one": "{{count}} new",
+      "newMessages_other": "{{count}} new"
     },
     "waitingQuestion": "The agent is waiting for an answer.",
     "waitingPermission": "The agent is asking for permission to continue.",
@@ -557,6 +567,13 @@
       "discardAll": "Discard all",
       "showDetail": "View in detail",
       "hideDetail": "Hide the detail"
+    },
+    "subagents": {
+      "writer": "Writing the CV",
+      "verifier": "Checking the CV",
+      "extractor": "Reading the job",
+      "classifier": "Classifying the email",
+      "other": "Working on part of the task"
     }
   },
   "about": {
