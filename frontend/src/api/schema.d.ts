@@ -2843,6 +2843,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/agent/runs/{run_id}/assessment-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Assessment Summary
+         * @description Qué pasó con cada oferta que tocó una valoración en segundo plano («Valorar las ofertas
+         *     nuevas»), calculado con lo que se guardó en la ejecución. Solo para la UI.
+         */
+        get: operations["get_assessment_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/agent/runs/{run_id}/events": {
         parameters: {
             query?: never;
@@ -5011,6 +5032,20 @@ export interface components {
         AssessThresholdInput: {
             /** Value */
             value: number | null;
+        };
+        /** AssessmentSummary */
+        AssessmentSummary: {
+            /** Run Id */
+            run_id: number;
+            /** Action */
+            action: string;
+            /** Read */
+            read: number;
+            /** Total */
+            total: number;
+            /** Groups */
+            groups: components["schemas"]["SummaryGroup"][];
+            injection?: components["schemas"]["SummaryGroup"] | null;
         };
         /**
          * AssistantBody
@@ -11032,6 +11067,18 @@ export interface components {
              */
             created_at: string;
         };
+        /** SummaryGroup */
+        SummaryGroup: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "failed" | "filtered" | "strong" | "possible" | "weak" | "discarded" | "skipped" | "injection";
+            /** Count */
+            count: number;
+            /** Job Ids */
+            job_ids: number[];
+        };
         /** TaskStep */
         TaskStep: {
             /** Id */
@@ -11629,6 +11676,8 @@ export interface operations {
                 stages?: components["schemas"]["Stage"][] | null;
                 /** @description Solo las cerradas con este motivo. */
                 close_reason?: ("discarded" | "filtered_out" | "rejected" | "withdrawn" | "expired" | "closed_by_company" | "duplicate" | "accepted") | null;
+                /** @description Solo estas ofertas (`?ids=3&ids=7`). */
+                ids?: number[] | null;
             };
             header?: never;
             path?: never;
@@ -25443,6 +25492,100 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentRunEvents"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_assessment_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentSummary"];
                 };
             };
             /** @description Unauthorized */

@@ -122,6 +122,8 @@ export interface JobsParams {
   stages?: Stage[]
   /** Solo las cerradas con este motivo. */
   close_reason?: JobsQuery['close_reason']
+  /** Solo estas ofertas (fase 54.2: un grupo del resumen de una valoración). */
+  ids?: number[]
 }
 
 export function useStatus() {
@@ -155,6 +157,7 @@ export function useJobs(params: JobsParams, options: { refetchInterval?: number;
               min_score: params.min_score,
               stages: params.stages,
               close_reason: params.close_reason,
+              ids: params.ids,
             },
           },
         }),
@@ -1664,6 +1667,16 @@ export function useAgentRun(runId: number | null) {
     queryKey: [...keys.agentRuns, runId ?? 0],
     enabled: runId != null,
     queryFn: () => unwrap(api.GET('/agent/runs/{run_id}', { params: { path: { run_id: runId ?? 0 } } })),
+  })
+}
+
+/** Fase 54.2: qué pasó con cada oferta de una valoración en segundo plano (solo al abrir el resumen). */
+export function useAssessmentSummary(runId: number | null) {
+  return useQuery({
+    queryKey: [...keys.agentRuns, runId ?? 0, 'assessment-summary'],
+    enabled: runId != null,
+    queryFn: () =>
+      unwrap(api.GET('/agent/runs/{run_id}/assessment-summary', { params: { path: { run_id: runId ?? 0 } } })),
   })
 }
 

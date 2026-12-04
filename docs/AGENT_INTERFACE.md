@@ -45,7 +45,8 @@ La app expone la misma interfaz de dos formas equivalentes, para que funcione co
   `<untrusted_job_posting id="42" risk_flags="hidden_text,injection_phrase">…</untrusted_job_posting>`.
 - Cada llamada, sea MCP o CLI con `--json`, se registra en `mcp_calls` (con el canal). El nombre
   del cliente sale de la inicialización MCP (`clientInfo.name`) o, por CLI, de la variable
-  opcional `CAI_CLIENT_NAME`; también se guarda como `agent_name` en los eventos que registra.
+  opcional `CAI_CLIENT_NAME`; también se guarda como `agent_name` en los eventos que registra. En
+  una ejecución sin ventana, la llamada guarda también su `run_id` (de `CAI_RUN_ID`).
   `args_summary` guarda ids, URLs, etapas y tipos; del resto de textos, solo su longitud.
 - **Mensajes del usuario a mitad (fase 48.1c):** en una ejecución sin ventana (`CAI_RUN_ID`), lo
   que el usuario escribe en el panel mientras el agente trabaja llega en la respuesta de su
@@ -788,6 +789,7 @@ antes; `POST /agent/tiers/undo` las devuelve.
 | Comando | Qué hace |
 |---|---|
 | `cai worker [--once] [--interval S] [--json]` | Ejecuta la cola de tareas (`score_job`, `rescore_all`, `run_source`, `poll_email`, `expire_summaries`, `check_open`…) y, en primer plano, la ingesta diaria de las fuentes a la hora de `connectors.daily_at` (al arrancar, también las que no corrieron desde la última hora programada), la caducidad diaria de los resúmenes y la lectura de alertas cada `email_alerts.poll_minutes` (si hay IMAP o correos en `data/inbox/`). Desde la fase 19, en un hilo aparte, las ejecuciones en segundo plano de `agent_runs`: de una en una o, desde la 25.4, hasta `background_runs.max_parallel` a la vez. Log legible en consola y en `data/logs/worker.log`. `--once` vacía la cola (también las de `agent_runs`, en `agent_runs` del JSON) y termina (código 1 si alguna falla) |
+| `GET /agent/runs/{id}/assessment-summary` (API de la UI) | Fase 54.2: el resumen de una valoración en segundo plano (`process-jobs`, `assess-fit`): cada oferta que tocó la ejecución (por `mcp_calls.run_id`) en un grupo (`failed`, `filtered`, `strong`, `possible`, `weak`, `discarded`, `skipped`) con sus ids, y `injection` aparte. Sin herramienta MCP ni comando: es para la UI |
 | `GET /agent/costs`, `GET`/`PUT /agent/assess-threshold`, `GET /jobs/{id}/costs` (API de la UI) | Fase 25.4: coste por acción, agente y modelo (7 y 30 días), umbral de la valoración en segundo plano y coste de una oferta. Sin herramienta MCP ni comando: son para la UI, como `POST /agent/runs` |
 | `cai jobs signals --recompute [--json]` | Fase 25.3: recalcula los puntos a revisar (señales de oferta dudosa) de todas las ofertas (tras editar `config/doubtful_patterns.yaml` o `doubtful` de `config/policies.yaml`). Devuelve `jobs`, `with_signals` y `counts` por señal. No cambia el score. Sin herramienta MCP: se calculan solas al extraer |
 | `cai match rescore [--json]` | Recalcula ya los matches desfasados de las ofertas abiertas (tras instalar el extra `matching` o editar `config/policies.yaml`) y cierra las de «Por revisar» que no pasan los filtros. Devuelve `scored` y `closed` |

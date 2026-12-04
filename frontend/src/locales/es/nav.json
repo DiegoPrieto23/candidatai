@@ -122,6 +122,41 @@
     "newCount_one": "{{count}} oferta nueva",
     "newCount_other": "{{count}} ofertas nuevas"
   },
+  "assessmentSummary": {
+    "title": "Resumen de la valoración",
+    "description_one": "{{count}} oferta tratada, {{read}} leída(s) en esta ejecución.",
+    "description_other": "{{count}} ofertas tratadas, {{read}} leídas en esta ejecución.",
+    "descriptionEmpty": "Lo que ha pasado con cada oferta de esta ejecución.",
+    "loading": "Calculando el resumen…",
+    "empty": "No hay datos de esta ejecución: se lanzó antes de que la app los guardara o no tocó ninguna oferta.",
+    "caption": "Ofertas por resultado",
+    "group": "Resultado",
+    "jobs": "Ofertas",
+    "see": "Ver en la Bandeja",
+    "seeGroup": "Ver en la Bandeja: {{group}}",
+    "barTip_one": "{{group}}: {{count}} oferta",
+    "barTip_other": "{{group}}: {{count}} ofertas",
+    "groups": {
+      "strong": "Encajan",
+      "possible": "Dudosas",
+      "weak": "No encajan",
+      "skipped": "Sin valorar",
+      "filtered": "Descartadas por los filtros",
+      "discarded": "Descartadas a mano",
+      "failed": "No se pudieron leer",
+      "injection": "Posible inyección"
+    },
+    "hints": {
+      "strong": "Valoradas con buen encaje.",
+      "possible": "Encaje parcial: conviene revisarlas.",
+      "weak": "Valoradas con poco encaje.",
+      "skipped": "Por debajo del umbral de valoración: siguen en «Por revisar».",
+      "filtered": "Cerradas al leerlas por los filtros duros (modalidad, salario, idioma…).",
+      "discarded": "Descartadas a mano mientras el agente trabajaba, antes de valorarlas.",
+      "failed": "La lectura falló: se pueden volver a lanzar.",
+      "injection": "Traen texto dirigido a una IA: conviene revisarlas en la ficha. También cuentan en su grupo."
+    }
+  },
   "tasks": {
     "runningTerminal": "Sigue en la ventana del agente. Si pide permiso, se contesta allí.",
     "runningBackground": "Sin ventana: el avance se ve aquí.",
@@ -135,6 +170,7 @@
     "questionsNote_other": "{{count}} ofertas con preguntas pendientes: se contestan en la ficha de cada una.",
     "counts": "{{done}} de {{total}}",
     "see": "Ver",
+    "seeSummary": "Ver resumen",
     "notification": "El agente ha terminado.",
     "minimize": "Minimizar el aviso",
     "expand": "Abrir el aviso: {{title}}",

@@ -419,7 +419,10 @@ The worker runs the automatic sources every day at `connectors.daily_at`
 2. **Assess:** the app computes the fit (0 to 100: "good fit", "possible fit" or "low fit", and on
    hover, where it comes from) and applies your hard filters; `assess-fit` adds a reasoned
    verdict: "Assess new jobs" does it right after reading them, and "Assess this job" on its page, for a single one. If a job has
-   no fit, its page says what is missing: your profile, your agent reading it, or both.
+   no fit, its page says what is missing: your profile, your agent reading it, or both. When "Assess new jobs"
+   finishes, a summary appears (and later, with "View summary" in the notice or the conversation): how many fit,
+   how many are unsure or a poor fit, how many were left unassessed by the threshold, how many the filters closed
+   and how many could not be read, with a chart and a table; each row opens the inbox with only those jobs.
 3. **Review:** in the Inbox, **Quick review** tab, `J`/`K` to move, `A` to approve, `D` to discard (with a reason)
    and `O` to open the job page. A discard can be undone from the notice; an approval, with
    **Reopen** on the job page.

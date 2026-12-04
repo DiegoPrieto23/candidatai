@@ -418,7 +418,11 @@ El worker ejecuta las fuentes automáticas cada día a la hora de `connectors.da
    bajo», y al pasar el ratón, de dónde sale) y aplica los filtros duros; `assess-fit` añade una
    valoración razonada: «Valorar las ofertas nuevas» la hace justo después de leerlas y «Valorar
    esta oferta» en su ficha, para una sola. Si una oferta no tiene encaje, su ficha indica qué
-   falta: el perfil, que el agente la lea o las dos cosas.
+   falta: el perfil, que el agente la lea o las dos cosas. Al terminar «Valorar las ofertas nuevas»
+   sale un resumen (y, después, con «Ver resumen» en el aviso o en la conversación): cuántas
+   encajan, cuántas son dudosas o no encajan, cuántas se quedaron sin valorar por el umbral, cuántas
+   cerraron los filtros y cuántas no se pudieron leer, con una gráfica y una tabla; cada fila lleva a
+   la Bandeja con solo esas ofertas.
 3. **Revisar:** en la Bandeja, pestaña «Revisión rápida», `J`/`K` para moverse, `A` para aprobar,
    `D` para descartar (con motivo) y `O` para abrir la ficha. Un descarte se deshace en el aviso;
    una aprobación, con «Reabrir» en la ficha.

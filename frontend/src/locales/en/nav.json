@@ -122,6 +122,41 @@
     "newCount_one": "{{count}} new job",
     "newCount_other": "{{count}} new jobs"
   },
+  "assessmentSummary": {
+    "title": "Assessment summary",
+    "description_one": "{{count}} job handled, {{read}} read in this run.",
+    "description_other": "{{count}} jobs handled, {{read}} read in this run.",
+    "descriptionEmpty": "What happened to each job in this run.",
+    "loading": "Calculating the summary…",
+    "empty": "There is no data for this run: it was launched before the app saved it or it did not handle any job.",
+    "caption": "Jobs by result",
+    "group": "Result",
+    "jobs": "Jobs",
+    "see": "See in the job inbox",
+    "seeGroup": "See in the job inbox: {{group}}",
+    "barTip_one": "{{group}}: {{count}} job",
+    "barTip_other": "{{group}}: {{count}} jobs",
+    "groups": {
+      "strong": "Good fit",
+      "possible": "Unsure",
+      "weak": "Poor fit",
+      "skipped": "Not assessed",
+      "filtered": "Discarded by the filters",
+      "discarded": "Discarded by hand",
+      "failed": "Could not be read",
+      "injection": "Possible injection"
+    },
+    "hints": {
+      "strong": "Assessed with a good fit.",
+      "possible": "Partial fit: worth reviewing.",
+      "weak": "Assessed with a poor fit.",
+      "skipped": "Below the assessment threshold: still in «To review».",
+      "filtered": "Closed when read by the hard filters (work mode, salary, language…).",
+      "discarded": "Discarded by hand while the agent was working, before it assessed them.",
+      "failed": "Reading failed: it can be launched again.",
+      "injection": "They contain text aimed at an AI: review them on their page. They also count in their group."
+    }
+  },
   "tasks": {
     "runningTerminal": "Still going in your agent's window. If it asks for permission, answer there.",
     "runningBackground": "No window: progress is shown here.",
@@ -135,6 +170,7 @@
     "questionsNote_other": "{{count}} jobs with pending questions: they are answered on each job page.",
     "counts": "{{done}} of {{total}}",
     "see": "View",
+    "seeSummary": "View summary",
     "notification": "Your agent has finished.",
     "minimize": "Minimize the notice",
     "expand": "Open the notice: {{title}}",

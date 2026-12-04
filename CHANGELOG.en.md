@@ -10,6 +10,13 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Added
+
+- When «Assess new jobs» finishes, a summary appears with a chart and a table: how many jobs fit,
+  how many are unsure or a poor fit, how many were left unassessed by the threshold, how many the
+  filters closed and how many could not be read. It opens again with «View summary» in the notice or
+  the conversation, and each row opens the job inbox with only those jobs.
+
 ### Changed
 
 - The agent conversation panel scrolls down by itself when a new request arrives (a question, a

@@ -303,8 +303,11 @@ vuelven a la cola.
 
 ### `mcp_calls`
 Auditoría de cada llamada a la interfaz para agentes:
-`id, channel (mcp|cli), client_name?, tool, args_summary, job_id?, ok, error?, called_at`.
-Nunca guarda texto crudo de ofertas ni datos del perfil en `args_summary`.
+`id, channel (mcp|cli), client_name?, tool, args_summary, job_id?, run_id?, ok, error?, called_at`.
+Nunca guarda texto crudo de ofertas ni datos del perfil en `args_summary`. `run_id`: la ejecución en
+segundo plano de la que llegó la llamada (`CAI_RUN_ID`, que heredan el servidor MCP y la CLI); con
+él se calcula el resumen de una valoración (qué pasó con cada oferta que tocó), aunque haya otras
+ejecuciones a la vez.
 
 ## Catálogo de eventos
 

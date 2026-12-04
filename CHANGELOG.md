@@ -11,6 +11,13 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Al terminar «Valorar las ofertas nuevas» sale un resumen con gráfica y tabla: cuántas ofertas
+  encajan, cuántas son dudosas o no encajan, cuántas se quedaron sin valorar por el umbral, cuántas
+  cerraron los filtros y cuántas no se pudieron leer. Se vuelve a abrir con «Ver resumen» en el aviso
+  o en la conversación, y cada fila lleva a la Bandeja con solo esas ofertas.
+
 ### Cambiado
 
 - El panel de la conversación con el agente baja solo cuando llega una petición nueva (una

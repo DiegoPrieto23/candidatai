@@ -7,6 +7,7 @@ import {
   ArrowsDownUpIcon,
   ArrowUpIcon,
   CaretDownIcon,
+  FunnelIcon,
   MagnifyingGlassIcon,
   PlusIcon,
   ProhibitIcon,
@@ -111,6 +112,16 @@ function filterQuery({ mode, salary, fit, reason }: Filters) {
 }
 
 const STAGES_NONE = 'none'
+// Como mucho, las que admite la API en `ids`.
+const MAX_IDS = 500
+
+/** Fase 54.2: `?ids=3,7` (un grupo del resumen de una valoración); lo que no es un id se ignora. */
+function parseIds(params: URLSearchParams): number[] | undefined {
+  const raw = params.get('ids')
+  if (!raw) return undefined
+  const ids = raw.split(',').map(Number).filter((id) => Number.isInteger(id) && id > 0)
+  return ids.length ? [...new Set(ids)].slice(0, MAX_IDS) : undefined
+}
 
 /**
  * Las etapas marcadas en «Todas» (`?stages=cv_ready,closed`): sin el parámetro, todas
@@ -793,6 +804,7 @@ export function InboxPage() {
   const filters = parseFilters(params, stage)
   // Varias etapas a la vez, solo en «Todas».
   const stages = stage === undefined ? parseStages(params) : undefined
+  const ids = parseIds(params)
   const noStages = stages?.length === 0
   const quick = stage !== undefined && QUICK_DISCARD.includes(stage)
   const event = useJobEvent()
@@ -821,7 +833,7 @@ export function InboxPage() {
     )
   }, [q, setParams])
 
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useJobs({ stage, stages, q, page, ...sort, ...filterQuery(filters) }, { enabled: !noStages })
+  const { data, isPending, isError, error, refetch, isPlaceholderData } = useJobs({ stage, stages, q, page, ids, ...sort, ...filterQuery(filters) }, { enabled: !noStages })
 
   const update = (changes: Record<string, string | null>, replace = false) => {
     const next = new URLSearchParams(params)
@@ -959,6 +971,15 @@ export function InboxPage() {
       />
 
       <div className="mb-4 space-y-3 empty:hidden">
+        {ids && (
+          <div role="status" className="flex items-center gap-3 rounded-xl border bg-card px-4 py-2.5 text-sm">
+            <FunnelIcon className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
+            <p className="min-w-0 flex-1">{t('byIds.body', { count: ids.length })}</p>
+            <Button size="sm" variant="outline" onClick={() => update({ ids: null, page: null })}>
+              {t('byIds.clear')}
+            </Button>
+          </div>
+        )}
         <ClosureBanner />
         <RepublishedBanner />
         <DuplicatesBanner />

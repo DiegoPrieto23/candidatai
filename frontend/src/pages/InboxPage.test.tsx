@@ -29,6 +29,18 @@ describe('Bandeja', () => {
     expect(within(rows[1]).getByText('Sin encaje')).toBeInTheDocument()
   })
 
+  it('con ?ids (un grupo del resumen de una valoración) pide solo esas ofertas y se quita', async () => {
+    const calls = mockApi({ 'GET /status': status(1, 1), 'GET /jobs': page() })
+    renderApp('/bandeja?ids=3,7,x,3')
+    await screen.findByRole('table')
+    const last = () => calls.filter((c) => c.path === '/jobs').at(-1)!.search
+    expect(last().getAll('ids')).toEqual(['3', '7'])
+    expect(screen.getByText('Se muestran las 2 ofertas del resumen de una valoración.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar el filtro' }))
+    await waitFor(() => expect(last().getAll('ids')).toEqual([]))
+    expect(screen.queryByText(/resumen de una valoración/)).not.toBeInTheDocument()
+  })
+
   it('filtra por modalidad, salario y encaje, y los guarda en la URL', async () => {
     const calls = mockApi({ 'GET /status': status(1, 1), 'GET /jobs': page() })
     renderApp('/bandeja')

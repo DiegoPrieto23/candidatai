@@ -21,6 +21,7 @@ from app.services.untrusted import wrap_untrusted
 
 DEFAULT_LIMIT = 20
 MAX_LIMIT = 200
+MAX_IDS = 500  # `ids` de `search_jobs`: un resumen de valoración no pasa de una tanda grande
 
 # `score_desc`: por el score del último match; las ofertas sin score, al final y por fecha.
 JobOrder = Literal["score_desc", "recent"]
@@ -360,11 +361,13 @@ def search_jobs(
     min_score: int | None = None,
     stages: list[str] | None = None,
     reason: str | None = None,
+    ids: list[int] | None = None,
 ) -> JobPage:
     """Página de ofertas para la bandeja: filtro por etapa (una, `stage`, o varias, `stages`; con
     las dos, las que cumplen ambas), búsqueda en título y empresa, modalidad, con o sin salario,
     con o sin encaje (score), encaje mínimo y motivo de cierre (`reason`: solo cerradas), y orden
-    por fecha de alta, score, salario o fecha de cierre."""
+    por fecha de alta, score, salario o fecha de cierre. `ids`: solo esas ofertas (p. ej. las de
+    un grupo del resumen de una valoración)."""
     if min_score is not None and not 0 <= min_score <= 100:
         raise InvalidQueryError("`min_score` debe estar entre 0 y 100.")
     if not 1 <= limit <= MAX_LIMIT:
@@ -385,6 +388,10 @@ def search_jobs(
         filters.append(Application.stage.in_([parse_stage(value).value for value in stages]))
     if reason is not None:
         filters.extend(_close_reason_filter(reason))
+    if ids is not None:
+        if len(ids) > MAX_IDS:
+            raise InvalidQueryError(f"Como mucho {MAX_IDS} ofertas en `ids`.")
+        filters.append(Job.id.in_(ids))
     if source_kind is not None:
         filters.append(Job.source_id.in_(select(Source.id).where(Source.kind == source_kind)))
     filters.extend(_extraction_filters(remote_mode, has_salary))

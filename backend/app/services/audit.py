@@ -56,8 +56,10 @@ def record_call(
     client_name: str | None = None,
     job_id: int | None = None,
     error: str | None = None,
+    run_id: int | None = None,
 ) -> McpCall:
     call = McpCall(
+        run_id=run_id,
         channel=channel,
         client_name=client_name[:64] if client_name else None,
         tool=tool,

@@ -460,6 +460,28 @@
               "title": "Close Reason"
             },
             "description": "Solo las cerradas con este motivo."
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "maxItems": 500
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Solo estas ofertas (`?ids=3&ids=7`).",
+              "title": "Ids"
+            },
+            "description": "Solo estas ofertas (`?ids=3&ids=7`)."
           }
         ],
         "responses": {
@@ -17146,6 +17168,119 @@
         }
       }
     },
+    "/agent/runs/{run_id}/assessment-summary": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Get Assessment Summary",
+        "description": "Qué pasó con cada oferta que tocó una valoración en segundo plano («Valorar las ofertas\nnuevas»), calculado con lo que se guardó en la ejecución. Solo para la UI.",
+        "operationId": "get_assessment_summary",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/agent/runs/{run_id}/events": {
       "get": {
         "tags": [
@@ -28157,6 +28292,52 @@
           "value"
         ],
         "title": "AssessThresholdInput"
+      },
+      "AssessmentSummary": {
+        "properties": {
+          "run_id": {
+            "type": "integer",
+            "title": "Run Id"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "read": {
+            "type": "integer",
+            "title": "Read"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "injection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "action",
+          "read",
+          "total",
+          "groups"
+        ],
+        "title": "AssessmentSummary"
       },
       "AssistantBody": {
         "properties": {
@@ -45709,6 +45890,42 @@
           "created_at"
         ],
         "title": "SuggestionView"
+      },
+      "SummaryGroup": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "failed",
+              "filtered",
+              "strong",
+              "possible",
+              "weak",
+              "discarded",
+              "skipped",
+              "injection"
+            ],
+            "title": "Key"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "job_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Job Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "count",
+          "job_ids"
+        ],
+        "title": "SummaryGroup"
       },
       "TaskStep": {
         "properties": {

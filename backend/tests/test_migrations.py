@@ -825,3 +825,32 @@ def test_0052_groups_existing_profile_versions_by_origin_and_time(db_url: str) -
         assert "profile_actions" not in _tables(db_url)
     finally:
         engine.dispose()
+
+
+def test_0053_mcp_calls_know_their_run(db_url: str) -> None:
+    """Fase 54.2: `mcp_calls.run_id` (con índice); las llamadas de antes se quedan sin ejecución."""
+    migrations.upgrade(db_url, "0052")
+    engine = create_engine(db_url)
+    try:
+        with engine.begin() as conn:
+            conn.exec_driver_sql(
+                "INSERT INTO mcp_calls (channel, tool, ok, called_at) "
+                "VALUES ('mcp', 'get_status', 1, '2026-12-04 10:00:00')"
+            )
+        engine.dispose()
+        migrations.upgrade(db_url, "0053")
+        inspector = inspect(engine)
+        assert "run_id" in {c["name"] for c in inspector.get_columns("mcp_calls")}
+        assert "ix_mcp_calls_run_id" in {i["name"] for i in inspector.get_indexes("mcp_calls")}
+        with engine.begin() as conn:
+            assert conn.exec_driver_sql("SELECT tool, run_id FROM mcp_calls").all() == [
+                ("get_status", None)
+            ]
+        engine.dispose()
+        migrations.downgrade(db_url, "0052")
+        inspector = inspect(engine)
+        assert "run_id" not in {c["name"] for c in inspector.get_columns("mcp_calls")}
+        with engine.begin() as conn:
+            assert conn.exec_driver_sql("SELECT count(*) FROM mcp_calls").scalar() == 1
+    finally:
+        engine.dispose()

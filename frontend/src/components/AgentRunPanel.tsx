@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowUpIcon, CaretRightIcon, CheckIcon, CircleNotchIcon, ListChecksIcon, ProhibitIcon, WarningIcon } from '@phosphor-icons/react'
+import { ArrowUpIcon, CaretRightIcon, ChartBarHorizontalIcon, CheckIcon, CircleNotchIcon, ListChecksIcon, ProhibitIcon, WarningIcon } from '@phosphor-icons/react'
 import type { AgentTaskView } from '@/api/client'
 import {
   useAgentRunEvents,
@@ -17,6 +17,8 @@ import { cn } from '@/lib/utils'
 import { PANEL_DEFAULT, PANEL_MIN, PANEL_STEP, clampPanel, loadPanelWidth, panelMax, savePanelWidth } from '@/lib/panelWidth'
 import { errorMessage } from '@/lib/errors'
 import { Elapsed, StepBar } from '@/components/agentTaskParts'
+import { AssessmentSummaryDialog } from '@/components/AssessmentSummaryDialog'
+import { SUMMARY_ACTIONS } from '@/lib/assessmentSummary'
 import { PromptCard } from '@/components/PromptCard'
 import { SafeMarkdown } from '@/components/SafeMarkdown'
 import {
@@ -357,6 +359,7 @@ export function AgentRunPanel({
   const { t } = useTranslation('nav', { keyPrefix: 'tasks' })
   const titleId = useId()
   const [tab, setTab] = useState<'chat' | 'terminal'>('chat')
+  const [summaryOpen, setSummaryOpen] = useState(false)
   const runId = target.run_id
   const events = useAgentRunEvents(runId)
   const agents = useAgentsOverview()
@@ -432,6 +435,8 @@ export function AgentRunPanel({
   const statusText = status && (STATUS_KEYS as readonly string[]).includes(status) ? t(`panel.status.${status}` as never) : ''
   const finishedOk = !live && (target.outcome === 'done' || status === 'done')
   const name = t(`actions.${target.action}.${finishedOk ? 'done' : 'running'}` as never)
+  // Fase 54.2: al terminar una valoración en tanda, su resumen también desde la conversación.
+  const summary = finishedOk && runId != null && SUMMARY_ACTIONS.includes(target.action) ? runId : null
   const tabs = [
     { id: 'chat', label: t('panel.conversation') },
     { id: 'terminal', label: t('panel.terminal') },
@@ -517,6 +522,15 @@ export function AgentRunPanel({
                   first={entry.item.event.seq === firstSystem}
                 />
               ),
+            )}
+            {summary != null && (
+              <li>
+                <Button size="sm" variant="outline" onClick={() => setSummaryOpen(true)}>
+                  <ChartBarHorizontalIcon />
+                  {t('seeSummary')}
+                </Button>
+                <AssessmentSummaryDialog runId={summary} open={summaryOpen} onOpenChange={setSummaryOpen} />
+              </li>
             )}
           </ol>
         ) : (

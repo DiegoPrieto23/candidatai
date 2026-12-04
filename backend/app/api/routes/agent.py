@@ -27,6 +27,7 @@ from app.services import (
     agent_runs,
     agent_tasks,
     assess_threshold,
+    assessment_summary,
     assistant,
     chrome,
     launch_window,
@@ -37,6 +38,7 @@ from app.services import (
 )
 from app.services.agent_launch import ActionId, LaunchError
 from app.services.agent_prefs import Preferences, Resolution
+from app.services.assessment_summary import AssessmentSummary
 from app.services.ui_language import Lang
 
 router = APIRouter(prefix="/agent", tags=["agent"])
@@ -488,6 +490,16 @@ def send_agent_run_message(
     except LaunchError as exc:
         _raise(exc)
         raise
+
+
+@router.get("/runs/{run_id}/assessment-summary", operation_id="get_assessment_summary")
+def get_assessment_summary(session: SessionDep, run_id: int) -> AssessmentSummary:
+    """Qué pasó con cada oferta que tocó una valoración en segundo plano («Valorar las ofertas
+    nuevas»), calculado con lo que se guardó en la ejecución. Solo para la UI."""
+    try:
+        return assessment_summary.summarize(session, run_id)
+    except assessment_summary.SummaryUnavailable as exc:
+        raise ToolError("not_found", f"La ejecución {run_id} no es una valoración.") from exc
 
 
 @router.get("/runs/{run_id}/events", operation_id="get_agent_run_events")
