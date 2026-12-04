@@ -16,6 +16,9 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   how many are unsure or a poor fit, how many were left unassessed by the threshold, how many the
   filters closed and how many could not be read. It opens again with «View summary» in the notice or
   the conversation, and each row opens the job inbox with only those jobs.
+- In the questions before the CV, a «Yes» asks on the same card for the level (required), the
+  category (the app suggests one) and, optionally, the experience or project where it was used.
+  Skills marked «I have it» that are not in the profile yet are asked too, for their level.
 
 ### Changed
 
@@ -27,6 +30,10 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   in the answer.
 - When «Assess new jobs» finishes, the notice says «Jobs assessed» with its check mark and, if any
   job has questions, how many: they are answered on each job page.
+- The answers before the CV are saved to the profile on their own: a «Yes» goes to the skills with
+  its level and a «Somewhat» to the basic skills, in a version that can be undone in the history
+  («Answers before the CV»). The CV keeps being written in the same run, without sending you to
+  «My profile» or asking for it to be generated again.
 - The mock interview without a window proposes new facts to the profile with the usual card
   (accept, edit or discard) instead of sending you to «My profile».
 
@@ -36,6 +43,8 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   through the run.
 - When assessing finishes, the notice no longer says «Your agent needs to know something» with a
   warning triangle when all that is left are the jobs' questions: the assessment has finished.
+- A job whose open status cannot be checked (the website prevents it) no longer shows up as a
+  problem when generating the CV.
 
 ## [1.4.5] - 2026-12-03
 

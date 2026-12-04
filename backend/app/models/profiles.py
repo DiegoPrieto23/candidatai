@@ -12,7 +12,8 @@ class ProfileAction(Base):
     desde un CV, una ejecución del agente, unos guardados seguidos en la app, una restauración…
 
     Agrupa sus versiones (`profile_versions.action_id`) sin fusionarlas: los CVs y los matches
-    citan cada versión. `kind`: `cv_import`, `agent`, `manual`, `restore`, `undo` o `demo`.
+    citan cada versión. `kind`: `cv_import`, `agent`, `skill_check` (lo contestado antes del CV),
+    `manual`, `restore`, `undo` o `demo`.
     `run_id`: la ejecución del agente en el portal, si viene de una.
     """
 

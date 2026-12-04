@@ -425,6 +425,7 @@
     "action": {
       "cv_import": "Importación desde CV",
       "agent": "El agente",
+      "skill_check": "Respuestas antes del CV",
       "manual": "Desde la app",
       "restore": "Restauración",
       "undo": "Cambio deshecho",

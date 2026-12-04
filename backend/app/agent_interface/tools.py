@@ -1839,11 +1839,13 @@ TOOLS: tuple[ToolSpec, ...] = (
         name="ask_skills",
         description=(
             "La tanda de preguntas antes del CV, en un aviso de la app: cada skill de "
-            "`get_skill_questions` se contesta «Sí» / «Por encima» / «No» y cada duda tuya, con "
-            "texto. La app guarda la marca con su respuesta («No» → `gap`, «Sí» → `have`). "
-            "Después llama a `wait_user_action`: con `done`, lo contestado viene en "
-            "`skill_answers` y `doubt_answers`; con `skipped` o `expired`, pregúntaselo en la "
-            "terminal y guarda sus «No» y «Sí» con `mark_skill_gap`."
+            "`get_skill_questions` se contesta «Sí» (con nivel, categoría y, si quiere, dónde la "
+            "usó) / «Por encima» / «No» y cada duda tuya, con texto. La app lo guarda sola: «No» "
+            "→ marca `gap`; «Sí» → marca `have` y la skill en el perfil (`skills`); «Por encima» "
+            "→ `basic_skills`. Después llama a `wait_user_action`: con `done`, lo contestado "
+            "viene en `skill_answers` y `doubt_answers`; vuelve a `get_requirements_coverage` y "
+            "sigue redactando. Con `skipped` o `expired`, pregúntaselo en la terminal y guarda "
+            "sus «No» y «Sí» con `mark_skill_gap`."
         ),
         input_model=AskSkillsInput,
         output_model=prompts.PromptView,

@@ -556,7 +556,7 @@ describe('Avisos de lo que lanzan los botones', () => {
         await waitFor(() =>
           expect(calls.find((c) => c.path === '/prompts/5/answer')?.body).toEqual({
             outcome: 'done',
-            skill_answers: { 'apache kafka': 'no' },
+            skill_answers: { 'apache kafka': { answer: 'no' } },
             doubt_answers: [],
           }),
         )

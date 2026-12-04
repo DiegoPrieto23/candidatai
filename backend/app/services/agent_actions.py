@@ -338,6 +338,8 @@ ACTIONS: dict[ActionId, Action] = {
             "ask_skills",
             "get_extraction",
             "get_profile",
+            # Fase 54.3: una duda que cambia el perfil se propone en el portal y se sigue.
+            "propose_profile_change",
             "get_context",
             "list_cv_templates",
             "check_cv_fit",
@@ -364,6 +366,7 @@ ACTIONS: dict[ActionId, Action] = {
             "get_extraction",
             "get_requirements_coverage",  # la usa el rol `verifier`
             "get_profile",
+            "propose_profile_change",  # lo que pide y el perfil no respalda
             "get_context",
             "check_cv_fit",
             "save_cv_content",

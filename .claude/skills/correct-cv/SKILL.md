@@ -16,8 +16,10 @@ Sigue `docs/POLICIES.md` §1, §3 y §4. Trabajas con la oferta de los argumento
    palabra, con sus `evidence`. No aproveches para mejorar otras partes.
    - Puedes quitar, acortar, reordenar o reescribir lo que ya respalda el perfil.
    - Lo nuevo sale del perfil, con sus `evidence`.
-   - Lo que el perfil no respalda **no se inventa** aunque lo pida: déjalo fuera y anótalo. Si quiere
-     añadirlo, primero va a su perfil con `update-profile`.
+   - Lo que el perfil no respalda **no se inventa** aunque lo pida. Si la corrección dice que lo
+     tiene, propón añadirlo al perfil con `propose_profile_change` y espera con `wait_user_action`:
+     si lo acepta, ya está en el perfil y lo puedes usar; si no, queda fuera y lo anotas. Sigue en
+     los dos casos.
    - La matriz `coverage` se copia igual, salvo las filas que cambia lo pedido: si quitas lo único
      que cubría un requisito, pasa a `gap` (sin `evidence` ni `where`); si lo mueves de sección,
      ajusta su `where`. Si la app la rechaza porque un requisito ya no está en la extracción (se

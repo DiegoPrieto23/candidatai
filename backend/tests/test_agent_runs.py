@@ -274,6 +274,39 @@ def test_skills_followed_in_background_are_allowed() -> None:
     assert seen == FOLLOWS_ONLY_IN_WINDOW
 
 
+# Fase 54.3: lo que hace que un skill de CV termine sin CV mandando al usuario a otro sitio.
+SENDS_ELSEWHERE = re.compile(
+    r"abre una (?:nueva )?sesi[oó]n|vuelve a pedir|\*\*para\*\*|\bpara\b[^.]{0,80}`update-profile`"
+    r"|primero (?:hay que|va a)[^.]{0,80}`update-profile`",
+    re.IGNORECASE,
+)
+CV_SKILLS = (
+    "generate-cv",
+    "correct-cv",
+    "verify-cv",
+    "generate-cover-letter",
+    "prepare-application",
+)
+
+
+@pytest.mark.parametrize("skill", CV_SKILLS)
+def test_cv_skills_never_send_the_user_elsewhere(skill: str) -> None:
+    """Con lo contestado en el portal, el CV se sigue redactando: nada de «para y usa
+    `update-profile`», «abre una sesión» ni «vuelve a pedir el CV»."""
+    skill_md = REPO_ROOT / ".agents" / "skills" / skill / "SKILL.md"
+    text = " ".join(skill_md.read_text("utf-8").split())
+    found = SENDS_ELSEWHERE.findall(text)
+    assert not found, f"{skill}: {found}"
+
+
+def test_the_old_generate_cv_text_would_fail() -> None:
+    old = (
+        "**Para**: primero hay que añadirla al perfil con el skill `update-profile`. "
+        "**«Por encima»**: también **para** y añádela a `basic_skills` con `update-profile`."
+    )
+    assert SENDS_ELSEWHERE.search(old)
+
+
 def test_process_jobs_may_follow_assess_fit() -> None:
     claude = {launcher.agent: launcher for launcher in agent_launch._launchers()}["claude"]
     command = agent_launch.headless_command(claude, "ORDEN", "process-jobs")

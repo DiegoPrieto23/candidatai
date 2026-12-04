@@ -17,6 +17,9 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   encajan, cuántas son dudosas o no encajan, cuántas se quedaron sin valorar por el umbral, cuántas
   cerraron los filtros y cuántas no se pudieron leer. Se vuelve a abrir con «Ver resumen» en el aviso
   o en la conversación, y cada fila lleva a la Bandeja con solo esas ofertas.
+- En las preguntas de antes del CV, un «Sí» pide en la misma tarjeta el nivel (obligatorio), la
+  categoría (la app propone una) y, si se quiere, en qué experiencia o proyecto se usó. Las skills
+  marcadas «La tengo» que aún no están en el perfil también se preguntan, para su nivel.
 
 ### Cambiado
 
@@ -28,6 +31,10 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   parte, se dice en su respuesta.
 - Al terminar «Valorar las ofertas nuevas», el aviso dice «Ofertas valoradas» con su check y, si
   alguna oferta deja preguntas, cuántas: se contestan en la ficha de cada una.
+- Lo contestado antes del CV se guarda solo en el perfil: un «Sí» va a las skills con su nivel y
+  un «Por encima», a las skills básicas, en una versión que se puede deshacer en el historial
+  («Respuestas antes del CV»). El CV sigue redactándose en la misma ejecución, sin mandar a
+  «Mi perfil» ni pedir que se vuelva a generar.
 - El simulacro de entrevista sin ventana propone los hechos nuevos al perfil con la tarjeta de
   siempre (aceptar, editar o descartar), en vez de mandar a «Mi perfil».
 
@@ -37,6 +44,8 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   de la ejecución.
 - Al terminar de valorar, el aviso ya no dice «El agente necesita un dato» con un triángulo cuando
   lo único que queda son las preguntas de las ofertas: la valoración ha terminado.
+- Una oferta que no se puede comprobar si sigue abierta (la web lo impide) ya no sale como un
+  problema al generar el CV.
 
 ## [1.4.5] - 2026-12-03
 

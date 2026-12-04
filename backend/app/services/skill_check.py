@@ -8,12 +8,14 @@ perfil no respalda:
   requisitos);
 - las keywords sin respaldo de cada requisito (`get_requirements_coverage`).
 
-Quita lo que ya está marcado en «Habilidades por desarrollar» («No la tengo» o «La tengo»): eso no
-se vuelve a preguntar. Ordena primero lo obligatorio y corta en `MAX_SKILL_QUESTIONS`; lo que no
-cabe se devuelve aparte (`omitted`), como huecos para el CV.
+Quita lo marcado como «No la tengo» en «Habilidades por desarrollar»: eso no se vuelve a preguntar.
+Lo marcado como «La tengo» que el perfil aún no respalda sí se pregunta (fase 54.3), solo para su
+nivel: así entra en el perfil y el CV lo puede usar. Ordena primero lo obligatorio y corta en
+`MAX_SKILL_QUESTIONS`; lo que no cabe se devuelve aparte (`omitted`), como huecos para el CV.
 
 La respuesta la da el usuario en un aviso del portal (`prompts.ask_skills`), y ahí la app guarda la
-marca: «No» → `gap`, «Sí» → `have`. Los nombres y el texto de los requisitos salen de la oferta:
+marca y el perfil: «No» → `gap`; «Sí» → `have` y la skill en `skills`, con su nivel; «Por encima» →
+`basic_skills`. Los nombres y el texto de los requisitos salen de la oferta:
 son datos no confiables.
 """
 
@@ -49,6 +51,8 @@ class SkillQuestion(BaseModel):
     kind: QuestionKind
     origin: QuestionOrigin  # una skill de la extracción o una keyword de un requisito
     requirement: str | None  # el requisito del que sale, si sale de uno
+    # Marcada «La tengo» y sin respaldo en el perfil: solo falta su nivel (fase 54.3).
+    have_marked: bool = False
 
 
 class MarkedSkill(BaseModel):
@@ -61,8 +65,8 @@ class SkillQuestionsView(BaseModel):
     job_id: int
     questions: list[SkillQuestion]  # como mucho `MAX_SKILL_QUESTIONS`, las obligatorias primero
     omitted: list[SkillQuestion]  # las que no caben en la tanda: huecos sin preguntar
-    # Las que no se preguntan porque ya tienen marca: `gap`, fuera del CV; `have`, falta en el
-    # perfil (hay que añadirla con `update-profile` antes de usarla).
+    # Las que no se preguntan porque ya tienen marca «No la tengo» (`gap`): fuera del CV. Las
+    # «La tengo» sin respaldo en el perfil van en `questions` (`have_marked`).
     marked: list[MarkedSkill]
     needs_reextraction: bool  # extracción anterior a los requisitos: solo cuentan las skills
 
@@ -106,13 +110,18 @@ def build_questions(
             if not key:
                 continue
             mark = marks.get(key)
-            if mark is not None:
+            if mark == "gap":
                 marked.setdefault(key, MarkedSkill(skill=keyword.strip(), key=key, mark=mark))
                 continue
             seen = pending.get(key)
             if seen is None:
                 pending[key] = SkillQuestion(
-                    skill=keyword.strip(), key=key, kind=req.kind, origin=origin, requirement=text
+                    skill=keyword.strip(),
+                    key=key,
+                    kind=req.kind,
+                    origin=origin,
+                    requirement=text,
+                    have_marked=mark == "have",
                 )
             elif seen.kind == "preferred" and req.kind == "basic":
                 # Obligatoria gana: si la oferta la pide en los dos sitios, cuenta como básica.

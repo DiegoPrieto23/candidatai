@@ -749,8 +749,8 @@ type AnswerPromptInput = {
   promptId: number
   outcome: 'done' | 'skipped'
   answer?: string
-  // Fase 49.2: la tanda de skills antes del CV.
-  skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
+  // Fase 49.2: la tanda de skills antes del CV; desde la 54.3, con «Sí», su nivel y detalle.
+  skillAnswers?: Record<string, Schemas['SkillAnswerIn']>
   doubtAnswers?: string[]
   // Fase 51.1: una tanda de `ask_user`, una respuesta por pregunta.
   questionAnswers?: { selected: string[]; rows?: string[]; text: string }[]

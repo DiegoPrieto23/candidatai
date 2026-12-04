@@ -4237,7 +4237,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "cv_import" | "agent" | "manual" | "restore" | "undo" | "demo" | "unknown";
+            kind: "cv_import" | "agent" | "skill_check" | "manual" | "restore" | "undo" | "demo" | "unknown";
             /**
              * Created At
              * Format: date-time
@@ -4274,7 +4274,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "cv_import" | "agent" | "manual" | "restore" | "undo" | "demo" | "unknown";
+            kind: "cv_import" | "agent" | "skill_check" | "manual" | "restore" | "undo" | "demo" | "unknown";
             /**
              * Created At
              * Format: date-time
@@ -4960,7 +4960,7 @@ export interface components {
             answer?: string | null;
             /** Skill Answers */
             skill_answers?: {
-                [key: string]: "yes" | "basic" | "no";
+                [key: string]: ("yes" | "basic" | "no") | components["schemas"]["SkillAnswerIn"];
             } | null;
             /** Doubt Answers */
             doubt_answers?: string[] | null;
@@ -9193,6 +9193,18 @@ export interface components {
             /** Doubt Answers */
             doubt_answers?: components["schemas"]["DoubtAnswer"][] | null;
             /**
+             * Skill Targets
+             * @default []
+             */
+            skill_targets: components["schemas"]["SkillTarget"][];
+            /**
+             * Skill Categories
+             * @default []
+             */
+            skill_categories: string[];
+            /** Profile Version Id */
+            profile_version_id?: number | null;
+            /**
              * Questions
              * @default []
              */
@@ -10616,6 +10628,29 @@ export interface components {
              * @enum {string}
              */
             answer: "yes" | "basic" | "no";
+            /** Level */
+            level?: ("F" | "C+" | "C" | "B") | null;
+            /** Category */
+            category?: string | null;
+            /** Used In */
+            used_in?: string | null;
+        };
+        /**
+         * SkillAnswerIn
+         * @description La respuesta a una skill con su detalle. «Sí» lleva nivel; lo demás, opcional.
+         */
+        SkillAnswerIn: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "yes" | "basic" | "no";
+            /** Level */
+            level?: ("F" | "C+" | "C" | "B") | null;
+            /** Category */
+            category?: string | null;
+            /** Used In */
+            used_in?: string | null;
         };
         /**
          * SkillAsk
@@ -10633,6 +10668,13 @@ export interface components {
             kind: "basic" | "preferred";
             /** Requirement */
             requirement?: string | null;
+            /**
+             * Have Marked
+             * @default false
+             */
+            have_marked: boolean;
+            /** Category */
+            category?: string | null;
         };
         /**
          * SkillCoverage
@@ -10675,6 +10717,21 @@ export interface components {
             gaps: components["schemas"]["SkillGap"][];
             /** Profile Skills */
             profile_skills: components["schemas"]["ProfileSkillOption"][];
+        };
+        /**
+         * SkillTarget
+         * @description Un logro (`exp-x/a1`) o un proyecto (`proj-x`) donde se pudo usar la skill.
+         */
+        SkillTarget: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "achievement" | "project";
         };
         /** SourceDocumentInfo */
         SourceDocumentInfo: {

@@ -34,8 +34,10 @@ from sqlalchemy.orm import Session
 from app.core.db import session_scope
 from app.models import ApplicationAttempt, Source, UserPrompt
 from app.models.base import utcnow
+from app.schemas.profile import SkillLevel
 from app.services import profile_proposals
 from app.services.profile_proposals import ProposalView
+from app.services.skill_answers import SkillAnswerIn, SkillTarget
 
 PromptKind = Literal["captcha", "anti_bot", "login_required"]
 PromptViewKind = Literal[
@@ -88,12 +90,20 @@ class SkillAsk(BaseModel):
     key: str
     kind: Literal["basic", "preferred"]
     requirement: str | None = None
+    # Fase 54.3: marcada «La tengo» y sin respaldo en el perfil (solo falta el nivel), y la
+    # categoría que propone la app para guardarla en `skills`.
+    have_marked: bool = False
+    category: str | None = None
 
 
 class SkillAnswer(BaseModel):
     skill: str
     key: str
     answer: SkillAnswerValue
+    # Fase 54.3: con «Sí», lo que se guardó en el perfil.
+    level: SkillLevel | None = None
+    category: str | None = None
+    used_in: str | None = None
 
 
 class DoubtAnswer(BaseModel):
@@ -222,6 +232,11 @@ class PromptView(BaseModel):
     doubts: list[str] = []
     skill_answers: list[SkillAnswer] | None = None
     doubt_answers: list[DoubtAnswer] | None = None
+    # Fase 54.3: para el «Sí», dónde se pudo usar (logros y proyectos del perfil) y las
+    # categorías que ya usa el perfil.
+    skill_targets: list[SkillTarget] = []
+    skill_categories: list[str] = []
+    profile_version_id: int | None = None  # contestada: la versión del perfil que guardó
     # Fase 51.1, una tanda de `ask_user`: las preguntas y, contestada, una respuesta por pregunta.
     questions: list[Question] = []
     question_answers: list[QuestionAnswer] | None = None
@@ -289,8 +304,11 @@ def _check_fields(prompt: UserPrompt) -> dict[str, Any]:
     fields: dict[str, Any] = {
         "skills": [SkillAsk.model_validate(s) for s in items.get("skills", [])],
         "doubts": list(items.get("doubts", [])),
+        "skill_targets": [SkillTarget.model_validate(t) for t in items.get("targets", [])],
+        "skill_categories": list(items.get("categories", [])),
     }
     if answers is not None:
+        fields["profile_version_id"] = answers.get("profile_version_id")
         fields["skill_answers"] = [SkillAnswer.model_validate(a) for a in answers["skills"]]
         fields["doubt_answers"] = [DoubtAnswer.model_validate(a) for a in answers["doubts"]]
     return fields
@@ -461,6 +479,10 @@ def ask_skills(
         raise SkillCheckError(
             "No hay nada que preguntar: ninguna skill pendiente de la oferta ni dudas."
         )
+    from app.services import profile as profiles
+    from app.services import skill_answers as answers_to_profile
+
+    profile = profiles.current(session).profile
     now = utcnow()
     prompt = UserPrompt(
         kind="skill_check",
@@ -470,11 +492,18 @@ def ask_skills(
         items={
             "skills": [
                 SkillAsk(
-                    skill=q.skill, key=q.key, kind=q.kind, requirement=q.requirement
+                    skill=q.skill,
+                    key=q.key,
+                    kind=q.kind,
+                    requirement=q.requirement,
+                    have_marked=q.have_marked,
+                    category=answers_to_profile.suggest_category(profile, q.skill),
                 ).model_dump()
                 for q in chosen
             ],
             "doubts": clean_doubts,
+            "targets": [t.model_dump() for t in answers_to_profile.targets(profile)],
+            "categories": answers_to_profile.categories(profile),
         },
         status="pending",
         created_at=now,
@@ -488,16 +517,22 @@ def ask_skills(
 def _answer_check(
     session: Session,
     prompt: UserPrompt,
-    skill_answers: dict[str, SkillAnswerValue] | None,
+    skill_answers: dict[str, SkillAnswerValue | SkillAnswerIn] | None,
     doubt_answers: list[str] | None,
 ) -> None:
-    """Guarda lo contestado a la tanda y las marcas: cada skill, con su respuesta."""
+    """Guarda lo contestado a la tanda, las marcas y, con «Sí» o «Por encima», el perfil (fase
+    54.3, `skill_answers.save`): una sola versión nueva. Si el perfil no se puede guardar, la
+    tanda sigue pendiente y el error dice por qué."""
+    from app.services import skill_answers as answers_to_profile
     from app.services import skill_gaps
 
     items = prompt.items or {}
     asked = [SkillAsk.model_validate(s) for s in items.get("skills", [])]
     doubts: list[str] = list(items.get("doubts", []))
-    given = skill_answers or {}
+    given = {
+        key: value if isinstance(value, SkillAnswerIn) else SkillAnswerIn(answer=value)
+        for key, value in (skill_answers or {}).items()
+    }
     missing = [s.skill for s in asked if s.key not in given]
     if missing:
         raise ValueError("Falta contestar: " + ", ".join(missing) + ".")
@@ -508,20 +543,38 @@ def _answer_check(
         raise ValueError(f"Se preguntaron {len(doubts)} dudas.")
     texts = [(t or "").strip()[:MAX_ANSWER] for t in doubt_answers or []]
     texts += [""] * (len(doubts) - len(texts))
+    no_level = [s.skill for s in asked if given[s.key].answer == "yes" and not given[s.key].level]
+    if no_level:
+        raise ValueError("Falta el nivel de: " + ", ".join(no_level) + ".")
     for item in asked:
-        value = given[item.key]
+        value = given[item.key].answer
         if value == "no":
             skill_gaps.set_mark(session, item.skill, "gap")
         elif value == "yes":
             skill_gaps.set_mark(session, item.skill, "have")
+    # Lo último, la escritura del perfil: si algo falla antes, el fichero no ha cambiado.
+    saved = answers_to_profile.save(
+        session, [(s.skill, given[s.key]) for s in asked], prompt.run_id
+    )
     prompt.answers = {
-        "skills": [
-            SkillAnswer(skill=s.skill, key=s.key, answer=given[s.key]).model_dump() for s in asked
-        ],
+        "skills": [_answered(s, given[s.key]) for s in asked],
+        "profile_version_id": saved.profile_version_id,
         "doubts": [
             DoubtAnswer(doubt=d, answer=a).model_dump() for d, a in zip(doubts, texts, strict=True)
         ],
     }
+
+
+def _answered(asked: SkillAsk, given: SkillAnswerIn) -> dict[str, Any]:
+    yes = given.answer == "yes"
+    return SkillAnswer(
+        skill=asked.skill,
+        key=asked.key,
+        answer=given.answer,
+        level=given.level if yes else None,
+        category=((given.category or "").strip() or None) if yes else None,
+        used_in=given.used_in if yes else None,
+    ).model_dump()
 
 
 def _answer_batch(
@@ -639,7 +692,7 @@ def answer(
     prompt_id: int,
     outcome: Outcome,
     text: str | None = None,
-    skill_answers: dict[str, SkillAnswerValue] | None = None,
+    skill_answers: dict[str, SkillAnswerValue | SkillAnswerIn] | None = None,
     doubt_answers: list[str] | None = None,
     question_answers: list[QuestionAnswerIn] | None = None,
     comment: str | None = None,

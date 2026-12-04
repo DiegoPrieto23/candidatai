@@ -25932,6 +25932,7 @@
             "enum": [
               "cv_import",
               "agent",
+              "skill_check",
               "manual",
               "restore",
               "undo",
@@ -26034,6 +26035,7 @@
             "enum": [
               "cv_import",
               "agent",
+              "skill_check",
               "manual",
               "restore",
               "undo",
@@ -28072,11 +28074,18 @@
             "anyOf": [
               {
                 "additionalProperties": {
-                  "type": "string",
-                  "enum": [
-                    "yes",
-                    "basic",
-                    "no"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "yes",
+                        "basic",
+                        "no"
+                      ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/SkillAnswerIn"
+                    }
                   ]
                 },
                 "type": "object",
@@ -40583,6 +40592,33 @@
             ],
             "title": "Doubt Answers"
           },
+          "skill_targets": {
+            "items": {
+              "$ref": "#/components/schemas/SkillTarget"
+            },
+            "type": "array",
+            "title": "Skill Targets",
+            "default": []
+          },
+          "skill_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skill Categories",
+            "default": []
+          },
+          "profile_version_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Version Id"
+          },
           "questions": {
             "items": {
               "$ref": "#/components/schemas/Question"
@@ -44654,6 +44690,45 @@
               "no"
             ],
             "title": "Answer"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "F",
+                  "C+",
+                  "C",
+                  "B"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "used_in": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used In"
           }
         },
         "type": "object",
@@ -44663,6 +44738,67 @@
           "answer"
         ],
         "title": "SkillAnswer"
+      },
+      "SkillAnswerIn": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "basic",
+              "no"
+            ],
+            "title": "Answer"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "F",
+                  "C+",
+                  "C",
+                  "B"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "used_in": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used In"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "SkillAnswerIn",
+        "description": "La respuesta a una skill con su detalle. «Sí» lleva nivel; lo demás, opcional."
       },
       "SkillAsk": {
         "properties": {
@@ -44692,6 +44828,22 @@
               }
             ],
             "title": "Requirement"
+          },
+          "have_marked": {
+            "type": "boolean",
+            "title": "Have Marked",
+            "default": false
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
           }
         },
         "type": "object",
@@ -44835,6 +44987,34 @@
           "profile_skills"
         ],
         "title": "SkillGapsView"
+      },
+      "SkillTarget": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "achievement",
+              "project"
+            ],
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "kind"
+        ],
+        "title": "SkillTarget",
+        "description": "Un logro (`exp-x/a1`) o un proyecto (`proj-x`) donde se pudo usar la skill."
       },
       "SourceDocumentInfo": {
         "properties": {

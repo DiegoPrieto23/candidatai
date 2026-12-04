@@ -175,7 +175,7 @@ versiones sin fusionarlas, porque los CVs y los matches citan cada una.
 | Columna | Tipo | Notas |
 |---|---|---|
 | id | int PK | |
-| kind | str | `cv_import` (una ejecución del agente que trae un CV al perfil), `agent`, `manual` (guardados en «Mi perfil»), `restore`, `undo`, `demo` o `unknown` (versiones sin origen, de antes de la migración 0040) |
+| kind | str | `cv_import` (una ejecución del agente que trae un CV al perfil), `agent`, `skill_check` (lo contestado en la tanda de antes del CV), `manual` (guardados en «Mi perfil»), `restore`, `undo`, `demo` o `unknown` (versiones sin origen, de antes de la migración 0040) |
 | run_id | FK agent_runs? | La ejecución del agente en el portal, si viene de una |
 | backed_up | bool | Ya tiene su copia en `data/profile-history/`. Una acción que empieza sin escribir el fichero (crear el perfil, «Importarlo», `cai profile import`, la demo) la guarda en su primer guardado desde la app |
 | created_at / updated_at | datetime | La primera y la última versión |
@@ -581,7 +581,8 @@ migración 0036). La UI los enseña en un pop-up. Desde la fase 48.1b (migració
 permisos que pide un agente sin ventana (`request_permission`); los de una ejecución que se sigue en
 el portal se contestan en su panel. Queda así registrado quién permitió qué y cuándo. Desde la fase
 49.2 (migración 0050), la tanda de skills antes del CV (`ask_skills`): al contestarla, la app guarda
-las marcas de `skill_gap_marks`.
+las marcas de `skill_gap_marks` y, desde la fase 54.3, lo contestado con «Sí» o «Por encima» en el
+perfil.
 
 | Columna | Tipo | Notas |
 |---|---|---|
@@ -592,8 +593,8 @@ las marcas de `skill_gap_marks`.
 | job_id | int? | Pregunta: la oferta de la que va |
 | run_id | FK agent_runs? | La ejecución sin ventana que preguntó o pidió permiso (de `CAI_RUN_ID`) |
 | tool | str? | Permiso: la herramienta (`Bash`, `Read`…) |
-| items | JSON? | `profile_change` (fase 51.2): `{target: profile_create\|profile\|context, section, content, reason, diff, base_hash}` (lo que se aplicará al guardar y el hash del fichero al proponer). `skill_check`: `{skills: [{skill, key, kind, requirement}], doubts: [str]}`. Pregunta en tanda (fase 51.1): `{questions: [{question, header, options: [{label, description, recommended}], multi_select, items, ranked}]}` |
-| answers | JSON? | `profile_change` decidido: `{outcome: saved\|changes\|discarded\|conflict\|invalid, comment, generated_ids, profile_version_id}` (y `outcome` también en `answer`). `skill_check` contestado: `{skills: [{skill, key, answer}], doubts: [{doubt, answer}]}`. Tanda contestada: `{questions: [{question, header, selected: [str], text}]}` (y `answer`, en texto, una línea por pregunta) |
+| items | JSON? | `profile_change` (fase 51.2): `{target: profile_create\|profile\|context, section, content, reason, diff, base_hash}` (lo que se aplicará al guardar y el hash del fichero al proponer). `skill_check`: `{skills: [{skill, key, kind, requirement, have_marked, category}], doubts: [str], targets: [{id, label, kind}], categories: [str]}`. Pregunta en tanda (fase 51.1): `{questions: [{question, header, options: [{label, description, recommended}], multi_select, items, ranked}]}` |
+| answers | JSON? | `profile_change` decidido: `{outcome: saved\|changes\|discarded\|conflict\|invalid, comment, generated_ids, profile_version_id}` (y `outcome` también en `answer`). `skill_check` contestado: `{skills: [{skill, key, answer, level, category, used_in}], doubts: [{doubt, answer}], profile_version_id}`. Tanda contestada: `{questions: [{question, header, selected: [str], text}]}` (y `answer`, en texto, una línea por pregunta) |
 | message | text | Qué hacer y dónde; en un permiso, lo que quiere hacer (el comando, el fichero…, hasta 500 caracteres) |
 | url | str? | La página afectada |
 | source_id | FK sources? | La plataforma (búsqueda con navegador) |
@@ -709,7 +710,8 @@ Un guardado del perfil que no cambia los datos (comentarios aparte) no crea vers
 Lo que el usuario dijo, en «Mi perfil → Habilidades por desarrollar», de una skill que piden las ofertas y su perfil no
 cubre (migración 0013). No es estado de una oferta: no lleva evento. Desde la fase 49.2 también se
 guarda al contestar la tanda de antes del CV (`ask_skills`) o, si se contestó en la terminal, con
-`mark_skill_gap`; una skill marcada no se vuelve a preguntar.
+`mark_skill_gap`; una skill marcada «No la tengo» no se vuelve a preguntar (una «La tengo» que falta
+en el perfil, sí: para su nivel).
 
 | Columna | Tipo | Notas |
 |---|---|---|
