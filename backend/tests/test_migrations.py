@@ -854,3 +854,30 @@ def test_0053_mcp_calls_know_their_run(db_url: str) -> None:
             assert conn.exec_driver_sql("SELECT count(*) FROM mcp_calls").scalar() == 1
     finally:
         engine.dispose()
+
+
+def test_0054_job_question_answers(db_url: str) -> None:
+    """Fase 54.4: la tabla de las respuestas a las «Preguntas pendientes», con sus índices."""
+    migrations.upgrade(db_url, "0054")
+    engine = create_engine(db_url)
+    try:
+        inspector = inspect(engine)
+        columns = {c["name"] for c in inspector.get_columns("job_question_answers")}
+        assert columns == {
+            "id",
+            "job_id",
+            "question",
+            "answer",
+            "assistant_request_id",
+            "created_at",
+        }
+        indexes = {i["name"] for i in inspector.get_indexes("job_question_answers")}
+        assert {
+            "ix_job_question_answers_job_id",
+            "ix_job_question_answers_assistant_request_id",
+        } <= indexes
+        engine.dispose()
+        migrations.downgrade(db_url, "0053")
+        assert "job_question_answers" not in inspect(engine).get_table_names()
+    finally:
+        engine.dispose()

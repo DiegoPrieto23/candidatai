@@ -1008,6 +1008,20 @@ El estado no se guarda: sale de la ejecución (`queued`, `running`, `done`, `fai
 encargo (`waiting`, `done`, `cancelled`) o, en `terminal`, de la propia fila: `done` con respuesta,
 `cancelled` con `cancelled_at`, `failed` si pasan 2 horas sin respuesta y, si no, `terminal`.
 
+### `job_question_answers`
+Las respuestas a las «Preguntas pendientes» de la valoración de una oferta, contestadas desde su
+ficha (fase 54.4, migración 0054). Las atiende el Asistente. Una pregunta contestada no se vuelve a
+enseñar ni a hacer (`get_match` la da en `answered_questions`).
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| id | int PK | |
+| job_id | FK jobs | La oferta |
+| question | text | La pregunta, tal como la dejó la valoración (`questions_for_user`): sale de la oferta, es dato |
+| answer | text | Lo que contestó el usuario (≤ 2000) |
+| assistant_request_id | FK assistant_requests? | La petición del Asistente que la atendió; `null` si se borró la conversación |
+| created_at | datetime | |
+
 ### `agent_preferences`
 Qué agente y qué modelo usa cada acción (fase 24.4, migración 0022). Son datos de uso de
 la persona: viven en la base de datos de `data/`, nunca en el repositorio ni en la configuración

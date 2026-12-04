@@ -43,6 +43,7 @@
     "you": "Usuario",
     "today": "Hoy",
     "yesterday": "Ayer",
+    "jobQuestion": "Respuesta a la pregunta pendiente de la oferta {{id}}: «{{question}}»",
     "jobLink": "Oferta {{id}}",
     "cancel": "Cancelar",
     "noAnswer": "El agente terminó sin dejar respuesta.",

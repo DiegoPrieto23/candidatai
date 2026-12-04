@@ -43,6 +43,7 @@
     "you": "You",
     "today": "Today",
     "yesterday": "Yesterday",
+    "jobQuestion": "Answer to the open question of job {{id}}: “{{question}}”",
     "jobLink": "Job {{id}}",
     "cancel": "Cancel",
     "noAnswer": "Your agent finished without leaving an answer.",

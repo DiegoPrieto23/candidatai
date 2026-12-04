@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { ChatCircleDotsIcon, CheckIcon, InfoIcon, ProhibitIcon, RobotIcon } from '@phosphor-icons/react'
+import { useState, type ReactNode } from 'react'
+import { ArrowBendDownRightIcon, ChatCircleDotsIcon, CheckIcon, InfoIcon, ProhibitIcon, RobotIcon } from '@phosphor-icons/react'
 import { Trans, useTranslation } from 'react-i18next'
 import type { MatchView, Schemas } from '@/api/client'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -8,7 +8,10 @@ import { isSemanticNotInstalled, scoreNote } from '@/lib/scoreNotes'
 import { AgentButton } from '@/components/AgentButton'
 import { Hint } from '@/components/Hint'
 import { SemanticScoreHint } from '@/components/SemanticMatching'
-import { useAssessThreshold, useSalaryGap } from '@/api/queries'
+import { useAnswerJobQuestion, useAssessThreshold, useAssistantMode, useSalaryGap } from '@/api/queries'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { errorMessage } from '@/lib/errors'
 import { COMPONENT_LABEL, HARD_FILTER_LABEL, LEVEL_LABEL, VERDICT_LABEL, formatMoney } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 
@@ -266,15 +269,103 @@ function Assessment({ match, assessMinScore }: { match: MatchView; assessMinScor
           ))}
         </ul>
       )}
-      {a.questions_for_user.length > 0 && (
-        <div className="rounded-lg border border-primary/20 bg-accent/50 p-3">
-          <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-accent-foreground">
+      <PendingQuestions match={match} questions={a.questions_for_user} />
+    </div>
+  )
+}
+
+const fold = (text: string) => text.split(/\s+/).filter(Boolean).join(' ').toLowerCase()
+
+/** Una «Pregunta pendiente» con su «Responder»: la respuesta va al Asistente (fase 54.4). */
+function PendingQuestion({ jobId, question }: { jobId: number; question: string }) {
+  const { t } = useTranslation('match')
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
+  const send = useAnswerJobQuestion(jobId)
+  const { mode, known } = useAssistantMode()
+  const ready = text.trim().length > 0 && known && !send.isPending
+  return (
+    <li className="space-y-1.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <span className="min-w-0 flex-1 break-words">{question}</span>
+        {!open && (
+          <Button type="button" size="sm" variant="ghost" className="h-7 px-2" onClick={() => setOpen(true)}>
+            <ArrowBendDownRightIcon className="size-4" aria-hidden />
+            {t('answerQuestion')}
+          </Button>
+        )}
+      </div>
+      {open && (
+        <form
+          className="space-y-1.5"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (ready) send.mutate({ question, answer: text.trim(), mode })
+          }}
+        >
+          <Textarea
+            aria-label={t('answerLabel', { question })}
+            placeholder={t('answerPlaceholder')}
+            value={text}
+            rows={2}
+            maxLength={2000}
+            autoFocus
+            disabled={send.isPending}
+            onChange={(event) => setText(event.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">{t('answerHint')}</p>
+          {send.isError && (
+            <p role="alert" className="text-xs text-destructive">
+              {errorMessage(send.error)}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button type="button" size="sm" variant="ghost" disabled={send.isPending} onClick={() => setOpen(false)}>
+              {t('answerCancel')}
+            </Button>
+            <Button type="submit" size="sm" disabled={!ready}>
+              {t('answerSend')}
+            </Button>
+          </div>
+        </form>
+      )}
+    </li>
+  )
+}
+
+/** Las preguntas de la valoración: las contestadas salen aparte, con lo contestado. */
+function PendingQuestions({ match, questions }: { match: MatchView; questions: string[] }) {
+  const { t } = useTranslation('match')
+  const answered = match.answered_questions ?? []
+  const done = new Set(answered.map((item) => fold(item.question)))
+  const pending = questions.filter((q) => !done.has(fold(q)))
+  if (pending.length === 0 && answered.length === 0) return null
+  return (
+    <div className="space-y-2 rounded-lg border border-primary/20 bg-accent/50 p-3">
+      {pending.length > 0 && (
+        <>
+          <p className="flex items-center gap-1.5 text-xs font-medium text-accent-foreground">
             <ChatCircleDotsIcon className="size-4" weight="duotone" />
             {t('questions')}
           </p>
-          <ul className="list-disc space-y-1 pl-5 text-sm">
-            {a.questions_for_user.map((q) => (
-              <li key={q}>{q}</li>
+          <ul className="space-y-2 text-sm">
+            {pending.map((q) => (
+              <PendingQuestion key={q} jobId={match.job_id} question={q} />
+            ))}
+          </ul>
+        </>
+      )}
+      {answered.length > 0 && (
+        <div className="space-y-1">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <CheckIcon className="size-4" aria-hidden />
+            {t('answeredQuestions')}
+          </p>
+          <ul className="space-y-1 text-xs text-muted-foreground">
+            {answered.map((item) => (
+              <li key={item.question} className="break-words">
+                {item.question} → {item.answer}
+              </li>
             ))}
           </ul>
         </div>

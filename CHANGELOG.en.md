@@ -19,6 +19,12 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - In the questions before the CV, a «Yes» asks on the same card for the level (required), the
   category (the app suggests one) and, optionally, the experience or project where it was used.
   Skills marked «I have it» that are not in the profile yet are asked too, for their level.
+- The «Questions for you» of a job assessment are answered on the job page with «Answer». The
+  answer goes to the Assistant, which proposes the profile change with its card and assesses the
+  job again; the answered question moves to «Answered questions» and is not asked again.
+- The Assistant changes the profile: for «Add Kafka to my basic skills» it proposes the change with
+  the usual card (accept, edit or discard) and asks for whatever is missing, such as a skill's
+  level, instead of explaining the steps in «My profile».
 
 ### Changed
 

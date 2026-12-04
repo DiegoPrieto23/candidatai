@@ -30,6 +30,7 @@ from app.services import (
     assessment_summary,
     assistant,
     chrome,
+    job_questions,
     launch_window,
     local_models,
     search_runs,
@@ -646,6 +647,37 @@ def create_assistant_request(session: SessionDep, body: AssistantBody) -> assist
         return assistant.create(session, body.text, body.mode, conversation_id=body.conversation_id)
     except assistant.ConversationNotFoundError as exc:
         raise ToolError("not_found", str(exc)) from exc
+    except LaunchError as exc:
+        _raise(exc)
+        raise
+
+
+class JobQuestionBody(BaseModel):
+    """Fase 54.4: la respuesta a una «Pregunta pendiente» de la valoración de una oferta."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=1, max_length=2000)
+    answer: assistant.RequestText
+    mode: assistant.Mode
+    lang: Lang | None = None
+
+
+@router.post(
+    "/assistant/job-question/{job_id}",
+    operation_id="answer_job_question",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_ui)],
+)
+def answer_job_question(
+    session: SessionDep, job_id: int, body: JobQuestionBody
+) -> assistant.AssistantView:
+    """Guarda la respuesta y se la pasa al Asistente: propone el cambio del perfil con su tarjeta y
+    vuelve a valorar la oferta. La pregunta tiene que estar en la valoración vigente."""
+    if body.lang is not None:
+        ui_language.save(session, body.lang)
+    try:
+        return job_questions.answer(session, job_id, body.question, body.answer, body.mode)
     except LaunchError as exc:
         _raise(exc)
         raise

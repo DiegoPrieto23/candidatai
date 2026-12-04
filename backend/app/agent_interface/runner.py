@@ -48,6 +48,7 @@ from app.services.ingest import LinkedInUrlError, PageUnavailableError
 from app.services.ingestion.browse import BrowsingNotAllowedError, PriorityConflictError
 from app.services.ingestion.service import SourceExistsError, SourceNotFoundError
 from app.services.interviews import InterviewNotAllowedError
+from app.services.job_questions import QuestionNotFoundError
 from app.services.mail_sources import (
     MailSourceExistsError,
     MailSourceNotAllowedError,
@@ -90,6 +91,7 @@ _ERROR_TYPES: tuple[tuple[type[Exception], str], ...] = (
     (RequestNotFoundError, "not_found"),
     (RequestClosedError, "not_allowed"),
     (AssistantNotFoundError, "not_found"),
+    (QuestionNotFoundError, "not_found"),
     (AssistantClosedError, "not_allowed"),
     (SuggestionNotFoundError, "not_found"),
     (SuggestionClosedError, "not_allowed"),

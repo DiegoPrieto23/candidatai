@@ -234,6 +234,45 @@ describe('Por revisar', () => {
     expect(within(detail).getByRole('button', { name: 'Volver a valorar' })).toBeInTheDocument()
   })
 
+  it('una pregunta pendiente se responde ahí y la respuesta va al Asistente (fase 54.4)', async () => {
+    const assessment = {
+      verdict: 'possible' as const,
+      rationale: 'Cubre lo obligatorio.',
+      risks: [],
+      questions_for_user: ['¿Has usado Kafka?', '¿Interesa el remoto?'],
+    }
+    const item = triageItem(1, 60, {
+      match: matchView({
+        score: 60,
+        assessment,
+        assessment_stale: false,
+        answered_questions: [
+          { question: '¿Interesa el remoto?', answer: 'Sí, solo remoto.', created_at: '2026-12-04T10:00:00Z', assistant_request_id: 3 },
+        ],
+      }),
+    })
+    const calls = mockTriage([item], {
+      'POST /agent/assistant/job-question/1': () => ({ id: 9, conversation_id: 4, text: 'Sí' }),
+    })
+    renderApp('/por-revisar')
+    const detail = await screen.findByRole('article')
+    // La contestada no sale como pendiente: sale aparte, con lo contestado.
+    expect(within(detail).getByText('Preguntas contestadas')).toBeInTheDocument()
+    expect(within(detail).getByText('¿Interesa el remoto? → Sí, solo remoto.')).toBeInTheDocument()
+    expect(within(detail).getAllByRole('button', { name: 'Responder' })).toHaveLength(1)
+    await userEvent.click(within(detail).getByRole('button', { name: 'Responder' }))
+    const send = within(detail).getByRole('button', { name: 'Enviar respuesta' })
+    expect(send).toBeDisabled()
+    await userEvent.type(within(detail).getByRole('textbox', { name: 'Respuesta a: ¿Has usado Kafka?' }), 'Sí, en un proyecto de streaming.')
+    await userEvent.click(send)
+    await waitFor(() =>
+      expect(calls.find((c) => c.path === '/agent/assistant/job-question/1')?.body).toMatchObject({
+        question: '¿Has usado Kafka?',
+        answer: 'Sí, en un proyecto de streaming.',
+      }),
+    )
+  })
+
   it('valorar el encaje de una oferta: sin valoración o desfasada, nunca con una vigente', async () => {
     const assessment = { verdict: 'strong' as const, rationale: 'Cubre lo obligatorio.', risks: [], questions_for_user: [] }
     const items = [

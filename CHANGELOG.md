@@ -20,6 +20,12 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - En las preguntas de antes del CV, un «Sí» pide en la misma tarjeta el nivel (obligatorio), la
   categoría (la app propone una) y, si se quiere, en qué experiencia o proyecto se usó. Las skills
   marcadas «La tengo» que aún no están en el perfil también se preguntan, para su nivel.
+- Las «Preguntas pendientes» de la valoración de una oferta se responden en su ficha con
+  «Responder». La respuesta va al Asistente, que propone el cambio del perfil con su tarjeta y
+  vuelve a valorar la oferta; la pregunta contestada pasa a «Preguntas contestadas» y no se repite.
+- El Asistente cambia el perfil: a «Quiero añadir Kafka a las skills básicas» propone el cambio con
+  la tarjeta de siempre (aceptar, editar o descartar) y pregunta lo que falte, como el nivel de una
+  skill, en vez de explicar los pasos en «Mi perfil».
 
 ### Cambiado
 

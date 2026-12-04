@@ -228,8 +228,13 @@ ASSISTANT_READS: tuple[str, ...] = (
     "list_agent_requests",
 )
 # Lo que escribe, además de su respuesta: la valoración de una oferta y las indicaciones de una
-# carta. Las dos se revisan después en la ficha y ninguna cambia de etapa una oferta.
-ASSISTANT_WRITES: tuple[str, ...] = ("save_fit_assessment", "save_cover_letter_brief")
+# carta. Las dos se revisan después en la ficha y ninguna cambia de etapa una oferta. Fase 54.4:
+# y propone cambios del perfil, que solo se guardan si el usuario acepta la tarjeta.
+ASSISTANT_WRITES: tuple[str, ...] = (
+    "save_fit_assessment",
+    "save_cover_letter_brief",
+    "propose_profile_change",
+)
 
 
 ACTIONS: dict[ActionId, Action] = {
@@ -738,6 +743,8 @@ ACTIONS: dict[ActionId, Action] = {
             *ASSISTANT_READS,
             *ASSISTANT_WRITES,
         ),
+        # Fase 54.4: tras contestar una «Pregunta pendiente», vuelve a valorar la oferta.
+        extra_skills=("assess-fit",),
     ),
 }
 

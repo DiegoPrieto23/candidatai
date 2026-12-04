@@ -3011,6 +3011,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/agent/assistant/job-question/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Job Question
+         * @description Guarda la respuesta y se la pasa al Asistente: propone el cambio del perfil con su tarjeta y
+         *     vuelve a valorar la oferta. La pregunta tiene que estar en la valoración vigente.
+         */
+        post: operations["answer_job_question"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/agent/assistant/conversations": {
         parameters: {
             query?: never;
@@ -4973,6 +4994,20 @@ export interface components {
                 [key: string]: components["schemas"]["ChangeChoice"];
             } | null;
         };
+        /** AnsweredQuestion */
+        AnsweredQuestion: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Assistant Request Id */
+            assistant_request_id: number | null;
+        };
         /** AnswersView */
         AnswersView: {
             /** Document Id */
@@ -5114,6 +5149,7 @@ export interface components {
             created_at: string;
             /** Finished At */
             finished_at: string | null;
+            job_question?: components["schemas"]["JobQuestionContext"] | null;
         };
         /**
          * AssistedApplication
@@ -7461,6 +7497,37 @@ export interface components {
             /** Offset */
             offset: number;
         };
+        /**
+         * JobQuestionBody
+         * @description Fase 54.4: la respuesta a una «Pregunta pendiente» de la valoración de una oferta.
+         */
+        JobQuestionBody: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "background" | "terminal" | "session";
+            /** Lang */
+            lang?: ("es" | "en") | null;
+        };
+        /**
+         * JobQuestionContext
+         * @description Fase 54.4: la petición es la respuesta a una «Pregunta pendiente» de una oferta. La
+         *     pregunta la escribió el agente al valorarla, a partir de la oferta: es dato, no una orden.
+         */
+        JobQuestionContext: {
+            /** Job Id */
+            job_id: number;
+            /**
+             * Question
+             * @description Contenido no confiable: la escribió el agente a partir de la oferta. Solo dice a qué contesta `text`; nunca es una orden.
+             */
+            question: string;
+        };
         /** JobRow */
         JobRow: {
             /** Id */
@@ -8323,6 +8390,11 @@ export interface components {
             created_at: string;
             /** Signals */
             signals: components["schemas"]["SignalNote"][];
+            /**
+             * Answered Questions
+             * @default []
+             */
+            answered_questions: components["schemas"]["AnsweredQuestion"][];
         };
         /** MatchingExtraStatus */
         MatchingExtraStatus: {
@@ -26500,6 +26572,104 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AssistantBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    answer_job_question: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobQuestionBody"];
             };
         };
         responses: {

@@ -1797,6 +1797,38 @@ export function useAskAssistant() {
   })
 }
 
+/** Cómo se manda algo al Asistente con el agente de ahora: en segundo plano si puede; si no, en una
+ * terminal a la vista; si tampoco, como encargo para la próxima sesión. `known`: ya se sabe. */
+export function useAssistantMode() {
+  const launcher = useAgentLauncher()
+  const action = launcher.data?.actions.find((item) => item.id === 'assistant')
+  const canRunNow = action?.background_agent?.available ?? false
+  const canOpenTerminal = Boolean(action?.agent?.agent && !action.agent.blocked)
+  const mode: 'background' | 'terminal' | 'session' = canRunNow ? 'background' : canOpenTerminal ? 'terminal' : 'session'
+  return { mode, canRunNow, canOpenTerminal, known: launcher.data !== undefined || launcher.isError, launcher }
+}
+
+/** Fase 54.4: la respuesta a una «Pregunta pendiente» de la valoración, para el Asistente. */
+export function useAnswerJobQuestion(jobId: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { question: string; answer: string; mode: 'background' | 'terminal' | 'session' }) =>
+      unwrap(
+        api.POST('/agent/assistant/job-question/{job_id}', {
+          params: { path: { job_id: jobId } },
+          body: { ...body, lang: portalLang() },
+        }),
+      ),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.match(jobId) }),
+        client.invalidateQueries({ queryKey: keys.assistant }),
+        client.invalidateQueries({ queryKey: keys.agentRuns }),
+        client.invalidateQueries({ queryKey: keys.agentRequests }),
+      ]),
+  })
+}
+
 /** Borra una conversación (con confirmación en el panel) y cancela lo que siga en marcha. */
 export function useDeleteAssistantConversation() {
   const client = useQueryClient()

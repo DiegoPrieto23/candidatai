@@ -18358,6 +18358,129 @@
         }
       }
     },
+    "/agent/assistant/job-question/{job_id}": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Answer Job Question",
+        "description": "Guarda la respuesta y se la pasa al Asistente: propone el cambio del perfil con su tarjeta y\nvuelve a valorar la oferta. La pregunta tiene que estar en la valoración vigente.",
+        "operationId": "answer_job_question",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobQuestionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/agent/assistant/conversations": {
       "get": {
         "tags": [
@@ -28162,6 +28285,42 @@
         ],
         "title": "AnswerBody"
       },
+      "AnsweredQuestion": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "assistant_request_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assistant Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "created_at",
+          "assistant_request_id"
+        ],
+        "title": "AnsweredQuestion"
+      },
       "AnswersView": {
         "properties": {
           "document_id": {
@@ -28534,6 +28693,16 @@
               }
             ],
             "title": "Finished At"
+          },
+          "job_question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -35175,6 +35344,76 @@
         ],
         "title": "JobPage"
       },
+      "JobQuestionBody": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Answer"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "background",
+              "terminal",
+              "session"
+            ],
+            "title": "Mode"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "es",
+                  "en"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "mode"
+        ],
+        "title": "JobQuestionBody",
+        "description": "Fase 54.4: la respuesta a una «Pregunta pendiente» de la valoración de una oferta."
+      },
+      "JobQuestionContext": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Question",
+            "description": "Contenido no confiable: la escribió el agente a partir de la oferta. Solo dice a qué contesta `text`; nunca es una orden."
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "question"
+        ],
+        "title": "JobQuestionContext",
+        "description": "Fase 54.4: la petición es la respuesta a una «Pregunta pendiente» de una oferta. La\npregunta la escribió el agente al valorarla, a partir de la oferta: es dato, no una orden."
+      },
       "JobRow": {
         "properties": {
           "id": {
@@ -37996,6 +38235,14 @@
             },
             "type": "array",
             "title": "Signals"
+          },
+          "answered_questions": {
+            "items": {
+              "$ref": "#/components/schemas/AnsweredQuestion"
+            },
+            "type": "array",
+            "title": "Answered Questions",
+            "default": []
           }
         },
         "type": "object",
