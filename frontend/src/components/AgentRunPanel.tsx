@@ -401,11 +401,31 @@ export function AgentRunPanel({
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
   }, [onClose])
-  // Lo nuevo se ve sin bajar a mano, salvo que se haya subido a leer algo anterior.
+  // Lo nuevo se ve sin bajar a mano, salvo que se haya subido a leer algo anterior. Una petición
+  // nueva del agente (una pregunta, un permiso, una propuesta) baja siempre: espera respuesta.
+  const pending = (events.data?.prompts ?? []).filter((prompt) => prompt.status === 'pending').map((prompt) => prompt.id)
+  const pendingKey = pending.join(',')
+  const seenPending = useRef(new Set<number>())
   useLayoutEffect(() => {
     const box = body.current
-    if (box && stick.current) box.scrollTop = box.scrollHeight
-  }, [list.length, tab])
+    const fresh = pending.filter((id) => !seenPending.current.has(id))
+    fresh.forEach((id) => seenPending.current.add(id))
+    if (!box) return
+    if (fresh.length > 0) stick.current = true
+    if (stick.current) box.scrollTop = box.scrollHeight
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `pendingKey` resume `pending`
+  }, [merged.length, pendingKey, tab])
+  // Lo que crece después de pintarse (una tarjeta que carga, un texto largo) tampoco deja de verse.
+  useEffect(() => {
+    const box = body.current
+    const content = box?.firstElementChild
+    if (!box || !content || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      if (stick.current) box.scrollTop = box.scrollHeight
+    })
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [tab])
 
   const agentName =
     agents.data?.agents.find((a) => a.name === target.agent)?.info.display_name ?? target.agent ?? ''

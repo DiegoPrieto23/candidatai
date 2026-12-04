@@ -166,6 +166,8 @@ describe('Avisos al usuario (captcha)', () => {
       expect(within(dialog).getByText('Recomendada')).toBeInTheDocument()
       // Sin ventana a la que volver, saltar no dice «en la terminal».
       expect(within(dialog).queryByRole('button', { name: 'Contestar en la terminal' })).not.toBeInTheDocument()
+      // Saltar es para la tanda entera, y lo dice.
+      expect(within(dialog).getByRole('button', { name: 'Saltar todas las preguntas' })).toBeInTheDocument()
       const send = within(dialog).getByRole('button', { name: 'Enviar' })
       expect(send).toBeDisabled()
       expect(within(dialog).getByText('Faltan 3 por contestar')).toBeInTheDocument()
@@ -588,11 +590,11 @@ describe('Avisos al usuario (captcha)', () => {
       release()
     })
 
-    it('«Que siga sin ello» lo cierra', async () => {
+    it('«Saltar la pregunta» lo cierra', async () => {
       const { calls, release } = server(question)
       renderApp('/')
       const dialog = await screen.findByRole('dialog')
-      await userEvent.click(within(dialog).getByRole('button', { name: 'Que siga sin ello' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Saltar la pregunta' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       release()
       await waitFor(() => expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({ outcome: 'skipped' }))

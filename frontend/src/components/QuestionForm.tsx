@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CheckIcon } from '@phosphor-icons/react'
 import type { PromptView } from '@/api/client'
 import { useAnswerPrompt, usePromptAnswerFailure } from '@/api/queries'
+import { Hint } from '@/components/Hint'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
@@ -344,9 +345,12 @@ export function QuestionForm({ prompt, skipLabel, showQuestion }: { prompt: Prom
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => answer.mutate({ promptId: prompt.id, outcome: 'skipped' })}>
-          {skipLabel ?? t('skip')}
-        </Button>
+        {/* Salta la tanda entera; lo que se quiera saltar de una pregunta se dice en su respuesta. */}
+        <Hint text={t('skipHint')}>
+          <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => answer.mutate({ promptId: prompt.id, outcome: 'skipped' })}>
+            {skipLabel ?? t('skip', { count: questions.length })}
+          </Button>
+        </Hint>
         <span className="flex items-center gap-2">
           {batch && questions.length > 1 && missing > 0 && <span className="text-xs text-muted-foreground">{t('missing', { count: missing })}</span>}
           <Button type="submit" size="sm" disabled={pending || missing > 0}>
