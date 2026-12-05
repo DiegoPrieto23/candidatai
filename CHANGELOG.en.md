@@ -10,6 +10,8 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-05
+
 ### Added
 
 - When «Assess new jobs» finishes, a summary appears with a chart and a table: how many jobs fit,
@@ -507,7 +509,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.5...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.5...v1.5.0
 [1.4.5]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.4...v1.4.5
 [1.4.4]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.3...v1.4.4
 [1.4.3]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.2...v1.4.3
