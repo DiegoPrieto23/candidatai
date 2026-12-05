@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/lib/i18n'
-import { mockApi, renderApp, status } from '@/test/utils'
+import { choose, mockApi, renderApp, status } from '@/test/utils'
 
 // jsdom no carga imágenes ni tiene canvas: el editor de encuadre avisa del recuadro al montarse y el
 // recorte devuelve un JPEG de mentira. Lo que se prueba es qué se sube y cuándo.
@@ -408,11 +408,11 @@ describe('Mi perfil editable', () => {
     renderApp('/perfil')
     await openTab('Experiencia y formación')
     const language = await screen.findByRole('group', { name: 'Inglés' })
-    expect(within(language).getByRole('combobox', { name: 'Nivel' })).toHaveValue('__other__')
+    expect(within(language).getByRole('combobox', { name: 'Nivel' })).toHaveTextContent('Otro (escribirlo)')
     expect(within(language).getByLabelText('Nivel (texto libre)')).toHaveValue('C1 (Cambridge)')
-    await userEvent.selectOptions(within(language).getByRole('combobox', { name: 'Nivel' }), 'B2')
+    await choose(within(language).getByRole('combobox', { name: 'Nivel' }), 'B2')
     expect(within(language).queryByLabelText('Nivel (texto libre)')).not.toBeInTheDocument()
-    await userEvent.selectOptions(within(language).getByRole('combobox', { name: 'Nivel' }), '__other__')
+    await choose(within(language).getByRole('combobox', { name: 'Nivel' }), '__other__')
     const free = within(language).getByLabelText('Nivel (texto libre)')
     expect(free).toHaveValue('')
     await userEvent.type(free, 'Alto medio')
@@ -663,7 +663,7 @@ describe('Mi perfil editable', () => {
     expect(within(filters).getByRole('button', { name: /^B/ })).toHaveAttribute('aria-pressed', 'true')
     expect(rows().map((r) => (r as HTMLInputElement).value)).toEqual(['Go'])
     // La que editas con un filtro puesto no desaparece aunque deje de casar.
-    await userEvent.selectOptions(within(block).getByRole('group', { name: 'Go' }).querySelector('select')!, 'F')
+    await choose(within(block).getByRole('group', { name: 'Go' }).querySelector<HTMLElement>('[data-slot="select-trigger"]')!, 'F')
     expect(rows().map((r) => (r as HTMLInputElement).value)).toEqual(['Go'])
     // Fase 54.8: «Añadir skill» es un pop-up (nombre, nivel y categoría) que guarda al aceptar.
     // «Cancelar» lo deja vacío para la próxima vez.
@@ -815,7 +815,7 @@ describe('Mi perfil editable', () => {
     const language = within(block).getByRole('group', { name: 'Gallego' })
     await userEvent.type(within(language).getByRole('textbox', { name: 'Idioma' }), ' ')
     expect(within(block).getByRole('textbox', { name: 'Idioma' })).toHaveFocus()
-    await userEvent.selectOptions(within(block).getByRole('combobox', { name: 'Nivel' }), 'C2')
+    await choose(within(block).getByRole('combobox', { name: 'Nivel' }), 'C2')
     await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true))
     const body = calls.find((c) => c.method === 'PUT')?.body as { content: unknown[] }
@@ -1015,7 +1015,7 @@ describe('Mi perfil editable', () => {
     await userEvent.type(within(personal).getByLabelText('Titular'), ' senior')
     await openTab('Experiencia y formación')
     const language = await screen.findByRole('group', { name: 'Inglés' })
-    await userEvent.selectOptions(within(language).getByRole('combobox', { name: 'Nivel' }), 'B2')
+    await choose(within(language).getByRole('combobox', { name: 'Nivel' }), 'B2')
 
     const notice = screen.getByText('Sin guardar:').parentElement!
     expect(within(notice).getAllByRole('button').map((b) => b.textContent)).toEqual(['Datos y resumen', 'Idiomas'])

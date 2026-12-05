@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { isUserPost, jobView, milestone, mockApi, pickDate, processView, renderApp, status } from '@/test/utils'
+import { choose, isUserPost, jobView, milestone, mockApi, pickDate, processView, renderApp, status } from '@/test/utils'
 
 describe('Sección Proceso de la ficha', () => {
   it('no aparece antes de aprobar la oferta', async () => {
@@ -70,7 +70,7 @@ describe('Sección Proceso de la ficha', () => {
     expect(within(section).getByRole('button', { name: 'Guardar hito' })).toBeDisabled()
     expect(within(section).getByText(/cuando la candidatura ya está enviada/)).toBeInTheDocument()
 
-    await userEvent.selectOptions(within(section).getByLabelText('Tipo'), 'deadline')
+    await choose(within(section).getByLabelText('Tipo'), 'deadline')
     await userEvent.click(within(section).getByLabelText('Todo el día'))
     expect(within(section).getByLabelText('Día')).toHaveTextContent('7 oct 2026') // conserva el día
     await pickDate(within(section).getByLabelText('Día'), '2026-10-09')
@@ -100,7 +100,7 @@ describe('Sección Proceso de la ficha', () => {
 
     const [addMilestone] = within(section).getAllByRole('button', { name: 'Añadir' })
     await userEvent.click(addMilestone)
-    await userEvent.selectOptions(within(section).getByLabelText('Tipo de entrevista'), 'technical')
+    await choose(within(section).getByLabelText('Tipo de entrevista'), 'technical')
     await pickDate(within(section).getByLabelText('Fecha y hora (Madrid)'), '2026-10-07', '10:30')
     await userEvent.click(within(section).getByRole('button', { name: 'Guardar hito' }))
     await waitFor(() => expect(calls.some((c) => c.path === '/jobs/1/milestones')).toBe(true))
@@ -110,8 +110,8 @@ describe('Sección Proceso de la ficha', () => {
     })
 
     await userEvent.click(within(section).getByRole('button', { name: /^Editar «/ }))
-    expect(within(section).getByLabelText('Tipo de entrevista')).toHaveValue('hr')
-    await userEvent.selectOptions(within(section).getByLabelText('Tipo de entrevista'), '')
+    expect(within(section).getByLabelText('Tipo de entrevista')).toHaveTextContent('RR. HH. o encaje cultural')
+    await choose(within(section).getByLabelText('Tipo de entrevista'), '')
     await userEvent.click(within(section).getByRole('button', { name: 'Guardar hito' }))
     await waitFor(() =>
       expect(calls.find((c) => c.path === '/milestones/5')?.body).toMatchObject({ interview_type: null }),

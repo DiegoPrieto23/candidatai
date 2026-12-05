@@ -722,3 +722,17 @@ export async function pickDate(trigger: HTMLElement, day: string, time?: string)
   }
   await waitFor(() => expect(screen.queryByRole('dialog', { name: /Elegir fecha/ })).not.toBeInTheDocument())
 }
+
+/**
+ * Elige en un desplegable de la app (`Choice`) por el valor de la opción, como hacía
+ * `userEvent.selectOptions` con un `<select>`: abre la lista con un clic y pulsa la opción.
+ */
+export async function choose(trigger: HTMLElement, value: string) {
+  await userEvent.click(trigger)
+  const option = await waitFor(() => {
+    const found = document.querySelector<HTMLElement>(`[role="option"][data-value="${CSS.escape(value)}"]`)
+    if (!found) throw new Error(`No hay opción «${value}» en la lista abierta`)
+    return found
+  })
+  await userEvent.click(option)
+}

@@ -4,6 +4,7 @@ import type { InterviewType, MilestoneKind, MilestoneOut, Stage } from '@/api/cl
 import type { MilestoneDraft } from '@/lib/milestoneDraft'
 import { BusyLabel } from '@/components/StableLabel'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import { DatePicker, DateTimePicker } from '@/components/ui/date-time-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -66,36 +67,23 @@ export function MilestoneForm({
         {!initial && (
           <div className="space-y-1.5">
             <Label htmlFor="ms-kind">{t('kind')}</Label>
-            <select
+            <Choice
               id="ms-kind"
               value={draft.kind}
-              onChange={(e) => set({ kind: e.target.value as MilestoneKind })}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              {Object.entries(MILESTONE_KIND_LABEL).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+              onChange={(value) => set({ kind: value as MilestoneKind })}
+              options={[...Object.entries(MILESTONE_KIND_LABEL).map(([value, label]) => ({ value, label }))]}
+            />
           </div>
         )}
         {draft.kind === 'interview' && (
           <div className="space-y-1.5">
             <Label htmlFor="ms-interview-type">{t('interviewType')}</Label>
-            <select
+            <Choice
               id="ms-interview-type"
               value={draft.interviewType}
-              onChange={(e) => set({ interviewType: e.target.value as InterviewType | '' })}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="">{t('noInterviewType')}</option>
-              {Object.entries(INTERVIEW_TYPE_LABEL).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+              onChange={(value) => set({ interviewType: value as InterviewType | '' })}
+              options={[{ value: '', label: t('noInterviewType') }, ...Object.entries(INTERVIEW_TYPE_LABEL).map(([value, label]) => ({ value, label }))]}
+            />
           </div>
         )}
         <div className="space-y-1.5">

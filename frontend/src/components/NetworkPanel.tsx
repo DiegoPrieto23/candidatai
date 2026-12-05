@@ -5,6 +5,7 @@ import { SafeTrans } from '@/components/SafeTrans'
 import type { ContactRelation, JobView, NetworkPerson, Stage } from '@/api/client'
 import { useAddContactFromNetwork, useImportNetwork, useJobNetwork, useNetworkStatus } from '@/api/queries'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/errors'
 import { formatList } from '@/lib/i18n'
@@ -44,18 +45,14 @@ function AddToProcess({ jobId, person }: { jobId: number; person: NetworkPerson 
       <label htmlFor={id} className="sr-only">
         {t('roleOf', { name: person.name })}
       </label>
-      <select
+      <Choice
         id={id}
+        size="sm"
+        className="w-auto px-2 text-xs data-[size=sm]:h-7"
         value={relation}
-        onChange={(e) => setRelation(e.target.value as ContactRelation)}
-        className="h-7 rounded-md border border-input bg-background px-2 text-xs"
-      >
-        {RELATIONS.map((r) => (
-          <option key={r} value={r}>
-            {CONTACT_RELATION_LABEL[r]}
-          </option>
-        ))}
-      </select>
+        onChange={(value) => setRelation(value as ContactRelation)}
+        options={RELATIONS.map((r) => ({ value: r, label: CONTACT_RELATION_LABEL[r] }))}
+      />
       <Button type="submit" size="sm" className="h-7 px-2 text-xs" disabled={add.isPending}>
         {t('add')}
       </Button>

@@ -24,6 +24,7 @@ import { Reveal } from '@/components/Reveal'
 import { InlineCode } from '@/components/States'
 import { Switch } from '@/components/Switch'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -692,18 +693,19 @@ function ImapFields({
               </Field>
             </div>
             <Field id="mailbox-security" label={t('fields.security')}>
-              <select
+              <Choice
                 id="mailbox-security"
+                className="w-auto"
                 value={form.security}
-                onChange={(e) => {
-                  const security = e.target.value as Form['security']
+                onChange={(value) => {
+                  const security = value as Form['security']
                   set({ security, port: security === 'starttls' ? '143' : '993' })
                 }}
-                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-              >
-                <option value="ssl">{t('fields.ssl')}</option>
-                <option value="starttls">{t('fields.starttls')}</option>
-              </select>
+                options={[
+                  { value: 'ssl', label: t('fields.ssl') },
+                  { value: 'starttls', label: t('fields.starttls') },
+                ]}
+              />
             </Field>
             <Check
               id="mailbox-private"

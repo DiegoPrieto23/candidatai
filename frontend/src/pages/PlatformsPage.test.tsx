@@ -449,7 +449,7 @@ describe('Añadir portal', () => {
     )
     expect(within(dialog).getByRole('note')).toHaveTextContent('puede restringir o cerrar la cuenta')
     expect(within(dialog).getByText('Se reconoce como LinkedIn.')).toBeInTheDocument()
-    expect(within(dialog).getByLabelText('Acceso')).toHaveValue('login')
+    expect(within(dialog).getByLabelText('Acceso')).toHaveTextContent('Con sesión (iniciada a mano)')
     await userEvent.click(add)
     const call = calls.find((c) => c.method === 'POST' && c.path === '/sources/platforms')
     expect(call?.body).toMatchObject({ name: 'LinkedIn', platform: 'linkedin', access: 'login', allow_agent_browsing: false })
@@ -466,13 +466,14 @@ describe('Añadir portal', () => {
     const dialog = await screen.findByRole('dialog')
     await userEvent.type(within(dialog).getByLabelText('Nombre'), 'Indeed')
     const priority = within(dialog).getByLabelText('Prioridad (1 = primero)')
-    expect(priority).toHaveValue('3')
-    expect(within(priority).getAllByRole('option').map((o) => o.textContent)).toEqual([
+    expect(priority).toHaveTextContent('3 · la última')
+    await userEvent.click(priority)
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
       '1 · antes de LinkedIn',
       '2 · antes de Tecnoempleo',
       '3 · la última',
     ])
-    await userEvent.selectOptions(priority, '2')
+    await userEvent.click(screen.getByRole('option', { name: '2 · antes de Tecnoempleo' }))
     await userEvent.type(within(dialog).getByLabelText('Búsquedas'), 'https://es.indeed.com/jobs?q=bi')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Añadir' }))
     const call = calls.find((c) => c.method === 'POST' && c.path === '/sources/platforms')

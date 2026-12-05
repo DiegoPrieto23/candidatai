@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PromptView } from '@/api/client'
-import { mockApi, renderApp, status } from '@/test/utils'
+import { choose, mockApi, renderApp, status } from '@/test/utils'
 
 function prompt(changes: Partial<PromptView> = {}): PromptView {
   return {
@@ -587,7 +587,7 @@ describe('Avisos al usuario (captcha)', () => {
       await userEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Nivel' })).getByRole('radio', { name: 'C+: usada en proyectos reales' }))
       await userEvent.clear(within(dialog).getByRole('combobox', { name: 'Categoría' }))
       await userEvent.type(within(dialog).getByRole('combobox', { name: 'Categoría' }), 'Lenguajes')
-      await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: 'Dónde se usó (opcional)' }), 'exp-norte/a1')
+      await choose(within(dialog).getByRole('combobox', { name: 'Dónde se usó (opcional)' }), 'exp-norte/a1')
       await userEvent.click(send)
       await waitFor(() =>
         expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({

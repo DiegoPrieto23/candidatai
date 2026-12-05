@@ -3,7 +3,9 @@ import { useContext, useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, TrashIcon, WarningIcon, XIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import { Input } from '@/components/ui/input'
+import { SuggestInput } from '@/components/ui/suggest-input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { codeName, codeOptions, findCode, type CodeKind } from '@/lib/codes'
@@ -12,7 +14,6 @@ import { blockAnchor, type BlockEditor } from './editor'
 import { BlockHeadingLevel, BlockInRow } from './headingLevel'
 import { PRESENT } from './types'
 
-const SELECT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm'
 
 export function FieldError({ id, error }: { id: string; error?: string }) {
   if (!error) return null
@@ -112,13 +113,7 @@ export function SelectField({
   return (
     <Field {...props}>
       {(id, describedBy) => (
-        <select id={id} value={value} aria-describedby={describedBy} onChange={(e) => onChange(e.target.value)} className={SELECT}>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <Choice id={id} value={value} aria-describedby={describedBy} onChange={onChange} options={options} />
       )}
     </Field>
   )
@@ -224,7 +219,6 @@ export function TagsField({
 }: FieldProps & { value: string[] | undefined; onChange: (value: string[]) => void; suggestions?: string[] }) {
   const { t } = useTranslation('profileEditor')
   const [text, setText] = useState('')
-  const listId = useId()
   const items = value ?? []
   const add = () => {
     const item = text.trim()
@@ -253,14 +247,14 @@ export function TagsField({
       {(id, describedBy) => (
         <div className="grid gap-2">
           <div className="flex gap-2">
-            <Input
+            <SuggestInput
               id={id}
-              className="min-w-0"
+              wrapperClassName="flex-1"
               value={text}
-              list={suggestions ? listId : undefined}
+              suggestions={suggestions ?? []}
               aria-describedby={describedBy}
               placeholder={t('fields.addTag')}
-              onChange={(e) => setText(e.target.value)}
+              onValueChange={setText}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault()
@@ -272,13 +266,6 @@ export function TagsField({
               {t('fields.add')}
             </Button>
           </div>
-          {suggestions && (
-            <datalist id={listId}>
-              {suggestions.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
-          )}
         </div>
       )}
     </Field>
@@ -300,9 +287,9 @@ export function CodeTagsField({
   const locale = i18n.language
   const [text, setText] = useState('')
   const [unknown, setUnknown] = useState<string | null>(null)
-  const listId = useId()
   const items = value ?? []
   const options = useMemo(() => codeOptions(kind, locale), [kind, locale])
+  const names = useMemo(() => options.map((o) => o.name), [options])
   const name = (code: string) => codeName(kind, code, locale)
   const add = () => {
     const typed = text.trim()
@@ -338,17 +325,16 @@ export function CodeTagsField({
     <Field {...props} error={shown} after={tags}>
       {(id, describedBy) => (
         <div className="flex gap-2">
-          <Input
+          <SuggestInput
             id={id}
-            className="min-w-0"
+            wrapperClassName="flex-1"
             value={text}
-            list={listId}
-            autoComplete="off"
+            suggestions={names}
             aria-invalid={unknown ? true : undefined}
             aria-describedby={describedBy}
             placeholder={t(kind === 'language' ? 'fields.addLanguage' : 'fields.addCountry')}
-            onChange={(e) => {
-              setText(e.target.value)
+            onValueChange={(next) => {
+              setText(next)
               setUnknown(null)
             }}
             onKeyDown={(e) => {
@@ -361,11 +347,6 @@ export function CodeTagsField({
           <Button type="button" variant="outline" size="sm" onClick={add} disabled={!text.trim()}>
             {t('fields.add')}
           </Button>
-          <datalist id={listId}>
-            {options.map((o) => (
-              <option key={o.code} value={o.name} />
-            ))}
-          </datalist>
         </div>
       )}
     </Field>
@@ -491,4 +472,3 @@ export function Block({
   )
 }
 
-export { SELECT }

@@ -28,6 +28,10 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Changed
 
+- Every drop-down in the portal (milestone type, channel, work mode, skill or language level,
+  letter design and colour, board columns…) uses the app's own list, styled like the other menus,
+  instead of the browser's. Suggestions while typing (skill category, languages, countries, tags)
+  also appear in an app list.
 - "Add job board" no longer has the "Pick a job board…" drop-down: the name and the searches are
   enough (one address per line, with an example); the app recognises the board and sets its id.
 - A job whose open status could not be checked is settled from its page: "Still open" (marked as

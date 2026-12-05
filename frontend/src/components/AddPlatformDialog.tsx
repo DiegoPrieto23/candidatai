@@ -5,6 +5,7 @@ import type { BrowseAccess, SourceView } from '@/api/client'
 import { useAddPlatform, useEditableProfile, useEditPlatform, usePlatforms } from '@/api/queries'
 import { Hint } from '@/components/Hint'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import {
   Dialog,
   DialogContent,
@@ -243,32 +244,28 @@ function AddPlatformForm({ onDone }: { onDone: () => void }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="platform-access">{t('access')}</Label>
-          <select
+          <Choice
             id="platform-access"
             value={access}
-            onChange={(e) => setAccess(e.target.value as BrowseAccess)}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-          >
-            <option value="free">{t('free')}</option>
-            <option value="login">{t('login')}</option>
-            <option value="blocked">{t('blocked')}</option>
-          </select>
+            onChange={(value) => setAccess(value as BrowseAccess)}
+            options={[
+              { value: 'free', label: t('free') },
+              { value: 'login', label: t('login') },
+              { value: 'blocked', label: t('blocked') },
+            ]}
+          />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="platform-priority">{t('priority')}</Label>
-          <select
+          <Choice
             id="platform-priority"
-            value={priority}
-            onChange={(e) => setChosen(Number(e.target.value))}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-          >
-            {taken.map((slot) => (
-              <option key={slot.name} value={slot.priority}>
-                {t('before', { position: slot.priority, name: slot.name })}
-              </option>
-            ))}
-            <option value={last}>{t('last', { position: last })}</option>
-          </select>
+            value={String(priority)}
+            onChange={(value) => setChosen(Number(value))}
+            options={[
+              ...taken.map((slot) => ({ value: String(slot.priority), label: t('before', { position: slot.priority, name: slot.name }) })),
+              { value: String(last), label: t('last', { position: last }) },
+            ]}
+          />
         </div>
       </div>
 

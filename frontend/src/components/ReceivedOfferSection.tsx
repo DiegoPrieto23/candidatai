@@ -6,6 +6,7 @@ import { useDeleteReceivedOffer, useReceivedOffer, useSaveReceivedOffer } from '
 import { AgentButton } from '@/components/AgentButton'
 import { RECEIVED_OFFER_ID } from '@/components/StatusUpdate'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -96,31 +97,24 @@ function OfferForm({ jobId, offer, onDone }: { jobId: number; offer: ReceivedOff
         {input('currency', t('currency'))}
         <div className="space-y-1.5">
           <Label htmlFor="offer-period">{t('period')}</Label>
-          <select
+          <Choice
             id="offer-period"
             value={f.period}
-            onChange={(e) => set('period', e.target.value as FormState['period'])}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-          >
-            <option value="year">{t('yearly')}</option>
-            <option value="month">{t('monthly')}</option>
-          </select>
+            onChange={(value) => set('period', value as FormState['period'])}
+            options={[
+              { value: 'year', label: t('yearly') },
+              { value: 'month', label: t('monthly') },
+            ]}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="offer-work_mode">{t('mode')}</Label>
-          <select
+          <Choice
             id="offer-work_mode"
             value={f.work_mode}
-            onChange={(e) => set('work_mode', e.target.value as FormState['work_mode'])}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-          >
-            <option value="">{t('noMode')}</option>
-            {WORK_MODES.map((m) => (
-              <option key={m} value={m}>
-                {REMOTE_LABEL[m]}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => set('work_mode', value as FormState['work_mode'])}
+            options={[{ value: '', label: t('noMode') }, ...WORK_MODES.map((m) => ({ value: m, label: REMOTE_LABEL[m] }))]}
+          />
         </div>
         {input('location', t('location'))}
         {input('start_date', t('start'), 'date')}

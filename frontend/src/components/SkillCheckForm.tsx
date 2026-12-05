@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { PromptView, Schemas } from '@/api/client'
 import { useAnswerPrompt, usePromptAnswerFailure } from '@/api/queries'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Choice } from '@/components/ui/choice'
+import { SuggestInput } from '@/components/ui/suggest-input'
 import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
@@ -12,7 +13,6 @@ type SkillAnswer = 'yes' | 'basic' | 'no'
 type SkillLevel = 'F' | 'C+' | 'C' | 'B'
 const ANSWERS: SkillAnswer[] = ['yes', 'basic', 'no']
 const LEVELS: SkillLevel[] = ['F', 'C+', 'C', 'B']
-const SELECT = 'h-8 w-full rounded-md border border-input bg-background px-2 text-sm'
 
 // Fase 54.3: con «Sí», el nivel (obligatorio), la categoría y dónde se usó; se guardan en el perfil.
 type SkillReply = Schemas['SkillAnswerIn']
@@ -64,6 +64,7 @@ function YesDetails({
 }) {
   const { t } = useTranslation('prompts', { keyPrefix: 'skillCheck' })
   const listId = `skill-categories-${prompt.id}`
+  const usedInId = `${listId}-${skill.key}-used-in`
   return (
     <div className="grid gap-2 rounded-md bg-muted/40 p-2">
       <div className="grid gap-1">
@@ -92,31 +93,31 @@ function YesDetails({
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="grid gap-1">
           <span className="text-xs font-medium">{t('category')}</span>
-          <Input
+          <SuggestInput
             className="h-8"
-            list={listId}
             maxLength={60}
             value={reply.category ?? ''}
+            suggestions={prompt.skill_categories ?? []}
             disabled={disabled}
-            onChange={(event) => onChange({ category: event.target.value })}
+            onValueChange={(category) => onChange({ category })}
           />
         </label>
-        <label className="grid gap-1">
-          <span className="text-xs font-medium">{t('usedIn')}</span>
-          <select
-            className={SELECT}
+        <div className="grid gap-1">
+          <label htmlFor={usedInId} className="text-xs font-medium">
+            {t('usedIn')}
+          </label>
+          <Choice
+            id={usedInId}
+            size="sm"
             value={reply.used_in ?? ''}
             disabled={disabled}
-            onChange={(event) => onChange({ used_in: event.target.value || undefined })}
-          >
-            <option value="">{t('usedInNone')}</option>
-            {(prompt.skill_targets ?? []).map((target) => (
-              <option key={target.id} value={target.id}>
-                {target.label}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(value) => onChange({ used_in: value || undefined })}
+            options={[
+              { value: '', label: t('usedInNone') },
+              ...(prompt.skill_targets ?? []).map((target) => ({ value: target.id, label: target.label })),
+            ]}
+          />
+        </div>
       </div>
     </div>
   )
@@ -214,11 +215,6 @@ export function SkillCheckForm({ prompt, compact = false }: { prompt: PromptView
           ))}
         </div>
       )}
-      <datalist id={`skill-categories-${prompt.id}`}>
-        {(prompt.skill_categories ?? []).map((category) => (
-          <option key={category} value={category} />
-        ))}
-      </datalist>
       <p className="text-xs text-muted-foreground">{t('marks')}</p>
       {failure && (
         <p role="alert" className="text-sm text-destructive">

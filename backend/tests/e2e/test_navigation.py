@@ -45,7 +45,7 @@ def test_the_entries_and_each_section_opens_its_tabs(page: Page, demo_app: AppSe
     selected = page.get_by_role("article", name=t("triage.selected"))
     expect(selected).to_be_visible()
     first = selected.get_by_role("heading").first.inner_text()
-    page.keyboard.press("j")
+    page.keyboard.press("ArrowDown")
     expect(selected.get_by_role("heading").first).not_to_have_text(first)
     tabs.get_by_role("link", name=re.compile(t("nav.tabs.complete"))).click()
     expect(page.get_by_role("heading", level=1, name=t("alerts.title"))).to_be_visible()

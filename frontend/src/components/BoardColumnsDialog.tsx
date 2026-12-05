@@ -14,6 +14,7 @@ import {
 import { ArrowDownIcon, ArrowUpIcon, DotsSixVerticalIcon } from '@phosphor-icons/react'
 import type { Stage } from '@/api/client'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import {
   Dialog,
   DialogContent,
@@ -288,24 +289,21 @@ function ColumnsForm({
                 <label htmlFor={selectId} className="text-sm">
                   {STAGE_LABEL[stage]}
                 </label>
-                <select
+                <Choice
                   id={selectId}
+                  size="sm"
+                  className="w-auto max-w-[60%]"
                   value={String(current)}
-                  onChange={(e) => {
-                    const value = e.target.value
-                    setDraft(assignStage(draft, stage, value === 'new' ? 'new' : Number(value)))
-                  }}
-                  className="h-8 max-w-[60%] rounded-md border border-input bg-background px-2 text-sm"
-                >
-                  {draft.map((column, i) => (
-                    <option key={columnId(column)} value={i} disabled={!canAssign(draft, stage, i)}>
-                      {t('inColumn', { n: i + 1, name: columnName(column) })}
-                    </option>
-                  ))}
-                  <option value="new" disabled={!canAssign(draft, stage, 'new')}>
-                    {t('newColumn')}
-                  </option>
-                </select>
+                  onChange={(value) => setDraft(assignStage(draft, stage, value === 'new' ? 'new' : Number(value)))}
+                  options={[
+                    ...draft.map((column, i) => ({
+                      value: String(i),
+                      label: t('inColumn', { n: i + 1, name: columnName(column) }),
+                      disabled: !canAssign(draft, stage, i),
+                    })),
+                    { value: 'new', label: t('newColumn'), disabled: !canAssign(draft, stage, 'new') },
+                  ]}
+                />
               </li>
             )
           })}

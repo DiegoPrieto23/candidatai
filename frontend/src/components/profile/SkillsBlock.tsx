@@ -2,11 +2,13 @@ import { useId, useState, type ReactNode } from 'react'
 import { PlusIcon, XIcon } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import { Combobox } from '@/components/ui/combobox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { SuggestInput } from '@/components/ui/suggest-input'
 import { ALL, CATEGORY_CHIPS_MAX, NO_CATEGORY, NO_FILTER, categoriesOf, countWith, isFiltered, matches, type SkillFilter } from '@/lib/skillFilters'
-import { Block, BlockActions, FieldError, ItemControls, SELECT, TagsField } from './fields'
+import { Block, BlockActions, FieldError, ItemControls, TagsField } from './fields'
 import { move, removeAt, replaceAt, useBlockEditor } from './editor'
 import { LANGUAGE_LEVELS, SKILL_LEVELS, type Language, type ProfileData, type Skill } from './types'
 
@@ -35,29 +37,22 @@ function LanguageLevel({ value, onChange, error, errorId }: { value: string; onC
   const [other, setOther] = useState(!known && value !== '')
   return (
     <div className="grid content-start gap-1.5">
-      <select
+      <Choice
         aria-label={t('fields.level')}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`${SELECT} font-normal`}
+        placeholder={t('fields.choose')}
         value={other ? OTHER : known ? value : ''}
-        onChange={(e) => {
-          const picked = e.target.value
+        onChange={(picked) => {
           setOther(picked === OTHER)
           if (picked !== OTHER) onChange(picked)
           else if (known) onChange('')
         }}
-      >
-        <option value="" disabled>
-          {t('fields.choose')}
-        </option>
-        {LANGUAGE_LEVELS.map((level) => (
-          <option key={level} value={level}>
-            {level === 'Nativo' ? t('fields.native') : level}
-          </option>
-        ))}
-        <option value={OTHER}>{t('fields.otherLevel')}</option>
-      </select>
+        options={[
+          ...LANGUAGE_LEVELS.map((level) => ({ value: level, label: level === 'Nativo' ? t('fields.native') : level })),
+          { value: OTHER, label: t('fields.otherLevel') },
+        ]}
+      />
       {other && <Input aria-label={t('fields.otherLevelText')} value={value} onChange={(e) => onChange(e.target.value)} />}
       <FieldError id={errorId} error={error} />
     </div>
@@ -181,19 +176,15 @@ function SkillRow({
           value={skill.name}
           onChange={(e) => onChange({ name: e.target.value })}
         />
-        <select
+        <Choice
           aria-label={t('fields.level')}
+          size="sm"
+          className="px-2"
           title={t(`levels.${skill.level}`)}
-          className={`${SELECT} h-8 px-1.5 font-normal`}
           value={skill.level}
-          onChange={(e) => onChange({ level: e.target.value as Skill['level'] })}
-        >
-          {SKILL_LEVELS.map((level) => (
-            <option key={level} value={level} title={t(`levels.${level}`)}>
-              {level}
-            </option>
-          ))}
-        </select>
+          onChange={(value) => onChange({ level: value as Skill['level'] })}
+          options={SKILL_LEVELS.map((level) => ({ value: level, label: level, title: t(`levels.${level}`) }))}
+        />
         <Input
           aria-label={t('fields.category')}
           placeholder={t('fields.category')}
@@ -260,7 +251,6 @@ function AddSkillDialog({
   onAdd: (skill: Skill) => void
 }) {
   const { t } = useTranslation('profileEditor')
-  const listId = useId()
   const levelId = useId()
   const [name, setName] = useState('')
   const [level, setLevel] = useState<Skill['level'] | null>(null)
@@ -327,12 +317,7 @@ function AddSkillDialog({
           </div>
           <label className="grid gap-1.5 text-sm font-medium">
             {t('blocks.skills.addCategory')}
-            <Input value={category} list={listId} maxLength={60} onChange={(event) => setCategory(event.target.value)} />
-            <datalist id={listId}>
-              {categories.map((value) => (
-                <option key={value} value={value} />
-              ))}
-            </datalist>
+            <SuggestInput value={category} suggestions={categories} maxLength={60} onValueChange={setCategory} />
           </label>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={close}>

@@ -39,6 +39,7 @@ import { InterviewActions, InterviewDetails } from '@/components/InterviewDetail
 import { ErrorState } from '@/components/States'
 import { Hint } from '@/components/Hint'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import {
   Dialog,
   DialogContent,
@@ -422,19 +423,12 @@ function ContactForm({
         {field('notes', t('notes'))}
         <div className="space-y-1.5">
           <Label htmlFor="contact-relation">{t('relation')}</Label>
-          <select
+          <Choice
             id="contact-relation"
             value={fields.relation ?? ''}
-            onChange={(e) => setFields((f) => ({ ...f, relation: (e.target.value || null) as ContactRelation | null }))}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-          >
-            <option value="">{t('noRelation')}</option>
-            {RELATIONS.map((r) => (
-              <option key={r} value={r}>
-                {CONTACT_RELATION_LABEL[r]}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setFields((f) => ({ ...f, relation: (value || null) as ContactRelation | null }))}
+            options={[{ value: '', label: t('noRelation') }, ...RELATIONS.map((r) => ({ value: r, label: CONTACT_RELATION_LABEL[r] }))]}
+          />
         </div>
       </div>
       {save.error && (
@@ -463,20 +457,15 @@ function ReferralSelect({ contact }: { contact: ContactOut }) {
       <label htmlFor={id} className="sr-only">
         {t('of', { name: contact.name })}
       </label>
-      <select
+      <Choice
         id={id}
+        size="sm"
+        className="w-auto px-2 text-xs data-[size=sm]:h-7"
         value={contact.referral ?? ''}
         disabled={set.isPending}
-        onChange={(e) => set.mutate({ contactId: contact.id, referral: (e.target.value || null) as ReferralStatus | null })}
-        className="h-7 rounded-md border border-input bg-background px-1.5 text-xs"
-      >
-        <option value="">{t('none')}</option>
-        {REFERRALS.map((r) => (
-          <option key={r} value={r}>
-            {REFERRAL_LABEL[r]}
-          </option>
-        ))}
-      </select>
+        onChange={(value) => set.mutate({ contactId: contact.id, referral: (value || null) as ReferralStatus | null })}
+        options={[{ value: '', label: t('none') }, ...REFERRALS.map((r) => ({ value: r, label: REFERRAL_LABEL[r] }))]}
+      />
       {set.error && (
         <span role="alert" className="text-xs text-destructive">
           {errorMessage(set.error)}

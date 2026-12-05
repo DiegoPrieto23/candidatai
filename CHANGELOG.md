@@ -29,6 +29,10 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Cambiado
 
+- Todos los desplegables del portal (tipo de hito, canal, modalidad, nivel de una skill o de un
+  idioma, diseño y color de la carta, columnas del tablero…) usan la lista propia de la app, con
+  el mismo aspecto que el resto de menús, en lugar de la del navegador. Las sugerencias al escribir
+  (categoría de una skill, idiomas, países, etiquetas) también salen en una lista de la app.
 - «Añadir portal» ya no tiene el desplegable «Elegir un portal…»: basta con el nombre y las
   búsquedas (una dirección por línea, con un ejemplo); la app reconoce el portal y pone su id.
 - Una oferta que no se pudo comprobar si sigue abierta se resuelve desde su ficha: «Sigue abierta»

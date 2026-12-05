@@ -33,6 +33,7 @@ import { Reveal } from '@/components/Reveal'
 import { AgentButton } from '@/components/AgentButton'
 import { ErrorState, InlineCode } from '@/components/States'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -361,54 +362,38 @@ function RenderForm({ data, letter, jobId }: { data: JobCoverLetter; letter: Cov
     <form onSubmit={submit} aria-label={t('label')} className="grid gap-4 sm:grid-cols-3">
       <div className="space-y-1.5 sm:col-span-3">
         <Label htmlFor="letter-template">{t('design')}</Label>
-        <select
+        <Choice
           id="letter-template"
           value={templateId}
-          onChange={(e) => {
-            setTemplateId(e.target.value)
+          onChange={(value) => {
+            setTemplateId(value)
             setAccent(null)
           }}
-          className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-        >
-          <option value={MATCH_CV}>{t('matchCv')}{cvName ? ` (${cvName})` : ''}</option>
-          {data.templates.map((tpl) => (
-            <option key={tpl.id} value={tpl.id}>
-              {text.name(tpl)}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: MATCH_CV, label: `${t('matchCv')}${cvName ? ` (${cvName})` : ''}` },
+            ...data.templates.map((tpl) => ({ value: tpl.id, label: text.name(tpl) })),
+          ]}
+        />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="letter-photo">{t('photo')}</Label>
-        <select
+        <Choice
           id="letter-photo"
           value={template && !template.photo_supported ? 'exclude' : photo}
           disabled={Boolean(template && !template.photo_supported)}
-          onChange={(e) => setPhoto(e.target.value as PhotoMode)}
-          className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-        >
-          {PHOTO_MODES.map((mode) => (
-            <option key={mode} value={mode}>
-              {mode === 'auto' ? t('likeCv') : PHOTO_MODE_LABEL[mode]}
-            </option>
-          ))}
-        </select>
+          onChange={(value) => setPhoto(value as PhotoMode)}
+          options={PHOTO_MODES.map((mode) => ({ value: mode, label: mode === 'auto' ? t('likeCv') : PHOTO_MODE_LABEL[mode] }))}
+        />
       </div>
       {colors && (
         <div className="space-y-1.5">
           <Label htmlFor="letter-color">{t('color')}</Label>
-          <select
+          <Choice
             id="letter-color"
             value={accent ?? colors.default}
-            onChange={(e) => setAccent(e.target.value)}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-          >
-            {colors.choices.map((c) => (
-              <option key={c} value={c}>
-                {colorLabel(c)}
-              </option>
-            ))}
-          </select>
+            onChange={setAccent}
+            options={colors.choices.map((c) => ({ value: c, label: colorLabel(c) }))}
+          />
         </div>
       )}
       <div className="flex items-end sm:col-span-3">
