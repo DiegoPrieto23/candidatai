@@ -125,12 +125,7 @@
     "linkedinP2": "Para que el agente la recorra igualmente, se activa después con su interruptor («Activar bajo mi responsabilidad»).",
     "title": "Añadir portal",
     "description": "Un portal donde el agente busca ofertas con el navegador al pulsar «Buscar ofertas».",
-    "portal": "Portal",
-    "pick": "Elegir un portal…",
-    "other": "Otro portal",
     "name": "Nombre",
-    "id": "Id corto",
-    "idPlaceholder": "miportal",
     "urls": "Búsquedas",
     "urlsHint": "Se hace la búsqueda en el portal (puesto, ubicación, filtros) y se copia aquí la dirección de los resultados, una por línea.",
     "examplePlaceholder": "https://www.portal.com/empleos?q=data+engineer",
@@ -148,7 +143,12 @@
     "fromProfile": "Rellenar desde el perfil",
     "urlsHintGenerated": "Salen de los puestos y las ubicaciones del perfil (se cambian en «Buscar ofertas»). Se pueden quitar o añadir líneas: una dirección por búsqueda.",
     "urlsHintNoRoles": "Con los puestos añadidos en «Buscar ofertas», se rellenan solas. O se hace la búsqueda en el portal y se copia aquí la dirección de los resultados.",
-    "willSearch": "Buscará:"
+    "willSearch": "Buscará:",
+    "namePlaceholder": "p. ej. Tecnoempleo o el nombre del portal",
+    "recognized": "Se reconoce como {{name}}.",
+    "urlsFormat": "Una dirección por línea: la de la página de resultados de cada búsqueda, copiada del navegador. Por ejemplo, dos búsquedas:",
+    "exampleOne": "https://www.portal.com/empleos?q=data+engineer&l=madrid",
+    "exampleTwo": "https://www.portal.com/empleos?q=analista+de+datos&remoto=1"
   },
   "edit": {
     "button": "Editar {{name}}",

@@ -88,7 +88,7 @@ Where: “Agent”.
 
 ### Where is my agent's window?
 
-What opens in a window goes behind your browser: on Windows, minimized on the taskbar, named after the action (“CandidatAI · Generate CV”). The notice at the bottom right says which one it is and “Show the window” brings it to the front. If it is closed before it finishes, the notice says so; if your agent has done nothing in 3 minutes, it is usually waiting for an answer in its window, and the notice offers to show it, launch it again or mark it as finished. On the “Agent” page, “How the window opens” lets you keep it visible behind the browser or use Windows Terminal.
+What can only be done in a window (e.g. “Search jobs”, which uses your browser) opens in front, with the focus. Anything else that opens in a window goes behind your browser: on Windows, minimized on the taskbar, named after the action (“CandidatAI · Generate CV”). The notice at the bottom right says which one it is and “Show the window” brings it to the front. If it is closed before it finishes, the notice says so; if your agent has done nothing in 3 minutes, it is usually waiting for an answer in its window, and the notice offers to show it, launch it again or mark it as finished. On the “Agent” page, “How the window opens” lets you keep it visible behind the browser or use Windows Terminal.
 
 Where: “Agent”.
 
@@ -138,7 +138,7 @@ Where: “Company career sites”.
 
 ### How do I search for jobs on the job boards?
 
-In “Search jobs”, press “Search now”: your agent goes through the job boards you have chosen with your browser and adds what it finds. A notice tells you when it finishes.
+In “Search jobs”, press “Search now”: your agent goes through the job boards you have chosen with your browser and adds what it finds. A notice tells you when it finishes. The job boards are chosen in “Where to search → Job boards”: “Set up with my agent” proposes them one by one in its panel (you keep each with “Save”) and “Add job board” only asks for the name and the addresses of its searches, one per line.
 
 Where: “Search jobs”.
 
@@ -168,7 +168,7 @@ Where: “Job inbox”.
 
 ### How do I approve or discard jobs quickly?
 
-In “Quick review”, with the keyboard: J and K to move, A to approve, D to discard and O to open the job. A discard is undone from its notice; an approval, with “Reopen” on the job's page.
+In “Quick review”, with the keyboard: the up and down arrows to move, A to approve, D to discard and O to open the job. A discard is undone from its notice; an approval, with “Reopen” on the job's page.
 
 Where: “Quick review”.
 

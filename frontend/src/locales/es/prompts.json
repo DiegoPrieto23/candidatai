@@ -36,13 +36,24 @@
       "no": "No"
     },
     "answered": {
-      "yes": "sí (pendiente de añadir al perfil)",
+      "yes": "sí (añadida al perfil)",
       "basic": "por encima (a los básicos del perfil)",
       "no": "no (no sale en el CV)"
     },
     "doubtsTitle": "Dudas del agente sobre el perfil",
     "doubtPlaceholder": "Respuesta (opcional)…",
-    "marks": "«No» queda marcada como «No la tengo» en «Habilidades por desarrollar» y no vuelve a preguntarse. «Sí» y «Por encima» se añaden al perfil antes de redactar.",
+    "marks": "«No» queda marcada como «No la tengo» en «Habilidades por desarrollar» y no vuelve a preguntarse. «Sí» y «Por encima» se guardan en el perfil al enviar (se puede deshacer en su historial).",
+    "haveMarked": "Marcada como «La tengo», pero aún no está en el perfil: falta su nivel.",
+    "level": "Nivel",
+    "levels": {
+      "F": "F: fuerte, de uso diario",
+      "C+": "C+: usada en proyectos reales",
+      "C": "C: conocida",
+      "B": "B: básica"
+    },
+    "category": "Categoría",
+    "usedIn": "Dónde se usó (opcional)",
+    "usedInNone": "Sin indicar",
     "missing_one": "Falta {{count}} por contestar",
     "missing_other": "Faltan {{count}} por contestar",
     "send": "Enviar respuestas",

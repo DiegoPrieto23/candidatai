@@ -123,6 +123,8 @@ class LaunchResult(BaseModel):
     # La oferta de la orden (con una entrevista, la del hito): la UI vigila ahí lo que deje el
     # agente (el CV, la carta, la guía) para avisar en cuanto esté.
     job_id: int | None = None
+    # Cómo se abrió la ventana: la UI dice dónde está (delante, minimizada, detrás…).
+    style: launch_window.OpenedStyle | None = None
 
 
 @dataclass(frozen=True)
@@ -626,6 +628,7 @@ def shell_args(command: str) -> list[str]:
 
 SW_SHOWMINNOACTIVE = 7  # minimizada en la barra de tareas, sin quitarle el foco a nadie
 SW_SHOWNOACTIVATE = 4  # a la vista, sin quitarle el foco al navegador
+SW_SHOWNORMAL = 1  # a la vista y con el foco: lo que espera que se escriba en ella
 
 
 def _conhost() -> str:
@@ -649,7 +652,9 @@ def background_console(
     if startup_info is not None:
         info = startup_info()
         info.dwFlags |= subprocess.STARTF_USESHOWWINDOW  # type: ignore[attr-defined]
-        info.wShowWindow = SW_SHOWNOACTIVATE if style == "behind" else SW_SHOWMINNOACTIVE
+        info.wShowWindow = {"behind": SW_SHOWNOACTIVATE, "front": SW_SHOWNORMAL}.get(
+            style, SW_SHOWMINNOACTIVE
+        )
         kwargs["startupinfo"] = info
     # Siempre con `conhost.exe`: así es la consola clásica, que se encuentra por su PID, sea cual
     # sea la terminal predeterminada.
@@ -779,7 +784,8 @@ def launch(
     )
     picked = pick(session, action, prompt, agent=agent, model=model, preset=preset)
     title = label(action, ui_language.current(session))
-    style = launch_window.style(session)
+    # Fase 54.7: lo que solo va en una ventana, delante y con el foco.
+    style = launch_window.style_for(session, window_only=not ACTIONS[action].background)
     # Fase 48.1d: la ventana de lo que se sigue deja su PID, para saber si sigue abierta.
     token = secrets.token_hex(8) if action in agent_tasks.TRACKED else None
     pid_file = None
@@ -852,6 +858,7 @@ def _open(
         prompt=prompt,
         message=f"Se ha abierto {picked.agent}{with_model} en una terminal con la orden escrita.",
         warning=picked.warning,
+        style=style,
     )
 
 

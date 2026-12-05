@@ -1,6 +1,7 @@
 """Punto único de ejecución de las herramientas: validar, ejecutar, auditar y traducir errores."""
 
 import logging
+import os
 from collections.abc import Mapping
 from typing import Any
 
@@ -16,6 +17,7 @@ from app.agent_interface.errors import (
 from app.agent_interface.registry import CallContext, ToolSpec
 from app.core import migrations
 from app.core.db import session_scope
+from app.services.agent_permissions import RUN_ENV
 from app.services.agent_requests import RequestClosedError, RequestNotFoundError
 from app.services.answers import AnswersContentError
 from app.services.assistant import AssistantClosedError, AssistantNotFoundError
@@ -46,6 +48,7 @@ from app.services.ingest import LinkedInUrlError, PageUnavailableError
 from app.services.ingestion.browse import BrowsingNotAllowedError, PriorityConflictError
 from app.services.ingestion.service import SourceExistsError, SourceNotFoundError
 from app.services.interviews import InterviewNotAllowedError
+from app.services.job_questions import QuestionNotFoundError
 from app.services.mail_sources import (
     MailSourceExistsError,
     MailSourceNotAllowedError,
@@ -88,6 +91,7 @@ _ERROR_TYPES: tuple[tuple[type[Exception], str], ...] = (
     (RequestNotFoundError, "not_found"),
     (RequestClosedError, "not_allowed"),
     (AssistantNotFoundError, "not_found"),
+    (QuestionNotFoundError, "not_found"),
     (AssistantClosedError, "not_allowed"),
     (SuggestionNotFoundError, "not_found"),
     (SuggestionClosedError, "not_allowed"),
@@ -184,6 +188,12 @@ def to_tool_error(exc: Exception, spec: ToolSpec | None = None) -> ToolError:
     )
 
 
+def _run_id() -> int | None:
+    """La ejecución en segundo plano que lanzó al agente (la hereda el servidor MCP o la CLI)."""
+    raw = os.environ.get(RUN_ENV, "")
+    return int(raw) if raw.isdigit() else None
+
+
 def _audit(
     spec: ToolSpec,
     raw_args: Mapping[str, Any],
@@ -202,6 +212,7 @@ def _audit(
                 tool=spec.name,
                 args_summary=summarize_args(raw_args, spec.audit_fields),
                 job_id=job_id,
+                run_id=_run_id(),
                 ok=error is None,
                 error=f"{error.info.type}: {error.info.message}" if error else None,
             )

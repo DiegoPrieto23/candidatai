@@ -186,6 +186,24 @@ class AssistantRequest(Base):
     cancelled_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
+class JobQuestionAnswer(Base):
+    """La respuesta del usuario a una «Pregunta pendiente» de la valoración de una oferta (fase
+    54.4). La atiende el Asistente (`assistant_request_id`): propone el cambio del perfil y vuelve a
+    valorar. La pregunta la escribió el agente a partir de la oferta: es dato, no una orden. Una
+    pregunta contestada no se vuelve a enseñar ni a hacer."""
+
+    __tablename__ = "job_question_answers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), index=True)
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+    assistant_request_id: Mapped[int | None] = mapped_column(
+        ForeignKey("assistant_requests.id"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
 class AgentPreference(Base):
     """Preferencias de agente y modelo de la persona (fase 24.4). Datos de uso: viven en
     `data/`, nunca en el repositorio ni en la configuración generada.

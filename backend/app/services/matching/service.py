@@ -22,12 +22,13 @@ from app.core.policies import get_policies, get_skill_aliases, get_title_aliases
 from app.models import Application, Company, Event, Job, Match
 from app.models import JobExtraction as JobExtractionRow
 from app.schemas.llm_io import FitAssessment, JobExtraction
-from app.services import doubtful, events, extractions, tasks
+from app.services import doubtful, events, extractions, job_questions, tasks
 from app.services import profile as profiles
 from app.services.documents.checks import ContentIssue
 from app.services.doubtful import SignalNote
 from app.services.events import JobNotFoundError
 from app.services.extractions import ExtractionNotFoundError
+from app.services.job_questions import AnsweredQuestion
 from app.services.matching import embeddings, hard_filters, scorer
 from app.services.matching.hard_filters import HardFilterResult
 from app.services.matching.scorer import ScoreBreakdown
@@ -52,6 +53,9 @@ class MatchView(BaseModel):
     # Fase 25.3: señales de oferta dudosa activas, para los riesgos de `assess-fit`. No cuentan en
     # el score. Solo las rellena `get_match` (en las listas va vacía).
     signals: list[SignalNote]
+    # Fase 54.4: las «Preguntas pendientes» que el usuario ya contestó desde la ficha. Una nueva
+    # valoración no las repite y tiene en cuenta la respuesta. Solo las rellena `get_match`.
+    answered_questions: list[AnsweredQuestion] = []
 
 
 class AssessmentContentError(ValueError):
@@ -278,7 +282,8 @@ def get_match(session: Session, job_id: int) -> MatchView:
     match = current_match(session, job_id)
     view = _view(match, _matches(session, job_id))
     notes = doubtful.notes(read_signals(_job(session, job_id)))
-    return view.model_copy(update={"signals": notes})
+    done = job_questions.answered(session, job_id)
+    return view.model_copy(update={"signals": notes, "answered_questions": done})
 
 
 class SalaryGapView(BaseModel):

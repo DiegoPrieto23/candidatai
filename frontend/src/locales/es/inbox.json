@@ -62,6 +62,11 @@
     "body": "Una oferta se da de alta desde su URL o pegando el texto. Después, «Valorar las ofertas nuevas» la lee, saca sus datos y valora si encaja con el perfil."
   },
   "closedWhen": "Cerrada {{when}}",
+  "byIds": {
+    "body_one": "Se muestra {{count}} oferta del resumen de una valoración.",
+    "body_other": "Se muestran las {{count}} ofertas del resumen de una valoración.",
+    "clear": "Quitar el filtro"
+  },
   "quick": {
     "select": "Seleccionar {{title}}",
     "selectAll": "Seleccionar todas",

@@ -7,6 +7,7 @@ temporal (`days_ago`, `milestone_days_ago`).
 """
 
 import sqlite3
+import time
 from datetime import datetime
 from types import SimpleNamespace
 from typing import Any
@@ -170,6 +171,18 @@ def save_verified_cv(server: AppServer, job_id: int) -> None:
     cai(server, "cv", "save-verification", str(saved["document_id"]), payload={"passed": True})
 
 
+def wait_for_score(server: AppServer, job_id: int, timeout: float = 60) -> None:
+    """Espera a que el worker puntúe la oferta (`score_job`, tras guardar la extracción). Sin esto,
+    con el equipo cargado el evento `scored` puede llegar a mitad de un test que compara eventos."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        types = [e["type"] for e in cai(server, "events", "list", str(job_id))["events"]]
+        if "scored" in types:
+            return
+        time.sleep(0.5)
+    raise AssertionError(f"El worker no ha puntuado la oferta {job_id} en {timeout:.0f} s")
+
+
 def job_ready_to_apply(
     server: AppServer, company: str, url: str, *, title: str = "Analytics Engineer"
 ) -> int:
@@ -177,6 +190,7 @@ def job_ready_to_apply(
     lista para enviar."""
     job_id = add_job(server, title, company, url)
     cai(server, "jobs", "save-extraction", str(job_id), payload=extraction())
+    wait_for_score(server, job_id)
     record_event(server, job_id, "approved")
     save_verified_cv(server, job_id)
     answers = {"answers": demo_extras()["application_answers"]}

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { jobCoverLetter, jobView, letterRender, mockApi, renderApp, status } from '@/test/utils'
+import { choose, jobCoverLetter, jobView, letterRender, mockApi, renderApp, status } from '@/test/utils'
 
 const NAME = 'Carta de presentación'
 
@@ -144,10 +144,10 @@ describe('Sección Carta de presentación', () => {
     const section = await screen.findByRole('region', { name: NAME })
     await userEvent.click(await within(section).findByRole('button', { name: 'Cambiar diseño' }))
     const form = within(section).getByRole('form', { name: 'Generar la carta' })
-    expect(within(form).getByRole('option', { name: 'A juego con el CV (Clásica con foto)' })).toBeInTheDocument()
-    await userEvent.selectOptions(within(form).getByLabelText('Diseño'), 'carta-simple')
+    expect(within(form).getByLabelText('Diseño')).toHaveTextContent('A juego con el CV (Clásica con foto)')
+    await choose(within(form).getByLabelText('Diseño'), 'carta-simple')
     expect(within(form).getByLabelText('Foto')).toBeDisabled()
-    await userEvent.selectOptions(within(form).getByLabelText('Color'), '#2E5E4E')
+    await choose(within(form).getByLabelText('Color'), '#2E5E4E')
     await userEvent.click(within(form).getByRole('button', { name: 'Generar' }))
     await waitFor(() => expect(calls.some((c) => c.path === '/cover-letters/9/renders')).toBe(true))
     expect(calls.find((c) => c.path === '/cover-letters/9/renders')?.body).toEqual({

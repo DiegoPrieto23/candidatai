@@ -294,21 +294,53 @@ export function ClosedNotice({ job }: { job: JobView }) {
   )
 }
 
+const dismissedKey = (jobId: number) => `cai.uncheckedNote.${jobId}`
+
+/** La comprobación cuyo aviso se cerró con la X: una nueva que tampoco pueda decir nada, sí sale. */
+function isDismissed(jobId: number, checkedAt: string): boolean {
+  try {
+    return localStorage.getItem(dismissedKey(jobId)) === checkedAt
+  } catch {
+    return false
+  }
+}
+
 /**
  * La última comprobación no pudo decir nada (la página bloquea, pide iniciar sesión…): una nota
- * discreta con el enlace al anuncio, para que no parezca que sigue abierta.
+ * discreta con el enlace al anuncio, para que no parezca que sigue abierta. Fase 54.9: se resuelve
+ * aquí mismo: «Sigue abierta» (comprobada a mano, con nota en el historial), «Está cerrada» (se
+ * descarta como cerrada por la empresa) o la X, que solo cierra el aviso.
  */
 function UncheckedNote({ job }: { job: JobView }) {
   const { t } = useTranslation('signals', { keyPrefix: 'uncheckedNote' })
   const check = useCheckJobOpen()
+  const confirm = useConfirmJobOpen()
+  const event = useJobEvent()
+  const [discarding, setDiscarding] = useState(false)
+  const [dismissed, setDismissed] = useState<string | null>(null)
   const last = job.signals?.liveness
   if (!last || last.status !== 'unknown') return null
+  if (dismissed === last.checked_at || isDismissed(job.id, last.checked_at)) return null
+  const dismiss = () => {
+    try {
+      localStorage.setItem(dismissedKey(job.id), last.checked_at)
+    } catch {
+      // Sin almacenamiento, el aviso se cierra hasta recargar.
+    }
+    setDismissed(last.checked_at)
+  }
+  const error = check.error ?? confirm.error
   return (
     <section aria-label={t('title')} className="rounded-xl border bg-card px-4 py-3 text-sm">
-      <h2 className="flex items-center gap-2 font-medium">
-        <LinkBreakIcon className="size-[18px] shrink-0 text-muted-foreground" weight="duotone" aria-hidden />
-        {t('title')}
-      </h2>
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-medium">
+          <LinkBreakIcon className="size-[18px] shrink-0 text-muted-foreground" weight="duotone" aria-hidden />
+          {t('title')}
+        </h2>
+        <Button size="icon" variant="ghost" className="-mt-1 -mr-2 size-7" aria-label={t('dismiss')} onClick={dismiss}>
+          <XIcon />
+        </Button>
+      </div>
       <p className="mt-1 text-muted-foreground">
         {t('body', {
           detail: last.detail.charAt(0).toUpperCase() + last.detail.slice(1),
@@ -333,8 +365,31 @@ function UncheckedNote({ job }: { job: JobView }) {
           <ArrowsClockwiseIcon className={cn(check.isPending && 'animate-spin')} />
           <BusyLabel busy={check.isPending} busyText={t('checking')} text={t('checkAgain')} />
         </Button>
+        <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+        <Button size="xs" variant="outline" disabled={confirm.isPending} onClick={() => confirm.mutate(job.id)}>
+          <CheckIcon weight="bold" />
+          {t('stillOpen')}
+        </Button>
+        <Button size="xs" variant="outline" onClick={() => setDiscarding(true)}>
+          <XIcon weight="bold" />
+          {t('closed')}
+        </Button>
       </div>
-      {check.error && <p role="alert" className="mt-2 text-destructive">{errorMessage(check.error)}</p>}
+      {error && <p role="alert" className="mt-2 text-destructive">{errorMessage(error)}</p>}
+      <DiscardDialog
+        open={discarding}
+        onOpenChange={setDiscarding}
+        jobTitle={`${job.title} · ${job.company}`}
+        initialReason="closed"
+        pending={event.isPending}
+        error={event.isError ? errorMessage(event.error) : null}
+        onConfirm={(choice) =>
+          event.mutate(
+            { jobId: job.id, body: { type: 'discarded', reason: choice.reason, note: choice.note } },
+            { onSuccess: () => setDiscarding(false) },
+          )
+        }
+      />
     </section>
   )
 }

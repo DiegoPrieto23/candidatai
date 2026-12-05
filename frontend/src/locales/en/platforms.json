@@ -125,12 +125,7 @@
     "linkedinP2": "If you still want the agent to browse it, turn it on afterwards with its switch, at your own risk.",
     "title": "Add job board",
     "description": "A job board where your agent searches for jobs with your browser when you press “Search jobs”.",
-    "portal": "Job board",
-    "pick": "Pick a job board…",
-    "other": "Other job board",
     "name": "Name",
-    "id": "Short id",
-    "idPlaceholder": "myboard",
     "urls": "Searches",
     "urlsHint": "Run the search on the job board (role, location, filters) and copy the results address here, one per line.",
     "examplePlaceholder": "https://www.jobboard.com/jobs?q=data+engineer",
@@ -148,7 +143,12 @@
     "fromProfile": "Fill in from my profile",
     "urlsHintGenerated": "They come from the roles and locations in your profile (you change them in “Search jobs”). You can remove or add lines: one address per search.",
     "urlsHintNoRoles": "Add the roles you are looking for in “Search jobs” and they fill in by themselves. Or run the search on the job board and paste the results address here.",
-    "willSearch": "It will search:"
+    "willSearch": "It will search:",
+    "namePlaceholder": "e.g. Tecnoempleo or the portal's name",
+    "recognized": "Recognised as {{name}}.",
+    "urlsFormat": "One address per line: the results page of each search, copied from the browser. For example, two searches:",
+    "exampleOne": "https://www.portal.com/jobs?q=data+engineer&l=madrid",
+    "exampleTwo": "https://www.portal.com/jobs?q=data+analyst&remote=1"
   },
   "edit": {
     "button": "Edit {{name}}",

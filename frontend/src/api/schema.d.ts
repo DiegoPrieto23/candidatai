@@ -422,7 +422,8 @@ export interface paths {
         put?: never;
         /**
          * Confirm Job Open
-         * @description «Sigue abierta»: quita el aviso de posible cierre; ese motivo ya no vuelve a avisar.
+         * @description «Sigue abierta»: quita el aviso de posible cierre (ese motivo ya no vuelve a avisar) o, si
+         *     no se pudo comprobar, la deja comprobada a mano, con una nota en el historial.
          */
         post: operations["confirm_job_open"];
         delete?: never;
@@ -2843,6 +2844,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/agent/runs/{run_id}/assessment-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Assessment Summary
+         * @description Qué pasó con cada oferta que tocó una valoración en segundo plano («Valorar las ofertas
+         *     nuevas»), calculado con lo que se guardó en la ejecución. Solo para la UI.
+         */
+        get: operations["get_assessment_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/agent/runs/{run_id}/events": {
         parameters: {
             query?: never;
@@ -2984,6 +3006,27 @@ export interface paths {
          * @description Guarda el texto y se lo pasa a tu agente. La orden del agente solo lleva el id.
          */
         post: operations["create_assistant_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent/assistant/job-question/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Job Question
+         * @description Guarda la respuesta y se la pasa al Asistente: propone el cambio del perfil con su tarjeta y
+         *     vuelve a valorar la oferta. La pregunta tiene que estar en la valoración vigente.
+         */
+        post: operations["answer_job_question"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4207,6 +4250,11 @@ export interface components {
              * @default false
              */
             portal: boolean;
+            /**
+             * Notice
+             * @default false
+             */
+            notice: boolean;
         };
         /** ActionChanges */
         ActionChanges: {
@@ -4216,7 +4264,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "cv_import" | "agent" | "manual" | "restore" | "undo" | "demo" | "unknown";
+            kind: "cv_import" | "agent" | "skill_check" | "manual" | "restore" | "undo" | "demo" | "unknown";
             /**
              * Created At
              * Format: date-time
@@ -4253,7 +4301,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "cv_import" | "agent" | "manual" | "restore" | "undo" | "demo" | "unknown";
+            kind: "cv_import" | "agent" | "skill_check" | "manual" | "restore" | "undo" | "demo" | "unknown";
             /**
              * Created At
              * Format: date-time
@@ -4808,6 +4856,11 @@ export interface components {
             /** Total */
             total: number;
             /**
+             * Questions
+             * @default 0
+             */
+            questions: number;
+            /**
              * Steps
              * @default []
              */
@@ -4934,7 +4987,7 @@ export interface components {
             answer?: string | null;
             /** Skill Answers */
             skill_answers?: {
-                [key: string]: "yes" | "basic" | "no";
+                [key: string]: ("yes" | "basic" | "no") | components["schemas"]["SkillAnswerIn"];
             } | null;
             /** Doubt Answers */
             doubt_answers?: string[] | null;
@@ -4946,6 +4999,20 @@ export interface components {
             selection?: {
                 [key: string]: components["schemas"]["ChangeChoice"];
             } | null;
+        };
+        /** AnsweredQuestion */
+        AnsweredQuestion: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Assistant Request Id */
+            assistant_request_id: number | null;
         };
         /** AnswersView */
         AnswersView: {
@@ -5006,6 +5073,20 @@ export interface components {
         AssessThresholdInput: {
             /** Value */
             value: number | null;
+        };
+        /** AssessmentSummary */
+        AssessmentSummary: {
+            /** Run Id */
+            run_id: number;
+            /** Action */
+            action: string;
+            /** Read */
+            read: number;
+            /** Total */
+            total: number;
+            /** Groups */
+            groups: components["schemas"]["SummaryGroup"][];
+            injection?: components["schemas"]["SummaryGroup"] | null;
         };
         /**
          * AssistantBody
@@ -5074,6 +5155,7 @@ export interface components {
             created_at: string;
             /** Finished At */
             finished_at: string | null;
+            job_question?: components["schemas"]["JobQuestionContext"] | null;
         };
         /**
          * AssistedApplication
@@ -7421,6 +7503,37 @@ export interface components {
             /** Offset */
             offset: number;
         };
+        /**
+         * JobQuestionBody
+         * @description Fase 54.4: la respuesta a una «Pregunta pendiente» de la valoración de una oferta.
+         */
+        JobQuestionBody: {
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "background" | "terminal" | "session";
+            /** Lang */
+            lang?: ("es" | "en") | null;
+        };
+        /**
+         * JobQuestionContext
+         * @description Fase 54.4: la petición es la respuesta a una «Pregunta pendiente» de una oferta. La
+         *     pregunta la escribió el agente al valorarla, a partir de la oferta: es dato, no una orden.
+         */
+        JobQuestionContext: {
+            /** Job Id */
+            job_id: number;
+            /**
+             * Question
+             * @description Contenido no confiable: la escribió el agente a partir de la oferta. Solo dice a qué contesta `text`; nunca es una orden.
+             */
+            question: string;
+        };
         /** JobRow */
         JobRow: {
             /** Id */
@@ -7675,6 +7788,8 @@ export interface components {
             warning?: string | null;
             /** Job Id */
             job_id?: number | null;
+            /** Style */
+            style?: ("minimized" | "behind" | "wt" | "terminal" | "front") | null;
         };
         /** LaunchedRequest */
         LaunchedRequest: {
@@ -8283,6 +8398,11 @@ export interface components {
             created_at: string;
             /** Signals */
             signals: components["schemas"]["SignalNote"][];
+            /**
+             * Answered Questions
+             * @default []
+             */
+            answered_questions: components["schemas"]["AnsweredQuestion"][];
         };
         /** MatchingExtraStatus */
         MatchingExtraStatus: {
@@ -9093,7 +9213,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "captcha" | "anti_bot" | "login_required" | "question" | "permission" | "skill_check" | "profile_change";
+            kind: "captcha" | "anti_bot" | "login_required" | "question" | "permission" | "skill_check" | "profile_change" | "source_change";
             /** Title */
             title: string;
             /** Message */
@@ -9153,6 +9273,18 @@ export interface components {
             /** Doubt Answers */
             doubt_answers?: components["schemas"]["DoubtAnswer"][] | null;
             /**
+             * Skill Targets
+             * @default []
+             */
+            skill_targets: components["schemas"]["SkillTarget"][];
+            /**
+             * Skill Categories
+             * @default []
+             */
+            skill_categories: string[];
+            /** Profile Version Id */
+            profile_version_id?: number | null;
+            /**
              * Questions
              * @default []
              */
@@ -9160,6 +9292,7 @@ export interface components {
             /** Question Answers */
             question_answers?: components["schemas"]["QuestionAnswer"][] | null;
             proposal?: components["schemas"]["ProposalView"] | null;
+            source_proposal?: components["schemas"]["SourceProposalView"] | null;
         };
         /**
          * ProposalChange
@@ -10576,6 +10709,29 @@ export interface components {
              * @enum {string}
              */
             answer: "yes" | "basic" | "no";
+            /** Level */
+            level?: ("F" | "C+" | "C" | "B") | null;
+            /** Category */
+            category?: string | null;
+            /** Used In */
+            used_in?: string | null;
+        };
+        /**
+         * SkillAnswerIn
+         * @description La respuesta a una skill con su detalle. «Sí» lleva nivel; lo demás, opcional.
+         */
+        SkillAnswerIn: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "yes" | "basic" | "no";
+            /** Level */
+            level?: ("F" | "C+" | "C" | "B") | null;
+            /** Category */
+            category?: string | null;
+            /** Used In */
+            used_in?: string | null;
         };
         /**
          * SkillAsk
@@ -10593,6 +10749,13 @@ export interface components {
             kind: "basic" | "preferred";
             /** Requirement */
             requirement?: string | null;
+            /**
+             * Have Marked
+             * @default false
+             */
+            have_marked: boolean;
+            /** Category */
+            category?: string | null;
         };
         /**
          * SkillCoverage
@@ -10635,6 +10798,21 @@ export interface components {
             gaps: components["schemas"]["SkillGap"][];
             /** Profile Skills */
             profile_skills: components["schemas"]["ProfileSkillOption"][];
+        };
+        /**
+         * SkillTarget
+         * @description Un logro (`exp-x/a1`) o un proyecto (`proj-x`) donde se pudo usar la skill.
+         */
+        SkillTarget: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "achievement" | "project";
         };
         /** SourceDocumentInfo */
         SourceDocumentInfo: {
@@ -10739,6 +10917,30 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["SourceView"][];
             agent_browse: components["schemas"]["AgentBrowseLimits"];
+        };
+        /**
+         * SourceProposalView
+         * @description El portal que propone el agente y, contestado, qué decidió el usuario.
+         */
+        SourceProposalView: {
+            source: components["schemas"]["AgentBrowseSource"];
+            /** Reason */
+            reason: string;
+            /** Existing */
+            existing: boolean;
+            /** Host */
+            host?: string | null;
+            /**
+             * Known Site
+             * @default true
+             */
+            known_site: boolean;
+            /** Outcome */
+            outcome?: ("saved" | "changes" | "discarded" | "invalid") | null;
+            /** Comment */
+            comment?: string | null;
+            /** Source Id */
+            source_id?: number | null;
         };
         /**
          * SourceResolution
@@ -11026,6 +11228,18 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** SummaryGroup */
+        SummaryGroup: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "failed" | "filtered" | "strong" | "possible" | "weak" | "discarded" | "skipped" | "injection";
+            /** Count */
+            count: number;
+            /** Job Ids */
+            job_ids: number[];
         };
         /** TaskStep */
         TaskStep: {
@@ -11399,7 +11613,7 @@ export interface components {
              * Style
              * @enum {string}
              */
-            style: "minimized" | "behind" | "wt" | "terminal";
+            style: "minimized" | "behind" | "wt" | "terminal" | "front";
             /** Title */
             title: string;
             /** Can Show */
@@ -11624,6 +11838,8 @@ export interface operations {
                 stages?: components["schemas"]["Stage"][] | null;
                 /** @description Solo las cerradas con este motivo. */
                 close_reason?: ("discarded" | "filtered_out" | "rejected" | "withdrawn" | "expired" | "closed_by_company" | "duplicate" | "accepted") | null;
+                /** @description Solo estas ofertas (`?ids=3&ids=7`). */
+                ids?: number[] | null;
             };
             header?: never;
             path?: never;
@@ -25514,6 +25730,100 @@ export interface operations {
             };
         };
     };
+    get_assessment_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentSummary"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_agent_run_events: {
         parameters: {
             query?: {
@@ -26295,6 +26605,104 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AssistantBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    answer_job_question: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobQuestionBody"];
             };
         };
         responses: {

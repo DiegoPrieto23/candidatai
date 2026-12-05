@@ -169,6 +169,33 @@ describe('Botones «en tu agente»', () => {
     expect(calls.find((c) => c.method === 'POST' && c.path === '/agent/runs')?.body).toEqual({ lang: 'es', action: 'process-jobs' })
   })
 
+  it('sin aviso abajo a la derecha, el texto dice dónde aparecerá el resultado (fase 54.5)', async () => {
+    home({
+      'GET /status': status(2, 0),
+      'GET /agent': {
+        ...launcher,
+        actions: [launcher.actions[0], { ...launcher.actions[1], portal: true, notice: false }],
+      },
+      'POST /agent/runs': { status: 202, body: { id: 1, status: 'queued', agent: 'claude' } },
+    })
+    renderApp('/')
+    const button = await screen.findByRole('button', { name: 'Valorar las ofertas nuevas' })
+    await userEvent.click(button)
+    expect(await screen.findByText('En marcha con claude: el resultado aparecerá en su sitio al terminar.', { exact: false })).toBeInTheDocument()
+    expect(screen.queryByText(/aviso de abajo a la derecha/)).not.toBeInTheDocument()
+  })
+
+  it('lo que solo va en una ventana dice que se abre delante (fase 54.7)', async () => {
+    home({
+      'GET /status': status(2, 0),
+      'GET /agent': { ...launcher, open_in_window: true },
+      'POST /agent/launch': { ok: true, agent: 'claude', prompt: 'Usa…', message: 'ok', style: 'front' },
+    })
+    renderApp('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Valorar las ofertas nuevas' }))
+    expect(await screen.findByText(/en una ventana aparte delante del navegador/)).toBeInTheDocument()
+  })
+
   it('con «Abrir en una ventana», el botón principal vuelve a abrir la ventana', async () => {
     const calls = home({
       'GET /status': status(2, 0),

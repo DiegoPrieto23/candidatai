@@ -625,6 +625,35 @@ def save_section(
     `origin` y `run_id`: de dónde viene, para el historial (una propuesta del agente aceptada es
     `agent`, con su ejecución). La copia para «Deshacer» solo se guarda al empezar una acción
     del historial: deshacer vuelve a como estaba antes de la acción entera (fase 52.5)."""
+    return save_sections(
+        session,
+        {section: content},
+        expected_hash,
+        dry_run=dry_run,
+        path=path,
+        origin=origin,
+        run_id=run_id,
+    )
+
+
+def save_sections(
+    session: Session,
+    changes: dict[ProfileSection, Any],
+    expected_hash: str | None,
+    dry_run: bool = False,
+    path: Path | None = None,
+    *,
+    origin: profiles.VersionOrigin = "ui",
+    run_id: int | None = None,
+    action_kind: profile_actions.ActionKind | None = None,
+) -> SaveResult:
+    """Como `save_section`, con varias secciones en una sola escritura y una sola versión (fase
+    54.3: lo contestado antes del CV toca `skills`, `basic_skills` y los logros a la vez). Se valida
+    el perfil entero con todo aplicado. `action_kind`: el tipo de acción del historial, si no es
+    el que sale de `origin`. `section` del resultado: la primera."""
+    if not changes:
+        raise ValueError("No hay nada que guardar.")
+    section = next(iter(changes))
     path = path or profiles.default_path()
     with _LOCK:
         raw = _read(path)
@@ -646,13 +675,16 @@ def save_section(
             )
 
         plain_old = pyyaml.safe_load(old_text) or {}
-        value = _clean(content)
-        others = _top_ids({k: v for k, v in plain_old.items() if k != section})
-        generated = assign_ids(section, value, others)
-        if value is None:
-            data.pop(section, None)
-        else:
-            data[section] = _merge(data.get(section), value)
+        generated: list[str] = []
+        for name, content in changes.items():
+            value = _clean(content)
+            # Con los ids que acaban de recibir las secciones anteriores de la misma llamada.
+            others = _top_ids({k: v for k, v in plain_old.items() if k != name}) | set(generated)
+            generated += assign_ids(name, value, others)
+            if value is None:
+                data.pop(name, None)
+            else:
+                data[name] = _merge(data.get(name), value)
 
         buffer = io.StringIO()
         yaml.dump(data, buffer)
@@ -681,7 +713,7 @@ def save_section(
                 warnings=warnings,
             )
         out = new_text.replace("\n", newline)
-        pending = profile_actions.begin(session, origin, run_id)
+        pending = profile_actions.begin(session, origin, run_id, kind=action_kind)
         atomic_write(path, out)
         # Después: si la escritura falla, no queda una copia inútil.
         backup = _backup(raw) if pending.needs_backup else None
@@ -689,7 +721,8 @@ def save_section(
         imported = profiles.import_profile(session, path, origin=origin, pending=pending)
         _settle_backup(session, backup, imported)
     after = file_hash(out.encode("utf-8"))
-    record_edit(session, "profile", section, "save", current, after)
+    for name in changes:
+        record_edit(session, "profile", name, "save", current, after)
     return SaveResult(
         section=section,
         dry_run=False,

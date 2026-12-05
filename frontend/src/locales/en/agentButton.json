@@ -1,5 +1,6 @@
 {
   "opened": "Opened in {{agent}} in a separate window behind your browser: if it asks for permission or an answer, find it on the taskbar.",
+  "openedFront": "Opened in {{agent}}, in a separate window in front of the browser: answer and approve there.",
   "openFailed": "Could not open your agent.",
   "alreadyRunning": "Already running in the background.",
   "queued": "Queued in the background.",
@@ -9,6 +10,13 @@
   "titleAgent": "Opens your agent ({{agent}}) in a separate window with the command already written: there you see what it does and approve it.",
   "titlePortal": "The agent ({{agent}}) does it without opening any window: its progress and conversation are shown in the notice at the bottom right.",
   "startedPortal": "Started with {{agent}}: its progress is shown in the notice at the bottom right.",
+  "titlePortalNoNotice": "Your agent ({{agent}}) does it without opening any window: the result appears in its place when it finishes.",
+  "startedNoNotice": {
+    "default": "Running with {{agent}}: the result will appear in its place when it finishes.",
+    "translate-summary": "Generating the English summary: it will appear in its box when it finishes.",
+    "improve-profile-item": "Improving the text: the proposal will appear to accept or discard when it finishes.",
+    "add-skills": "Looking for skills for the profile: the proposal will appear to accept or discard when it finishes."
+  },
   "titleCopy": "Your agent cannot be opened from here: the command is shown so you can paste it into it.",
   "more": "More ways to launch it",
   "terminal": "In a separate window",

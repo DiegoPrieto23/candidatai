@@ -9,6 +9,7 @@ from app.models.agents import (
     AgentTask,
     AssistantConversation,
     AssistantRequest,
+    JobQuestionAnswer,
 )
 from app.models.applier import ApplicationAttempt
 from app.models.base import Base
@@ -42,6 +43,7 @@ __all__ = [
     "AgentTask",
     "AssistantConversation",
     "AssistantRequest",
+    "JobQuestionAnswer",
     "AgentPermissionRule",
     "AgentPreference",
     "AgentRequest",

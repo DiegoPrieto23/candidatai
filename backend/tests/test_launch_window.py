@@ -59,3 +59,32 @@ def test_agent_preferences_do_not_touch_it(client: TestClient, fake: Path) -> No
     prefs = client.get("/agent/agents").json()["preferences"]
     assert client.put("/agent/preferences", json=prefs, headers=JSON).status_code == 200
     assert client.get("/agent").json()["open_in_window"] is True
+
+
+def test_window_only_actions_open_in_front(
+    db: None,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Fase 54.7: lo que solo va en una ventana espera que se escriba en ella: se abre delante y
+    con el foco. Quien eligió «Abrir en una ventana» para todo conserva su forma de abrirla."""
+    monkeypatch.setattr(launch_window.sys, "platform", "win32")
+    monkeypatch.setattr(launch_window, "has_windows_terminal", lambda: False)
+    with session_scope() as session:
+        assert launch_window.style_for(session, window_only=True) == "front"
+        assert launch_window.style_for(session, window_only=False) == "minimized"
+        launch_window.save(
+            session,
+            launch_window.WindowPreference(open_in_window=True, window_style="behind"),
+        )
+        assert launch_window.style_for(session, window_only=True) == "behind"
+
+
+def test_front_is_shown_with_focus(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services import agent_launch
+
+    if not hasattr(agent_launch.subprocess, "STARTUPINFO"):
+        pytest.skip("Solo en Windows")
+    _argv, kwargs = agent_launch.background_console("CandidatAI", "echo", "front")
+    assert kwargs["startupinfo"].wShowWindow == agent_launch.SW_SHOWNORMAL  # type: ignore[attr-defined]
+    _argv, kwargs = agent_launch.background_console("CandidatAI", "echo", "minimized")
+    assert kwargs["startupinfo"].wShowWindow == agent_launch.SW_SHOWMINNOACTIVE  # type: ignore[attr-defined]

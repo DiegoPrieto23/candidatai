@@ -59,13 +59,13 @@ describe('Por revisar', () => {
     renderApp('/por-revisar')
     const detail = await screen.findByRole('article', { name: 'Oferta seleccionada' })
     expect(within(detail).queryByText(/Sin valorar en segundo plano/)).not.toBeInTheDocument()
-    await userEvent.keyboard('j')
+    await userEvent.keyboard('{ArrowDown}')
     await waitFor(() => expect(within(screen.getByRole('article', { name: 'Oferta seleccionada' })).getByRole('heading', { name: 'Oferta 2' })).toBeInTheDocument())
     const note = within(screen.getByRole('article', { name: 'Oferta seleccionada' })).getByRole('note')
     expect(note).toHaveTextContent('El agente no la valora en segundo plano: su encaje (40) está por debajo del mínimo (45).')
   })
 
-  it('se mueve con J/K y flechas, y abre la ficha con O', async () => {
+  it('se mueve con las flechas (no con J/K, fase 54.8) y abre la ficha con O', async () => {
     mockTriage([triageItem(1, 90), triageItem(2, 80), triageItem(3, 70)], {
       'GET /jobs/2': jobView({ id: 2, title: 'Oferta 2' }),
     })
@@ -73,12 +73,16 @@ describe('Por revisar', () => {
     await screen.findByRole('article')
 
     await userEvent.keyboard('j')
+    expect(within(selected()).getByText('Oferta 1')).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(within(selected()).getByText('Oferta 2')).toBeInTheDocument()
+    await userEvent.keyboard('k')
     expect(within(selected()).getByText('Oferta 2')).toBeInTheDocument()
     await userEvent.keyboard('{ArrowDown}{ArrowDown}') // no pasa del final
     expect(within(selected()).getByText('Oferta 3')).toBeInTheDocument()
-    await userEvent.keyboard('kk{ArrowUp}')
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}')
     expect(within(selected()).getByText('Oferta 1')).toBeInTheDocument()
-    await userEvent.keyboard('j')
+    await userEvent.keyboard('{ArrowDown}')
     await userEvent.keyboard('o')
     expect(await screen.findByRole('heading', { level: 1, name: 'Oferta 2' })).toBeInTheDocument()
   })
@@ -234,6 +238,45 @@ describe('Por revisar', () => {
     expect(within(detail).getByRole('button', { name: 'Volver a valorar' })).toBeInTheDocument()
   })
 
+  it('una pregunta pendiente se responde ahí y la respuesta va al Asistente (fase 54.4)', async () => {
+    const assessment = {
+      verdict: 'possible' as const,
+      rationale: 'Cubre lo obligatorio.',
+      risks: [],
+      questions_for_user: ['¿Has usado Kafka?', '¿Interesa el remoto?'],
+    }
+    const item = triageItem(1, 60, {
+      match: matchView({
+        score: 60,
+        assessment,
+        assessment_stale: false,
+        answered_questions: [
+          { question: '¿Interesa el remoto?', answer: 'Sí, solo remoto.', created_at: '2026-12-04T10:00:00Z', assistant_request_id: 3 },
+        ],
+      }),
+    })
+    const calls = mockTriage([item], {
+      'POST /agent/assistant/job-question/1': () => ({ id: 9, conversation_id: 4, text: 'Sí' }),
+    })
+    renderApp('/por-revisar')
+    const detail = await screen.findByRole('article')
+    // La contestada no sale como pendiente: sale aparte, con lo contestado.
+    expect(within(detail).getByText('Preguntas contestadas')).toBeInTheDocument()
+    expect(within(detail).getByText('¿Interesa el remoto? → Sí, solo remoto.')).toBeInTheDocument()
+    expect(within(detail).getAllByRole('button', { name: 'Responder' })).toHaveLength(1)
+    await userEvent.click(within(detail).getByRole('button', { name: 'Responder' }))
+    const send = within(detail).getByRole('button', { name: 'Enviar respuesta' })
+    expect(send).toBeDisabled()
+    await userEvent.type(within(detail).getByRole('textbox', { name: 'Respuesta a: ¿Has usado Kafka?' }), 'Sí, en un proyecto de streaming.')
+    await userEvent.click(send)
+    await waitFor(() =>
+      expect(calls.find((c) => c.path === '/agent/assistant/job-question/1')?.body).toMatchObject({
+        question: '¿Has usado Kafka?',
+        answer: 'Sí, en un proyecto de streaming.',
+      }),
+    )
+  })
+
   it('valorar el encaje de una oferta: sin valoración o desfasada, nunca con una vigente', async () => {
     const assessment = { verdict: 'strong' as const, rationale: 'Cubre lo obligatorio.', risks: [], questions_for_user: [] }
     const items = [
@@ -244,7 +287,7 @@ describe('Por revisar', () => {
     renderApp('/por-revisar')
     let detail = await screen.findByRole('article')
     expect(within(detail).getByRole('button', { name: 'Valorar esta oferta' })).toBeInTheDocument()
-    await userEvent.keyboard('j')
+    await userEvent.keyboard('{ArrowDown}')
     await waitFor(() => expect(within(screen.getByRole('article')).getByText('Encaje fuerte')).toBeInTheDocument())
     detail = screen.getByRole('article')
     expect(within(detail).queryByRole('button', { name: /valorar/i })).not.toBeInTheDocument()
@@ -328,7 +371,7 @@ describe('Comparación por significado', () => {
     expect(await within(detail).findByText('Encaje sin comparación por significado')).toBeInTheDocument()
     expect(within(detail).getByText(/el encaje sale más fino/)).toBeInTheDocument()
     expect(within(detail).queryAllByText(/instala el extra/)).toHaveLength(0) // la nota técnica ya no sale
-    await userEvent.keyboard('j')
+    await userEvent.keyboard('{ArrowDown}')
     await waitFor(() => expect(within(screen.getByRole('article')).getByText(/se parecen un 72 %/)).toBeInTheDocument())
     detail = screen.getByRole('article')
     expect(within(detail).queryByText('Encaje sin comparación por significado')).not.toBeInTheDocument()

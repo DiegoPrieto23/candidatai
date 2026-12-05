@@ -70,6 +70,7 @@
       "mcp__candidatai__propose_profile_create",
       "mcp__candidatai__propose_profile_change",
       "mcp__candidatai__propose_context_change",
+      "mcp__candidatai__propose_source",
       "mcp__candidatai__get_market_data",
       "mcp__candidatai__get_training_plan"
     ],

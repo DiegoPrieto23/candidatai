@@ -12,12 +12,14 @@ from typer.testing import CliRunner
 from app import cli
 from app.core import migrations
 from app.core.db import session_scope
-from app.models import SkillGapMark
+from app.models import ProfileAction, ProfileVersion, SkillGapMark
 from app.schemas.llm_io import JobExtraction
-from app.services import prompts, skill_check, skill_gaps
+from app.services import profile, profile_editor, prompts, skill_answers, skill_check, skill_gaps
 from app.services.matching import skills
+from app.services.skill_answers import SkillAnswerIn
 from tests.matching_support import demo_extraction_data, demo_profile
-from tests.test_matching_service import add_job, extract, import_demo_profile
+from tests.profile_support import write_own_profile
+from tests.test_matching_service import add_job, extract
 
 ALIASES = {"Apache Kafka": ["Kafka"], "Amazon Web Services": ["AWS"]}
 
@@ -84,13 +86,15 @@ def test_the_same_skill_is_asked_once_and_required_wins() -> None:
     )
 
 
-def test_marked_skills_are_not_asked_again() -> None:
+def test_gap_marks_are_not_asked_again() -> None:
     view = build(
         ext(must_have_skills=["Kafka", "Scala"], nice_to_have_skills=["Rust"]),
         marks={"apache kafka": "gap", "scala": "have"},
     )
-    assert names(view.questions) == ["Rust"]
-    assert [(m.skill, m.mark) for m in view.marked] == [("Kafka", "gap"), ("Scala", "have")]
+    # «La tengo» sin respaldo en el perfil sí se pregunta, solo para su nivel (fase 54.3).
+    assert names(view.questions) == ["Scala", "Rust"]
+    assert [q.have_marked for q in view.questions] == [True, False]
+    assert [(m.skill, m.mark) for m in view.marked] == [("Kafka", "gap")]
 
 
 def test_required_first_and_at_most_eight() -> None:
@@ -118,7 +122,10 @@ def db(isolated_env: Path) -> Iterator[None]:
 
 
 def _job(**changes: Any) -> int:
-    import_demo_profile()
+    # El perfil propio en `data/profile.yaml`: la tanda guarda ahí lo contestado (fase 54.3).
+    path = write_own_profile()
+    with session_scope() as session:
+        profile.import_profile(session, path)
     job_id = add_job()
     extract(job_id, **changes)
     return job_id
@@ -144,14 +151,18 @@ def test_answers_save_marks_and_are_not_asked_again() -> None:
             session,
             asked.id,
             "done",
-            skill_answers={keys["Kafka"]: "no", keys["Scala"]: "yes", keys["Rust"]: "basic"},
+            skill_answers={
+                keys["Kafka"]: "no",
+                keys["Scala"]: SkillAnswerIn(answer="yes", level="C", category="Lenguajes"),
+                keys["Rust"]: "basic",
+            },
             doubt_answers=["No: fue Fabric (Dataflow Gen2)."],
         )
     assert done.status == "done"
-    assert [(a.skill, a.answer) for a in done.skill_answers or []] == [
-        ("Kafka", "no"),
-        ("Scala", "yes"),
-        ("Rust", "basic"),
+    assert [(a.skill, a.answer, a.level) for a in done.skill_answers or []] == [
+        ("Kafka", "no", None),
+        ("Scala", "yes", "C"),
+        ("Rust", "basic", None),
     ]
     assert [(d.doubt, d.answer) for d in done.doubt_answers or []] == [
         ("¿Se usó ADF en el proyecto de Brétema?", "No: fue Fabric (Dataflow Gen2).")
@@ -164,8 +175,100 @@ def test_answers_save_marks_and_are_not_asked_again() -> None:
     with session_scope() as session:
         again = skill_check.get_skill_questions(session, job_id)
         waited = prompts.get(session, asked.id)
-    assert names(again.questions) == ["Rust"]
+    # «Sí» y «Por encima» ya están en el perfil: no queda nada que preguntar (fase 54.3).
+    assert names(again.questions) == []
     assert waited.skill_answers == done.skill_answers  # lo que lee `wait_user_action`
+
+
+def _profile() -> dict[str, Any]:
+    with session_scope() as session:
+        data = profile_editor.get_editable(session).profile
+    assert data is not None
+    return data
+
+
+def test_yes_and_basic_go_to_the_profile_in_one_undoable_version() -> None:
+    job_id = _job(must_have_skills=["Python", "Scala"], nice_to_have_skills=["Rust"])
+    with session_scope() as session:
+        before = session.query(ProfileVersion).count()
+        asked = prompts.ask_skills(session, job_id)
+    assert asked.skill_categories[0] == "Datos"  # la más usada del perfil
+    assert {"exp-norteconsulting/a1", "prj-tfg"} <= {t.id for t in asked.skill_targets}
+    keys = {s.skill: s.key for s in asked.skills}
+    with session_scope() as session:
+        done = prompts.answer(
+            session,
+            asked.id,
+            "done",
+            skill_answers={
+                keys["Scala"]: SkillAnswerIn(
+                    answer="yes", level="C+", category="Lenguajes", used_in="exp-norteconsulting/a1"
+                ),
+                keys["Rust"]: "basic",
+            },
+        )
+        versions = session.query(ProfileVersion).count()
+        action = session.query(ProfileAction).order_by(ProfileAction.id.desc()).first()
+    data = _profile()
+    assert {"name": "Scala", "level": "C+", "category": "Lenguajes"} in data["skills"]
+    assert "Rust" in data["basic_skills"]
+    achievement = data["experience"][0]["achievements"][0]
+    assert "Scala" in achievement["skills"]
+    assert versions == before + 1 and done.profile_version_id is not None
+    assert action is not None and action.kind == "skill_check"
+    assert [a.used_in for a in done.skill_answers or []] == ["exp-norteconsulting/a1", None]
+
+
+def test_yes_without_level_is_rejected_and_nothing_is_saved() -> None:
+    job_id = _job(must_have_skills=["Scala"])
+    with session_scope() as session:
+        asked = prompts.ask_skills(session, job_id)
+    with pytest.raises(ValueError, match="nivel"), session_scope() as session:
+        prompts.answer(session, asked.id, "done", skill_answers={asked.skills[0].key: "yes"})
+    with session_scope() as session:
+        assert prompts.get(session, asked.id).status == "pending"
+    assert "Scala" not in [s["name"] for s in _profile()["skills"]]
+
+
+def test_a_profile_that_changed_outside_keeps_the_batch_pending(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job_id = _job(must_have_skills=["Scala"])
+    with session_scope() as session:
+        asked = prompts.ask_skills(session, job_id)
+    real = profile_editor.get_editable
+    # La app leyó el perfil y, antes de guardar, alguien lo cambió fuera.
+    monkeypatch.setattr(
+        profile_editor,
+        "get_editable",
+        lambda session: real(session).model_copy(update={"file_hash": "otro"}),
+    )
+    answer = SkillAnswerIn(answer="yes", level="C")
+    # Como en la API: el error sale de la sesión, que deshace lo que iba a guardar.
+    with pytest.raises(profile_editor.ProfileConflictError), session_scope() as session:
+        prompts.answer(session, asked.id, "done", skill_answers={asked.skills[0].key: answer})
+    with session_scope() as session:
+        assert prompts.get(session, asked.id).status == "pending"
+    assert _marks() == {}
+
+
+def test_have_marks_missing_from_the_profile_are_asked_for_their_level() -> None:
+    job_id = _job(must_have_skills=["Lakehouse"])
+    with session_scope() as session:
+        skill_gaps.set_mark(session, "Lakehouse", "have")
+    with session_scope() as session:
+        asked = prompts.ask_skills(session, job_id)
+    assert [(s.skill, s.have_marked) for s in asked.skills] == [("Lakehouse", True)]
+    with session_scope() as session:
+        prompts.answer(
+            session,
+            asked.id,
+            "done",
+            skill_answers={asked.skills[0].key: SkillAnswerIn(answer="yes", level="B")},
+        )
+        again = skill_check.get_skill_questions(session, job_id)
+    assert again.questions == []
+    assert [s["level"] for s in _profile()["skills"] if s["name"] == "Lakehouse"] == ["B"]
 
 
 def test_every_skill_needs_an_answer() -> None:
@@ -263,3 +366,11 @@ def test_background_note_when_everything_left_is_marked() -> None:
         assert agent_runs._cv_gaps_note(session, job_id) == ""  # Scala está por preguntar
         skill_gaps.set_mark(session, "Scala", "gap")  # una deseable: también cuenta
         assert "No la tengo" in agent_runs._cv_gaps_note(session, job_id)
+
+
+def test_the_suggested_category_depends_on_each_skill() -> None:
+    profile_data = demo_profile()
+    assert skill_answers.suggest_category(profile_data, "Power BI Report Server") == "BI"
+    assert skill_answers.suggest_category(profile_data, "Amazon Web Services") == "Cloud"
+    # Sin parecido con ninguna: la categoría más usada del perfil.
+    assert skill_answers.suggest_category(profile_data, "Scala") == "Datos"

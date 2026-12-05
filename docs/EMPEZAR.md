@@ -178,7 +178,7 @@ carpeta y nunca toca los datos reales.
    Linux `cd ~/.local/share/candidatai/app/backend`, y la última es
    `CAI_DATA_DIR=data-demo uv run cai start`.
 3. Se abre el navegador con un aviso de **«Modo demo»**. Para probar: **Revisión rápida**, en la
-   Bandeja (`J`/`K` para moverse, `A` para aprobar, `D` para descartar), abrir una oferta, cambiar la
+   Bandeja (las flechas `↑`/`↓` para moverse, `A` para aprobar, `D` para descartar), abrir una oferta, cambiar la
    plantilla del CV y pulsar **Generar**, y mirar el **Tablero** y los **Resultados**.
 
 Para volver a los datos reales, se cierra esa ventana y se abre CandidatAI como siempre.

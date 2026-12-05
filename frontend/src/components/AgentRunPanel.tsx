@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowUpIcon, CaretRightIcon, CheckIcon, CircleNotchIcon, ListChecksIcon, ProhibitIcon, WarningIcon } from '@phosphor-icons/react'
+import { ArrowDownIcon, ArrowUpIcon, CaretRightIcon, ChartBarHorizontalIcon, CheckIcon, CircleNotchIcon, ListChecksIcon, ProhibitIcon, WarningIcon } from '@phosphor-icons/react'
 import type { AgentTaskView } from '@/api/client'
 import {
   useAgentRunEvents,
@@ -17,6 +17,8 @@ import { cn } from '@/lib/utils'
 import { PANEL_DEFAULT, PANEL_MIN, PANEL_STEP, clampPanel, loadPanelWidth, panelMax, savePanelWidth } from '@/lib/panelWidth'
 import { errorMessage } from '@/lib/errors'
 import { Elapsed, StepBar } from '@/components/agentTaskParts'
+import { AssessmentSummaryDialog } from '@/components/AssessmentSummaryDialog'
+import { SUMMARY_ACTIONS } from '@/lib/assessmentSummary'
 import { PromptCard } from '@/components/PromptCard'
 import { SafeMarkdown } from '@/components/SafeMarkdown'
 import {
@@ -26,10 +28,13 @@ import {
   pairTools,
   parseTodos,
   resultLink,
+  simplify,
   terminalLines,
   toolCall,
   toolLabel,
   type PanelEntry,
+  type RunItem,
+  type SubagentItem,
 } from '@/lib/agentTasks'
 
 /** Lo que el panel necesita de una ejecución: desde su aviso o desde el historial de la ficha. */
@@ -38,7 +43,7 @@ export type PanelTarget = Pick<
   'action' | 'job_id' | 'subject' | 'agent' | 'started_at' | 'finished_at' | 'steps' | 'asks_permissions' | 'status' | 'outcome'
 > & { run_id: number }
 
-function ToolRow({ start, result, live }: { start: AgentRunEvent; result: AgentRunEvent | null; live: boolean }) {
+function ToolRow({ start, result, live, details }: { start: AgentRunEvent; result: AgentRunEvent | null; live: boolean; details: boolean }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks' })
   const denied = result?.ok === false && result.text === 'denied'
   const icon = !result ? (
@@ -55,13 +60,15 @@ function ToolRow({ start, result, live }: { start: AgentRunEvent; result: AgentR
     <WarningIcon className="size-4 text-warning-foreground" weight="fill" aria-hidden />
   )
   return (
-    <li className={cn('flex items-start gap-2.5 text-sm', start.sub && 'pl-5')}>
+    <li className={cn('flex items-start gap-2.5 text-sm', details && start.sub && 'pl-5')}>
       <span className="mt-0.5 shrink-0">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="break-words">{toolLabel(t, start.tool, start.text)}</span>{' '}
-        {/* Como en la terminal: la herramienta con su detalle, Read(docs/POLICIES.md). */}
-        <code className="rounded bg-accent px-1.5 py-px font-mono text-xs break-all text-accent-foreground">{toolCall(start.tool, start.text)}</code>
-        {start.sub && <span className="ml-1.5 text-xs text-muted-foreground">{t('panel.bySubagent')}</span>}
+        {/* Con «Ver detalles», como en la terminal: la herramienta con su detalle, Read(docs/POLICIES.md). */}
+        {details && (
+          <code className="rounded bg-accent px-1.5 py-px font-mono text-xs break-all text-accent-foreground">{toolCall(start.tool, start.text)}</code>
+        )}
+        {details && start.sub && <span className="ml-1.5 text-xs text-muted-foreground">{t('panel.bySubagent')}</span>}
         {result && !result.ok && (
           <span className="block text-xs text-muted-foreground">{denied ? t('panel.denied') : t('panel.toolFailed')}</span>
         )}
@@ -171,7 +178,7 @@ function TodoRow({ event, latest }: { event: AgentRunEvent; latest: boolean }) {
 }
 
 /** Varias herramientas seguidas ya terminadas: plegadas en una línea, como en la terminal. */
-function ToolGroup({ tools, live }: { tools: Extract<PanelEntry, { kind: 'item' }>[]; live: boolean }) {
+function ToolGroup({ tools, live, details }: { tools: Extract<PanelEntry, { kind: 'item' }>[]; live: boolean; details: boolean }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.panel' })
   const failed = tools.some((entry) => entry.item.kind === 'tool' && entry.item.result?.ok === false)
   return (
@@ -184,8 +191,58 @@ function ToolGroup({ tools, live }: { tools: Extract<PanelEntry, { kind: 'item' 
         </summary>
         <ol className="mt-2 flex flex-col gap-2.5">
           {tools.map((entry) =>
-            entry.item.kind === 'tool' ? <ToolRow key={entry.item.start.seq} start={entry.item.start} result={entry.item.result} live={live} /> : null,
+            entry.item.kind === 'tool' ? <ToolRow key={entry.item.start.seq} start={entry.item.start} result={entry.item.result} live={live} details={details} /> : null,
           )}
+        </ol>
+      </details>
+    </li>
+  )
+}
+
+/** Un subagente en una línea («Redactando el CV», con su rueda) que se despliega (fase 54.6). */
+function SubagentRow({ item, live }: { item: SubagentItem; live: boolean }) {
+  const { t } = useTranslation('nav', { keyPrefix: 'tasks' })
+  const { result } = item
+  const icon = !result ? (
+    live ? (
+      <CircleNotchIcon className="size-4 animate-spin text-primary" weight="bold" aria-hidden />
+    ) : (
+      <span className="size-4" aria-hidden />
+    )
+  ) : result.ok ? (
+    <CheckIcon className="size-4 text-primary" weight="bold" aria-hidden />
+  ) : (
+    <WarningIcon className="size-4 text-warning-foreground" weight="fill" aria-hidden />
+  )
+  const label = toolLabel(t, item.start.tool, item.start.text)
+  const failed = result && !result.ok ? <span className="block text-xs text-muted-foreground">{t('panel.toolFailed')}</span> : null
+  const tools = item.children.filter((child): child is Extract<RunItem, { kind: 'tool' }> => child.kind === 'tool')
+  if (tools.length === 0) {
+    return (
+      <li className="flex items-start gap-2.5 text-sm">
+        <span className="mt-0.5 shrink-0">{icon}</span>
+        <span className="min-w-0 flex-1">
+          {label}
+          {failed}
+        </span>
+      </li>
+    )
+  }
+  return (
+    <li>
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 text-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          {icon}
+          <span className="flex-1">
+            {label}
+            {failed}
+          </span>
+          <CaretRightIcon className="size-4 text-muted-foreground transition-transform group-open:rotate-90" aria-hidden />
+        </summary>
+        <ol aria-label={label} className="mt-2 flex flex-col gap-2.5 border-l pl-4">
+          {tools.map((tool) => (
+            <ToolRow key={tool.start.seq} start={tool.start} result={tool.result} live={live} details={false} />
+          ))}
         </ol>
       </details>
     </li>
@@ -357,6 +414,11 @@ export function AgentRunPanel({
   const { t } = useTranslation('nav', { keyPrefix: 'tasks' })
   const titleId = useId()
   const [tab, setTab] = useState<'chat' | 'terminal'>('chat')
+  const [summaryOpen, setSummaryOpen] = useState(false)
+  // Fase 54.6: lo técnico (nombres de herramientas, reintentos, pasos del subagente), a petición.
+  const [details, setDetails] = useState(false)
+  // Lo llegado mientras se lee más arriba: el botón para bajar dice cuánto es.
+  const [unseen, setUnseen] = useState(0)
   const runId = target.run_id
   const events = useAgentRunEvents(runId)
   const agents = useAgentsOverview()
@@ -371,7 +433,7 @@ export function AgentRunPanel({
   // Las preguntas y los permisos, en su sitio de la conversación (por la hora). Las llamadas con que
   // el agente los hace no se pintan: la tarjeta ya lo dice.
   const items = pairTools(list).filter((item) => item.kind !== 'tool' || !PROMPT_TOOLS.has(item.start.tool ?? ''))
-  const merged = mergeByTime(items, events.data?.prompts ?? [])
+  const merged = mergeByTime(details ? items : simplify(items), events.data?.prompts ?? [])
   const firstSystem = list.find((event) => event.kind === 'system')?.seq
   const lastTodo = [...list].reverse().find((event) => event.kind === 'todo')?.seq
 
@@ -406,6 +468,8 @@ export function AgentRunPanel({
   const pending = (events.data?.prompts ?? []).filter((prompt) => prompt.status === 'pending').map((prompt) => prompt.id)
   const pendingKey = pending.join(',')
   const seenPending = useRef(new Set<number>())
+  // Se cuenta sobre la conversación sin simplificar: «Ver detalles» no cambia cuánto ha llegado.
+  const seenLength = useRef(items.length)
   useLayoutEffect(() => {
     const box = body.current
     const fresh = pending.filter((id) => !seenPending.current.has(id))
@@ -413,8 +477,11 @@ export function AgentRunPanel({
     if (!box) return
     if (fresh.length > 0) stick.current = true
     if (stick.current) box.scrollTop = box.scrollHeight
+    const grown = items.length - seenLength.current
+    seenLength.current = items.length
+    setUnseen((count) => (stick.current ? 0 : count + Math.max(0, grown)))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `pendingKey` resume `pending`
-  }, [merged.length, pendingKey, tab])
+  }, [merged.length, items.length, pendingKey, tab])
   // Lo que crece después de pintarse (una tarjeta que carga, un texto largo) tampoco deja de verse.
   useEffect(() => {
     const box = body.current
@@ -432,6 +499,8 @@ export function AgentRunPanel({
   const statusText = status && (STATUS_KEYS as readonly string[]).includes(status) ? t(`panel.status.${status}` as never) : ''
   const finishedOk = !live && (target.outcome === 'done' || status === 'done')
   const name = t(`actions.${target.action}.${finishedOk ? 'done' : 'running'}` as never)
+  // Fase 54.2: al terminar una valoración en tanda, su resumen también desde la conversación.
+  const summary = finishedOk && runId != null && SUMMARY_ACTIONS.includes(target.action) ? runId : null
   const tabs = [
     { id: 'chat', label: t('panel.conversation') },
     { id: 'terminal', label: t('panel.terminal') },
@@ -470,7 +539,11 @@ export function AgentRunPanel({
               type="button"
               role="tab"
               aria-selected={tab === item.id}
-              onClick={() => setTab(item.id)}
+              onClick={() => {
+                setTab(item.id)
+                stick.current = true
+                setUnseen(0)
+              }}
               className={cn(
                 'rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 tab === item.id && 'bg-accent text-accent-foreground',
@@ -479,8 +552,22 @@ export function AgentRunPanel({
               {item.label}
             </button>
           ))}
+          {tab === 'chat' && (
+            <button
+              type="button"
+              aria-pressed={details}
+              onClick={() => setDetails((value) => !value)}
+              className={cn(
+                'ml-auto rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+                details && 'bg-accent text-accent-foreground',
+              )}
+            >
+              {t('panel.showDetails')}
+            </button>
+          )}
         </div>
       </div>
+      <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={body}
         role="tabpanel"
@@ -488,6 +575,7 @@ export function AgentRunPanel({
         onScroll={(event) => {
           const box = event.currentTarget
           stick.current = box.scrollHeight - box.scrollTop - box.clientHeight < 40
+          if (stick.current) setUnseen(0)
         }}
         className={cn(
           'min-h-0 flex-1 overflow-y-auto',
@@ -502,11 +590,13 @@ export function AgentRunPanel({
             )}
             {groupTools(merged).map((entry) =>
               entry.kind === 'tools' ? (
-                <ToolGroup key={`g${entry.first}`} tools={entry.tools} live={live} />
+                <ToolGroup key={`g${entry.first}`} tools={entry.tools} live={live} details={details} />
               ) : entry.kind === 'prompt' ? (
                 <PromptCard key={`p${entry.prompt.id}`} prompt={entry.prompt} />
+              ) : entry.item.kind === 'subagent' ? (
+                <SubagentRow key={entry.item.start.seq} item={entry.item} live={live} />
               ) : entry.item.kind === 'tool' ? (
-                <ToolRow key={entry.item.start.seq} start={entry.item.start} result={entry.item.result} live={live} />
+                <ToolRow key={entry.item.start.seq} start={entry.item.start} result={entry.item.result} live={live} details={details} />
               ) : entry.item.event.kind === 'todo' ? (
                 <TodoRow key={entry.item.event.seq} event={entry.item.event} latest={entry.item.event.seq === lastTodo} />
               ) : (
@@ -517,6 +607,22 @@ export function AgentRunPanel({
                   first={entry.item.event.seq === firstSystem}
                 />
               ),
+            )}
+            {/* Fase 54.6: mientras trabaja o piensa, una rueda al final del chat; no si espera respuesta. */}
+            {live && !events.isPending && pending.length === 0 && (
+              <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                <CircleNotchIcon className="size-4 animate-spin text-primary" weight="bold" aria-hidden />
+                <span role="status">{t('panel.working')}</span>
+              </li>
+            )}
+            {summary != null && (
+              <li>
+                <Button size="sm" variant="outline" onClick={() => setSummaryOpen(true)}>
+                  <ChartBarHorizontalIcon />
+                  {t('seeSummary')}
+                </Button>
+                <AssessmentSummaryDialog runId={summary} open={summaryOpen} onOpenChange={setSummaryOpen} />
+              </li>
             )}
           </ol>
         ) : (
@@ -529,6 +635,25 @@ export function AgentRunPanel({
             ))}
           </pre>
         )}
+      </div>
+      {unseen > 0 && tab === 'chat' && (
+        <Button
+          aria-label={`${t('panel.jumpLatest')} · ${t('panel.newMessages', { count: unseen })}`}
+          size="sm"
+          variant="secondary"
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full shadow-md"
+          onClick={() => {
+            const box = body.current
+            stick.current = true
+            setUnseen(0)
+            if (box) box.scrollTop = box.scrollHeight
+          }}
+        >
+          <ArrowDownIcon />
+          {t('panel.jumpLatest')}
+          <span aria-hidden className="tabular text-xs text-muted-foreground">· {t('panel.newMessages', { count: unseen })}</span>
+        </Button>
+      )}
       </div>
       {!target.asks_permissions && (
         <p className="border-t px-4 py-2 text-xs text-muted-foreground">{t('panel.noPermissions')}</p>

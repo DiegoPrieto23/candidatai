@@ -103,6 +103,10 @@ def list_jobs(
     close_reason: Annotated[
         jobs.CloseReason | None, Query(description="Solo las cerradas con este motivo.")
     ] = None,
+    ids: Annotated[
+        list[int] | None,
+        Query(max_length=jobs.MAX_IDS, description="Solo estas ofertas (`?ids=3&ids=7`)."),
+    ] = None,
 ) -> jobs.JobPage:
     """Bandeja: filtrada por etapa (una o varias), texto (título o empresa), modalidad, salario,
     encaje y motivo de cierre, ordenada por fecha de alta, score o salario anualizado (por
@@ -122,6 +126,7 @@ def list_jobs(
         min_score=min_score,
         stages=[value.value for value in stages] if stages is not None else None,
         reason=close_reason,
+        ids=ids,
     )
 
 
@@ -283,5 +288,6 @@ def check_job_open(session: SessionDep, job_id: int, body: CheckOpenBody) -> liv
     "/{job_id}/still-open", operation_id="confirm_job_open", dependencies=[Depends(require_ui)]
 )
 def confirm_job_open(session: SessionDep, job_id: int, body: EmptyBody) -> liveness.LivenessView:
-    """«Sigue abierta»: quita el aviso de posible cierre; ese motivo ya no vuelve a avisar."""
+    """«Sigue abierta»: quita el aviso de posible cierre (ese motivo ya no vuelve a avisar) o, si
+    no se pudo comprobar, la deja comprobada a mano, con una nota en el historial."""
     return liveness.confirm_open(session, job_id)

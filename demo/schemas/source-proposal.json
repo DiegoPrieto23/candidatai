@@ -1,0 +1,11 @@
+{
+  "source": {
+    "name": "Tecnoempleo · Data Engineer",
+    "platform": "tecnoempleo",
+    "search_urls": [
+      "https://www.tecnoempleo.com/ofertas-trabajo/?te=data+engineer&pr=madrid"
+    ],
+    "access": "free"
+  },
+  "reason": "Portal especializado en empleo tecnológico, con muchas ofertas de datos en Madrid."
+}

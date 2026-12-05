@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
+import { focusManager } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { AgentRequestView, AgentRunView } from '@/api/client'
@@ -341,5 +342,31 @@ describe('Página «Agente» (fase 19)', () => {
     expect(calls.some((c) => c.method === 'POST' && c.path === '/matching/semantic/install')).toBe(true)
     expect(await within(section).findByText('Instalando la comparación por significado…')).toBeInTheDocument()
     expect(within(section).getByText(/la app se puede seguir usando/)).toBeInTheDocument()
+  })
+
+  it('al terminar de instalarse, sin F5: cambia sola y avisa (fase 54.9)', async () => {
+    const extra = { installed: false, wanted: true, disabled: false, in_docker: false, installing: true, error: null }
+    let done = false
+    mockApi({
+      'GET /status': status(),
+      'GET /agent': launcher,
+      'GET /agent/runs': { active: 0, runs: [] },
+      'GET /agent/requests': { pending: 0, requests: [] },
+      'GET /matching/semantic': () => (done ? { ...extra, installing: false, installed: true } : extra),
+    })
+    renderApp('/agente')
+    const section = await screen.findByRole('region', { name: 'Comparación por significado' })
+    expect(await within(section).findByText('Instalando la comparación por significado…')).toBeInTheDocument()
+    done = true
+    // Al volver a la pestaña se pregunta enseguida (y, mientras, cada 5 s aunque no esté a la vista).
+    act(() => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
+    expect(await within(section).findByText('Comparación por significado: activada')).toBeInTheDocument()
+    const notice = await screen.findByText('Comparación por significado instalada: encaje recalculado')
+    await userEvent.click(within(notice.closest('[role="status"]') as HTMLElement).getByRole('button', { name: 'Cerrar el aviso' }))
+    expect(screen.queryByText('Comparación por significado instalada: encaje recalculado')).not.toBeInTheDocument()
+    act(() => focusManager.setFocused(undefined))
   })
 })

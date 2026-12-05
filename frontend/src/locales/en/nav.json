@@ -122,6 +122,41 @@
     "newCount_one": "{{count}} new job",
     "newCount_other": "{{count}} new jobs"
   },
+  "assessmentSummary": {
+    "title": "Assessment summary",
+    "description_one": "{{count}} job handled, {{read}} read in this run.",
+    "description_other": "{{count}} jobs handled, {{read}} read in this run.",
+    "descriptionEmpty": "What happened to each job in this run.",
+    "loading": "Calculating the summary…",
+    "empty": "There is no data for this run: it was launched before the app saved it or it did not handle any job.",
+    "caption": "Jobs by result",
+    "group": "Result",
+    "jobs": "Jobs",
+    "see": "See in the job inbox",
+    "seeGroup": "See in the job inbox: {{group}}",
+    "barTip_one": "{{group}}: {{count}} job",
+    "barTip_other": "{{group}}: {{count}} jobs",
+    "groups": {
+      "strong": "Good fit",
+      "possible": "Unsure",
+      "weak": "Poor fit",
+      "skipped": "Not assessed",
+      "filtered": "Discarded by the filters",
+      "discarded": "Discarded by hand",
+      "failed": "Could not be read",
+      "injection": "Possible injection"
+    },
+    "hints": {
+      "strong": "Assessed with a good fit.",
+      "possible": "Partial fit: worth reviewing.",
+      "weak": "Assessed with a poor fit.",
+      "skipped": "Below the assessment threshold: still in «To review».",
+      "filtered": "Closed when read by the hard filters (work mode, salary, language…).",
+      "discarded": "Discarded by hand while the agent was working, before it assessed them.",
+      "failed": "Reading failed: it can be launched again.",
+      "injection": "They contain text aimed at an AI: review them on their page. They also count in their group."
+    }
+  },
   "tasks": {
     "runningTerminal": "Still going in your agent's window. If it asks for permission, answer there.",
     "runningBackground": "No window: progress is shown here.",
@@ -129,8 +164,13 @@
     "doneBody": "You can see it now.",
     "doneCount_one": "{{count}} done.",
     "doneCount_other": "{{count}} done.",
+    "questionsLeft_one": "{{count}} with pending questions",
+    "questionsLeft_other": "{{count}} with pending questions",
+    "questionsNote_one": "{{count}} job with pending questions: they are answered on its page.",
+    "questionsNote_other": "{{count}} jobs with pending questions: they are answered on each job page.",
     "counts": "{{done}} of {{total}}",
     "see": "View",
+    "seeSummary": "View summary",
     "notification": "Your agent has finished.",
     "minimize": "Minimize the notice",
     "expand": "Open the notice: {{title}}",
@@ -254,7 +294,6 @@
     },
     "tools": {
       "unknown": "Working",
-      "other": "Using {{tool}}",
       "get_profile": "Reading the profile",
       "get_context": "Reading the profile context",
       "get_extraction": "Reading the job",
@@ -276,14 +315,12 @@
       "get_job": "Reading the job text",
       "get_status": "Checking the status",
       "skill": "Following the {{detail}} skill",
-      "agent": "Subagent {{detail}}",
       "read": "Reading {{detail}}",
       "websearch": "Searching the web for “{{detail}}”",
       "webfetch": "Opening {{detail}}",
       "command_execution": "Terminal command",
       "web_search": "Web search",
       "file_change": "Editing files",
-      "collab_tool_call": "Subagent",
       "list_source_documents": "Looking for the uploaded documents",
       "read_source_document": "Reading the uploaded document",
       "get_market_data": "Reading the market data",
@@ -291,7 +328,16 @@
       "save_training_plan": "Saving the training plan",
       "save_interview_notes": "Saving the interview debrief",
       "save_message_draft": "Saving the draft",
-      "get_interviews": "Reading the interviews"
+      "get_interviews": "Reading the interviews",
+      "consulting": "Checking the app",
+      "saving": "Saving to the app",
+      "get_policies": "Reading the app rules",
+      "get_requirements_coverage": "Reviewing the job requirements",
+      "get_skill_questions": "Preparing the skill questions",
+      "get_skill_gaps": "Reading the missing skills",
+      "propose_profile_change": "Proposing a profile change",
+      "render_cv": "Generating the CV PDF",
+      "propose_source": "Proposing a job board"
     },
     "panel": {
       "conversation": "Conversation",
@@ -340,7 +386,12 @@
         "hintResume": "It continues the same conversation: it does not start from scratch.",
         "windowOnly": "This agent does not continue the conversation without a window: it is followed in a window, in the same session.",
         "openWindow": "Open in a window"
-      }
+      },
+      "showDetails": "Show details",
+      "working": "Your agent is working…",
+      "jumpLatest": "Go to latest",
+      "newMessages_one": "{{count}} new",
+      "newMessages_other": "{{count}} new"
     },
     "waitingQuestion": "The agent is waiting for an answer.",
     "waitingPermission": "The agent is asking for permission to continue.",
@@ -388,13 +439,15 @@
       "sent": "Answer sent",
       "minutes_one": "{{count}} min",
       "minutes_other": "{{count}} min",
-      "underMinute": "less than 1 min"
+      "underMinute": "less than 1 min",
+      "sourceProposalTitle": "Proposed job board"
     },
     "window": {
       "minimized": "In the “{{title}}” window (minimized in the taskbar). If it asks for permission, answer there.",
       "behind": "In the “{{title}}” window, behind the browser. If it asks for permission, answer there.",
       "wt": "In a Windows Terminal tab (“{{title}}”). If it asks for permission, answer there.",
-      "terminal": "In the “{{title}}” terminal window. If it asks for permission, answer there."
+      "terminal": "In the “{{title}}” terminal window. If it asks for permission, answer there.",
+      "front": "In the “{{title}}” window, in front of the browser. Answer and approve there."
     },
     "silent": {
       "title": "The agent has not started",
@@ -517,6 +570,37 @@
       "discardAll": "Discard all",
       "showDetail": "View in detail",
       "hideDetail": "Hide the detail"
+    },
+    "subagents": {
+      "writer": "Writing the CV",
+      "verifier": "Checking the CV",
+      "extractor": "Reading the job",
+      "classifier": "Classifying the email",
+      "other": "Working on part of the task"
+    },
+    "sourceProposal": {
+      "create": "New job board: “{{name}}”",
+      "update": "Change the job board “{{name}}”",
+      "searches_one": "{{count}} search",
+      "searches_other": "{{count}} searches",
+      "access": {
+        "free": "No sign-in",
+        "login": "Signed in",
+        "blocked": "Blocked: not browsed"
+      },
+      "maxOffers_one": "{{count}} new job per search",
+      "maxOffers_other": "{{count}} new jobs per search",
+      "expired": "Nobody decided in time: it was not saved.",
+      "outcome": {
+        "saved": "Saved in “Where to search”.",
+        "changes": "Changes requested:",
+        "discarded": "Discarded: it was not saved.",
+        "invalid": "It could not be saved:"
+      },
+      "seePlatforms": "See the job boards",
+      "site": "Site: {{host}}",
+      "unknownSite": "A site the app does not know: your agent will browse it with your browser like the others.",
+      "notBrowsed": "No browser search"
     }
   },
   "about": {

@@ -78,7 +78,7 @@ function DiffLines({ lines }: { lines: string[] }) {
  * «Guardar» (o «Guardar los aceptados», si se puede elegir), «Pedir cambios» (con lo que hay que
  * cambiar) o «Descartar» (todo).
  */
-function Decide({ prompt, partial, accepted, onSave }: { prompt: PromptView; partial: boolean; accepted: number; onSave: () => ChangeDecisions | undefined }) {
+export function Decide({ prompt, partial, accepted, onSave }: { prompt: PromptView; partial: boolean; accepted: number; onSave: () => ChangeDecisions | undefined }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
   const answer = useAnswerPrompt()
   const failure = usePromptAnswerFailure(prompt.id)
@@ -151,7 +151,7 @@ function Decide({ prompt, partial, accepted, onSave }: { prompt: PromptView; par
 }
 
 /** Mientras se envía la decisión (fase 52.3): ya no se puede volver a decidir. */
-function Sent() {
+export function Sent() {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
   return <p className="text-xs text-muted-foreground">{t('sent')}</p>
 }

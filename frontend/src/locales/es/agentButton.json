@@ -1,5 +1,6 @@
 {
   "opened": "Abierto en {{agent}}, en una ventana aparte detrás del navegador: si pide un permiso o una respuesta, está en la barra de tareas.",
+  "openedFront": "Abierto en {{agent}}, en una ventana aparte delante del navegador: se contesta y se aprueba ahí.",
   "openFailed": "No se pudo abrir el agente.",
   "alreadyRunning": "Ya se está ejecutando en segundo plano.",
   "queued": "En cola en segundo plano.",
@@ -9,6 +10,13 @@
   "titleAgent": "Abre el agente ({{agent}}) en una ventana aparte con la orden ya escrita: ahí se ve lo que hace y se aprueba.",
   "titlePortal": "Lo hace el agente ({{agent}}) sin abrir ninguna ventana: el avance y la conversación se siguen en el aviso de abajo a la derecha.",
   "startedPortal": "En marcha con {{agent}}: el avance se ve en el aviso de abajo a la derecha.",
+  "titlePortalNoNotice": "Lo hace el agente ({{agent}}) sin abrir ninguna ventana: el resultado aparece en su sitio al terminar.",
+  "startedNoNotice": {
+    "default": "En marcha con {{agent}}: el resultado aparecerá en su sitio al terminar.",
+    "translate-summary": "Generando el resumen en inglés: aparecerá en su caja al terminar.",
+    "improve-profile-item": "Mejorando el texto: la propuesta aparecerá para aceptarla o descartarla al terminar.",
+    "add-skills": "Buscando skills para el perfil: la propuesta aparecerá para aceptarla o descartarla al terminar."
+  },
   "titleCopy": "El agente no se puede abrir desde aquí: se muestra la orden para pegarla en él.",
   "more": "Más formas de lanzarlo",
   "terminal": "En una ventana aparte",

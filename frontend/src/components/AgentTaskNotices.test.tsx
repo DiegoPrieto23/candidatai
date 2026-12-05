@@ -19,6 +19,7 @@ function task(overrides: Partial<AgentTaskView> = {}): AgentTaskView {
     outcome: null,
     done: 2,
     total: 5,
+    questions: 0,
     steps: [],
     last_tool: null,
     agent: null,
@@ -78,6 +79,19 @@ describe('Avisos de lo que lanzan los botones', () => {
     renderApp('/como-funciona')
     await waitFor(() => expect(calls.some((c) => c.path === '/agent/tasks/3/dismiss')).toBe(true))
     expect(screen.queryByText('CV generado')).not.toBeInTheDocument()
+  })
+
+  it('la valoración con preguntas de ofertas ha terminado: lo dice sin aviso de problema', async () => {
+    const user = userEvent.setup()
+    mockApi(routes([task({ total: 4, done: 4, status: 'finished', outcome: 'done', questions: 2 })]))
+    renderApp('/como-funciona')
+    expect(await screen.findByText('Ofertas valoradas')).toBeInTheDocument()
+    expect(screen.getByText('2 ofertas con preguntas pendientes: se contestan en la ficha de cada una.')).toBeInTheDocument()
+    expect(screen.queryByText('El agente necesita un dato')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Minimizar el aviso' }))
+    const chip = screen.getByRole('button', { name: 'Abrir el aviso: Ofertas valoradas' })
+    expect(chip).toHaveTextContent('Ofertas valoradas· 2 con preguntas pendientes')
+    expect(chip.querySelector('.text-warning-foreground')).toBeNull()
   })
 
   it('si tu agente para antes de acabar, lo dice', async () => {
@@ -315,7 +329,53 @@ describe('Avisos de lo que lanzan los botones', () => {
       expect(within(list).getByText('1/3')).toBeInTheDocument()
       expect(within(list).getByLabelText('Hecha')).toBeInTheDocument()
       expect(within(list).getByLabelText('En curso')).toBeInTheDocument()
+      // El detalle técnico, con «Ver detalles» (fase 54.6).
+      expect(within(panel).queryByText('Read(docs/POLICIES.md)')).not.toBeInTheDocument()
+      await userEvent.click(within(panel).getByRole('button', { name: 'Ver detalles' }))
       expect(within(panel).getByText('Read(docs/POLICIES.md)')).toBeInTheDocument()
+    })
+
+    it('fase 54.6: sin reintentos ni nombres técnicos, con la rueda mientras trabaja', async () => {
+      seq = 0
+      const events = {
+        run_id: 11,
+        status: 'running',
+        last_seq: 9,
+        events: [
+          event('system', { text: 'started' }),
+          event('tool_start', { tool: 'get_policies' }),
+          event('tool_result', { tool: 'get_policies', ok: true }),
+          event('tool_start', { tool: 'Agent', text: 'writer' }),
+          event('tool_start', { tool: 'check_cv_fit', sub: true }),
+          event('tool_result', { tool: 'check_cv_fit', ok: false, sub: true }),
+          event('tool_start', { tool: 'check_cv_fit', sub: true }),
+          event('tool_result', { tool: 'check_cv_fit', ok: true, sub: true }),
+          event('tool_result', { tool: 'Agent', ok: true }),
+        ],
+      }
+      mockApi(routes([cv()], { 'GET /agent/runs/11/events': events, 'GET /agent/agents': { agents: [] } }))
+      renderApp('/como-funciona')
+      await userEvent.click(await screen.findByRole('button', { name: 'Ver conversación' }))
+      const panel = await screen.findByRole('complementary', { name: 'Generando el CV…' })
+      expect(await within(panel).findByText('Leyendo las reglas de la app')).toBeInTheDocument()
+      // Los pasos del subagente, dentro de su línea; el fallo que se reintentó bien, fuera.
+      expect(within(panel).getByText('Redactando el CV')).toBeInTheDocument()
+      expect(within(panel).getAllByText('Midiendo el CV')).toHaveLength(1)
+      expect(within(panel).queryByText('Ha fallado.')).not.toBeInTheDocument()
+      expect(within(panel).getByText('El agente está trabajando…')).toBeInTheDocument()
+      // Con «Ver detalles», todo: el fallo y el reintento.
+      await userEvent.click(within(panel).getByRole('button', { name: 'Ver detalles' }))
+      expect(within(panel).getAllByText('Midiendo el CV')).toHaveLength(2)
+      expect(within(panel).getByText('Ha fallado.')).toBeInTheDocument()
+    })
+
+    it('fase 54.6: sin rueda al terminar', async () => {
+      mockApi(routes([cv()], { 'GET /agent/runs/11/events': conversation('done'), 'GET /agent/agents': { agents: [] } }))
+      renderApp('/como-funciona')
+      await userEvent.click(await screen.findByRole('button', { name: 'Ver conversación' }))
+      const panel = await screen.findByRole('complementary', { name: /CV/ })
+      await within(panel).findByText('Leyendo el perfil')
+      expect(within(panel).queryByText('El agente está trabajando…')).not.toBeInTheDocument()
     })
 
     it('«Ver conversación» abre el panel con lo que hace y escribe el agente, como texto plano', async () => {
@@ -324,8 +384,10 @@ describe('Avisos de lo que lanzan los botones', () => {
       await userEvent.click(await screen.findByRole('button', { name: 'Ver conversación' }))
       const panel = await screen.findByRole('complementary', { name: 'Generando el CV…' })
       expect(within(panel).getByText('Leyendo el perfil')).toBeInTheDocument()
-      expect(within(panel).getByText('Subagente writer')).toBeInTheDocument()
-      expect(within(panel).getByText('(subagente)')).toBeInTheDocument()
+      // Fase 54.6: el subagente en una línea con lo que hace, sin nombres técnicos.
+      expect(within(panel).getByText('Redactando el CV')).toBeInTheDocument()
+      expect(within(panel).queryByText('(subagente)')).not.toBeInTheDocument()
+      expect(within(panel).queryByText('get_profile')).not.toBeInTheDocument()
       // El texto del agente sale con su markdown, pero nunca como HTML, y con sus saltos de línea.
       const said = within(panel).getByText(/El perfil cubre dbt\./)
       expect(said.textContent).toBe('El perfil cubre dbt.<b>no es HTML</b>')
@@ -457,6 +519,40 @@ describe('Avisos de lo que lanzan los botones', () => {
         await waitFor(() => expect(body.scrollTop).toBe(2000))
       })
 
+      it('fase 54.6: si se ha subido a leer, lo nuevo no baja y sale «Ir a lo último» con cuánto hay', async () => {
+        let page = 0
+        mockApi(
+          routes([cv()], {
+            'GET /agent/runs/11/events': () => {
+              page += 1
+              const base = conversation()
+              if (page === 1) return base
+              if (page === 2) return { ...base, events: [{ seq: 7, at: base.events[0].at, kind: 'text', tool: null, text: 'Sigo con el resumen.', ok: null, sub: false }], last_seq: 7 }
+              return { ...base, events: [], last_seq: 7 }
+            },
+            'GET /agent/agents': { agents: [] },
+          }),
+        )
+        renderApp('/como-funciona')
+        await userEvent.click(await screen.findByRole('button', { name: 'Ver conversación' }))
+        const panel = await screen.findByRole('complementary', { name: 'Generando el CV…' })
+        const body = within(panel).getByRole('tabpanel')
+        Object.defineProperty(body, 'scrollHeight', { configurable: true, get: () => 1000 })
+        Object.defineProperty(body, 'clientHeight', { configurable: true, get: () => 300 })
+        body.scrollTop = 0
+        fireEvent.scroll(body)
+        await within(panel).findByText('Sigo con el resumen.', {}, { timeout: 4000 })
+        expect(body.scrollTop).toBe(0)
+        const jump = within(panel).getByRole('button', { name: /Ir a lo último/ })
+        expect(jump).toHaveTextContent('1 nuevo')
+        // «Ver detalles» cambia lo que se ve, no cuánto ha llegado.
+        await userEvent.click(within(panel).getByRole('button', { name: 'Ver detalles' }))
+        expect(within(panel).getByRole('button', { name: /Ir a lo último/ })).toHaveTextContent('1 nuevo')
+        await userEvent.click(within(panel).getByRole('button', { name: /Ir a lo último/ }))
+        expect(body.scrollTop).toBe(1000)
+        expect(within(panel).queryByRole('button', { name: /Ir a lo último/ })).not.toBeInTheDocument()
+      })
+
       it('una pregunta se contesta en su tarjeta, con opciones o escrita', async () => {
         const question = prompt({ kind: 'question', title: 'Tu agente te pregunta', message: '¿Con foto?', options: ['Sí', 'No'], tool: null })
         const calls = mockApi(
@@ -542,7 +638,7 @@ describe('Avisos de lo que lanzan los botones', () => {
         await waitFor(() =>
           expect(calls.find((c) => c.path === '/prompts/5/answer')?.body).toEqual({
             outcome: 'done',
-            skill_answers: { 'apache kafka': 'no' },
+            skill_answers: { 'apache kafka': { answer: 'no' } },
             doubt_answers: [],
           }),
         )

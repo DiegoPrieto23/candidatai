@@ -32,7 +32,10 @@ from app.models import AgentRun, ProfileAction, ProfileVersion
 from app.models.base import utcnow
 from app.services import profile as profiles
 
-ActionKind = Literal["cv_import", "agent", "manual", "restore", "undo", "demo", "unknown"]
+# `skill_check` (fase 54.3): lo contestado en la tanda de antes del CV, que guarda la app.
+ActionKind = Literal[
+    "cv_import", "agent", "skill_check", "manual", "restore", "undo", "demo", "unknown"
+]
 
 MANUAL_WINDOW = timedelta(minutes=5)
 AGENT_WINDOW = timedelta(minutes=10)
@@ -51,7 +54,8 @@ _BY_ORIGIN: dict[str, ActionKind] = {
 
 def _window(kind: str) -> timedelta | None:
     """El margen entre una versión y la siguiente de la misma acción; `None`: no se agrupa."""
-    return {"manual": MANUAL_WINDOW, "agent": AGENT_WINDOW, "cv_import": AGENT_WINDOW}.get(kind)
+    agent = {"agent", "cv_import", "skill_check"}
+    return MANUAL_WINDOW if kind == "manual" else AGENT_WINDOW if kind in agent else None
 
 
 @dataclass(frozen=True)
@@ -97,11 +101,16 @@ def _joinable(action: ProfileAction, kind: ActionKind, run_id: int | None, now: 
 
 
 def begin(
-    session: Session, origin: str | None, run_id: int | None = None, now: datetime | None = None
+    session: Session,
+    origin: str | None,
+    run_id: int | None = None,
+    now: datetime | None = None,
+    kind: ActionKind | None = None,
 ) -> Pending:
-    """Decide, antes de escribir nada, si la próxima versión se suma a la última acción."""
-    kind = kind_of(session, origin, run_id)
-    run = run_id if kind in ("agent", "cv_import") else None
+    """Decide, antes de escribir nada, si la próxima versión se suma a la última acción. `kind`:
+    el tipo, si no es el que sale de `origin` (p. ej. `skill_check`)."""
+    kind = kind or kind_of(session, origin, run_id)
+    run = run_id if kind in ("agent", "cv_import", "skill_check") else None
     last = _last_version(session)
     erased = profiles.erased_after(session)
     if last is None or last.action_id is None or (erased is not None and last.id <= erased):

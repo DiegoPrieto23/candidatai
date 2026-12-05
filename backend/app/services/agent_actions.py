@@ -144,6 +144,9 @@ class Action:
     # Otros skills que puede usar en segundo plano, además del suyo (p. ej. investigar la empresa
     # antes de preparar la entrevista).
     extra_skills: tuple[str, ...] = ()
+    # Fase 54.1: valora ofertas. Sus preguntas son de cada oferta (`questions_for_user`, en su
+    # ficha): si ha guardado alguna valoración, unas «PREGUNTA:» al final no la dejan esperando.
+    job_questions: bool = False
 
     def __post_init__(self) -> None:
         background = self.background
@@ -225,8 +228,13 @@ ASSISTANT_READS: tuple[str, ...] = (
     "list_agent_requests",
 )
 # Lo que escribe, además de su respuesta: la valoración de una oferta y las indicaciones de una
-# carta. Las dos se revisan después en la ficha y ninguna cambia de etapa una oferta.
-ASSISTANT_WRITES: tuple[str, ...] = ("save_fit_assessment", "save_cover_letter_brief")
+# carta. Las dos se revisan después en la ficha y ninguna cambia de etapa una oferta. Fase 54.4:
+# y propone cambios del perfil, que solo se guardan si el usuario acepta la tarjeta.
+ASSISTANT_WRITES: tuple[str, ...] = (
+    "save_fit_assessment",
+    "save_cover_letter_brief",
+    "propose_profile_change",
+)
 
 
 ACTIONS: dict[ActionId, Action] = {
@@ -235,14 +243,18 @@ ACTIONS: dict[ActionId, Action] = {
         "Usa el skill search-jobs de CandidatAI para buscar ofertas en las plataformas activas.",
         search_scope=True,
     ),
-    # «Dónde buscar»: el modo configurar del mismo skill. Pregunta dónde buscas y te recomienda
-    # portales antes de guardar nada, así que solo en terminal.
+    # «Dónde buscar»: el modo configurar del mismo skill. Fase 54.7: sin ventana, la conversación va
+    # en el panel (`ask_user`): pregunta dónde se busca, propone los portales y solo guarda
+    # (`save_source`) los aprobados. No abre el navegador del usuario: comprueba los portales
+    # buscando en la web y cada página que abre se pregunta en el portal.
     "configure-platforms": Action(
         "Configurar con el agente",
         "Usa el skill search-jobs de CandidatAI en modo configurar: ayúdame a elegir en qué "
         "portales de empleo buscar y prepara sus búsquedas a partir de los puestos y las "
         "ubicaciones de mi perfil.",
         skill="search-jobs",
+        background=("get_profile", "list_sources", "propose_source"),
+        web="ask",
     ),
     # Las tres que admiten segundo plano (fase 19). Cada lista es lo mínimo que usan el skill y
     # sus roles: con un comodín, una oferta con una inyección podría llamar a herramientas que
@@ -265,6 +277,9 @@ ACTIONS: dict[ActionId, Action] = {
             "save_fit_assessment",
         ),
         roles=("extractor",),
+        # Su fase 2 sigue el skill `assess-fit`: sin él aquí, el agente pide permiso para usarlo.
+        extra_skills=("assess-fit",),
+        job_questions=True,
     ),
     # Solo la valoración, para las que ya están leídas y esperan en «Por revisar». «Valorar las
     # ofertas nuevas» ya la hace en su fase 2, así que ya no se ofrece como botón.
@@ -280,6 +295,7 @@ ACTIONS: dict[ActionId, Action] = {
             "save_fit_assessment",
         ),
         hidden=True,
+        job_questions=True,
     ),
     # La misma valoración para una sola oferta, desde su ficha: la UI solo la ofrece sin valoración
     # o con la valoración desfasada (con los mismos datos, repetirla solo gasta y varía al azar).
@@ -298,6 +314,7 @@ ACTIONS: dict[ActionId, Action] = {
             "save_fit_assessment",
         ),
         skill="assess-fit",
+        job_questions=True,
     ),
     # Fase 49: volver a leer una oferta ya aprobada cuya extracción es anterior a los requisitos
     # uno a uno. La sesión solo delega en el rol `extractor`; no la valora otra vez.
@@ -330,6 +347,8 @@ ACTIONS: dict[ActionId, Action] = {
             "ask_skills",
             "get_extraction",
             "get_profile",
+            # Fase 54.3: una duda que cambia el perfil se propone en el portal y se sigue.
+            "propose_profile_change",
             "get_context",
             "list_cv_templates",
             "check_cv_fit",
@@ -356,6 +375,7 @@ ACTIONS: dict[ActionId, Action] = {
             "get_extraction",
             "get_requirements_coverage",  # la usa el rol `verifier`
             "get_profile",
+            "propose_profile_change",  # lo que pide y el perfil no respalda
             "get_context",
             "check_cv_fit",
             "save_cv_content",
@@ -622,10 +642,12 @@ ACTIONS: dict[ActionId, Action] = {
         needs_job=True,
         milestone="upcoming",
         # Fase 51.3: cada pregunta del simulacro se contesta en una tarjeta del panel; el resumen se
-        # queda en la conversación (sin `add_event`, que no va sin ventana).
+        # queda en la conversación (sin `add_event`, que no va sin ventana). Los hechos nuevos que
+        # cuente, propuestos al perfil con su tarjeta (sin ventana no hay `update-profile`).
         background=(
             *("get_interviews", "get_extraction", "get_profile", "get_context"),
             "get_interview_guide",
+            "propose_profile_change",
         ),
     ),
     "debrief-interview": Action(
@@ -725,6 +747,8 @@ ACTIONS: dict[ActionId, Action] = {
             *ASSISTANT_READS,
             *ASSISTANT_WRITES,
         ),
+        # Fase 54.4: tras contestar una «Pregunta pendiente», vuelve a valorar la oferta.
+        extra_skills=("assess-fit",),
     ),
 }
 

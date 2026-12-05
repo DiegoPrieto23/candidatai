@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/lib/i18n'
-import { mockApi, renderApp, status } from '@/test/utils'
+import { choose, mockApi, renderApp, status } from '@/test/utils'
 
 // jsdom no carga imágenes ni tiene canvas: el editor de encuadre avisa del recuadro al montarse y el
 // recorte devuelve un JPEG de mentira. Lo que se prueba es qué se sube y cuándo.
@@ -408,11 +408,11 @@ describe('Mi perfil editable', () => {
     renderApp('/perfil')
     await openTab('Experiencia y formación')
     const language = await screen.findByRole('group', { name: 'Inglés' })
-    expect(within(language).getByRole('combobox', { name: 'Nivel' })).toHaveValue('__other__')
+    expect(within(language).getByRole('combobox', { name: 'Nivel' })).toHaveTextContent('Otro (escribirlo)')
     expect(within(language).getByLabelText('Nivel (texto libre)')).toHaveValue('C1 (Cambridge)')
-    await userEvent.selectOptions(within(language).getByRole('combobox', { name: 'Nivel' }), 'B2')
+    await choose(within(language).getByRole('combobox', { name: 'Nivel' }), 'B2')
     expect(within(language).queryByLabelText('Nivel (texto libre)')).not.toBeInTheDocument()
-    await userEvent.selectOptions(within(language).getByRole('combobox', { name: 'Nivel' }), '__other__')
+    await choose(within(language).getByRole('combobox', { name: 'Nivel' }), '__other__')
     const free = within(language).getByLabelText('Nivel (texto libre)')
     expect(free).toHaveValue('')
     await userEvent.type(free, 'Alto medio')
@@ -647,7 +647,10 @@ describe('Mi perfil editable', () => {
   })
 
   it('filtra las skills por nivel y una nueva se ve aunque hubiera filtro', async () => {
-    mockApi(withSkills([{ name: 'Python', level: 'F' }, { name: 'Go', level: 'B' }]))
+    const calls = mockApi({
+      ...withSkills([{ name: 'Python', level: 'F', category: 'Lenguajes' }, { name: 'Go', level: 'B' }]),
+      'PUT /profile/sections/skills': saved('skills'),
+    })
     renderApp('/perfil')
     await openTab('Experiencia y formación')
     const block = await screen.findByRole('region', { name: 'Skills' })
@@ -660,12 +663,41 @@ describe('Mi perfil editable', () => {
     expect(within(filters).getByRole('button', { name: /^B/ })).toHaveAttribute('aria-pressed', 'true')
     expect(rows().map((r) => (r as HTMLInputElement).value)).toEqual(['Go'])
     // La que editas con un filtro puesto no desaparece aunque deje de casar.
-    await userEvent.selectOptions(within(block).getByRole('group', { name: 'Go' }).querySelector('select')!, 'F')
+    await choose(within(block).getByRole('group', { name: 'Go' }).querySelector<HTMLElement>('[data-slot="select-trigger"]')!, 'F')
     expect(rows().map((r) => (r as HTMLInputElement).value)).toEqual(['Go'])
+    // Fase 54.8: «Añadir skill» es un pop-up (nombre, nivel y categoría) que guarda al aceptar.
+    // «Cancelar» lo deja vacío para la próxima vez.
     await userEvent.click(within(block).getByRole('button', { name: 'Añadir skill' }))
+    await userEvent.type(within(await screen.findByRole('dialog')).getByRole('textbox', { name: 'Nombre' }), 'Borrador')
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancelar' }))
+    await userEvent.click(within(block).getByRole('button', { name: 'Añadir skill' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Añadir skill' })
+    expect(within(dialog).getByRole('textbox', { name: 'Nombre' })).toHaveValue('')
+    const add = within(dialog).getByRole('button', { name: 'Añadir' })
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Nombre' }), 'python')
+    expect(within(dialog).getByText('Esta skill ya está en el perfil.')).toBeInTheDocument()
+    await userEvent.clear(within(dialog).getByRole('textbox', { name: 'Nombre' }))
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Nombre' }), 'Kafka')
+    expect(add).toBeDisabled() // falta el nivel
+    await userEvent.click(within(dialog).getByRole('button', { name: 'C+ · usada en proyectos' }))
+    await userEvent.type(within(dialog).getByRole('combobox', { name: 'Categoría (opcional)' }), 'Streaming')
+    await userEvent.click(add)
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT' && c.path === '/profile/sections/skills')).toBe(true))
+    const body = calls.find((c) => c.method === 'PUT')?.body as { content: unknown[]; dry_run?: boolean }
+    expect(body.content).toContainEqual({ name: 'Kafka', level: 'C+', category: 'Streaming' })
+    expect(body.dry_run).toBe(false) // se guarda sin un paso de confirmación
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(within(filters).getByRole('button', { name: /^Todas/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(rows()).toHaveLength(3)
-    expect(within(filters).getByRole('button', { name: /^Todas/ })).toHaveTextContent('3')
+    expect(screen.queryByText('Así cambiará el perfil')).not.toBeInTheDocument()
+  })
+
+  it('cada apartado de «Experiencia y formación» va a todo el ancho (fase 54.8)', async () => {
+    mockApi(BASE)
+    renderApp('/perfil')
+    await openTab('Experiencia y formación')
+    const blocks = await screen.findByTestId('career-blocks')
+    expect(blocks.className).not.toMatch(/grid-cols-2/)
+    expect(screen.getByTestId('skill-rows').className).toMatch(/auto-fill/)
   })
 
   it('combina el filtro de nivel con el de categoría, con recuentos, atenuados y «Quitar filtros»', async () => {
@@ -775,7 +807,7 @@ describe('Mi perfil editable', () => {
     const calls = mockApi({
       ...BASE,
       'GET /profile/editable': { ...EDITABLE, profile: { ...PROFILE, languages: [{ language: 'Gallego', level: 'C1', regional: 'Galicia' }] } },
-      'PUT /profile/sections/languages': saved('languages', { dry_run: true, diff: 'Nivel: C1 → C2' }),
+      'PUT /profile/sections/languages': saved('languages'),
     })
     renderApp('/perfil')
     await openTab('Experiencia y formación')
@@ -783,7 +815,7 @@ describe('Mi perfil editable', () => {
     const language = within(block).getByRole('group', { name: 'Gallego' })
     await userEvent.type(within(language).getByRole('textbox', { name: 'Idioma' }), ' ')
     expect(within(block).getByRole('textbox', { name: 'Idioma' })).toHaveFocus()
-    await userEvent.selectOptions(within(block).getByRole('combobox', { name: 'Nivel' }), 'C2')
+    await choose(within(block).getByRole('combobox', { name: 'Nivel' }), 'C2')
     await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true))
     const body = calls.find((c) => c.method === 'PUT')?.body as { content: unknown[] }
@@ -983,7 +1015,7 @@ describe('Mi perfil editable', () => {
     await userEvent.type(within(personal).getByLabelText('Titular'), ' senior')
     await openTab('Experiencia y formación')
     const language = await screen.findByRole('group', { name: 'Inglés' })
-    await userEvent.selectOptions(within(language).getByRole('combobox', { name: 'Nivel' }), 'B2')
+    await choose(within(language).getByRole('combobox', { name: 'Nivel' }), 'B2')
 
     const notice = screen.getByText('Sin guardar:').parentElement!
     expect(within(notice).getAllByRole('button').map((b) => b.textContent)).toEqual(['Datos y resumen', 'Idiomas'])

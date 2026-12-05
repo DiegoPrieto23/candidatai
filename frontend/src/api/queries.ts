@@ -122,6 +122,8 @@ export interface JobsParams {
   stages?: Stage[]
   /** Solo las cerradas con este motivo. */
   close_reason?: JobsQuery['close_reason']
+  /** Solo estas ofertas (fase 54.2: un grupo del resumen de una valoración). */
+  ids?: number[]
 }
 
 export function useStatus() {
@@ -155,6 +157,7 @@ export function useJobs(params: JobsParams, options: { refetchInterval?: number;
               min_score: params.min_score,
               stages: params.stages,
               close_reason: params.close_reason,
+              ids: params.ids,
             },
           },
         }),
@@ -746,8 +749,8 @@ type AnswerPromptInput = {
   promptId: number
   outcome: 'done' | 'skipped'
   answer?: string
-  // Fase 49.2: la tanda de skills antes del CV.
-  skillAnswers?: Record<string, 'yes' | 'basic' | 'no'>
+  // Fase 49.2: la tanda de skills antes del CV; desde la 54.3, con «Sí», su nivel y detalle.
+  skillAnswers?: Record<string, Schemas['SkillAnswerIn']>
   doubtAnswers?: string[]
   // Fase 51.1: una tanda de `ask_user`, una respuesta por pregunta.
   questionAnswers?: { selected: string[]; rows?: string[]; text: string }[]
@@ -1576,11 +1579,17 @@ export function useSemanticMatching(enabled = true) {
       const previous = client.getQueryData<Schemas['MatchingExtraStatus']>(keys.semanticMatching)
       const data = await unwrap(api.GET('/matching/semantic'))
       // Recién instalada: los scores se recalculan con similitud; todo lo que los muestra, al día.
-      if (previous?.installing && data.installed) void client.invalidateQueries()
+      // Fase 54.9: menos esta consulta, que está en marcha; invalidarla la cancelaba y repetía, y
+      // la repetición volvía a ver «instalando» → «instalada» sin fin: la rueda no se iba.
+      if (previous?.installing && data.installed)
+        void client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== keys.semanticMatching[0] })
       return data
     },
     enabled,
+    // Fase 54.9: también con la pestaña en segundo plano, y al volver a ella, aunque no toque.
     refetchInterval: (query) => (query.state.data?.installing ? 5_000 : false),
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: (query) => (query.state.data?.installing ? 'always' : true),
   })
 }
 
@@ -1664,6 +1673,16 @@ export function useAgentRun(runId: number | null) {
     queryKey: [...keys.agentRuns, runId ?? 0],
     enabled: runId != null,
     queryFn: () => unwrap(api.GET('/agent/runs/{run_id}', { params: { path: { run_id: runId ?? 0 } } })),
+  })
+}
+
+/** Fase 54.2: qué pasó con cada oferta de una valoración en segundo plano (solo al abrir el resumen). */
+export function useAssessmentSummary(runId: number | null) {
+  return useQuery({
+    queryKey: [...keys.agentRuns, runId ?? 0, 'assessment-summary'],
+    enabled: runId != null,
+    queryFn: () =>
+      unwrap(api.GET('/agent/runs/{run_id}/assessment-summary', { params: { path: { run_id: runId ?? 0 } } })),
   })
 }
 
@@ -1781,6 +1800,38 @@ export function useAskAssistant() {
         client.invalidateQueries({ queryKey: keys.agentRequests }),
       ])
     },
+  })
+}
+
+/** Cómo se manda algo al Asistente con el agente de ahora: en segundo plano si puede; si no, en una
+ * terminal a la vista; si tampoco, como encargo para la próxima sesión. `known`: ya se sabe. */
+export function useAssistantMode() {
+  const launcher = useAgentLauncher()
+  const action = launcher.data?.actions.find((item) => item.id === 'assistant')
+  const canRunNow = action?.background_agent?.available ?? false
+  const canOpenTerminal = Boolean(action?.agent?.agent && !action.agent.blocked)
+  const mode: 'background' | 'terminal' | 'session' = canRunNow ? 'background' : canOpenTerminal ? 'terminal' : 'session'
+  return { mode, canRunNow, canOpenTerminal, known: launcher.data !== undefined || launcher.isError, launcher }
+}
+
+/** Fase 54.4: la respuesta a una «Pregunta pendiente» de la valoración, para el Asistente. */
+export function useAnswerJobQuestion(jobId: number) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { question: string; answer: string; mode: 'background' | 'terminal' | 'session' }) =>
+      unwrap(
+        api.POST('/agent/assistant/job-question/{job_id}', {
+          params: { path: { job_id: jobId } },
+          body: { ...body, lang: portalLang() },
+        }),
+      ),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.match(jobId) }),
+        client.invalidateQueries({ queryKey: keys.assistant }),
+        client.invalidateQueries({ queryKey: keys.agentRuns }),
+        client.invalidateQueries({ queryKey: keys.agentRequests }),
+      ]),
   })
 }
 

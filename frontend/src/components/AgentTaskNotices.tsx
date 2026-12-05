@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { AppWindowIcon, ChatsCircleIcon, CheckCircleIcon, CircleNotchIcon, MinusIcon, WarningIcon, XIcon } from '@phosphor-icons/react'
+import { AppWindowIcon, ChartBarHorizontalIcon, ChatsCircleIcon, CheckCircleIcon, CircleNotchIcon, MinusIcon, WarningIcon, XIcon } from '@phosphor-icons/react'
 import type { AgentTaskView, PromptView } from '@/api/client'
 import {
   keys,
@@ -16,6 +16,8 @@ import {
   type AgentAction,
 } from '@/api/queries'
 import { AgentRunPanel } from '@/components/AgentRunPanel'
+import { AssessmentSummaryDialog } from '@/components/AssessmentSummaryDialog'
+import { markSummaryShown, SUMMARY_ACTIONS, summaryShown } from '@/lib/assessmentSummary'
 import { Elapsed, StepBar } from '@/components/agentTaskParts'
 import { resultLink, stepText, toolLabel } from '@/lib/agentTasks'
 import { Button } from '@/components/ui/button'
@@ -180,6 +182,7 @@ function TaskNotice({
   const dismiss = useDismissAgentTask()
   const client = useQueryClient()
   const [minimized, setMinimized] = useState<string | null>(null)
+  const [summaryOpen, setSummaryOpen] = useState(false)
 
   const running = task.status === 'running'
   const silent = task.status === 'silent'
@@ -211,6 +214,9 @@ function TaskNotice({
     void client.invalidateQueries({ predicate: (q) => q.queryKey[0] !== keys.agent[0] })
   }, [progress, client])
 
+  // Fase 54.2: la valoración en tanda tiene un resumen (qué pasó con cada oferta).
+  const summary = good && task.run_id != null && SUMMARY_ACTIONS.includes(task.action) ? task.run_id : null
+
   // Solo se avisa de lo que has visto en marcha, no de un aviso antiguo al abrir la app.
   const wasRunning = useRef(running)
   useEffect(() => {
@@ -221,6 +227,18 @@ function TaskNotice({
       notifyIfHidden(title, task.subject ?? t('notification'))
     }
   }, [running, task.status, task.subject, title, t])
+  // El resumen sale solo una vez, al verla terminar con el portal abierto; después, con «Ver resumen».
+  const [wasLive, setWasLive] = useState(running)
+  if (running !== wasLive) {
+    setWasLive(running)
+    if (!running && summary != null && !summaryShown(summary)) setSummaryOpen(true)
+  }
+  useEffect(() => {
+    if (summaryOpen && summary != null) markSummaryShown(summary)
+  }, [summaryOpen, summary])
+  const summaryDialog = summary != null && (
+    <AssessmentSummaryDialog runId={summary} open={summaryOpen} onOpenChange={setSummaryOpen} />
+  )
 
   // El CV y la guía tienen su propio aviso («Tu CV está listo»), con el PDF a un clic. Con el panel
   // abierto se queda: lo que pasó se sigue leyendo ahí.
@@ -241,11 +259,15 @@ function TaskNotice({
     <WarningIcon className="size-4 shrink-0 text-warning-foreground" weight="fill" aria-hidden />
   )
   const counted = task.total > 0
+  // Fase 54.1: lo que deja preguntas en la ficha de una oferta ha terminado igual.
+  const questions = good ? task.questions : 0
   const stepped = task.steps.length > 0
   const step = stepText(t, task.steps)
 
   if (minimized === state) {
     return (
+      <>
+      {summaryDialog}
       <button
         type="button"
         onClick={() => setMinimized(null)}
@@ -254,12 +276,14 @@ function TaskNotice({
       >
         {icon}
         {title}
+        {questions > 0 && <span className="text-xs font-normal text-muted-foreground">· {t('questionsLeft', { count: questions })}</span>}
         {running && (counted || step) && (
           <span className="tabular text-xs font-normal text-muted-foreground">
             {counted ? `${task.done}/${task.total}` : step}
           </span>
         )}
       </button>
+      </>
     )
   }
 
@@ -269,7 +293,7 @@ function TaskNotice({
   let body: string
   if (asking)
     body =
-      waiting.kind === 'permission' ? t('waitingPermission') : waiting.kind === 'profile_change' ? t('waitingProposal') : t('waitingQuestion')
+      waiting.kind === 'permission' ? t('waitingPermission') : waiting.kind === 'profile_change' || waiting.kind === 'source_change' ? t('waitingProposal') : t('waitingQuestion')
   else if (running && task.stopping) body = t('stoppingBody')
   else if (running && task.background) body = (stepped ? step : now) ?? t('runningBackground')
   else if (running) body = task.window ? t(`window.${task.window.style}`, { title: task.window.title }) : t('runningTerminal')
@@ -299,6 +323,7 @@ function TaskNotice({
         <p className="font-medium">{title}</p>
         {task.subject && <p className="truncate text-muted-foreground">{task.subject}</p>}
         <p className={cn('text-muted-foreground', task.subject && 'mt-1 text-xs')}>{body}</p>
+        {questions > 0 && <p className="mt-1 text-xs text-muted-foreground">{t('questionsNote', { count: questions })}</p>}
         {running && counted && (
           <>
             <Progress done={task.done} total={task.total} />
@@ -321,7 +346,7 @@ function TaskNotice({
             {relaunch && <Relaunch task={task} />}
           </div>
         )}
-        {(to || conversation || failedRun) && (
+        {(to || conversation || failedRun || summary != null) && (
           <div className="mt-2.5 flex flex-wrap gap-2">
             {to && (
               <Button asChild size="sm" variant="outline" onClick={() => dismiss.mutate(task.id)}>
@@ -337,6 +362,12 @@ function TaskNotice({
               <Button size="sm" variant="outline" aria-expanded={panelOpen} onClick={onConversation}>
                 <ChatsCircleIcon />
                 {t('conversation')}
+              </Button>
+            )}
+            {summary != null && (
+              <Button size="sm" variant="outline" onClick={() => setSummaryOpen(true)}>
+                <ChartBarHorizontalIcon />
+                {t('seeSummary')}
               </Button>
             )}
             {failedRun && task.run_id != null && <OpenInWindow runId={task.run_id} />}
@@ -361,6 +392,7 @@ function TaskNotice({
           <XIcon />
         </Button>
       </div>
+      {summaryDialog}
     </div>
   )
 }

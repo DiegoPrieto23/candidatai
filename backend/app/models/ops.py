@@ -32,6 +32,8 @@ class McpCall(Base):
     tool: Mapped[str] = mapped_column(String(64))
     args_summary: Mapped[str | None] = mapped_column(Text)
     job_id: Mapped[int | None] = mapped_column(index=True)
+    # La ejecución en segundo plano de la que llegó (`CAI_RUN_ID`), si llegó de una.
+    run_id: Mapped[int | None] = mapped_column(index=True)
     ok: Mapped[bool]
     error: Mapped[str | None] = mapped_column(Text)
     called_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

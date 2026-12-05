@@ -1,5 +1,6 @@
 {
   "title": "CV",
+  "writing": "El agente está redactando el CV. La versión final, ya verificada, aparecerá aquí al terminar.",
   "verification": {
     "pending": "Sin verificar todavía. Las versiones que redacta o corrige el agente se verifican solas; las editadas a mano, con este botón.",
     "passed": "Verificado: nada inventado ni exagerado",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError, type ApplicationChannel, type BoardCard, type DiscardReason, type EventType, type InterviewType, type Schemas } from '@/api/client'
 import { useCheckJobEvent, useCreateMilestone, useJobEvent, type UserEventBody } from '@/api/queries'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import {
   Dialog,
   DialogContent,
@@ -225,19 +226,12 @@ function MoveForm({ card, options, onDone, title }: { card: BoardCard; options: 
       {choice?.event.startsWith('applied') && (
         <div className="space-y-2">
           <Label htmlFor="move-channel">{t('channel')}</Label>
-          <select
+          <Choice
             id="move-channel"
             value={channel}
-            onChange={(e) => setChannel(e.target.value as ApplicationChannel | '')}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-          >
-            <option value="">{t('noChannel')}</option>
-            {Object.entries(CHANNEL_LABEL).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setChannel(value as ApplicationChannel | '')}
+            options={[{ value: '', label: t('noChannel') }, ...Object.entries(CHANNEL_LABEL).map(([value, label]) => ({ value, label }))]}
+          />
         </div>
       )}
 
@@ -274,19 +268,12 @@ function MoveForm({ card, options, onDone, title }: { card: BoardCard; options: 
           {startsDate && milestoneKind === 'interview' && (
             <div className="space-y-2">
               <Label htmlFor="move-interview-type">{t('interviewType')}</Label>
-              <select
+              <Choice
                 id="move-interview-type"
                 value={interviewType}
-                onChange={(e) => setInterviewType(e.target.value as InterviewType | '')}
-                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-              >
-                <option value="">{t('noInterviewType')}</option>
-                {Object.entries(INTERVIEW_TYPE_LABEL).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) => setInterviewType(value as InterviewType | '')}
+                options={[{ value: '', label: t('noInterviewType') }, ...Object.entries(INTERVIEW_TYPE_LABEL).map(([value, label]) => ({ value, label }))]}
+              />
             </div>
           )}
           {startsDate && (

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { ContactOut, JobNetwork, NetworkPerson } from '@/api/client'
-import { jobView, mockApi, processView, renderApp, status, triageItem, triageQueue } from '@/test/utils'
+import { choose, jobView, mockApi, processView, renderApp, status, triageItem, triageQueue } from '@/test/utils'
 
 function person(id: number, changes: Partial<NetworkPerson> = {}): NetworkPerson {
   return {
@@ -72,7 +72,7 @@ describe('Tu red en la ficha', () => {
 
     const [first] = within(panel).getAllByRole('listitem')
     await userEvent.click(within(first).getByRole('button', { name: 'Añadir al proceso' }))
-    await userEvent.selectOptions(within(first).getByLabelText('Papel de Uxía Barreiro en el proceso'), 'recruiter')
+    await choose(within(first).getByLabelText('Papel de Uxía Barreiro en el proceso'), 'recruiter')
     await userEvent.click(within(first).getByRole('button', { name: 'Añadir' }))
     await waitFor(() => expect(calls.some((c) => c.path === '/jobs/1/contacts/from-network')).toBe(true))
     expect(calls.find((c) => c.path === '/jobs/1/contacts/from-network')?.body).toEqual({
@@ -134,7 +134,7 @@ describe('Tu red en la ficha', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Proceso' }))
     const section = await screen.findByRole('region', { name: 'Proceso' })
     expect(await within(section).findByText('Referencia')).toBeInTheDocument()
-    await userEvent.selectOptions(within(section).getByLabelText('Referencia de Uxía Barreiro'), 'given')
+    await choose(within(section).getByLabelText('Referencia de Uxía Barreiro'), 'given')
     await waitFor(() => expect(calls.some((c) => c.path === '/contacts/7/referral')).toBe(true))
     expect(calls.find((c) => c.path === '/contacts/7/referral')?.body).toEqual({ referral: 'given' })
   })

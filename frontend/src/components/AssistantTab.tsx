@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRightIcon, ArrowUpIcon, CircleNotchIcon, SparkleIcon } from '@phosphor-icons/react'
 import type { AssistantView } from '@/api/client'
 import {
-  useAgentLauncher,
+  useAssistantMode,
   useAskAssistant,
   useAssistantConversation,
   useAssistantConversations,
@@ -68,12 +68,18 @@ function Turn({ request, asking, onGo }: { request: AssistantView; asking: boole
     <>
       <li aria-label={t('assistant.you')} className="flex justify-end">
         <span className="sr-only">{t('assistant.you')}: </span>
-        <p
+        <div
           title={when}
-          className="max-w-[85%] rounded-2xl rounded-br-md bg-primary/12 px-3 py-2 text-sm text-pretty whitespace-pre-wrap text-foreground"
+          className="max-w-[85%] rounded-2xl rounded-br-md bg-primary/12 px-3 py-2 text-sm text-pretty text-foreground"
         >
-          {request.text}
-        </p>
+          {request.job_question && (
+            // Fase 54.4: la respuesta a una «Pregunta pendiente» de una oferta, desde su ficha.
+            <p className="mb-1 text-xs break-words text-muted-foreground">
+              {t('assistant.jobQuestion', { id: request.job_question.job_id, question: request.job_question.question })}
+            </p>
+          )}
+          <p className="whitespace-pre-wrap">{request.text}</p>
+        </div>
       </li>
       <li aria-label={t('assistantTitle')} className="flex gap-2.5">
         <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
@@ -163,7 +169,7 @@ export function AssistantTab({
   const [text, setText] = useState('')
   const field = useRef<HTMLTextAreaElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  const launcher = useAgentLauncher()
+  const { mode, known, launcher } = useAssistantMode()
   const conversations = useAssistantConversations()
   const conversation = useAssistantConversation(conversationId)
   const prompts = usePendingPrompts()
@@ -187,12 +193,9 @@ export function AssistantTab({
     field.current?.focus()
   }, [conversationId])
 
-  const action = launcher.data?.actions.find((item) => item.id === 'assistant')
   const noAgent = launcher.data?.no_agent_installed ?? false
-  const canRunNow = action?.background_agent?.available ?? false
   // Sin segundo plano, si tu agente se puede abrir en una terminal, se abre a la vista y la respuesta
-  // llega igual aquí; si tampoco, queda como encargo para tu próxima sesión.
-  const canOpenTerminal = Boolean(action?.agent?.agent && !action.agent.blocked)
+  // llega igual aquí; si tampoco, queda como encargo para tu próxima sesión (`useAssistantMode`).
   const asking = (prompts.data?.prompts ?? []).some((prompt) => prompt.kind === 'question')
   const trimmed = text.trim()
   // Si se envía antes de saber si hay segundo plano, el texto espera a saberlo (`queued`).
@@ -215,8 +218,6 @@ export function AssistantTab({
 
   // Sin segundo plano ni terminal, la misma flecha lo deja como encargo y el hilo lo dice. Si no se
   // pudo saber (falla la consulta del agente), también: un encargo funciona con cualquier agente.
-  const known = launcher.data !== undefined || launcher.isError
-  const mode = canRunNow ? 'background' : canOpenTerminal ? 'terminal' : 'session'
   // Con `mutateAsync`, la conversación nueva queda abierta aunque cambies de pestaña mientras se
   // envía; si has pasado a otra conversación, no se salta de vuelta.
   const submit = (body: string) => {

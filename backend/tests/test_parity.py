@@ -645,6 +645,19 @@ ASSISTANT_ANSWER: dict[str, Any] = {
 }
 ASSISTANT_BAD_LINK: dict[str, Any] = {"answer": "x", "links": [{"url": "https://evil.example"}]}
 
+SOURCE_PROPOSAL: dict[str, Any] = {
+    "source": {
+        "name": "Tecnoempleo",
+        "platform": "tecnoempleo",
+        "search_urls": ["https://www.tecnoempleo.com/ofertas-trabajo/?te=data"],
+    },
+    "reason": "Mucho empleo de datos.",
+}
+SOURCE_PROPOSAL_BAD: dict[str, Any] = {
+    **SOURCE_PROPOSAL,
+    "source": {**SOURCE_PROPOSAL["source"], "search_urls": ["https://evil.example.com/x"]},
+}
+
 CASES = [
     Case("status", "get_status", {}, ["status"]),
     Case("schema-list", "get_schema", {}, ["schema"], seed=None),
@@ -1084,6 +1097,13 @@ CASES = [
          {"section": "criterios", **CONTEXT_CHANGE},
          ["context", "propose", "criterios", "--file", "{tmp}/criterios.json"],
          files={"criterios.json": CONTEXT_CHANGE}),
+    # Fase 54.7: un portal propuesto (lo guarda el clic del usuario).
+    Case("sources-propose", "propose_source", SOURCE_PROPOSAL,
+         ["sources", "propose", "--file", "{tmp}/portal.json"],
+         files={"portal.json": SOURCE_PROPOSAL}, seed=None),
+    Case("sources-propose-other-site", "propose_source", SOURCE_PROPOSAL_BAD,
+         ["sources", "propose", "--file", "{tmp}/portal.json"],
+         files={"portal.json": SOURCE_PROPOSAL_BAD}, seed=None, expect_error="invalid_request"),
     # Fase 51.3: lo que los skills leían o escribían en `data/documentos/`.
     Case("salaries", "get_market_data", {}, ["context", "salaries"], seed=seed_salaries),
     Case("salaries-none", "get_market_data", {}, ["context", "salaries"]),

@@ -6,13 +6,24 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import UI_ORIGIN
 from app.api.main import create_app
 from app.core import migrations
 from app.core.db import session_scope
-from app.models import AgentRun, AgentTask, Application, Company, Job, McpCall, Source
+from app.models import (
+    AgentRun,
+    AgentTask,
+    Application,
+    Company,
+    Job,
+    Match,
+    McpCall,
+    ProfileVersion,
+    Source,
+)
 from app.models.base import utcnow
 from app.services import agent_launch, agent_tasks
 from app.services.pipeline import Stage
@@ -118,6 +129,47 @@ def test_process_jobs_waits_for_one_round_not_for_everything(session: Session) -
     agent_tasks.start(session, "process-jobs")
     # Lee y valora una tanda: el doble de lo que lee.
     assert seen(session).total == 2 * agent_tasks.PROCESS_BATCH
+
+
+def assessed(session: Session, job_id: int, questions: list[str]) -> None:
+    profile = ProfileVersion(data={}, content_hash=f"tareas-{job_id}")
+    session.add(profile)
+    session.flush()
+    assessment = {"verdict": "possible", "questions_for_user": questions}
+    session.add(
+        Match(
+            job_id=job_id,
+            profile_version_id=profile.id,
+            hard_filters={},
+            score=70,
+            breakdown={},
+            assessment=assessment,
+        )
+    )
+    session.flush()
+
+
+def test_assessing_counts_the_jobs_left_with_questions(session: Session) -> None:
+    """Fase 54.1: «Ofertas valoradas · N con preguntas pendientes», sin parar la valoración."""
+    asks, clear = (
+        job(session, Stage.PENDING_TRIAGE, "Uno"),
+        job(session, Stage.PENDING_TRIAGE, "Dos"),
+    )
+    agent_tasks.start(session, "assess-fit")
+    assessed(session, asks, ["¿Hay experiencia con Databricks?"])
+    assessed(session, clear, [])
+    call(session, "save_fit_assessment", job_id=asks)
+    call(session, "save_fit_assessment", job_id=clear)
+    view = seen(session)
+    assert (view.status, view.outcome, view.questions) == ("finished", "done", 1)
+
+
+def test_only_assessing_tasks_count_questions(session: Session) -> None:
+    job_id = job(session, Stage.APPROVED)
+    agent_tasks.start(session, "research-company", job_id)
+    assessed(session, job_id, ["¿Algo?"])
+    call(session, "save_fit_assessment", job_id=job_id)
+    assert seen(session).questions == 0
 
 
 def test_the_agent_can_close_it_early(session: Session) -> None:
@@ -359,3 +411,51 @@ def test_closing_the_notice(client: TestClient) -> None:
     assert closed.status_code == 200, closed.text
     assert closed.json()["tasks"] == []
     assert client.post("/agent/tasks/99/dismiss", headers=UI).status_code == 404
+
+
+def test_without_a_window_it_is_done_only_when_the_run_is(session: Session) -> None:
+    """Fase 54.5: una verificación guardada a mitad (que falla y se repite) no da el CV por hecho;
+    «Listo» y el fin del aviso de arriba llegan juntos, cuando termina la ejecución."""
+    job_id = job(session)
+    run = _run(session, job_id)
+    agent_tasks.start(session, "generate-cv", job_id, run_id=run.id)
+    call(session, "save_cv_verification", job_id=job_id)
+    view = seen(session)
+    assert (view.status, view.outcome) == ("running", None)
+    assert [s.state for s in view.steps][-1] != "done"
+    run.status = "done"
+    session.flush()
+    view = seen(session)
+    assert (view.status, view.outcome) == ("finished", "done")
+    assert all(s.state == "done" for s in view.steps)
+
+
+def test_a_run_that_died_without_closing_falls_back_to_what_was_saved(session: Session) -> None:
+    """Fase 54.5: si el worker murió con la ejecución en `running`, lo guardado cierra el aviso."""
+    job_id = job(session)
+    run = _run(session, job_id)
+    agent_tasks.start(session, "generate-cv", job_id, run_id=run.id)
+    task = session.scalars(select(AgentTask)).one()
+    task.started_at = utcnow() - timedelta(hours=2)
+    call(session, "save_cv_verification", job_id=job_id)
+    session.scalars(select(McpCall)).one().called_at = utcnow() - timedelta(hours=1)
+    session.flush()
+    assert seen(session).outcome == "done"
+
+
+def test_a_batch_with_a_run_waits_for_the_run(session: Session) -> None:
+    """Fase 54.5: en tanda con ejecución, todo valorado no es el final hasta que termina."""
+    jobs = [job(session, Stage.PENDING_TRIAGE, f"Tanda{i}") for i in range(2)]
+    run = _run(session, jobs[0])
+    run.action = "assess-fit"
+    run.job_id = None
+    session.flush()
+    agent_tasks.start(session, "assess-fit", run_id=run.id)
+    for job_id in jobs:
+        call(session, "save_fit_assessment", job_id=job_id)
+    view = seen(session)
+    assert (view.status, view.outcome, view.done) == ("running", None, 2)
+    run.status = "done"
+    session.flush()
+    view = seen(session)
+    assert (view.status, view.outcome, view.done) == ("finished", "done", 2)

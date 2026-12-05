@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ChatCircleDotsIcon, LockKeyIcon, UserCircleGearIcon } from '@phosphor-icons/react'
+import { ChatCircleDotsIcon, GlobeIcon, LockKeyIcon, UserCircleGearIcon } from '@phosphor-icons/react'
 import type { PromptView } from '@/api/client'
 import { useAnswerPrompt, useAnsweringPromptIds, usePromptAnswerFailure } from '@/api/queries'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { SkillCheckAnswered, SkillCheckForm } from '@/components/SkillCheckForm'
 import { QuestionAnswered, QuestionForm } from '@/components/QuestionForm'
 import { ProfileProposal } from '@/components/ProfileProposal'
+import { SourceProposal } from '@/components/SourceProposal'
 
 function clock(seconds: number): string {
   const s = Math.max(0, seconds)
@@ -69,9 +70,11 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
   const pending = prompt.status === 'pending' && !sending
   const permission = prompt.kind === 'permission'
   const batch = (prompt.questions ?? []).length > 0
-  const proposal = prompt.kind === 'profile_change'
-  const Icon = permission ? LockKeyIcon : proposal ? UserCircleGearIcon : ChatCircleDotsIcon
-  const title = permission ? t('permissionTitle') : proposal ? t('proposalTitle') : t('questionTitle')
+  // Fase 54.7: un portal propuesto se decide igual que un cambio del perfil.
+  const source = prompt.kind === 'source_change'
+  const proposal = prompt.kind === 'profile_change' || source
+  const Icon = permission ? LockKeyIcon : source ? GlobeIcon : proposal ? UserCircleGearIcon : ChatCircleDotsIcon
+  const title = permission ? t('permissionTitle') : source ? t('sourceProposalTitle') : proposal ? t('proposalTitle') : t('questionTitle')
   if (proposal) {
     // Fase 51.2: un cambio en el perfil que propone el agente, con su antes y después.
     return (
@@ -83,7 +86,7 @@ export function PromptCard({ prompt }: { prompt: PromptView }) {
           <Icon className="size-4" weight="bold" aria-hidden />
           {title}
         </p>
-        <ProfileProposal prompt={prompt} />
+        {source ? <SourceProposal prompt={prompt} /> : <ProfileProposal prompt={prompt} />}
         {pending && (
           <p role="timer" aria-live="off" className="tabular text-xs text-muted-foreground">
             {t('proposalExpires', {

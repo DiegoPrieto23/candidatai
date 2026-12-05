@@ -1,4 +1,5 @@
-"""Rellenar el selector de fecha y hora del portal (`date-time-picker`) desde una E2E.
+"""Rellenar los selectores propios del portal desde una E2E: fecha y hora (`date-time-picker`) y
+desplegables (`Choice`).
 
 No es un `<input type="datetime-local">`, sino un botón que abre un calendario: se elige como lo
 haría una persona (mes, día, horas y minutos, «Listo»).
@@ -35,3 +36,10 @@ def pick_datetime(trigger: Locator, value: str) -> None:
         picker.get_by_label(t("common.picker.minute")).fill(minute)
         picker.get_by_role("button", name=t("common.picker.done")).click()
     expect(picker).to_be_hidden()
+
+
+def choose(trigger: Locator, value: str) -> None:
+    """Elige la opción de valor `value` en un desplegable de la app: abre la lista y la pulsa."""
+    trigger.click()
+    trigger.page.locator(f'[role="option"][data-value="{value}"]').click()
+    expect(trigger).to_have_attribute("aria-expanded", "false")

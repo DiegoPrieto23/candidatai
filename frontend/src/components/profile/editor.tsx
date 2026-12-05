@@ -101,10 +101,9 @@ export interface BlockEditor<T> {
   conflict: boolean
   saved: boolean
   warnings: string[]
-  preview: string | null
   save: () => void
-  confirmPreview: () => void
-  cancelPreview: () => void
+  /** Cambia el borrador y lo guarda de una vez (p. ej. «Añadir skill» al aceptar su pop-up). */
+  saveWith: (change: (draft: T) => T) => void
   discard: () => void
 }
 
@@ -112,14 +111,13 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /**
  * Un bloque del formulario. `read` saca su borrador del perfil y `write` dice qué secciones
- * enteras se guardan con él (las demás claves de cada sección salen del perfil leído). Con
- * `preview`, primero se enseña el diff (`dry_run`) y se guarda al confirmarlo.
+ * enteras se guardan con él (las demás claves de cada sección salen del perfil leído). Se guarda
+ * sin un paso de confirmación (fase 54.8): el cambio se ve, y se deshace, en el historial.
  */
 export function useBlockEditor<T>(
   id: string,
   read: (profile: ProfileData) => T,
   write: (draft: T, profile: ProfileData) => Sections,
-  options: { preview?: boolean } = {},
 ): BlockEditor<T> {
   const { t } = useTranslation('profileEditor')
   const { state, profile, setDirty, reload } = useProfileState()
@@ -131,7 +129,6 @@ export function useBlockEditor<T>(
   const [conflict, setConflict] = useState(false)
   const [saved, setSaved] = useState(false)
   const [warnings, setWarnings] = useState<string[]>([])
-  const [preview, setPreview] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const dirty = !same(draft, server)
   const lastServer = useRef(server)
@@ -150,10 +147,10 @@ export function useBlockEditor<T>(
   useEffect(() => setDirty(id, dirty), [id, dirty, setDirty])
   useEffect(() => () => setDirty(id, false), [id, setDirty])
 
-  const changedSections = useCallback((): [ProfileSectionName, unknown][] => {
-    const next = write(draft, profile)
+  const changedSections = useCallback((current: T): [ProfileSectionName, unknown][] => {
+    const next = write(current, profile)
     return (Object.entries(next) as [ProfileSectionName, unknown][]).filter(([section, content]) => !same(content, profile[section]))
-  }, [draft, profile, write])
+  }, [profile, write])
 
   const fail = (error: unknown) => {
     const map = new Map<string, string>()
@@ -165,36 +162,28 @@ export function useBlockEditor<T>(
     setMessage(error instanceof ApiError && error.type === 'validation_error' ? t('errors.validation') : errorMessage(error))
   }
 
-  const run = async (dryRun: boolean) => {
-    const sections = changedSections()
+  const run = async (current: T = draft) => {
+    const sections = changedSections(current)
     if (sections.length === 0) return
     setSaving(true)
     setErrors(new Map())
     setMessage(null)
     setSaved(false)
     let hash = state.file_hash
-    const diffs: string[] = []
     const notes: string[] = []
     try {
       for (const [section, content] of sections) {
-        const result = await mutation.mutateAsync({ section, file_hash: hash, content, dry_run: dryRun })
-        if (!dryRun) hash = result.file_hash
-        if (result.diff) diffs.push(result.diff)
+        const result = await mutation.mutateAsync({ section, file_hash: hash, content })
+        hash = result.file_hash
         notes.push(...result.warnings)
       }
-      if (dryRun) {
-        setPreview(diffs.join('\n') || t('preview.noChanges'))
-      } else {
-        adoptNext.current = true
-        setSaved(true)
-        setWarnings(notes)
-        setPreview(null)
-      }
+      adoptNext.current = true
+      setSaved(true)
+      setWarnings(notes)
     } catch (error) {
       fail(error)
-      setPreview(null)
       // Si ya se guardó alguna sección del bloque, el fichero cambió: se recarga y se dice.
-      if (!dryRun && hash !== state.file_hash) {
+      if (hash !== state.file_hash) {
         setMessage(t('errors.partial'))
         reload()
       }
@@ -216,16 +205,18 @@ export function useBlockEditor<T>(
     conflict,
     saved,
     warnings,
-    preview,
-    save: () => void run(Boolean(options.preview)),
-    confirmPreview: () => void run(false),
-    cancelPreview: () => setPreview(null),
+    save: () => void run(),
+    saveWith: (change) => {
+      const next = change(draft)
+      setSaved(false)
+      setDraft(next)
+      void run(next)
+    },
     discard: () => {
       setDraft(server)
       setErrors(new Map())
       setMessage(null)
       setConflict(false)
-      setPreview(null)
       if (conflict) reload()
     },
   }

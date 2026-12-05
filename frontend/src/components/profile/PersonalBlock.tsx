@@ -68,22 +68,31 @@ export function PersonalBlock() {
           </div>
         </div>
         <div className="grid content-start gap-4 sm:grid-cols-2">
-          {(['es', 'en'] as const).map((lang) => (
-            <TextField
-              key={lang}
-              multiline
-              rows={5}
-              label={t(`fields.summary.${lang}`)}
-              value={summary[lang]}
-              error={err(`summary.${lang}`) ?? err('summary')}
-              onChange={(v) => block.update((d) => ({ ...d, summary: { ...d.summary, [lang]: v } }))}
-            />
-          ))}
-          <SummarySuggestion
-            spanish={summary.es}
-            saved={profile?.summary?.es}
-            onUse={(text) => block.update((d) => ({ ...d, summary: { ...d.summary, en: text } }))}
-          />
+          {(['es', 'en'] as const).map((lang) => {
+            const field = (
+              <TextField
+                key={lang}
+                multiline
+                rows={5}
+                label={t(`fields.summary.${lang}`)}
+                value={summary[lang]}
+                error={err(`summary.${lang}`) ?? err('summary')}
+                onChange={(v) => block.update((d) => ({ ...d, summary: { ...d.summary, [lang]: v } }))}
+              />
+            )
+            if (lang === 'es') return field
+            // Fase 54.5: «Generar resumen en inglés» pegado a su caja, no al final del bloque.
+            return (
+              <div key={lang} className="grid content-start gap-1">
+                {field}
+                <SummarySuggestion
+                  spanish={summary.es}
+                  saved={profile?.summary?.es}
+                  onUse={(text) => block.update((d) => ({ ...d, summary: { ...d.summary, en: text } }))}
+                />
+              </div>
+            )
+          })}
         </div>
       </div>
       <BlockActions block={block} />

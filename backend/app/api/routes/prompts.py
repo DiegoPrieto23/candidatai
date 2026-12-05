@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.deps import SessionDep, require_ui
 from app.services import profile_proposals, prompts
+from app.services.skill_answers import SkillAnswerIn
 
 router = APIRouter(prefix="/prompts", tags=["prompts"])
 
@@ -19,7 +20,10 @@ class AnswerBody(BaseModel):
     outcome: prompts.Outcome  # `done` («Ya está») o `skipped` («Saltar»)
     answer: str | None = Field(default=None, max_length=prompts.MAX_ANSWER)  # preguntas del agente
     # Fase 49.2, la tanda de skills: la respuesta a cada skill (por su `key`) y a cada duda.
-    skill_answers: dict[str, prompts.SkillAnswerValue] | None = Field(default=None, max_length=20)
+    # Fase 54.3: con «Sí», el nivel (obligatorio), la categoría y dónde se usó.
+    skill_answers: dict[str, prompts.SkillAnswerValue | SkillAnswerIn] | None = Field(
+        default=None, max_length=20
+    )
     doubt_answers: list[str] | None = Field(default=None, max_length=10)
     # Fase 51.1, una tanda de `ask_user`: una respuesta por pregunta, en orden.
     question_answers: list[prompts.QuestionAnswerIn] | None = Field(

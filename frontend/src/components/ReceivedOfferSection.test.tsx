@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { OfferComparison, ReceivedOffer } from '@/api/client'
-import { board, jobView, mockApi, processView, renderApp, status } from '@/test/utils'
+import { board, choose, jobView, mockApi, processView, renderApp, status } from '@/test/utils'
 
 const launcher = { available: true, agent: 'claude', reason: null, actions: [] }
 const launched = { ok: true, agent: 'claude', prompt: 'Usa el skill…', message: 'ok' }
@@ -48,7 +48,7 @@ describe('Oferta recibida en la ficha (fase 21)', () => {
     await userEvent.click(within(section).getByRole('button', { name: 'Anotar oferta' }))
     await userEvent.type(within(section).getByLabelText('Fijo bruto'), '45000')
     await userEvent.type(within(section).getByLabelText('Variable bruto anual'), '3000')
-    await userEvent.selectOptions(within(section).getByLabelText('Modalidad'), 'hybrid')
+    await choose(within(section).getByLabelText('Modalidad'), 'hybrid')
     expect(within(section).getByRole('checkbox', { name: /Importes privados/ })).toBeChecked()
     await userEvent.click(within(section).getByRole('button', { name: 'Guardar oferta' }))
 

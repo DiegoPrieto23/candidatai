@@ -94,6 +94,9 @@
     "body": "{{detail}}. Checked on {{checkedAt}}. Opening the posting is advisable.",
     "view": "View the posting",
     "checkAgain": "Check again",
-    "checking": "Checking…"
+    "checking": "Checking…",
+    "stillOpen": "Still open",
+    "closed": "It is closed",
+    "dismiss": "Close the notice"
   }
 }

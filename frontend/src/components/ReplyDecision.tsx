@@ -6,6 +6,7 @@ import type { ReplyInboxItem } from '@/api/client'
 import { useAcceptReply, useIgnoreReply, type ReplyDecision } from '@/api/queries'
 import { Kbd } from '@/components/Kbd'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import {
   Dialog,
   DialogContent,
@@ -309,18 +310,12 @@ function DecisionForm({ item, onDone }: { item: ReplyInboxItem; onDone: (decisio
       {item.candidates.length > 1 && (
         <div className="space-y-2">
           <Label htmlFor="reply-job">{t('job')}</Label>
-          <select
+          <Choice
             id="reply-job"
-            value={jobId}
-            onChange={(e) => setJobId(Number(e.target.value))}
-            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-          >
-            {item.candidates.map((c) => (
-              <option key={c.job_id} value={c.job_id}>
-                {c.title} · {c.company}
-              </option>
-            ))}
-          </select>
+            value={String(jobId)}
+            onChange={(value) => setJobId(Number(value))}
+            options={item.candidates.map((c) => ({ value: String(c.job_id), label: `${c.title} · ${c.company}` }))}
+          />
         </div>
       )}
 

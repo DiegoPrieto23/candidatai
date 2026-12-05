@@ -3,10 +3,12 @@ una en una y el runner con un agente falso que imita `stream-json` (sin red ni L
 
 import json
 import os
+import re
 import sys
 import threading
 import time
 from collections.abc import Iterator
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -17,8 +19,10 @@ from app.agent_interface.tools import TOOLS_BY_NAME
 from app.api.deps import UI_ORIGIN
 from app.api.main import create_app
 from app.core import migrations
+from app.core.config import REPO_ROOT
 from app.core.db import session_scope
-from app.models import AgentRun, SkillGapMark
+from app.models import AgentRun, McpCall, SkillGapMark
+from app.models.base import utcnow
 from app.services import agent_launch, agent_runner, agent_runs, events
 from app.services.agent_launch import ACTIONS, Headless, LaunchError, _Launcher
 from app.services.agent_prefs import Resolution
@@ -111,6 +115,8 @@ def run_now(**kwargs: float) -> agent_runner.AgentRunOutcome:
 
 def test_only_these_actions_run_in_background() -> None:
     assert {a for a, spec in ACTIONS.items() if spec.background} == {
+        # Fase 54.7: propone los portales (`propose_source`); los guarda el usuario.
+        "configure-platforms",
         "process-jobs",
         "assess-fit",
         "assess-fit-job",
@@ -236,6 +242,80 @@ def test_manifest_command_allows_only_the_action_tools(action: str) -> None:
     assert claude.resume == ["claude", "--resume", "{session_id}"]
 
 
+# Fase 54.1: lo que un `SKILL.md` manda seguir de otro skill («sigue el skill `assess-fit`»). Sin
+# él en `extra_skills`, el agente pide permiso para usarlo en segundo plano.
+FOLLOWS_SKILL = re.compile(r"(?:sigue|usa|lo del)\s+(?:el\s+)?skill\s+`([a-z-]+)`", re.I)
+# (acción, skill) que no se siguen en segundo plano, con el camino sin ventana en el propio skill.
+FOLLOWS_ONLY_IN_WINDOW = {
+    # «En tu ventana…»; sin ella, la ficha tiene «Volver a leer la oferta».
+    ("generate-cv", "process-jobs"),
+    # Sin ventana, las historias nuevas van con `propose_profile_change`.
+    ("debrief-interview", "update-profile"),
+    ("offer-questions", "update-profile"),
+    # Su modo «volver a leer» no valora: la fase 2 (`assess-fit`) no se hace.
+    ("reextract-job", "assess-fit"),
+}
+
+
+def test_skills_followed_in_background_are_allowed() -> None:
+    """Cada skill que sigue una acción en segundo plano va en su techo: el suyo o `extra_skills`."""
+    seen: set[tuple[str, str]] = set()
+    for action, spec in ACTIONS.items():
+        if not spec.background:
+            continue
+        own = spec.skill or action
+        skill_md = REPO_ROOT / ".agents" / "skills" / own / "SKILL.md"
+        text = " ".join(skill_md.read_text("utf-8").split())
+        allowed = {own, *spec.extra_skills}
+        for followed in FOLLOWS_SKILL.findall(text):
+            if (action, followed) in FOLLOWS_ONLY_IN_WINDOW:
+                seen.add((action, followed))
+                continue
+            assert followed in allowed, f"{action}: sigue el skill {followed} sin tenerlo permitido"
+    # Una excepción que ya no hace falta, fuera.
+    assert seen == FOLLOWS_ONLY_IN_WINDOW
+
+
+# Fase 54.3: lo que hace que un skill de CV termine sin CV mandando al usuario a otro sitio.
+SENDS_ELSEWHERE = re.compile(
+    r"abre una (?:nueva )?sesi[oó]n|vuelve a pedir|\*\*para\*\*|\bpara\b[^.]{0,80}`update-profile`"
+    r"|primero (?:hay que|va a)[^.]{0,80}`update-profile`",
+    re.IGNORECASE,
+)
+CV_SKILLS = (
+    "generate-cv",
+    "correct-cv",
+    "verify-cv",
+    "generate-cover-letter",
+    "prepare-application",
+)
+
+
+@pytest.mark.parametrize("skill", CV_SKILLS)
+def test_cv_skills_never_send_the_user_elsewhere(skill: str) -> None:
+    """Con lo contestado en el portal, el CV se sigue redactando: nada de «para y usa
+    `update-profile`», «abre una sesión» ni «vuelve a pedir el CV»."""
+    skill_md = REPO_ROOT / ".agents" / "skills" / skill / "SKILL.md"
+    text = " ".join(skill_md.read_text("utf-8").split())
+    found = SENDS_ELSEWHERE.findall(text)
+    assert not found, f"{skill}: {found}"
+
+
+def test_the_old_generate_cv_text_would_fail() -> None:
+    old = (
+        "**Para**: primero hay que añadirla al perfil con el skill `update-profile`. "
+        "**«Por encima»**: también **para** y añádela a `basic_skills` con `update-profile`."
+    )
+    assert SENDS_ELSEWHERE.search(old)
+
+
+def test_process_jobs_may_follow_assess_fit() -> None:
+    claude = {launcher.agent: launcher for launcher in agent_launch._launchers()}["claude"]
+    command = agent_launch.headless_command(claude, "ORDEN", "process-jobs")
+    assert "Skill(assess-fit)" in command
+    assert "Skill(process-jobs)" in command
+
+
 def test_web_actions_in_background() -> None:
     """Investigar la empresa no lee el perfil: abre páginas sin preguntar. Preparar la entrevista
     sí lo lee: cada página que abre se pregunta en el portal."""
@@ -252,6 +332,7 @@ def test_web_actions_in_background() -> None:
         "prepare-interview",
         # Fase 51.3: leen el perfil, así que cada página se pregunta.
         "training-plan",
+        "configure-platforms",
         "expand",
     }
     assert ACTIONS["training-plan"].web == ACTIONS["expand"].web == "ask"
@@ -388,9 +469,11 @@ def test_run_ok_saves_progress_result_and_usage(db: None, fake: Path) -> None:
     assert seen["client_name"] == "claude"  # fase 24.4: lo que haga por la CLI, a su nombre
     assert seen["argv"][0].startswith("Usa el skill process-jobs")
     argv = seen["argv"]
-    assert argv[argv.index("--allowedTools") + 1 :] == ["Agent", "Skill(process-jobs)"] + [
-        PREFIX + t for t in ACTIONS["process-jobs"].background
-    ]
+    assert argv[argv.index("--allowedTools") + 1 :] == [
+        "Agent",
+        "Skill(process-jobs)",
+        "Skill(assess-fit)",
+    ] + [PREFIX + t for t in ACTIONS["process-jobs"].background]
     assert f"{PREFIX}add_event" in argv[: argv.index("--allowedTools")]  # denegada
 
 
@@ -409,6 +492,44 @@ def test_run_with_questions_needs_the_user(
         "¿Con foto o sin foto?",
     ]
     assert view.can_resume is True
+
+
+def test_assessment_questions_do_not_stop_the_run(
+    db: None, fake: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Fase 54.1: tras guardar alguna valoración en la ejecución, las «PREGUNTA:» del final son las
+    de las ofertas (en su ficha): la valoración ha terminado."""
+    monkeypatch.setenv("FAKE_AGENT_MODE", "assessed")
+    run_id = start()
+    assert run_now().status == "done"
+    with session_scope() as session:
+        assert agent_runs.get_run(session, run_id).questions == []
+
+
+def test_questions_without_assessing_still_stop_it(
+    db: None, fake: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Sin valorar nada en la ejecución, aunque otra (en paralelo) haya guardado una valoración,
+    la pregunta sí la para."""
+    monkeypatch.setenv("FAKE_AGENT_MODE", "question")
+    monkeypatch.setattr(agent_launch, "no_terminal", lambda: None)
+    start()
+    with session_scope() as session:
+        later = utcnow() + timedelta(minutes=1)
+        session.add(McpCall(channel="mcp", tool="save_fit_assessment", ok=True, called_at=later))
+    assert run_now().status == "needs_user"
+
+
+def test_final_questions_of_other_actions_still_stop_them() -> None:
+    progress: list[tuple[agent_runs.ProgressKind, str]] = [("tool", "save_fit_assessment")]
+    assert agent_runner._questions_are_jobs("assess-fit-job", progress)
+    assert not agent_runner._questions_are_jobs("generate-cv", progress)
+    assert not agent_runner._questions_are_jobs("process-jobs", [("tool", "get_match")])
+
+
+def test_only_assessing_actions_ignore_final_questions() -> None:
+    assessing = {a for a, spec in ACTIONS.items() if spec.job_questions}
+    assert assessing == {"process-jobs", "assess-fit", "assess-fit-job"}
 
 
 @pytest.mark.parametrize(
@@ -808,7 +929,7 @@ def test_pending_requests_run_without_a_window_and_close_themselves(
 
     with session_scope() as session:
         portal = agent_requests.create(session, "review-search").id
-        window = agent_requests.create(session, "configure-platforms").id
+        window = agent_requests.create(session, "search-jobs").id
         result = agent_requests.launch_pending(session)
     assert [item.request_id for item in result.launched] == [portal]
     assert [(item.request_id, "ventana" in item.reason) for item in result.kept] == [(window, True)]
@@ -870,3 +991,12 @@ def test_twin_requests_close_with_the_run_that_handled_them(
         for request_id in (first, twin):
             row = session.get(AgentRequest, request_id)
             assert row is not None and row.status == "done"
+
+
+def test_configuring_platforms_without_a_window_only_proposes() -> None:
+    """Fase 54.7: la sesión lee páginas web, así que no guarda portales: los propone y los guarda
+    el clic del usuario. Cada página que abre se pregunta (lee el perfil)."""
+    spec = ACTIONS["configure-platforms"]
+    assert "save_source" not in spec.background
+    assert {"propose_source", "ask_user", "wait_user_action"} <= set(spec.background)
+    assert spec.web == "ask"

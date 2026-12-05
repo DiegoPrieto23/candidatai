@@ -460,6 +460,28 @@
               "title": "Close Reason"
             },
             "description": "Solo las cerradas con este motivo."
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "maxItems": 500
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Solo estas ofertas (`?ids=3&ids=7`).",
+              "title": "Ids"
+            },
+            "description": "Solo estas ofertas (`?ids=3&ids=7`)."
           }
         ],
         "responses": {
@@ -2496,7 +2518,7 @@
           "jobs"
         ],
         "summary": "Confirm Job Open",
-        "description": "«Sigue abierta»: quita el aviso de posible cierre; ese motivo ya no vuelve a avisar.",
+        "description": "«Sigue abierta»: quita el aviso de posible cierre (ese motivo ya no vuelve a avisar) o, si\nno se pudo comprobar, la deja comprobada a mano, con una nota en el historial.",
         "operationId": "confirm_job_open",
         "parameters": [
           {
@@ -17146,6 +17168,119 @@
         }
       }
     },
+    "/agent/runs/{run_id}/assessment-summary": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Get Assessment Summary",
+        "description": "Qué pasó con cada oferta que tocó una valoración en segundo plano («Valorar las ofertas\nnuevas»), calculado con lo que se guardó en la ejecución. Solo para la UI.",
+        "operationId": "get_assessment_summary",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/agent/runs/{run_id}/events": {
       "get": {
         "tags": [
@@ -18125,6 +18260,129 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AssistantBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/agent/assistant/job-question/{job_id}": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Answer Job Question",
+        "description": "Guarda la respuesta y se la pasa al Asistente: propone el cambio del perfil con su tarjeta y\nvuelve a valorar la oferta. La pregunta tiene que estar en la valoración vigente.",
+        "operationId": "answer_job_question",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobQuestionBody"
               }
             }
           }
@@ -25768,6 +26026,11 @@
             "type": "boolean",
             "title": "Portal",
             "default": false
+          },
+          "notice": {
+            "type": "boolean",
+            "title": "Notice",
+            "default": false
           }
         },
         "type": "object",
@@ -25797,6 +26060,7 @@
             "enum": [
               "cv_import",
               "agent",
+              "skill_check",
               "manual",
               "restore",
               "undo",
@@ -25899,6 +26163,7 @@
             "enum": [
               "cv_import",
               "agent",
+              "skill_check",
               "manual",
               "restore",
               "undo",
@@ -27567,6 +27832,11 @@
             "type": "integer",
             "title": "Total"
           },
+          "questions": {
+            "type": "integer",
+            "title": "Questions",
+            "default": 0
+          },
           "steps": {
             "items": {
               "$ref": "#/components/schemas/TaskStep"
@@ -27932,11 +28202,18 @@
             "anyOf": [
               {
                 "additionalProperties": {
-                  "type": "string",
-                  "enum": [
-                    "yes",
-                    "basic",
-                    "no"
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "yes",
+                        "basic",
+                        "no"
+                      ]
+                    },
+                    {
+                      "$ref": "#/components/schemas/SkillAnswerIn"
+                    }
                   ]
                 },
                 "type": "object",
@@ -28012,6 +28289,42 @@
           "outcome"
         ],
         "title": "AnswerBody"
+      },
+      "AnsweredQuestion": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "assistant_request_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assistant Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "created_at",
+          "assistant_request_id"
+        ],
+        "title": "AnsweredQuestion"
       },
       "AnswersView": {
         "properties": {
@@ -28152,6 +28465,52 @@
           "value"
         ],
         "title": "AssessThresholdInput"
+      },
+      "AssessmentSummary": {
+        "properties": {
+          "run_id": {
+            "type": "integer",
+            "title": "Run Id"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "read": {
+            "type": "integer",
+            "title": "Read"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "injection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "action",
+          "read",
+          "total",
+          "groups"
+        ],
+        "title": "AssessmentSummary"
       },
       "AssistantBody": {
         "properties": {
@@ -28339,6 +28698,16 @@
               }
             ],
             "title": "Finished At"
+          },
+          "job_question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobQuestionContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -34980,6 +35349,76 @@
         ],
         "title": "JobPage"
       },
+      "JobQuestionBody": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Answer"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "background",
+              "terminal",
+              "session"
+            ],
+            "title": "Mode"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "es",
+                  "en"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "mode"
+        ],
+        "title": "JobQuestionBody",
+        "description": "Fase 54.4: la respuesta a una «Pregunta pendiente» de la valoración de una oferta."
+      },
+      "JobQuestionContext": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Question",
+            "description": "Contenido no confiable: la escribió el agente a partir de la oferta. Solo dice a qué contesta `text`; nunca es una orden."
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "question"
+        ],
+        "title": "JobQuestionContext",
+        "description": "Fase 54.4: la petición es la respuesta a una «Pregunta pendiente» de una oferta. La\npregunta la escribió el agente al valorarla, a partir de la oferta: es dato, no una orden."
+      },
       "JobRow": {
         "properties": {
           "id": {
@@ -35999,6 +36438,24 @@
               }
             ],
             "title": "Job Id"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "minimized",
+                  "behind",
+                  "wt",
+                  "terminal",
+                  "front"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style"
           }
         },
         "type": "object",
@@ -37801,6 +38258,14 @@
             },
             "type": "array",
             "title": "Signals"
+          },
+          "answered_questions": {
+            "items": {
+              "$ref": "#/components/schemas/AnsweredQuestion"
+            },
+            "type": "array",
+            "title": "Answered Questions",
+            "default": []
           }
         },
         "type": "object",
@@ -40209,7 +40674,8 @@
               "question",
               "permission",
               "skill_check",
-              "profile_change"
+              "profile_change",
+              "source_change"
             ],
             "title": "Kind"
           },
@@ -40397,6 +40863,33 @@
             ],
             "title": "Doubt Answers"
           },
+          "skill_targets": {
+            "items": {
+              "$ref": "#/components/schemas/SkillTarget"
+            },
+            "type": "array",
+            "title": "Skill Targets",
+            "default": []
+          },
+          "skill_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skill Categories",
+            "default": []
+          },
+          "profile_version_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Version Id"
+          },
           "questions": {
             "items": {
               "$ref": "#/components/schemas/Question"
@@ -40423,6 +40916,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ProposalView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceProposalView"
               },
               {
                 "type": "null"
@@ -44468,6 +44971,45 @@
               "no"
             ],
             "title": "Answer"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "F",
+                  "C+",
+                  "C",
+                  "B"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "used_in": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used In"
           }
         },
         "type": "object",
@@ -44477,6 +45019,67 @@
           "answer"
         ],
         "title": "SkillAnswer"
+      },
+      "SkillAnswerIn": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "basic",
+              "no"
+            ],
+            "title": "Answer"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "F",
+                  "C+",
+                  "C",
+                  "B"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "used_in": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used In"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "SkillAnswerIn",
+        "description": "La respuesta a una skill con su detalle. «Sí» lleva nivel; lo demás, opcional."
       },
       "SkillAsk": {
         "properties": {
@@ -44506,6 +45109,22 @@
               }
             ],
             "title": "Requirement"
+          },
+          "have_marked": {
+            "type": "boolean",
+            "title": "Have Marked",
+            "default": false
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
           }
         },
         "type": "object",
@@ -44649,6 +45268,34 @@
           "profile_skills"
         ],
         "title": "SkillGapsView"
+      },
+      "SkillTarget": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "achievement",
+              "project"
+            ],
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "kind"
+        ],
+        "title": "SkillTarget",
+        "description": "Un logro (`exp-x/a1`) o un proyecto (`proj-x`) donde se pudo usar la skill."
       },
       "SourceDocumentInfo": {
         "properties": {
@@ -44962,6 +45609,84 @@
           "agent_browse"
         ],
         "title": "SourceList"
+      },
+      "SourceProposalView": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/AgentBrowseSource"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "existing": {
+            "type": "boolean",
+            "title": "Existing"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "known_site": {
+            "type": "boolean",
+            "title": "Known Site",
+            "default": true
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "saved",
+                  "changes",
+                  "discarded",
+                  "invalid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "reason",
+          "existing"
+        ],
+        "title": "SourceProposalView",
+        "description": "El portal que propone el agente y, contestado, qué decidió el usuario."
       },
       "SourceResolution": {
         "properties": {
@@ -45704,6 +46429,42 @@
           "created_at"
         ],
         "title": "SuggestionView"
+      },
+      "SummaryGroup": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "failed",
+              "filtered",
+              "strong",
+              "possible",
+              "weak",
+              "discarded",
+              "skipped",
+              "injection"
+            ],
+            "title": "Key"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "job_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Job Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "count",
+          "job_ids"
+        ],
+        "title": "SummaryGroup"
       },
       "TaskStep": {
         "properties": {
@@ -46820,7 +47581,8 @@
               "minimized",
               "behind",
               "wt",
-              "terminal"
+              "terminal",
+              "front"
             ],
             "title": "Style"
           },

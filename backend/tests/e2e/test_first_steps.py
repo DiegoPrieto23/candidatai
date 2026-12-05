@@ -68,8 +68,10 @@ def test_first_steps_lead_where_they_say_and_tick_off(page: Page, empty_app: App
     expect(page.get_by_text(t("platforms.empty.title"))).to_be_visible()
     page.get_by_role("button", name=t("platforms.add.button")).first.click()
     dialog = page.get_by_role("dialog")
-    dialog.get_by_label(t("platforms.add.portal")).select_option("infojobs")
-    # Las búsquedas salen solas de los puestos del perfil.
+    dialog.get_by_label(t("platforms.add.name")).fill("InfoJobs")
+    expect(dialog.get_by_text(t("platforms.add.recognized", name="InfoJobs"))).to_be_visible()
+    # Las búsquedas salen de los puestos del perfil.
+    dialog.get_by_role("button", name=t("platforms.add.fromProfile")).click()
     expect(dialog.get_by_label(t("platforms.add.urls"))).to_have_value(re.compile(r"infojobs"))
     dialog.get_by_role("button", name=t("platforms.add.submit")).click()
     expect(dialog).to_be_hidden()

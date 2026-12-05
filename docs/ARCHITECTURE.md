@@ -47,7 +47,7 @@ La app nunca llama a un modelo y no depende de ningún proveedor.
 | Método y ruta | Para qué |
 |---|---|
 | `GET /status` | Recuentos por etapa (cabecera) |
-| `GET /jobs?stage=&q=&sort=&dir=&limit=&offset=` | Bandeja: filtro por etapa, búsqueda en título y empresa, orden por fecha de alta, score o salario anualizado (`sort`: `date`, `score` o `salary`; `dir`: `asc` o `desc`; sin el dato, al final), paginación con `total`; cada fila lleva `salary` |
+| `GET /jobs?stage=&q=&sort=&dir=&limit=&offset=&ids=` | Bandeja: filtro por etapa, por ids (`ids`, hasta 500: un grupo del resumen de una valoración), búsqueda en título y empresa, orden por fecha de alta, score o salario anualizado (`sort`: `date`, `score` o `salary`; `dir`: `asc` o `desc`; sin el dato, al final), paginación con `total`; cada fila lleva `salary` |
 | `GET /jobs/{id}` | Ficha: metadatos, texto original, extracción vigente, eventos y aviso de inyección |
 | `GET /jobs/{id}/match` | Match vigente (lo recalcula si está desfasado), igual que `get_match` |
 | `GET /jobs/{id}/requirements` | Requisitos de la oferta cruzados con el perfil, igual que `get_requirements_coverage` |
@@ -95,6 +95,8 @@ La app nunca llama a un modelo y no depende de ningún proveedor.
 | `GET /jobs/{id}/apply`, `POST /jobs/{id}/apply/prepare` | Candidatura asistida (fase 11): el último intento (campos, avisos, botón que se pulsará, tarea pendiente del worker) y qué haría «Preparar» (rellenar u, en LinkedIn y en los portales de empleo, solo abrir; `portal` con su nombre); preparar encola el rellenado (202) y admite `{form_url}` para rellenar el formulario de la empresa. Nada envía |
 | `POST /apply/{id}/rescan`, `POST /apply/{id}/focus`, `POST /jobs/{id}/apply/manual-done` | «Volver a revisar» (nunca tras un clic de envío), «Terminar a mano» y «Marcar como enviada» (`applied_manually`) |
 | `POST /agent/runs`, `GET /agent/runs[/{id}]`, `POST /agent/runs/{id}/cancel`, `POST /agent/runs/{id}/open` | En segundo plano (fase 19): encolar (202), seguir, cancelar y «Abrir en terminal» (retoma la sesión). Los POST, solo desde la UI |
+| `GET /agent/runs/{id}/assessment-summary` | El resumen de una valoración en segundo plano: qué pasó con cada oferta que tocó la ejecución (fase 54.2). Solo para la UI: sin herramienta MCP |
+| `POST /agent/assistant/job-question/{job_id}` | Responder una «Pregunta pendiente» de la valoración desde la ficha (fase 54.4): guarda la respuesta (`job_question_answers`) y se la pasa al Asistente, que propone el cambio del perfil y vuelve a valorar. Solo la UI |
 | `GET /agent/runs/{id}/events?after=<seq>` | La conversación de una ejecución sin ventana (fase 48.1a): lo nuevo desde `after`, para el panel del aviso, con sus preguntas y permisos (48.1b) y `reply`: qué pasa si se le escribe (48.1c). Solo para la UI: sin herramienta MCP |
 | `POST /agent/runs/{id}/messages` | Escribirle al agente (fase 48.1c): mientras trabaja, se le pasa con su siguiente herramienta; al terminar, la misma ejecución vuelve a la cola retomando su sesión (Claude Code, OpenCode). Solo desde la UI |
 | `GET /agent/permission-rules`, `DELETE /agent/permission-rules/{id}` | Lo permitido «siempre en este proyecto» desde el panel (fase 48.1b) y quitarlo (solo desde la UI). Los permisos se contestan con `POST /prompts/{id}/answer` (`answer`: `once`, `always` o `deny`) |

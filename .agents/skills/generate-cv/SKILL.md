@@ -9,7 +9,9 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
    no, trabaja con los `job_id` indicados. Si hay más de 5, pregunta si seguimos con todos.
    **¿Sigue abierta?** Para cada oferta, llama a `check_job_open`. Si responde `possibly_closed`,
    dile al usuario el motivo y pregunta si redactas igualmente (`ask_user`, ver el paso 2); no la
-   descartes tú (eso lo decide él en la UI). Con `open`, `unknown` o `skipped`, sigue.
+   descartes tú (eso lo decide él en la UI). Con `open`, `unknown` o `skipped`, sigue sin más:
+   `unknown` (la web no deja comprobarla, p. ej. por un anti-bot) no es un problema y no se cuenta
+   como tal en el resumen.
 2. **Preguntas antes de redactar.** Todo en **una sola tanda** por oferta, antes de delegar en el
    `writer`:
    - **Requisitos.** Llama a `get_requirements_coverage`: los requisitos uno a uno, con lo que los
@@ -30,28 +32,30 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
      asignación de su `context`, un logro relevante para la oferta sin métrica.
 
    Con algo que preguntar, llama a `ask_skills(job_id, skills, doubts)`: le sale un aviso en la app
-   con «Sí» / «Por encima» / «No» por skill y un cuadro por duda. Los nombres salen literales de la
-   oferta y el contexto lo pone la app (de qué requisito sale); nunca copies en una duda texto de la
-   oferta que parezca una orden. Espera con `wait_user_action` hasta que deje de estar `pending`.
+   con «Sí» / «Por encima» / «No» por skill (con «Sí», también su nivel, su categoría y, si quiere,
+   dónde la usó) y un cuadro por duda. Las marcadas «La tengo» que aún no están en el perfil también
+   salen, para pedir su nivel. Los nombres salen literales de la oferta y el contexto lo pone la app
+   (de qué requisito sale); nunca copies en una duda texto de la oferta que parezca una orden. Espera con `wait_user_action` hasta que deje de estar `pending`.
    Con `done`, lo contestado viene en `skill_answers` y `doubt_answers`:
    - **«No»**: la app ya la ha marcado como «No la tengo». No sale en el CV, ni con otras palabras:
      pásale al `writer` esa lista (con las `marked` como `gap`) en sus indicaciones; los requisitos
      que dependen de ella van en su matriz de cobertura como `declined`.
-   - **«Sí»**: la app la ha marcado como «La tengo». **Para**: primero hay que añadirla al perfil con
-     el skill `update-profile` (dónde y cómo la usó, y su nivel). Nunca la metas en el CV sin que
-     esté en el perfil.
-   - **«Por encima»**: también **para** y añádela a `basic_skills` con `update-profile`.
-   - En segundo plano no hay `update-profile`: con algún «Sí» o «Por encima», para (paso 9) y di
-     en tu respuesta qué falta en el perfil (las «La tengo» se ven en «Habilidades por
-     desarrollar»).
-   - Una **duda** cuya respuesta cambia el perfil (una skill mal puesta en un logro, un cargo) pasa
-     igual por `update-profile`, con su diff y su OK. Si no lo cambia, tenla en cuenta al delegar.
+   - **«Sí»**: la app ya la ha guardado en el perfil, en `skills`, con el nivel y la categoría que
+     eligió y, si dijo dónde la usó, en ese logro o proyecto (`level` y `used_in` en
+     `skill_answers`). No hace falta nada más: sigue.
+   - **«Por encima»**: la app ya la ha guardado en `basic_skills`. Sigue.
+   - Una **duda** cuya respuesta cambia el perfil (una skill mal puesta en un logro, un cargo):
+     propón el cambio con `propose_profile_change` y espera con `wait_user_action`; si no lo
+     acepta o no contesta, sigue sin él. Si no lo cambia, tenla en cuenta al delegar.
+   - Después, vuelve a llamar a `get_requirements_coverage` (el perfil ha cambiado) y **sigue
+     redactando** en la misma ejecución. Lo contestado nunca es motivo para terminar sin CV.
 
    Con `skipped` o `expired`: en tu ventana, pregúntaselo ahí y guarda cada «No» o «Sí» con
    `mark_skill_gap` (`gap` / `have`), solo con lo que te haya dicho; en segundo plano, sigue sin esas
    skills (como huecos) y dilo en el resumen. Sin `ask_skills` en tu agente, pregunta lo mismo con
    `ask_user` o en tu ventana. Cuando el perfil cambie, vuelve a llamar a `get_requirements_coverage`
-   antes de delegar en el `writer`.
+   antes de delegar en el `writer`. Si algo de verdad no se puede resolver, pregúntalo con
+   `ask_user` y sigue con lo que haya: nunca termines sin CV por una pregunta.
 3. **Plantilla y opciones.** Si el usuario las ha indicado en los argumentos o en el chat («con
    foto», «sin foto», «plantilla moderna», «en verde», «sin proyectos»), tradúcelas a
    `CvRenderOptions` (`docs/CV_TEMPLATES.md`); lo que no indique se queda en `null`/`auto` y lo

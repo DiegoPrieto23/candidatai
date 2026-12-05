@@ -589,3 +589,25 @@ def test_ashby_ids_compare_without_case() -> None:
         return_value=httpx.Response(200, json={"jobs": [{"id": UUID}]})
     )
     assert _ats(liveness.AtsTarget("ashby", "acmedatos", upper)).status == "open"
+
+
+def test_still_open_after_an_unknown_check_is_a_manual_check(db: None) -> None:
+    """Fase 54.9: «No se ha podido comprobar» → «Sigue abierta»: queda comprobada a mano, con una
+    nota en el historial, y la ficha ya no enseña el aviso."""
+    with session_scope() as session:
+        job = _job(session, GENERIC)
+        liveness.apply_result(
+            session,
+            job,
+            liveness.LivenessResult(status="unknown", detail="la página pide iniciar sesión"),
+            now=NOW,
+        )
+        view = liveness.confirm_open(session, job.id, now=NOW + timedelta(minutes=5))
+        assert view.status == "open" and view.detail == liveness.MANUAL_DETAIL
+        check = read(job).liveness
+        assert check is not None and check.reason == "manual"
+        notes = session.scalars(
+            select(Event).where(Event.job_id == job.id, Event.type == "note")
+        ).all()
+        assert [n.payload for n in notes] == [{"note": liveness.MANUAL_NOTE}]
+        assert [e.type for e in notes] == ["note"]

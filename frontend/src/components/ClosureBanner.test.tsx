@@ -79,4 +79,56 @@ describe('Ofertas que pueden estar cerradas (Bandeja)', () => {
     expect(within(note).getByText(/^La página bloquea el acceso \(HTTP 403\)/)).toBeInTheDocument()
     expect(within(note).getByRole('link', { name: /Ver el anuncio/ })).toHaveAttribute('href', 'https://es.indeed.com/viewjob?jk=2')
   })
+
+  describe('el aviso se resuelve desde la ficha (fase 54.9)', () => {
+    const unchecked = (checkedAt = '2026-11-26T08:00:00Z') =>
+      jobView({
+        stage: 'pending_triage',
+        url: 'https://es.indeed.com/viewjob?jk=2',
+        signals: { liveness: { checked_at: checkedAt, status: 'unknown', detail: 'la página pide iniciar sesión', http_status: null } },
+      })
+    const NAME = 'No se ha podido comprobar si sigue abierta'
+
+    it('«Sigue abierta» la deja comprobada a mano', async () => {
+      const calls = mockApi({
+        'GET /status': status(),
+        'GET /jobs/1': unchecked(),
+        'POST /jobs/1/still-open': { job_id: 1, status: 'open', possibly_closed: null, message: 'ok' },
+      })
+      renderApp('/jobs/1')
+      const note = await screen.findByRole('region', { name: NAME })
+      await userEvent.click(within(note).getByRole('button', { name: 'Sigue abierta' }))
+      await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/jobs/1/still-open')).toBe(true))
+    })
+
+    it('«Está cerrada» la descarta como cerrada por la empresa', async () => {
+      const calls = mockApi({
+        'GET /status': status(),
+        'GET /jobs/1': unchecked(),
+        'POST /jobs/1/events': { event_id: 3, stage: 'closed' },
+      })
+      renderApp('/jobs/1')
+      const note = await screen.findByRole('region', { name: NAME })
+      await userEvent.click(within(note).getByRole('button', { name: 'Está cerrada' }))
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(dialog).getByRole('button', { name: /Descartar/ }))
+      await waitFor(() => expect(calls.some((c) => c.path === '/jobs/1/events')).toBe(true))
+      expect(calls.find((c) => c.path === '/jobs/1/events')?.body).toMatchObject({ type: 'discarded', reason: 'closed' })
+    })
+
+    it('la X solo cierra el aviso, y no vuelve con la misma comprobación', async () => {
+      localStorage.clear()
+      const calls = mockApi({ 'GET /status': status(), 'GET /jobs/1': unchecked() })
+      const { unmount } = renderApp('/jobs/1')
+      const note = await screen.findByRole('region', { name: NAME })
+      await userEvent.click(within(note).getByRole('button', { name: 'Cerrar el aviso' }))
+      expect(screen.queryByRole('region', { name: NAME })).not.toBeInTheDocument()
+      expect(calls.some((c) => c.method === 'POST')).toBe(false)
+      unmount()
+      renderApp('/jobs/1')
+      await screen.findByRole('heading', { level: 1 })
+      expect(screen.queryByRole('region', { name: NAME })).not.toBeInTheDocument()
+      localStorage.clear()
+    })
+  })
 })

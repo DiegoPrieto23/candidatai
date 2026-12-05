@@ -10,14 +10,83 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Added
+
+- When «Assess new jobs» finishes, a summary appears with a chart and a table: how many jobs fit,
+  how many are unsure or a poor fit, how many were left unassessed by the threshold, how many the
+  filters closed and how many could not be read. It opens again with «View summary» in the notice or
+  the conversation, and each row opens the job inbox with only those jobs.
+- In the questions before the CV, a «Yes» asks on the same card for the level (required), the
+  category (the app suggests one) and, optionally, the experience or project where it was used.
+  Skills marked «I have it» that are not in the profile yet are asked too, for their level.
+- The «Questions for you» of a job assessment are answered on the job page with «Answer». The
+  answer goes to the Assistant, which proposes the profile change with its card and assesses the
+  job again; the answered question moves to «Answered questions» and is not asked again.
+- The Assistant changes the profile: for «Add Kafka to my basic skills» it proposes the change with
+  the usual card (accept, edit or discard) and asks for whatever is missing, such as a skill's
+  level, instead of explaining the steps in «My profile».
+
 ### Changed
 
+- Every drop-down in the portal (milestone type, channel, work mode, skill or language level,
+  letter design and colour, board columns…) uses the app's own list, styled like the other menus,
+  instead of the browser's. Suggestions while typing (skill category, languages, countries, tags)
+  also appear in an app list.
+- "Add job board" no longer has the "Pick a job board…" drop-down: the name and the searches are
+  enough (one address per line, with an example); the app recognises the board and sets its id.
+- A job whose open status could not be checked is settled from its page: "Still open" (marked as
+  checked by hand, with a note in the history), "It is closed" (discarded as closed) or the X, which
+  only closes the notice.
+- "My profile → Experience and education": each section takes the full width, also on large
+  screens, and skills spread over as many columns as fit. "Add skill" opens a pop-up (name, level
+  and category) that saves it when accepted. Skills and Languages no longer show the "This is how
+  the profile will change" box: they save like the other blocks, and the change is shown and undone
+  in "History".
+- "Quick review": moving between jobs is done only with the up and down arrows (no longer J/K).
+- **Set up with my agent** (in **Where to search → Job boards**) no longer opens a terminal: the
+  conversation happens in the panel and each job board is proposed in a card with its searches,
+  saved with **Save** (or you ask for changes or discard it). What still needs a window (**Search
+  jobs**, **Handle requests**, **Turn into a template**) opens in front with focus, not minimized
+  in the taskbar.
+- The agent conversation panel reads at a glance: plain words instead of tool names ("Reading the
+  app rules", not "Using get_policies"), each subagent in one line ("Writing the CV", with its
+  spinner) that expands, and no failures your agent retries successfully. **Show details** shows
+  everything technical. While it works, a spinner at the end of the chat; if you have scrolled up,
+  **Go to latest** takes you down and says how many new messages there are.
 - The agent conversation panel scrolls down by itself when a new request arrives (a question, a
   permission, a proposed change), even if it had been scrolled up to read something earlier, and
   stays at the bottom while the latest item grows.
 - In the agent's questions, «Continue without it» becomes «Skip the question» or «Skip all the
   questions», with an explanation on hover: it skips the whole batch; to skip only part of it, say so
   in the answer.
+- When «Assess new jobs» finishes, the notice says «Jobs assessed» with its check mark and, if any
+  job has questions, how many: they are answered on each job page.
+- The answers before the CV are saved to the profile on their own: a «Yes» goes to the skills with
+  its level and a «Somewhat» to the basic skills, in a version that can be undone in the history
+  («Answers before the CV»). The CV keeps being written in the same run, without sending you to
+  «My profile» or asking for it to be generated again.
+- On the job page, under «Application», the CV takes the full width; the package, the assisted
+  application and the cover letter go below. While your agent writes or corrects the CV, the page
+  says so instead of showing half-done versions and checks: only the final CV appears.
+- When launching something that is not shown in the bottom-right notice, the button says where the
+  result will appear (e.g. «Generating the English summary: it will appear in its box when it
+  finishes.»). In «My profile», «Generate English summary» sits right below its box.
+- The mock interview without a window proposes new facts to the profile with the usual card
+  (accept, edit or discard) instead of sending you to «My profile».
+
+### Fixed
+
+- When the meaning-based comparison finished installing, the "Installing…" spinner stayed until the
+  page was reloaded. It now updates by itself (also with the tab in the background) and shows a
+  notice: "Meaning-based comparison installed: fit recalculated".
+- «Assess new jobs» no longer asks for permission to use the assessment (`assess-fit`) halfway
+  through the run.
+- When assessing finishes, the notice no longer says «Your agent needs to know something» with a
+  warning triangle when all that is left are the jobs' questions: the assessment has finished.
+- When generating a CV, the panel no longer says «Done» while your agent is still working (for
+  example, correcting after a check): «Done» and the end of the top notice arrive together.
+- A job whose open status cannot be checked (the website prevents it) no longer shows up as a
+  problem when generating the CV.
 
 ## [1.4.5] - 2026-12-03
 

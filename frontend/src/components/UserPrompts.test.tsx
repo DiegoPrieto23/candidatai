@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PromptView } from '@/api/client'
-import { mockApi, renderApp, status } from '@/test/utils'
+import { choose, mockApi, renderApp, status } from '@/test/utils'
 
 function prompt(changes: Partial<PromptView> = {}): PromptView {
   return {
@@ -24,6 +24,8 @@ function prompt(changes: Partial<PromptView> = {}): PromptView {
     job_id: null,
     skills: [],
     doubts: [],
+    skill_targets: [],
+    skill_categories: [],
     questions: [],
     ...changes,
   }
@@ -324,6 +326,48 @@ describe('Avisos al usuario (captcha)', () => {
     })
   })
 
+  describe('portal propuesto (fase 54.7)', () => {
+    const source = prompt({
+      kind: 'source_change',
+      title: 'Portal propuesto',
+      message: 'Tecnoempleo: Mucho empleo de datos.',
+      url: null,
+      source_id: null,
+      source_name: null,
+      run_id: 11,
+      source_proposal: {
+        source: {
+          name: 'Tecnoempleo',
+          platform: 'tecnoempleo',
+          search_urls: ['https://www.tecnoempleo.com/ofertas-trabajo/?te=data'],
+          access: 'free',
+          priority: null,
+          allow_agent_browsing: null,
+          max_offers: null,
+          notes: null,
+        },
+        reason: 'Mucho empleo de datos.',
+        existing: false,
+        host: 'tecnoempleo.com',
+        known_site: true,
+      },
+    })
+
+    it('enseña el portal y sus búsquedas como texto y se guarda con un clic', async () => {
+      const calls = mockApi(routes([source]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('Portal nuevo: «Tecnoempleo»')).toBeInTheDocument()
+      expect(within(dialog).getByText('https://www.tecnoempleo.com/ofertas-trabajo/?te=data')).toBeInTheDocument()
+      // Las búsquedas vienen de lo que leyó el agente: texto, nunca enlaces.
+      expect(within(dialog).queryByRole('link', { name: /tecnoempleo\.com/ })).not.toBeInTheDocument()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({ outcome: 'done', answer: 'save' }),
+      )
+    })
+  })
+
   describe('cambio propuesto en el perfil (fase 51.2)', () => {
     const change = prompt({
       kind: 'profile_change',
@@ -490,8 +534,8 @@ describe('Avisos al usuario (captcha)', () => {
       source_name: null,
       job_id: 7,
       skills: [
-        { skill: 'event streaming', key: 'event streaming', kind: 'basic', requirement: 'Experience with event streaming' },
-        { skill: 'Scala', key: 'scala', kind: 'preferred', requirement: null },
+        { skill: 'event streaming', key: 'event streaming', kind: 'basic', requirement: 'Experience with event streaming', have_marked: false },
+        { skill: 'Scala', key: 'scala', kind: 'preferred', requirement: null, have_marked: false },
       ],
       doubts: ['¿Se usó ADF en el proyecto de Brétema?'],
     })
@@ -514,8 +558,64 @@ describe('Avisos al usuario (captcha)', () => {
       await waitFor(() =>
         expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({
           outcome: 'done',
-          skill_answers: { 'event streaming': 'no', scala: 'basic' },
+          skill_answers: { 'event streaming': { answer: 'no' }, scala: { answer: 'basic' } },
           doubt_answers: ['No, fue Fabric'],
+        }),
+      )
+    })
+
+    it('con «Sí» pide el nivel en la misma tarjeta y envía la categoría y dónde se usó (fase 54.3)', async () => {
+      const withProfile = prompt({
+        ...check,
+        doubts: [],
+        skills: [{ skill: 'Scala', key: 'scala', kind: 'basic', requirement: null, have_marked: false, category: 'Datos' }],
+        skill_targets: [
+          { id: 'exp-norte/a1', label: 'NorteConsulting · Migración a la nube', kind: 'achievement' },
+          { id: 'prj-tfg', label: 'TFG', kind: 'project' },
+        ],
+        skill_categories: ['Datos', 'Lenguajes'],
+      })
+      const calls = mockApi(routes([withProfile]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).queryByRole('radiogroup', { name: 'Nivel' })).not.toBeInTheDocument()
+      await userEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Scala' })).getByRole('radio', { name: 'Sí' }))
+      const send = within(dialog).getByRole('button', { name: 'Enviar respuestas' })
+      expect(send).toBeDisabled()
+      expect(within(dialog).getByText('Falta 1 por contestar')).toBeInTheDocument()
+      expect(within(dialog).getByRole('combobox', { name: 'Categoría' })).toHaveValue('Datos')
+      await userEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Nivel' })).getByRole('radio', { name: 'C+: usada en proyectos reales' }))
+      await userEvent.clear(within(dialog).getByRole('combobox', { name: 'Categoría' }))
+      await userEvent.type(within(dialog).getByRole('combobox', { name: 'Categoría' }), 'Lenguajes')
+      await choose(within(dialog).getByRole('combobox', { name: 'Dónde se usó (opcional)' }), 'exp-norte/a1')
+      await userEvent.click(send)
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({
+          outcome: 'done',
+          skill_answers: { scala: { answer: 'yes', level: 'C+', category: 'Lenguajes', used_in: 'exp-norte/a1' } },
+          doubt_answers: [],
+        }),
+      )
+    })
+
+    it('una skill marcada «La tengo» que falta en el perfil solo pide su nivel', async () => {
+      const marked = prompt({
+        ...check,
+        doubts: [],
+        skills: [{ skill: 'Lakehouse', key: 'lakehouse', kind: 'basic', requirement: null, have_marked: true, category: null }],
+      })
+      const calls = mockApi(routes([marked]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('Marcada como «La tengo», pero aún no está en el perfil: falta su nivel.')).toBeInTheDocument()
+      expect(within(dialog).queryByRole('radiogroup', { name: 'Lakehouse' })).not.toBeInTheDocument()
+      await userEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Nivel' })).getByRole('radio', { name: 'B: básica' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Enviar respuestas' }))
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({
+          outcome: 'done',
+          skill_answers: { lakehouse: { answer: 'yes', level: 'B' } },
+          doubt_answers: [],
         }),
       )
     })

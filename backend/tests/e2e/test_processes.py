@@ -30,7 +30,7 @@ from tests.e2e.flows import (
     timeline,
 )
 from tests.e2e.harness import AppServer, t
-from tests.e2e.pickers import pick_datetime
+from tests.e2e.pickers import choose, pick_datetime
 from tests.e2e.sites import FIXTURES
 
 pytestmark = pytest.mark.e2e
@@ -83,8 +83,8 @@ def _add_interview(page: Page, job_id: int, title: str, when: datetime) -> int:
     """Programa una entrevista desde la ficha y devuelve su id."""
     section = _process_section_of(page, job_id)
     section.get_by_role("button", name=t("process.milestones.add")).first.click()
-    section.get_by_label(t("process.milestoneForm.kind"), exact=True).select_option("interview")
-    section.get_by_label(t("process.milestoneForm.interviewType")).select_option("technical")
+    choose(section.get_by_label(t("process.milestoneForm.kind"), exact=True), "interview")
+    choose(section.get_by_label(t("process.milestoneForm.interviewType")), "technical")
     section.get_by_label(t("process.milestoneForm.title")).fill(title)
     pick_datetime(
         section.get_by_label(t("process.milestoneForm.dateTime")), when.strftime("%Y-%m-%dT%H:%M")
@@ -203,16 +203,16 @@ def test_contacts_and_a_message_that_is_only_copied(page: Page, fresh_demo_app: 
     contacts.get_by_role("button", name=t("process.contacts.add")).click()
     contacts.get_by_label(t("process.contactForm.name")).fill("Uxía Castro")
     contacts.get_by_label(t("process.contactForm.role")).fill("Talent Partner")
-    contacts.get_by_label(t("process.contactForm.relation")).select_option("recruiter")
+    choose(contacts.get_by_label(t("process.contactForm.relation")), "recruiter")
     contacts.get_by_role("button", name=t("process.contactForm.save")).click()
     expect(contacts.get_by_text("Uxía Castro", exact=True)).to_be_visible()
 
     # La referencia: pedida y, después, dada.
     referral = contacts.get_by_label(t("process.referral.of", name="Uxía Castro"))
-    referral.select_option("requested")
-    expect(referral).to_have_value("requested")
-    referral.select_option("given")
-    expect(referral).to_have_value("given")
+    choose(referral, "requested")
+    expect(referral).to_have_text(t("labels.referral.requested"))
+    choose(referral, "given")
+    expect(referral).to_have_text(t("labels.referral.given"))
     listed = cai(server, "contacts", "list", str(job_id))
     contact = next(c for c in listed["contacts"] if c["name"] == "Uxía Castro")
     assert contact["relation"] == "recruiter"
@@ -274,7 +274,7 @@ def _note_offer(page: Page, job_id: int, *, base: str, variable: str, benefits: 
     offer.get_by_role("button", name=t("offers.received.add")).click()
     offer.get_by_label(t("offers.received.form.base")).fill(base)
     offer.get_by_label(t("offers.received.form.variable")).fill(variable)
-    offer.get_by_label(t("offers.received.form.mode")).select_option("hybrid")
+    choose(offer.get_by_label(t("offers.received.form.mode")), "hybrid")
     offer.get_by_label(t("offers.received.form.location")).fill("A Coruña")
     offer.get_by_label(t("offers.received.form.benefits")).fill(benefits)
     offer.get_by_role("button", name=t("offers.received.form.save")).click()

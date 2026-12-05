@@ -57,6 +57,7 @@ CATALOG: tuple[SchemaEntry, ...] = (
     SchemaEntry("interview-guide", "save_interview_guide", "Guía de preparación en PDF"),
     SchemaEntry("interview-notes", "save_interview_notes", "Notas del repaso de una entrevista"),
     SchemaEntry("source", "save_source", "Plataforma de búsqueda con el navegador"),
+    SchemaEntry("source-proposal", "propose_source", "Un portal propuesto, que guarda el usuario"),
     SchemaEntry("source-run", "record_source_run", "Resultado de un recorrido por una plataforma"),
     SchemaEntry("known-items", "check_known", "Resultados de un portal que comprobar"),
     SchemaEntry("assistant-answer", "save_assistant_answer", "Respuesta a «Asistente»"),

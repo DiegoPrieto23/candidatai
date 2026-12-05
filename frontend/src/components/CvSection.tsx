@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import {
   ArrowsClockwiseIcon,
   CheckCircleIcon,
+  CircleNotchIcon,
   ColumnsIcon,
   DownloadSimpleIcon,
   EyeIcon,
@@ -25,7 +26,7 @@ import {
   type Stage,
   type TemplateInfo,
 } from '@/api/client'
-import { useJobCv, useJobRequirements, useRenderCv, useSelectRender, useTemplates } from '@/api/queries'
+import { useAgentRuns, useJobCv, useJobRequirements, useRenderCv, useSelectRender, useTemplates } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
 import { CvBrief } from '@/components/CvBrief'
 import { CvCorrection } from '@/components/CvCorrection'
@@ -836,18 +837,42 @@ function ReextractHint({ jobId }: { jobId: number }) {
   )
 }
 
+// Fase 54.5: lo que redacta el CV de una oferta. Mientras trabaja, la ficha no enseña sus versiones
+// ni verificaciones intermedias (una medida que falla y se repite, una verificación corregida).
+const WRITING_CV = new Set(['generate-cv', 'correct-cv'])
+// Más que esto sin terminar es que el worker se cayó: se vuelve a enseñar lo que haya.
+const WRITING_LIMIT_MS = 60 * 60_000
+
+function useWritingCv(jobId: number): boolean {
+  const runs = useAgentRuns()
+  const [now] = useState(() => Date.now())
+  return (runs.data?.runs ?? []).some(
+    (run) =>
+      run.job_id === jobId &&
+      WRITING_CV.has(run.action) &&
+      (run.status === 'queued' || run.status === 'running') &&
+      now - Date.parse(run.started_at ?? run.created_at) < WRITING_LIMIT_MS,
+  )
+}
+
 export function CvSection({ job }: { job: JobView }) {
   const { t } = useTranslation('cv')
   const relevant = job.stage !== null && CV_SECTION_STAGES.has(job.stage)
   const cvQuery = useJobCv(job.id, relevant)
   const templatesQuery = useTemplates()
+  const writing = useWritingCv(job.id)
   if (!relevant) return null
   if (job.stage === 'closed' && cvQuery.data && !cvQuery.data.cv) return null
   return (
     <section id="cv" aria-label={t('title')} className="scroll-mt-6 rounded-xl border bg-card p-5 sm:p-6">
       <h2 className="mb-5 text-base font-semibold tracking-tight">{t('title')}</h2>
       {job.stage !== null && REEXTRACT_STAGES.has(job.stage) && <ReextractHint jobId={job.id} />}
-      {cvQuery.isPending ? (
+      {writing ? (
+        <p role="status" className="flex items-center gap-2 rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+          <CircleNotchIcon className="size-4 animate-spin" aria-hidden />
+          {t('writing')}
+        </p>
+      ) : cvQuery.isPending ? (
         <Skeleton className="h-48" />
       ) : cvQuery.isError ? (
         <ErrorState error={cvQuery.error} onRetry={() => cvQuery.refetch()} className="border-0 p-0" />

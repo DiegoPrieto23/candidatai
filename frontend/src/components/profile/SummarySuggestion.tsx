@@ -43,7 +43,7 @@ export function SummarySuggestion({
   const outdated = suggestion != null && (suggestion.source ?? '') !== source
 
   return (
-    <div className="grid gap-2 sm:col-start-2">
+    <div className="grid gap-2">
       {!suggestion && (
         <span className="inline-flex items-center gap-1 justify-self-start">
           <AgentButton

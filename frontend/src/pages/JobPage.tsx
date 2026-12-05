@@ -702,18 +702,21 @@ function JobTabs({ job }: { job: JobView }) {
         </div>
       </TabsContent>
 
+      {/* Fase 54.5: el CV a todo el ancho; el paquete, la candidatura asistida y la carta, debajo. */}
       <TabsContent value="application" className="grid items-start gap-6 @6xl:grid-cols-2">
         {sent && (
           <div className="min-w-0 @6xl:col-span-2">
             <ArchivedApplication job={job} />
           </div>
         )}
-        <div className="min-w-0">
+        <div data-testid="application-cv" className="min-w-0 @6xl:col-span-2">
           <CvSection job={job} />
         </div>
         <div className="grid min-w-0 gap-6 empty:hidden">
           <PackageSection job={job} />
           <ApplySection job={job} />
+        </div>
+        <div className="min-w-0 empty:hidden">
           <CoverLetterSection job={job} />
         </div>
       </TabsContent>

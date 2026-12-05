@@ -27,8 +27,10 @@ from app.services import (
     agent_runs,
     agent_tasks,
     assess_threshold,
+    assessment_summary,
     assistant,
     chrome,
+    job_questions,
     launch_window,
     local_models,
     search_runs,
@@ -37,6 +39,7 @@ from app.services import (
 )
 from app.services.agent_launch import ActionId, LaunchError
 from app.services.agent_prefs import Preferences, Resolution
+from app.services.assessment_summary import AssessmentSummary
 from app.services.ui_language import Lang
 
 router = APIRouter(prefix="/agent", tags=["agent"])
@@ -61,6 +64,9 @@ class Action(BaseModel):
     # El botón principal la lanza sin ventana y se sigue en el portal: la acción y su agente pueden
     # ir en segundo plano y no se ha elegido «Abrir en una ventana».
     portal: bool = False
+    # Fase 54.5: sin ventana, se sigue en el aviso de abajo a la derecha (`agent_tasks`). Si no,
+    # el botón dice dónde aparecerá el resultado.
+    notice: bool = False
 
 
 class AgentStatus(agent_launch.AgentInfo):
@@ -153,6 +159,7 @@ def get_agent_launcher(session: SessionDep) -> AgentStatus:
                 ],
                 background_agent=background,
                 portal=background is not None and background.available and not in_window,
+                notice=agent_tasks.followed_in_background(action_id),
             )
         )
     return AgentStatus(
@@ -490,6 +497,16 @@ def send_agent_run_message(
         raise
 
 
+@router.get("/runs/{run_id}/assessment-summary", operation_id="get_assessment_summary")
+def get_assessment_summary(session: SessionDep, run_id: int) -> AssessmentSummary:
+    """Qué pasó con cada oferta que tocó una valoración en segundo plano («Valorar las ofertas
+    nuevas»), calculado con lo que se guardó en la ejecución. Solo para la UI."""
+    try:
+        return assessment_summary.summarize(session, run_id)
+    except assessment_summary.SummaryUnavailable as exc:
+        raise ToolError("not_found", f"La ejecución {run_id} no es una valoración.") from exc
+
+
 @router.get("/runs/{run_id}/events", operation_id="get_agent_run_events")
 def get_agent_run_events(
     session: SessionDep, run_id: int, after: Annotated[int, Query(ge=0)] = 0
@@ -634,6 +651,37 @@ def create_assistant_request(session: SessionDep, body: AssistantBody) -> assist
         return assistant.create(session, body.text, body.mode, conversation_id=body.conversation_id)
     except assistant.ConversationNotFoundError as exc:
         raise ToolError("not_found", str(exc)) from exc
+    except LaunchError as exc:
+        _raise(exc)
+        raise
+
+
+class JobQuestionBody(BaseModel):
+    """Fase 54.4: la respuesta a una «Pregunta pendiente» de la valoración de una oferta."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=1, max_length=2000)
+    answer: assistant.RequestText
+    mode: assistant.Mode
+    lang: Lang | None = None
+
+
+@router.post(
+    "/assistant/job-question/{job_id}",
+    operation_id="answer_job_question",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_ui)],
+)
+def answer_job_question(
+    session: SessionDep, job_id: int, body: JobQuestionBody
+) -> assistant.AssistantView:
+    """Guarda la respuesta y se la pasa al Asistente: propone el cambio del perfil con su tarjeta y
+    vuelve a valorar la oferta. La pregunta tiene que estar en la valoración vigente."""
+    if body.lang is not None:
+        ui_language.save(session, body.lang)
+    try:
+        return job_questions.answer(session, job_id, body.question, body.answer, body.mode)
     except LaunchError as exc:
         _raise(exc)
         raise

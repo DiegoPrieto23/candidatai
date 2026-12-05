@@ -71,6 +71,7 @@
     "candidatai_propose_profile_create": "allow",
     "candidatai_propose_profile_change": "allow",
     "candidatai_propose_context_change": "allow",
+    "candidatai_propose_source": "allow",
     "candidatai_get_market_data": "allow",
     "candidatai_get_training_plan": "allow",
     "read": {

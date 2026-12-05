@@ -10,6 +10,13 @@
   "stale": "De un cálculo anterior: el perfil o la oferta cambiaron.",
   "staleScore": "Valorada con un encaje de {{was}}; ahora es {{score}} porque el perfil o la oferta cambiaron.",
   "questions": "Preguntas pendientes",
+  "answerQuestion": "Responder",
+  "answerLabel": "Respuesta a: {{question}}",
+  "answerPlaceholder": "Respuesta…",
+  "answerHint": "La respuesta va al Asistente: propone el cambio del perfil (se acepta o se descarta en su tarjeta) y vuelve a valorar la oferta.",
+  "answerSend": "Enviar respuesta",
+  "answerCancel": "Cancelar",
+  "answeredQuestions": "Preguntas contestadas",
   "failsFilters": "No pasa los filtros",
   "failsHardFilters": "No pasa los filtros duros",
   "sections": {
@@ -93,6 +100,11 @@
       "disabled": "Comparación por significado: desactivada",
       "docker": "Comparación por significado: no disponible",
       "what": "¿para qué sirve?"
+    },
+    "done": {
+      "title": "Comparación por significado instalada: encaje recalculado",
+      "body": "El encaje de las ofertas abiertas ya compara también el sentido del perfil con el de cada oferta.",
+      "close": "Cerrar el aviso"
     }
   },
   "assessAgain": "Volver a valorar",

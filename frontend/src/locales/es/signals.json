@@ -94,6 +94,9 @@
     "body": "{{detail}}. Comprobado el {{checkedAt}}. Conviene abrir el anuncio para verlo.",
     "view": "Ver el anuncio",
     "checkAgain": "Comprobar otra vez",
-    "checking": "Comprobando…"
+    "checking": "Comprobando…",
+    "stillOpen": "Sigue abierta",
+    "closed": "Está cerrada",
+    "dismiss": "Cerrar el aviso"
   }
 }

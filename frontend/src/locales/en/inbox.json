@@ -62,6 +62,11 @@
     "body": "Add a job from its URL or by pasting the text. Then “Assess new jobs” reads it, pulls out its details and assesses whether it fits you."
   },
   "closedWhen": "Closed {{when}}",
+  "byIds": {
+    "body_one": "Showing {{count}} job from an assessment summary.",
+    "body_other": "Showing the {{count}} jobs from an assessment summary.",
+    "clear": "Remove the filter"
+  },
   "quick": {
     "select": "Select {{title}}",
     "selectAll": "Select all",

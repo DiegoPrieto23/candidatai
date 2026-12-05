@@ -13,6 +13,7 @@ import { BackgroundRunNotice } from '@/components/BackgroundRunNotice'
 import { HelpPanel } from '@/components/HelpPanel'
 import { BrowserRemindersWatcher } from '@/components/BrowserReminders'
 import { ReadyNotices } from '@/components/ReadyNotices'
+import { SemanticInstalledNotice } from '@/components/SemanticMatching'
 import { SearchRunNotice } from '@/components/SearchRunNotice'
 import { PromptSentNotice, UserPrompts } from '@/components/UserPrompts'
 import { Brand, MobileNav, Sidebar } from '@/components/Sidebar'
@@ -136,6 +137,7 @@ export function AppShell() {
         <SearchRunNotice />
         <AgentTaskNotices />
         <ReadyNotices />
+        <SemanticInstalledNotice />
         {/* La ayuda, la última: los avisos se apilan encima y ninguno la tapa. */}
         <HelpPanel />
       </div>

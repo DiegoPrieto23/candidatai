@@ -3,7 +3,9 @@ import { useContext, useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, TrashIcon, WarningIcon, XIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
+import { Choice } from '@/components/ui/choice'
 import { Input } from '@/components/ui/input'
+import { SuggestInput } from '@/components/ui/suggest-input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { codeName, codeOptions, findCode, type CodeKind } from '@/lib/codes'
@@ -12,7 +14,6 @@ import { blockAnchor, type BlockEditor } from './editor'
 import { BlockHeadingLevel, BlockInRow } from './headingLevel'
 import { PRESENT } from './types'
 
-const SELECT = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm'
 
 export function FieldError({ id, error }: { id: string; error?: string }) {
   if (!error) return null
@@ -112,13 +113,7 @@ export function SelectField({
   return (
     <Field {...props}>
       {(id, describedBy) => (
-        <select id={id} value={value} aria-describedby={describedBy} onChange={(e) => onChange(e.target.value)} className={SELECT}>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <Choice id={id} value={value} aria-describedby={describedBy} onChange={onChange} options={options} />
       )}
     </Field>
   )
@@ -224,7 +219,6 @@ export function TagsField({
 }: FieldProps & { value: string[] | undefined; onChange: (value: string[]) => void; suggestions?: string[] }) {
   const { t } = useTranslation('profileEditor')
   const [text, setText] = useState('')
-  const listId = useId()
   const items = value ?? []
   const add = () => {
     const item = text.trim()
@@ -253,14 +247,14 @@ export function TagsField({
       {(id, describedBy) => (
         <div className="grid gap-2">
           <div className="flex gap-2">
-            <Input
+            <SuggestInput
               id={id}
-              className="min-w-0"
+              wrapperClassName="flex-1"
               value={text}
-              list={suggestions ? listId : undefined}
+              suggestions={suggestions ?? []}
               aria-describedby={describedBy}
               placeholder={t('fields.addTag')}
-              onChange={(e) => setText(e.target.value)}
+              onValueChange={setText}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault()
@@ -272,13 +266,6 @@ export function TagsField({
               {t('fields.add')}
             </Button>
           </div>
-          {suggestions && (
-            <datalist id={listId}>
-              {suggestions.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
-          )}
         </div>
       )}
     </Field>
@@ -300,9 +287,9 @@ export function CodeTagsField({
   const locale = i18n.language
   const [text, setText] = useState('')
   const [unknown, setUnknown] = useState<string | null>(null)
-  const listId = useId()
   const items = value ?? []
   const options = useMemo(() => codeOptions(kind, locale), [kind, locale])
+  const names = useMemo(() => options.map((o) => o.name), [options])
   const name = (code: string) => codeName(kind, code, locale)
   const add = () => {
     const typed = text.trim()
@@ -338,17 +325,16 @@ export function CodeTagsField({
     <Field {...props} error={shown} after={tags}>
       {(id, describedBy) => (
         <div className="flex gap-2">
-          <Input
+          <SuggestInput
             id={id}
-            className="min-w-0"
+            wrapperClassName="flex-1"
             value={text}
-            list={listId}
-            autoComplete="off"
+            suggestions={names}
             aria-invalid={unknown ? true : undefined}
             aria-describedby={describedBy}
             placeholder={t(kind === 'language' ? 'fields.addLanguage' : 'fields.addCountry')}
-            onChange={(e) => {
-              setText(e.target.value)
+            onValueChange={(next) => {
+              setText(next)
               setUnknown(null)
             }}
             onKeyDown={(e) => {
@@ -361,11 +347,6 @@ export function CodeTagsField({
           <Button type="button" variant="outline" size="sm" onClick={add} disabled={!text.trim()}>
             {t('fields.add')}
           </Button>
-          <datalist id={listId}>
-            {options.map((o) => (
-              <option key={o.code} value={o.name} />
-            ))}
-          </datalist>
         </div>
       )}
     </Field>
@@ -409,28 +390,11 @@ export function ItemControls({
   )
 }
 
-/** Guardar y descartar de un bloque, con su estado (guardado, error, conflicto, diff). */
+/** Guardar y descartar de un bloque, con su estado (guardado, error, conflicto). */
 export function BlockActions<T>({ block, blocked = false }: { block: BlockEditor<T>; blocked?: boolean }) {
   const { t } = useTranslation('profileEditor')
   return (
     <div className="grid gap-2 border-t pt-3">
-      {block.preview !== null && (
-        <div className="grid gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40">
-          <p className="text-sm font-medium">{t('preview.title')}</p>
-          <p className="text-xs text-muted-foreground">{t('preview.rescore')}</p>
-          <pre aria-label={t('preview.diff')} className="max-h-72 overflow-auto rounded bg-background p-2 font-mono text-xs leading-relaxed">
-            {block.preview}
-          </pre>
-          <div className="flex gap-2">
-            <Button type="button" size="sm" onClick={block.confirmPreview} disabled={block.saving}>
-              {t('preview.confirm')}
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={block.cancelPreview}>
-              {t('preview.cancel')}
-            </Button>
-          </div>
-        </div>
-      )}
       {block.message && (
         <p role="alert" className="text-sm text-destructive">
           {block.conflict ? t('errors.conflict') : block.message}
@@ -442,7 +406,7 @@ export function BlockActions<T>({ block, blocked = false }: { block: BlockEditor
         </p>
       ))}
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" size="sm" onClick={block.save} disabled={blocked || !block.dirty || block.saving || block.preview !== null}>
+        <Button type="button" size="sm" onClick={block.save} disabled={blocked || !block.dirty || block.saving}>
           {block.saving ? t('actions.saving') : t('actions.save')}
         </Button>
         {(block.dirty || block.conflict) && (
@@ -508,4 +472,3 @@ export function Block({
   )
 }
 
-export { SELECT }

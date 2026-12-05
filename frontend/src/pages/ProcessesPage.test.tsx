@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { isForward } from '@/lib/moves'
-import { board, boardCard, jobView, mockApi, pickDate, renderApp, status } from '@/test/utils'
+import { board, boardCard, choose, jobView, mockApi, pickDate, renderApp, status } from '@/test/utils'
 
 const CARDS = [
   boardCard(1, 'approved'),
@@ -111,7 +111,7 @@ describe('Procesos (kanban)', () => {
     const register = within(dialog).getByRole('button', { name: 'Registrar' })
     expect(register).toBeDisabled()
     await userEvent.click(within(dialog).getByRole('radio', { name: /Enviada a mano/ }))
-    await userEvent.selectOptions(within(dialog).getByLabelText('Canal (opcional)'), 'email')
+    await choose(within(dialog).getByLabelText('Canal (opcional)'), 'email')
     await userEvent.click(register)
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -144,7 +144,7 @@ describe('Procesos (kanban)', () => {
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Horas' }), '10')
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Minutos' }), '30')
     await userEvent.type(within(dialog).getByLabelText('Lugar o enlace (opcional)'), 'https://meet.example/x')
-    await userEvent.selectOptions(within(dialog).getByLabelText('Tipo de entrevista'), 'hr')
+    await choose(within(dialog).getByLabelText('Tipo de entrevista'), 'hr')
     await userEvent.click(register)
 
     await waitFor(() => expect(calls.some((c) => c.path === '/jobs/2/milestones')).toBe(true))
@@ -287,15 +287,17 @@ describe('Columnas configurables', () => {
     await screen.findByRole('region', { name: 'Enviada' })
     let dialog = await openDialog()
     expect(dialog).toHaveTextContent(/no cambia la etapa de ninguna oferta/)
-    await userEvent.selectOptions(within(dialog).getByLabelText('CV listo'), 'Columna 1 · Aprobada')
-    await userEvent.selectOptions(within(dialog).getByLabelText('En proceso'), 'Columna 2 · Enviada')
+    await choose(within(dialog).getByLabelText('CV listo'), '0')
+    await choose(within(dialog).getByLabelText('En proceso'), '1')
     // Con 3 columnas, ninguna etapa sola puede dejar la suya: la columna desaparecería. Y una sola no
     // pasa a una nueva; una de una columna con dos, sí.
-    const closed = within(dialog).getByLabelText('Cerrada')
-    expect(within(closed).getByRole('option', { name: 'Columna 1 · Aprobada · CV listo' })).toBeDisabled()
-    expect(within(closed).getByRole('option', { name: 'Columna nueva' })).toBeDisabled()
-    const cvReady = within(dialog).getByLabelText('CV listo')
-    expect(within(cvReady).getByRole('option', { name: 'Columna nueva' })).toBeEnabled()
+    await userEvent.click(within(dialog).getByLabelText('Cerrada'))
+    expect(screen.getByRole('option', { name: 'Columna 1 · Aprobada · CV listo' })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('option', { name: 'Columna nueva' })).toHaveAttribute('aria-disabled', 'true')
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(within(dialog).getByLabelText('CV listo'))
+    expect(screen.getByRole('option', { name: 'Columna nueva' })).not.toHaveAttribute('aria-disabled')
+    await userEvent.keyboard('{Escape}')
     const stagesOfFirst = within(dialog).getByRole('list', { name: 'Etapas de la columna 1' })
     expect(within(stagesOfFirst).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Aprobada', 'CV listo'])
     await userEvent.type(within(dialog).getByLabelText('Nombre de la columna 2'), 'En marcha')
@@ -337,7 +339,7 @@ describe('Columnas configurables', () => {
     dialog = await openDialog()
     expect(within(dialog).getByRole('button', { name: 'Subir la columna «Aprobada»' })).toBeDisabled()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Subir la columna «Cerrada»' }))
-    await userEvent.selectOptions(within(dialog).getByLabelText('Aprobada'), 'Columna 4 · Cerrada')
+    await choose(within(dialog).getByLabelText('Aprobada'), '3')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
     await screen.findByRole('region', { name: 'Aprobada · Cerrada' })
     expect(order().indexOf('Aprobada · Cerrada')).toBeLessThan(order().indexOf('En proceso'))

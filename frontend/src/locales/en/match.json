@@ -9,6 +9,13 @@
   "notAssessed": "Not assessed yet. Press “Assess this job” so your agent assesses it.",
   "stale": "From an earlier calculation: the profile or the job changed.",
   "staleScore": "Assessed with a fit of {{was}}; it is now {{score}} because the profile or the job changed.",
+  "answerQuestion": "Answer",
+  "answerLabel": "Answer to: {{question}}",
+  "answerPlaceholder": "Answer…",
+  "answerHint": "The answer goes to the Assistant: it proposes the profile change (accepted or discarded on its card) and assesses the job again.",
+  "answerSend": "Send answer",
+  "answerCancel": "Cancel",
+  "answeredQuestions": "Answered questions",
   "questions": "Questions for you",
   "failsFilters": "Fails the filters",
   "failsHardFilters": "Fails the hard filters",
@@ -93,6 +100,11 @@
       "disabled": "Meaning-based comparison: disabled",
       "docker": "Meaning-based comparison: not available",
       "what": "what is it for?"
+    },
+    "done": {
+      "title": "Meaning-based comparison installed: fit recalculated",
+      "body": "The fit of open jobs now also compares the meaning of the profile with that of each job.",
+      "close": "Close the notice"
     }
   },
   "assessAgain": "Assess again",

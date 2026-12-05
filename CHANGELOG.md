@@ -11,14 +11,83 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- Al terminar «Valorar las ofertas nuevas» sale un resumen con gráfica y tabla: cuántas ofertas
+  encajan, cuántas son dudosas o no encajan, cuántas se quedaron sin valorar por el umbral, cuántas
+  cerraron los filtros y cuántas no se pudieron leer. Se vuelve a abrir con «Ver resumen» en el aviso
+  o en la conversación, y cada fila lleva a la Bandeja con solo esas ofertas.
+- En las preguntas de antes del CV, un «Sí» pide en la misma tarjeta el nivel (obligatorio), la
+  categoría (la app propone una) y, si se quiere, en qué experiencia o proyecto se usó. Las skills
+  marcadas «La tengo» que aún no están en el perfil también se preguntan, para su nivel.
+- Las «Preguntas pendientes» de la valoración de una oferta se responden en su ficha con
+  «Responder». La respuesta va al Asistente, que propone el cambio del perfil con su tarjeta y
+  vuelve a valorar la oferta; la pregunta contestada pasa a «Preguntas contestadas» y no se repite.
+- El Asistente cambia el perfil: a «Quiero añadir Kafka a las skills básicas» propone el cambio con
+  la tarjeta de siempre (aceptar, editar o descartar) y pregunta lo que falte, como el nivel de una
+  skill, en vez de explicar los pasos en «Mi perfil».
+
 ### Cambiado
 
+- Todos los desplegables del portal (tipo de hito, canal, modalidad, nivel de una skill o de un
+  idioma, diseño y color de la carta, columnas del tablero…) usan la lista propia de la app, con
+  el mismo aspecto que el resto de menús, en lugar de la del navegador. Las sugerencias al escribir
+  (categoría de una skill, idiomas, países, etiquetas) también salen en una lista de la app.
+- «Añadir portal» ya no tiene el desplegable «Elegir un portal…»: basta con el nombre y las
+  búsquedas (una dirección por línea, con un ejemplo); la app reconoce el portal y pone su id.
+- Una oferta que no se pudo comprobar si sigue abierta se resuelve desde su ficha: «Sigue abierta»
+  (queda comprobada a mano, con una nota en el historial), «Está cerrada» (se descarta como
+  cerrada) o la X, que solo cierra el aviso.
+- «Mi perfil → Experiencia y formación»: cada apartado ocupa todo el ancho, también en pantallas
+  grandes, y las skills se reparten en tantas columnas como quepan. «Añadir skill» abre una ventana
+  (nombre, nivel y categoría) que la guarda al aceptar. Skills e Idiomas ya no enseñan el recuadro
+  «Así cambiará el perfil»: se guardan como los demás bloques, y el cambio se ve y se deshace en
+  «Historial».
+- «Revisión rápida»: se mueve entre ofertas solo con las flechas arriba y abajo (ya no con J/K).
+- «Configurar con el agente» (en «Dónde buscar → Portales de empleo») ya no abre una terminal: la
+  conversación va en el panel y cada portal se propone en una tarjeta con sus búsquedas, que se
+  guarda con «Guardar» (o se piden cambios o se descarta). Lo que sigue necesitando una ventana
+  («Buscar ofertas», «Atender encargos», «Convertir en plantilla») se abre delante y con el foco, no
+  minimizado en la barra de tareas.
+- El panel de la conversación con el agente se lee de un vistazo: frases en vez de nombres de
+  herramientas («Leyendo las reglas de la app», no «Usando get_policies»), cada subagente en una
+  línea («Redactando el CV», con su rueda) que se despliega, y sin los fallos que el agente
+  reintenta bien. **Ver detalles** enseña todo lo técnico. Mientras trabaja, una rueda al final del
+  chat; si se ha subido a leer, **Ir a lo último** baja y dice cuántos mensajes nuevos hay.
 - El panel de la conversación con el agente baja solo cuando llega una petición nueva (una
   pregunta, un permiso, un cambio propuesto), aunque se hubiera subido a leer algo anterior, y
   sigue abajo mientras lo último crece.
 - En las preguntas del agente, «Que siga sin ello» pasa a ser «Saltar la pregunta» o «Saltar todas
   las preguntas», con una explicación al pasar el ratón: salta la tanda entera; para saltar solo una
   parte, se dice en su respuesta.
+- Al terminar «Valorar las ofertas nuevas», el aviso dice «Ofertas valoradas» con su check y, si
+  alguna oferta deja preguntas, cuántas: se contestan en la ficha de cada una.
+- Lo contestado antes del CV se guarda solo en el perfil: un «Sí» va a las skills con su nivel y
+  un «Por encima», a las skills básicas, en una versión que se puede deshacer en el historial
+  («Respuestas antes del CV»). El CV sigue redactándose en la misma ejecución, sin mandar a
+  «Mi perfil» ni pedir que se vuelva a generar.
+- En la ficha, en «Candidatura», el CV ocupa todo el ancho; el paquete, la candidatura asistida y la
+  carta van debajo. Mientras el agente redacta o corrige el CV, la ficha dice que lo está haciendo
+  en vez de enseñar versiones y verificaciones a medias: solo aparece el CV final.
+- Al lanzar algo que no sale en el aviso de abajo a la derecha, el botón dice dónde aparecerá el
+  resultado (p. ej. «Generando el resumen en inglés: aparecerá en su caja al terminar.»). En
+  «Mi perfil», «Generar resumen en inglés» está justo debajo de su caja.
+- El simulacro de entrevista sin ventana propone los hechos nuevos al perfil con la tarjeta de
+  siempre (aceptar, editar o descartar), en vez de mandar a «Mi perfil».
+
+### Corregido
+
+- Al terminar de instalarse la comparación por significado, la rueda de «Instalando…» no se iba
+  hasta recargar la página. Ahora cambia sola (también con la pestaña en segundo plano) y avisa:
+  «Comparación por significado instalada: encaje recalculado».
+- «Valorar las ofertas nuevas» ya no pide permiso para usar la valoración (`assess-fit`) a mitad
+  de la ejecución.
+- Al terminar de valorar, el aviso ya no dice «El agente necesita un dato» con un triángulo cuando
+  lo único que queda son las preguntas de las ofertas: la valoración ha terminado.
+- Al generar un CV, el panel ya no dice «Listo» mientras el agente sigue trabajando (por ejemplo,
+  corrigiendo tras una verificación): «Listo» y el fin del aviso de arriba llegan a la vez.
+- Una oferta que no se puede comprobar si sigue abierta (la web lo impide) ya no sale como un
+  problema al generar el CV.
 
 ## [1.4.5] - 2026-12-03
 

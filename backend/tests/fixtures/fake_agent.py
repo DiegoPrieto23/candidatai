@@ -4,9 +4,10 @@ json`. El modo sale de `FAKE_AGENT_MODE`; si hay `FAKE_AGENT_LOG`, escribe ahí 
 argumentos, si ve las variables que se debían quitar, su `CAI_CLIENT_NAME` y la configuración que
 recibe en `OPENCODE_CONFIG_CONTENT`.
 
-Modos: `ok`, `question`, `error`, `denied`, `hang`, `nomcp`, `crash`, `garbage` (líneas que no son
-JSON), `linger` (responde y no sale) y `child` (lanza un hijo que se queda colgado y deja su pid en
-`FAKE_AGENT_CHILD`) y `slow` (tarda `FAKE_AGENT_SLEEP` segundos antes de responder; fase 25.4).
+Modos: `ok`, `question`, `assessed` (valora y pregunta; fase 54.1), `error`, `denied`, `hang`,
+`nomcp`, `crash`, `garbage` (líneas que no son JSON), `linger` (responde y no sale) y `child`
+(lanza un hijo que se queda colgado y deja su pid en `FAKE_AGENT_CHILD`) y `slow` (tarda
+`FAKE_AGENT_SLEEP` segundos antes de responder; fase 25.4).
 """
 
 import json
@@ -121,7 +122,17 @@ def main() -> int:
         return 0
     if mode == "slow":  # para ver dos ejecuciones a la vez
         time.sleep(float(os.environ.get("FAKE_AGENT_SLEEP", "1.5")))
-    if mode == "question":
+    if mode == "assessed":  # valora una oferta y deja su pregunta al final
+        assistant(
+            {
+                "type": "tool_use",
+                "id": "t4",
+                "name": "mcp__candidatai__save_fit_assessment",
+                "input": {"job_id": 1},
+            }
+        )
+        result("Ofertas valoradas.\n\nPREGUNTA: ¿Hay experiencia con Databricks?")
+    elif mode == "question":
         result(
             "No he podido terminar.\n\n"
             "- PREGUNTA: La oferta 3 parece cerrada, ¿redacto igualmente?\n"
