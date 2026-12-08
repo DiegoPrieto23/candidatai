@@ -10,7 +10,7 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
-## [1.5.0] - 2026-12-05
+## [1.5.0] - 2026-12-08
 
 ### Added
 

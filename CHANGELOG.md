@@ -11,7 +11,7 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
-## [1.5.0] - 2026-12-05
+## [1.5.0] - 2026-12-08
 
 ### Añadido
 
