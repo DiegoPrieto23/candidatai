@@ -91,6 +91,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - Una oferta que no se puede comprobar si sigue abierta (la web lo impide) ya no sale como un
   problema al generar el CV.
 
+### Seguridad
+
+- `filelock`, que usa la comparación por significado al descargar su modelo, pasa a la 4.3.3, que
+  corrige varias vulnerabilidades (CVE-2026-144334 y otras).
+
 ## [1.4.5] - 2026-12-03
 
 ### Cambiado

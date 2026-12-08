@@ -90,6 +90,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - A job whose open status cannot be checked (the website prevents it) no longer shows up as a
   problem when generating the CV.
 
+### Security
+
+- `filelock`, which the semantic comparison uses when downloading its model, moves to 4.3.3, which
+  fixes several vulnerabilities (CVE-2026-144334 and others).
+
 ## [1.4.5] - 2026-12-03
 
 ### Changed
