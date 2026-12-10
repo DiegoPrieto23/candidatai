@@ -14,9 +14,15 @@ CandidatAI ordena la búsqueda de empleo: reúne las ofertas, calcula su encaje,
 
 Dónde: «Cómo funciona».
 
+### ¿Sirve si no se trabaja en tecnología?
+
+Sí. CandidatAI sirve para cualquier profesión: salud y psicología, educación, arquitectura y obra, administración, comercial, diseño, industria y oficios, hostelería… Con el sector elegido, la app enseña los ajustes, los ejemplos, los sinónimos de puestos y skills y los portales que sirven en él. El agente lee también la titulación, la colegiación o el carné que pide cada oferta, y prepara la entrevista con el formato del oficio (por competencias, caso clínico, clase de prueba, portfolio…).
+
+Dónde: «Mi perfil».
+
 ### ¿Por dónde se empieza?
 
-Por el perfil: se sube el CV y se crea el perfil a partir de él. Después, se buscan ofertas o se añade una ya vista. Inicio indica en cada momento el siguiente paso.
+Por el sector, si se quiere (unas tarjetas en «Primeros pasos»), y el perfil: se sube el CV y se crea el perfil a partir de él. Después, se buscan ofertas o se añade una ya vista. Inicio indica en cada momento el siguiente paso.
 
 Dónde: «Inicio».
 
@@ -29,6 +35,18 @@ Dónde: «Mi perfil».
 ### ¿Se puede crear el perfil sin agente?
 
 Sí. En «Mi perfil», «Empezar a mano» crea un perfil con el nombre, el titular y el puesto buscado, y abre el editor para completar el resto.
+
+Dónde: «Mi perfil».
+
+### ¿Para qué sirve elegir un sector y dónde se cambia?
+
+El sector decide qué se enseña: los ajustes de «Más ajustes» (por ejemplo, excluir consultoras no sale en salud, educación, comercial, diseño, industria ni hostelería), las palabras de descarte sugeridas, las categorías de skills, los portales sugeridos y los sinónimos de puestos y skills con que se calcula el encaje. Se elige en el primer paso de «Primeros pasos» o en «Mi perfil → Datos personales → Sector», y el agente lo propone al crear el perfil desde el CV. Es opcional: sin sector, todo funciona como en tecnología. Nunca sale en un CV.
+
+Dónde: «Mi perfil».
+
+### ¿Dónde se pone el número de colegiación, un carné o el portfolio?
+
+En «Mi perfil → Datos personales». En «Certificaciones, colegiación y carnés», cada una tiene su tipo: certificación, colegiación o habilitación profesional (con número y país) o carné o licencia (con número); el número sale en el CV junto a quien lo expide. El portfolio, la web, Behance o la ficha del colegio van en «Otros enlaces», que salen en el contacto del CV salvo que se desmarque «En el CV». En «Más ajustes», fuera de tecnología, se pueden descartar las ofertas que piden como imprescindible una colegiación o un carné que el perfil no tiene.
 
 Dónde: «Mi perfil».
 
@@ -138,7 +156,7 @@ Dónde: «Empresas con portal propio».
 
 ### ¿Cómo se buscan ofertas en los portales?
 
-En «Buscar ofertas», «Buscar ahora»: el agente recorre con el navegador los portales elegidos y da de alta lo que encuentra. Un aviso indica cuándo termina. Los portales se eligen en «Dónde buscar → Portales de empleo»: «Configurar con el agente» los propone uno a uno en su panel (se guardan con «Guardar») y «Añadir portal» pide solo el nombre y las direcciones de sus búsquedas, una por línea.
+En «Buscar ofertas», «Buscar ahora»: el agente recorre con el navegador los portales elegidos y da de alta lo que encuentra. Un aviso indica cuándo termina. Los portales se eligen en «Dónde buscar → Portales de empleo»: mientras no hay ninguno, se sugieren los del sector del perfil, y «Configurar con el agente» los propone uno a uno en su panel (se guardan con «Guardar») y «Añadir portal» pide solo el nombre y las direcciones de sus búsquedas, una por línea.
 
 Dónde: «Buscar ofertas».
 
@@ -156,7 +174,7 @@ Dónde: «Botón del navegador».
 
 ### ¿Cómo se sabe si una oferta encaja?
 
-Cada oferta leída tiene un encaje de 0 a 100 frente al perfil; al pasar el ratón se ve de dónde sale. «Valorar las ofertas nuevas» añade la valoración razonada del agente.
+Cada oferta leída tiene un encaje de 0 a 100 frente al perfil; al pasar el ratón se ve de dónde sale: las skills, los requisitos habilitantes (titulación, colegiación, carné, idioma certificado), el puesto y las preferencias. «Valorar las ofertas nuevas» añade la valoración razonada del agente.
 
 Dónde: «Revisión rápida».
 
@@ -174,7 +192,7 @@ Dónde: «Revisión rápida».
 
 ### ¿Dónde se indica qué ofertas interesan y cuáles se descartan?
 
-En «Buscar ofertas». En la franja de arriba, los puestos, los lugares (cada uno se pulsa para elegir qué se acepta en él), la modalidad y el nivel. En «Más ajustes», los años de experiencia, el sueldo mínimo, los idiomas, el tipo de contrato y lo que se descarta. El agente nunca ve el sueldo mínimo.
+En «Buscar ofertas». En la franja de arriba, los puestos, los lugares (cada uno se pulsa para elegir qué se acepta en él), la modalidad y el nivel. En «Más ajustes», los años de experiencia, el sueldo mínimo, los idiomas, el tipo de contrato y lo que se descarta, con lo que sirve en el sector del perfil. El agente nunca ve el sueldo mínimo.
 
 Dónde: «Más ajustes de la búsqueda».
 
@@ -268,7 +286,7 @@ Dónde: «Resultados».
 
 ### ¿Qué son las «Habilidades por desarrollar»?
 
-Las skills que piden las ofertas aprobadas y que aún no figuran en el perfil. Se marcan como propias, como sinónimo de una del perfil o para el plan de formación que prepara el agente.
+Las skills (herramientas, técnicas o conocimientos del oficio) que piden las ofertas aprobadas y que aún no figuran en el perfil. Se marcan como propias, como sinónimo de una del perfil o para el plan de formación que prepara el agente.
 
 Dónde: «Habilidades por desarrollar».
 

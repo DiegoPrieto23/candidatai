@@ -82,6 +82,10 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   - la valoración tiene en cuenta la colegiación o el carné que pide la oferta;
   - el CV incluye siempre la titulación, la colegiación o el carné que pide la oferta si el perfil
     los tiene, y la matriz de cobertura puede apuntar a «Formación» y «Certificaciones».
+- La ayuda, las guías, el README y la web dicen que la app sirve para cualquier profesión y explican
+  el sector, los enlaces, la colegiación y los carnés, los requisitos habilitantes y los portales
+  sugeridos. La ayuda tiene tres preguntas nuevas: si sirve fuera de tecnología, para qué sirve el
+  sector y dónde se pone el número de colegiación, un carné o el portfolio.
 
 ## [1.5.0] - 2026-12-08
 

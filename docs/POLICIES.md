@@ -55,8 +55,10 @@ Las reglas con valores ajustables tienen su parámetro en `config/policies.yaml`
 7. **Lo que has hecho en público y la revisión del perfil** (fase 25.2, skill `expand`, botón «Mejorar
    perfil»). El agente revisa tu perfil y propone mejoras de redacción que solo usan lo que ya dice
    (los números, niveles y alcances que falten los pregunta, nunca los pone). De tus enlaces públicos
-   (GitHub, portfolio, Kaggle, Scholar, páginas de verificación de certificaciones) propone además
-   proyectos, skills, logros y certificaciones. Solo escribe lo que aceptes. Cada cosa nueva
+   (portfolio, web, Behance, Google Scholar u ORCID, la ficha del colegio profesional, páginas de
+   verificación de certificaciones y, en tecnología, GitHub o Kaggle; los de `personal.links`)
+   propone además proyectos, skills, logros y certificaciones. La ficha del colegio da una
+   `certifications` de tipo `registration` con su número, si la página lo enseña. Solo escribe lo que aceptes. Cada cosa nueva
    lleva su `source` (la URL de la que salió). Las skills entran con el nivel que digas o en
    `basic_skills`, nunca con uno que suponga el agente; los números (estrellas, descargas, citas),
    solo si la fuente los da tal cual y con su fecha. Solo web pública: ni LinkedIn ni nada con
@@ -73,7 +75,9 @@ Las reglas con valores ajustables tienen su parámetro en `config/policies.yaml`
   (`locations.preferred`), «Solo híbrido o remoto» (`locations.allowed`) o «Descartar»
   (`locations.excluded`). Se guardan en esas tres listas.
 - Las ofertas fuera de zona solo pasan si son remotas o si la ubicación está permitida.
-- Prestigio de la empresa o salario alto **no** compensan un encaje técnico pobre.
+- Prestigio de la empresa o salario alto **no** compensan un encaje pobre con lo que pide la
+  oferta (skills, requisitos habilitantes, puesto). Una colegiación o un carné imprescindibles que
+  faltan dejan el veredicto en `weak`.
 - Veredicto `strong` exige cubrir la mayoría de `must_have_skills` con nivel `F`/`C+`.
 
 ### Filtros duros
@@ -204,7 +208,7 @@ Una oferta puede encajar en el papel y aun así no merecer la pena. El código m
 | Maquetación | Fase 25.5: el PDF del CV y de la carta se revisa (título huérfano, hueco grande, texto en el pie, última página casi vacía, texto del PDF sin nombre, correo o teléfono). Son avisos con su página, no bloqueos. Si se arregla con una opción de render, lo cambias tú en la ficha; si hace falta recortar, se recorta lo menos relevante para la oferta, no lo más antiguo (`docs/CV_TEMPLATES.md` §Avisos) |
 | Llenar la hoja | La última página queda entre el 90 y el 100 % de su alto útil (`layout.target_fill_pct`), sin pasar de las páginas. Si sobra hoja, se amplía con lo del perfil que es relevante para la oferta, por este orden: logros que se quedaron fuera, más detalle en los que ya están, un proyecto más, skills. Nunca relleno, frases repetidas, soft skills genéricas ni secciones para tapar el hueco; si el perfil no da para más, el hueco se queda y el aviso `underfilled` lo dice. Una corrección solo hace lo pedido: no amplía |
 | Idioma | El de la oferta (`posting_language`). En caso de duda, preguntar. Todo el CV va en ese idioma, también los nombres de los grupos de skills (la app rechaza uno con palabras del otro idioma). Lo que sale tal cual del perfil (el título de una formación, el nombre de una certificación) usa su versión en ese idioma (`{es, en}`); si no la tiene, sale la que haya con el aviso `untranslated`. La app nunca traduce |
-| Subtítulo | Identidad profesional estable + 3-4 tecnologías clave separadas por `·`. Puede nombrar la familia de rol si es tu identidad real ("Data Engineer"), pero **nunca** copia el título literal de la oferta con seniority, empresa o equipo |
+| Subtítulo | Identidad profesional estable + 3-4 herramientas o especialidades clave separadas por `·` ("Arquitecta · AutoCAD · Revit", "Data Engineer · Python · SQL"). Puede nombrar la familia de rol si es tu identidad real, pero **nunca** copia el título literal de la oferta con seniority, empresa o equipo |
 | Resumen | Adaptado a la oferta, con sus keywords solo si son verdad |
 | Cobertura | Antes de redactar se cruza cada requisito de la oferta (básicos y deseables, también los que no son una skill: «code reviews», «observability») con el perfil. Cada requisito que el perfil prueba sale en el CV con el término de la oferta, y el CV se guarda con su matriz (`coverage`: cubierto, hueco o «No la tengo»), que la ficha enseña («Cubre 9 de 11 requisitos»). Si la misma necesidad la cubren una experiencia y un proyecto, va primero la experiencia |
 | Preguntas | Antes de redactar, una sola tanda de preguntas: las skills obligatorias y deseables y los requisitos sin prueba en el perfil, y las dudas del redactor (una skill que no casa con el logro, un cargo ambiguo). «Sí» o «Por encima» va primero al perfil; «No» queda como «No la tengo» y no vuelve a preguntarse ni sale en el CV. Lo ya marcado no se pregunta |

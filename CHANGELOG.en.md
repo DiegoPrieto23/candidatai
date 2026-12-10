@@ -79,6 +79,10 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   - the assessment takes into account the registration or licence the job asks for;
   - the CV always includes the degree, registration or licence the job asks for if the profile has
     it, and the coverage matrix can point to “Education” and “Certifications”.
+- The help, the guides, the README and the website say the app works for any profession and explain
+  the sector, links, professional registrations and licences, credentials in the fit and the
+  suggested job boards. The help has three new questions: whether it works outside tech, what the
+  sector is for and where to put a registration number, a licence or a portfolio.
 
 ## [1.5.0] - 2026-12-08
 

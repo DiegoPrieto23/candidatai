@@ -32,8 +32,10 @@ indica cuánto encaja cada una con el perfil, escribe un CV y una carta a medida
 rellena el formulario de la candidatura y espera a que se confirme el envío, y después sigue cada
 proceso con sus entrevistas, respuestas y seguimientos.
 
-Es para quien busca trabajo y quiere tener toda la búsqueda en un sitio, con sus datos en su propio
-equipo. Lo que hay que leer y escribir lo hace un agente de IA que ya se use (Claude Code, Codex,
+Es para quien busca trabajo, en **cualquier profesión**, y quiere tener toda la búsqueda en un sitio,
+con sus datos en su propio equipo: una psicóloga, un jefe de obra, una docente, un comercial o un
+cocinero la usan igual que quien busca en tecnología. Al elegir el sector, la app enseña los ajustes,
+los sinónimos de puestos y skills y los portales que sirven en él. Lo que hay que leer y escribir lo hace un agente de IA que ya se use (Claude Code, Codex,
 Antigravity CLI…), que la app no incluye. Es un proyecto joven, con una sola persona detrás, y lo más
 probado es Windows 11 con Claude Code: ver los [límites y lo que falta por probar](#límites-y-lo-que-falta-por-probar).
 
@@ -70,7 +72,7 @@ perfil técnico · [la web del proyecto](https://diegoprieto23.github.io/candida
   </tr>
   <tr>
     <td><img src="docs/img/es/replies.webp" alt="Respuestas de las empresas leídas del buzón, cada una con un paso propuesto que aceptar" width="100%"><br><sub>Los correos de las empresas, ordenados para aceptarlos.</sub></td>
-    <td><img src="docs/img/es/calendar.webp" alt="Calendario del mes con entrevistas, pruebas técnicas y el plazo de una oferta" width="100%"><br><sub>Entrevistas, pruebas y plazos en un calendario.</sub></td>
+    <td><img src="docs/img/es/calendar.webp" alt="Calendario del mes con entrevistas, pruebas o ejercicios y el plazo de una oferta" width="100%"><br><sub>Entrevistas, pruebas y plazos en un calendario.</sub></td>
   </tr>
   <tr>
     <td><img src="docs/img/es/search.webp" alt="Buscar ofertas: puestos, lugares, modalidad y nivel como etiquetas, y los portales que recorrerá el agente" width="100%"><br><sub>Qué se busca y en qué portales lo busca el agente.</sub></td>
@@ -87,6 +89,10 @@ perfil técnico · [la web del proyecto](https://diegoprieto23.github.io/candida
   sus portales de empleo públicos (Greenhouse, Lever, Ashby y cinco más), las alertas de empleo por
   correo, la página abierta enviada con un botón del navegador o el agente buscando en los portales
   elegidos. Las repetidas se juntan.
+- **Para cualquier profesión:** diez sectores, de la salud y la educación a la hostelería, la obra o
+  los oficios. La app lee también los requisitos que no son skills (titulación, colegiación, carné,
+  idioma certificado), el perfil guarda el portfolio, el colegio profesional y los carnés con su
+  número, y la preparación de entrevistas sigue el formato de cada oficio.
 - **Detecta el texto dirigido a una IA:** el texto de una oferta es solo un dato. Las instrucciones
   escondidas se detectan y se avisan, y esa oferta nunca sale como encaje fuerte.
 - **Un encaje explicado para cada oferta:** filtros duros, un encaje de 0 a 100 que indica de dónde

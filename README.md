@@ -32,8 +32,10 @@ how well each one fits you, writes a tailored CV and cover letter with nothing m
 application form and waits for you to press Send, and then tracks every process with its
 interviews, replies and follow-ups.
 
-It is for anyone looking for a job who wants their search in one place, with their data on their own
-computer. The reading and writing is done by an AI agent you already use (Claude Code, Codex,
+It is for anyone looking for a job, in **any profession**, who wants their search in one place, with
+their data on their own computer: a psychologist, a site manager, a teacher, a salesperson or a cook
+use it just like someone looking in tech. Once you pick your sector, the app shows the settings, the
+synonyms for job titles and skills and the job boards that suit it. The reading and writing is done by an AI agent you already use (Claude Code, Codex,
 Antigravity CLI…), which the app does not include. It is a young project with one maintainer, most
 tested on Windows 11 with Claude Code: see the [limits and what is still untested](#limits-and-what-is-still-untested).
 
@@ -70,7 +72,7 @@ you are not technical · [the project website](https://diegoprieto23.github.io/c
   </tr>
   <tr>
     <td><img src="docs/img/en/replies.webp" alt="Company replies read from the mailbox, each with a proposed step to accept" width="100%"><br><sub>Company emails, sorted for you to accept.</sub></td>
-    <td><img src="docs/img/en/calendar.webp" alt="Calendar of the month with interviews, technical tests and a posting deadline" width="100%"><br><sub>Interviews, tests and deadlines in one calendar.</sub></td>
+    <td><img src="docs/img/en/calendar.webp" alt="Calendar of the month with interviews, tests or assignments and a posting deadline" width="100%"><br><sub>Interviews, tests and deadlines in one calendar.</sub></td>
   </tr>
   <tr>
     <td><img src="docs/img/en/search.webp" alt="Search jobs: roles, places, work mode and level as tags, and the job boards your agent will go through" width="100%"><br><sub>Say what you are after and where your agent searches.</sub></td>
@@ -87,6 +89,10 @@ you are not technical · [the project website](https://diegoprieto23.github.io/c
   public job boards (Greenhouse, Lever, Ashby and five more), read your email job alerts, send the
   page you are on with a browser button, or let your agent search the job boards you choose.
   Duplicates are merged.
+- **For any profession:** ten sectors, from health and education to hospitality, construction or
+  the trades. The app also reads the requirements that are not skills (degree, professional
+  registration, licence, language certificate), your profile keeps your portfolio, your professional
+  body and your licences with their number, and interview prep follows the format of each profession.
 - **Text aimed at an AI is caught:** posting text is only ever data. Hidden instructions are
   detected and flagged, and such a job can never come out as a strong fit.
 - **An explained fit for every job:** hard filters, a 0-100 fit that says where each point comes

@@ -114,8 +114,8 @@ misma página. Al importar el perfil, desaparece sola de la página «Habilidade
 **Formación y certificaciones en los dos idiomas**: el título de cada formación (`title`) y el
 nombre de cada certificación (`name`) salen en el CV tal cual, y el CV no se traduce. Si el candidato
 busca en más de un idioma (`preferences.languages_for_work`), pídele las dos versiones y escríbelas
-como `{es: …, en: …}` (p. ej. `es: Grado en Ciencia e Ingeniería de Datos (nota media 8,06/10)`,
-`en: BSc in Data Science and Engineering (GPA 8.06/10)`). La versión que no te dé no la escribas
+como `{es: …, en: …}` (p. ej. `es: Grado en Psicología (nota media 8,06/10)`,
+`en: BSc in Psychology (GPA 8.06/10)`). La versión que no te dé no la escribas
 tú: una traducción también es un dato, y sin ella el CV de ese idioma sale con la otra y la app
 lo avisa (`untranslated`). Si se escribe igual en los dos (un nombre propio como «AWS Certified
 Cloud Practitioner»), basta un texto. El centro (`center`) va siempre como texto.

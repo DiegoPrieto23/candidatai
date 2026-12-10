@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'self'; form-action 'none'">
   <title>CandidatAI · Your whole job search in one app</title>
-  <meta name="description" content="A free, open-source app for your job search with your AI agent: jobs from many sources, an explained fit, a tailored CV with nothing made up and every process tracked. Your data stays on your computer.">
+  <meta name="description" content="A free, open-source app for your job search with your AI agent, in any profession: jobs from many sources, an explained fit, a tailored CV with nothing made up and every process tracked. Your data stays on your computer.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0F766E">
   <link rel="canonical" href="https://diegoprieto23.github.io/candidatai/en/">
@@ -20,7 +20,7 @@
   <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:url" content="https://diegoprieto23.github.io/candidatai/en/">
   <meta property="og:title" content="CandidatAI · Your whole job search in one app">
-  <meta property="og:description" content="Your AI agent reads and writes. You decide, and nothing is sent without your click. Free, open source, with your data on your computer.">
+  <meta property="og:description" content="For any profession. Your AI agent reads and writes. You decide, and nothing is sent without your click. Free, open source, with your data on your computer.">
   <meta property="og:image" content="https://diegoprieto23.github.io/candidatai/img/social-en.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -71,7 +71,7 @@
         <div class="hero__text">
           <a class="release-pill" data-tip="The notes of the latest release, on GitHub" data-tip-align="start" href="https://github.com/DiegoPrieto23/candidatai/releases/latest"><span class="release-pill__tag" aria-label="Version {{version}}">v{{version}}</span>See what's new<svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#arrow-right"/></svg></a>
           <h1 class="display" id="hero-title">Your whole job search, <em>in one app</em></h1>
-          <p class="lede">Your AI agent searches job boards, assesses each job against your profile, tailors your CV and tracks every process up to the offer, without making anything up. You decide: nothing is sent without your click.</p>
+          <p class="lede">For any profession: your AI agent searches the job boards of your sector, assesses each job against your profile, tailors your CV and tracks every process up to the offer, without making anything up. You decide: nothing is sent without your click.</p>
           <div class="actions">
             <a class="button button--primary" href="#install" data-tip="Free: one installer for Windows, macOS and Linux" data-tip-align="start"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#download-simple"/></svg>Install</a>
             <a class="button button--secondary" href="#tour" data-tip="Look around the app with a fictional search">See the demo</a>
@@ -196,16 +196,16 @@
             <li><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#check"/></svg><span>Messages and emails are drafts you send yourself.</span></li>
           </ul>
         </div>
-        <div class="report reveal" role="img" aria-label="Example fit: three requirements covered with their evidence and one that is a gap and stays out of the CV">
+        <div class="report reveal" role="img" aria-label="Example fit for a health psychologist job: three requirements covered with their evidence and one that is a gap and stays out of the CV">
           <div class="report__head">
-            <h3>Data Engineer<small>Example job</small></h3>
+            <h3>Health psychologist<small>Example job</small></h3>
             <span class="report__fit">78<small>/100</small></span>
           </div>
           <ul>
-            <li class="req"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#seal-check"/></svg><b>Python</b><span>Evidence: 4 years in your most recent role</span></li>
-            <li class="req"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#seal-check"/></svg><b>SQL and data modelling</b><span>Evidence: an achievement with a number from your profile</span></li>
-            <li class="req"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#seal-check"/></svg><b>Airflow</b><span>Evidence: a project from your profile</span></li>
-            <li class="req req--gap"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#warning"/></svg><b>Kafka</b><span>Gap: not in your profile, so it isn't written. You note it in Skills for your training plan.</span></li>
+            <li class="req"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#seal-check"/></svg><b>Professional registration</b><span>Evidence: your registration number, in your profile</span></li>
+            <li class="req"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#seal-check"/></svg><b>Master's in Health Psychology</b><span>Evidence: your education</span></li>
+            <li class="req"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#seal-check"/></svg><b>Cognitive behavioural therapy</b><span>Evidence: 4 years in your most recent role</span></li>
+            <li class="req req--gap"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#warning"/></svg><b>EMDR</b><span>Gap: not in your profile, so it isn't written. You note it in Skills for your training plan.</span></li>
           </ul>
           <p class="report__foot">A made-up example to explain the idea, not a screenshot.</p>
         </div>
@@ -469,6 +469,10 @@ docker compose up -d --build</pre><button class="copy" type="button" data-copied
           <details>
             <summary>What data leaves my computer?<svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#plus"/></svg></summary>
             <p>The app sends nothing to third parties without your confirmation. What your agent reads (your profile, the jobs) is processed by that agent's provider under your terms; with a local model, nothing leaves.</p>
+          </details>
+          <details>
+            <summary>Does it work for my profession?<svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#plus"/></svg></summary>
+            <p>Yes. You pick your sector (health and psychology, education, construction, hospitality, sales, technology…) and the app shows you the settings, job boards and synonyms that suit it. It also reads the degree, professional registration or licence a job asks for, and prepares your interview in the format of your profession.</p>
           </details>
           <details>
             <summary>Do I need to know how to code?<svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#plus"/></svg></summary>

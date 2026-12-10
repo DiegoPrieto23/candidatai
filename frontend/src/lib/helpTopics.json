@@ -24,9 +24,12 @@
   "groups": ["start", "agent", "jobs", "cv", "processes", "privacy", "problems"],
   "topics": [
     { "id": "whatIs", "group": "start", "screen": "howItWorks" },
+    { "id": "anyProfession", "group": "start", "screen": "profile" },
     { "id": "firstSteps", "group": "start", "screen": "home" },
     { "id": "createProfile", "group": "start", "screen": "profile" },
     { "id": "profileByHand", "group": "start", "screen": "profile" },
+    { "id": "sector", "group": "start", "screen": "profile" },
+    { "id": "credentials", "group": "start", "screen": "profile" },
     { "id": "profileHistory", "group": "start", "screen": "profile" },
     { "id": "profileExample", "group": "start", "screen": "profile" },
     { "id": "withoutAgent", "group": "start", "screen": "agent" },
