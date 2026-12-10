@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowRightIcon } from '@phosphor-icons/react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import type { Schemas } from '@/api/client'
 import { useFunnelFlow } from '@/api/queries'
 import { Hint } from '@/components/Hint'
@@ -43,6 +43,11 @@ function outcomeColor(step: FlowStep, outcome: StopOutcome | null): string {
   return STEP_COLOR[step]
 }
 
+/** Lo que sigue abierto en un paso va a rayas de su color: aún puede avanzar. */
+function outcomeFill(step: FlowStep, outcome: StopOutcome | null): string {
+  return outcome === 'open' ? `url(#flow-open-${step})` : outcomeColor(step, outcome)
+}
+
 /** Los periodos de la portada; en «Resultados», el selector de la página manda. */
 const PERIODS = [
   { id: '30', days: 30 },
@@ -78,7 +83,9 @@ function Chart({ flow, counts }: { flow: Flow; counts: Record<FlowStep, number> 
   const navigate = useNavigate()
   const { ref, width } = useWidth()
   const [hover, setHover] = useState<{ key: string; text: string; x: number; y: number } | null>(null)
-  const layout = layoutFlow(counts, flow.stops as Parameters<typeof layoutFlow>[1], width)
+  // En pantallas estrechas el dibujo mantiene un ancho mínimo y se desplaza de lado.
+  const drawWidth = Math.max(width, 640)
+  const layout = layoutFlow(counts, flow.stops as Parameters<typeof layoutFlow>[1], drawWidth)
   const stepInfo = (step: FlowStep) => flow.steps.find((s) => s.step === step)
 
   const stopLabel = (step: string, outcome: StopOutcome, count: number) => t(`stops.${step}.${outcome}` as never, { count })
@@ -92,9 +99,11 @@ function Chart({ flow, counts }: { flow: Flow; counts: Record<FlowStep, number> 
   })
   const place = (key: string, text: string, e: React.MouseEvent) => {
     const box = ref.current?.getBoundingClientRect()
-    if (box) setHover({ key, text, x: e.clientX - box.left, y: e.clientY - box.top })
+    // El globo no se sale por los lados: queda dentro del ancho visible.
+    if (box) setHover({ key, text, x: Math.min(Math.max(e.clientX - box.left, 110), box.width - 110), y: e.clientY - box.top })
   }
-  const dim = (key: string) => (hover && hover.key !== key ? 0.35 : 1)
+  // La franja señalada se refuerza; las demás no cambian.
+  const strong = (key: string) => hover?.key === key
 
   const summary = t('chartLabel', {
     applied: counts.applied,
@@ -106,84 +115,81 @@ function Chart({ flow, counts }: { flow: Flow; counts: Record<FlowStep, number> 
 
   return (
     <div ref={ref} className="relative mt-4">
-      {/* Cada paso, encima de su columna. */}
-      <div className="relative h-[4.75rem]">
-        {layout.nodes.map((node, index) => {
-          const last = index === layout.nodes.length - 1
-          const info = stepInfo(node.step)
-          // Todas a la izquierda de su columna; la última tiene su hueco reservado en `layoutFlow`.
-          return (
-            <div key={node.step} className="absolute top-0 whitespace-nowrap" style={{ left: node.x }}>
-              <p className="text-sm font-medium">{tRoot(`steps.${node.step}`)}</p>
-              <p className="tabular text-2xl leading-tight font-semibold tracking-tight">{formatNumber(node.count)}</p>
-              <p className="text-xs text-muted-foreground">
-                {index === 0
-                  ? t('everything')
-                  : node.count === 0 && last
-                    ? t('noneYet')
-                    : t('ofPrevious', { pct: pct(info?.rate_from_previous), step: tRoot(`steps.${FLOW_STEPS[index - 1]}`).toLowerCase() })}
-              </p>
-            </div>
-          )
-        })}
-      </div>
-
-      <svg role="img" aria-label={summary} width={width} height={layout.height} className="mt-1 block overflow-visible">
-        {layout.ribbons.map((r) => {
-          const next = FLOW_STEPS[FLOW_STEPS.indexOf(r.step) + 1]
-          const text = r.outcome
-            ? stopHint(r.step, r.outcome, r.count)
-            : t('passed', { count: r.count, from: tRoot(`steps.${r.step}`).toLowerCase(), to: tRoot(`steps.${next}`).toLowerCase() })
-          return (
-            <path
-              key={r.key}
-              d={r.path}
-              fill={outcomeColor(r.step, r.outcome)}
-              fillOpacity={0.3 * dim(r.key)}
-              className={cn('transition-[fill-opacity] duration-150', r.outcome && 'cursor-pointer')}
-              onClick={r.outcome ? () => void navigate(stopLink(r.step, r.outcome!)) : undefined}
-              {...track(r.key, text)}
-            />
-          )
-        })}
-        {layout.nodes.map((node) =>
-          node.count > 0 ? (
-            <rect
-              key={node.step}
-              x={node.x}
-              y={node.y}
-              width={NODE_WIDTH}
-              height={node.height}
-              rx={2}
-              fill={STEP_COLOR[node.step]}
-            />
-          ) : (
-            <EmptyStep key={node.step} x={node.x} />
-          ),
-        )}
-        {layout.ends.map((end) => {
-          const label = stopLabel(end.step, end.outcome, end.count)
-          return (
+      <div className="overflow-x-auto">
+        <svg role="img" aria-label={summary} width={drawWidth} height={layout.height} className="block overflow-visible">
+          <defs>
+            {FLOW_STEPS.map((step) => (
+              <pattern key={step} id={`flow-open-${step}`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="7" height="7" fill={STEP_COLOR[step]} fillOpacity={0.22} />
+                <rect width="3" height="7" fill={STEP_COLOR[step]} />
+              </pattern>
+            ))}
+          </defs>
+          {layout.ribbons.map((r) => {
+            const next = FLOW_STEPS[FLOW_STEPS.indexOf(r.step) + 1]
+            const text = r.outcome
+              ? stopHint(r.step, r.outcome, r.count)
+              : t('passed', { count: r.count, from: tRoot(`steps.${r.step}`).toLowerCase(), to: tRoot(`steps.${next}`).toLowerCase() })
+            const base = r.outcome === 'open' ? 0.8 : r.outcome ? 0.45 : 0.3
+            return (
+              <path
+                key={r.key}
+                d={r.path}
+                fill={outcomeFill(r.step, r.outcome)}
+                fillOpacity={strong(r.key) ? Math.min(1, base + 0.3) : base}
+                className={cn('transition-[fill-opacity] duration-150', r.outcome && 'cursor-pointer')}
+                onClick={r.outcome ? () => void navigate(stopLink(r.step, r.outcome!)) : undefined}
+                {...track(r.key, text)}
+              />
+            )
+          })}
+          {layout.rates.map((rate) => (
+            <text key={rate.step} x={rate.x} y={rate.y} textAnchor="middle" className="fill-muted-foreground text-xs">
+              → {pct(stepInfo(rate.step)?.rate_from_previous)}
+            </text>
+          ))}
+          {layout.nodes.map((node) =>
+            node.count > 0 ? (
+              <rect key={node.step} x={node.x} y={node.y} width={NODE_WIDTH} height={node.height} rx={NODE_WIDTH / 2} fill={STEP_COLOR[node.step]} />
+            ) : (
+              <EmptyStep key={node.step} x={node.x} y={node.y} />
+            ),
+          )}
+          {layout.ends.map((end) => (
             <g
               key={end.key}
               className="cursor-pointer"
-              opacity={dim(end.key)}
               onClick={() => void navigate(stopLink(end.step, end.outcome))}
               {...track(end.key, stopHint(end.step, end.outcome, end.count))}
             >
-              <rect x={end.x} y={end.y} width={END_WIDTH} height={end.height} rx={2} fill={outcomeColor(end.step, end.outcome)} />
-              <text
-                x={end.x + END_WIDTH + 6}
-                y={end.y + end.height / 2}
-                dominantBaseline="central"
-                className="fill-foreground/80 text-xs"
-              >
-                {label}
+              <rect x={end.x} y={end.y} width={END_WIDTH} height={Math.max(end.height, 2)} rx={END_WIDTH / 2} fill={outcomeColor(end.step, end.outcome)} />
+              <text x={end.x + END_WIDTH + 6} y={end.y + Math.max(end.height, 14) / 2} dominantBaseline="central" className="text-xs">
+                <tspan className="tabular fill-foreground font-semibold">{formatNumber(end.count)}</tspan>
+                <tspan className="fill-muted-foreground"> {String(stopLabel(end.step, end.outcome, end.count)).replace(/^\S+\s/, '')}</tspan>
               </text>
             </g>
-          )
-        })}
-      </svg>
+          ))}
+          {/* El eje: cada fase con su nombre y su cifra, debajo de todo. */}
+          <line
+            x1={layout.nodes[0].x}
+            x2={layout.nodes.at(-1)!.x + NODE_WIDTH}
+            y1={layout.axis}
+            y2={layout.axis}
+            className="stroke-border"
+          />
+          {layout.nodes.map((node) => (
+            <g key={node.step}>
+              <circle cx={node.x + NODE_WIDTH / 2} cy={layout.axis} r={4} fill={STEP_COLOR[node.step]} />
+              <text x={node.x + NODE_WIDTH / 2} y={layout.axis + 20} textAnchor="middle" className="fill-muted-foreground text-xs">
+                {tRoot(`steps.${node.step}`)}
+              </text>
+              <text x={node.x + NODE_WIDTH / 2} y={layout.axis + 40} textAnchor="middle" className="tabular fill-foreground text-base font-semibold">
+                {formatNumber(node.count)}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
 
       {hover && (
         <div
@@ -198,66 +204,40 @@ function Chart({ flow, counts }: { flow: Flow; counts: Record<FlowStep, number> 
   )
 }
 
-/** Un paso al que no ha llegado nada: una raya, para que se vea que el paso existe. */
-function EmptyStep({ x }: { x: number }) {
-  return <rect x={x} y={0} width={NODE_WIDTH} height={2} rx={1} fill="var(--flow-closed)" />
+/** Un paso al que no ha llegado nada: un punto en la línea media, para que se vea que existe. */
+function EmptyStep({ x, y }: { x: number; y: number }) {
+  return <circle cx={x + NODE_WIDTH / 2} cy={y} r={3} fill="none" stroke="var(--flow-closed)" strokeWidth={1.5} />
 }
 
 function Numbers({ flow }: { flow: Flow }) {
   const { t } = useTranslation('funnel', { keyPrefix: 'flow' })
   const { t: tRoot } = useTranslation('funnel')
-  // Las paradas, una línea por paso y en el orden del recorrido.
-  const stopsByStep = FLOW_STEPS.map((step) => ({ step, stops: flow.stops.filter((s) => s.step === step) })).filter(
-    (group) => group.stops.length > 0,
-  )
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <table className="w-full text-sm">
-        <caption className="sr-only">{tRoot('funnel.caption')}</caption>
-        <thead>
-          <tr className="border-b text-left text-xs text-muted-foreground">
-            <th scope="col" className="py-1.5 font-normal">{t('stepHead')}</th>
-            <th scope="col" className="py-1.5 text-right font-normal">{tRoot('funnel.countHead')}</th>
-            <th scope="col" className="py-1.5 text-right font-normal">{tRoot('funnel.fromPreviousHead')}</th>
+    <table className="w-full max-w-xl text-sm">
+      <caption className="sr-only">{tRoot('funnel.caption')}</caption>
+      <thead>
+        <tr className="border-b text-left text-xs text-muted-foreground">
+          <th scope="col" className="py-1.5 font-normal">{t('stepHead')}</th>
+          <th scope="col" className="py-1.5 text-right font-normal">{tRoot('funnel.countHead')}</th>
+          <th scope="col" className="py-1.5 text-right font-normal">{tRoot('funnel.fromPreviousHead')}</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y">
+        {flow.steps.map((s) => (
+          <tr key={s.step}>
+            <th scope="row" className="py-1.5 text-left font-normal">{tRoot(`steps.${s.step}`)}</th>
+            <td className="tabular py-1.5 text-right">{formatNumber(s.count)}</td>
+            <td className="tabular py-1.5 text-right text-muted-foreground">{pct(s.rate_from_previous)}</td>
           </tr>
-        </thead>
-        <tbody className="divide-y">
-          {flow.steps.map((s) => (
-            <tr key={s.step}>
-              <th scope="row" className="py-1.5 text-left font-normal">{tRoot(`steps.${s.step}`)}</th>
-              <td className="tabular py-1.5 text-right">{formatNumber(s.count)}</td>
-              <td className="tabular py-1.5 text-right text-muted-foreground">{pct(s.rate_from_previous)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {stopsByStep.length > 0 && (
-        <div>
-          <h3 className="border-b py-1.5 text-xs text-muted-foreground">{t('whereTheyStopped')}</h3>
-          <ul className="divide-y text-sm">
-            {stopsByStep.map(({ step, stops }) => (
-              <li key={step} className="py-1.5">
-                <span className="text-muted-foreground">{t('stopsOf', { step: tRoot(`steps.${step}`) })}</span>{' '}
-                {stops.map((stop, index) => (
-                  <span key={stop.outcome}>
-                    {index > 0 && <span className="text-muted-foreground"> · </span>}
-                    <Link to={stopLink(stop.step, stop.outcome)} className="underline-offset-4 hover:underline">
-                      {t(`stops.${stop.step}.${stop.outcome}` as never, { count: stop.count })}
-                    </Link>
-                  </span>
-                ))}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
+        ))}
+      </tbody>
+    </table>
   )
 }
 
 /**
- * «¿Cómo van mis candidaturas?»: hasta dónde ha llegado cada candidatura enviada y dónde están las que pararon. Cada
- * rama lleva a esas candidaturas. Sin `since`, tiene su propio selector de periodo (la portada); con
+ * «¿Cómo van mis candidaturas?»: hasta dónde ha llegado cada candidatura enviada, en un flujo centrado que se
+ * estrecha fase a fase, y en qué se quedaron las que pararon. Cada franja lleva a esas candidaturas. Sin `since`, tiene su propio selector de periodo (la portada); con
  * él, el periodo lo decide quien lo pinta (la página «Resultados», que lo pone bajo una pregunta:
  * `level` 3).
  */
@@ -278,7 +258,7 @@ export function FunnelFlow({ since, more = false, level = 2 }: { since?: string 
 
   return (
     <section aria-labelledby="funnel-flow" className="rounded-xl border bg-card p-5">
-      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <div className="min-w-0 max-w-[75ch]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <div className="flex items-center gap-1.5">
@@ -311,23 +291,20 @@ export function FunnelFlow({ since, more = false, level = 2 }: { since?: string 
           )}
         </div>
         {flow && counts.applied > 0 && (
-          <dl className="flex gap-7">
-            {[
-              { label: t('stats.sent'), value: formatNumber(counts.applied) },
-              { label: t('stats.heardBack'), value: pct(replyRate) },
-              { label: t('stats.reachedInterview'), value: formatNumber(counts.interview) },
-            ].map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse">
-                <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-                <dd className="tabular text-2xl leading-tight font-semibold tracking-tight">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <p className="max-w-md text-sm text-muted-foreground">
+            <Trans
+              t={t}
+              i18nKey="summary"
+              count={counts.applied}
+              values={{ replied: counts.replied, interview: counts.interview, rate: pct(replyRate) }}
+              components={{ b: <b className="tabular font-semibold text-foreground" /> }}
+            />
+          </p>
         )}
       </div>
 
       {query.isPending ? (
-        <Skeleton className="mt-6 h-64" />
+        <Skeleton className="mt-6 h-72" />
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} className="mt-6" />
       ) : counts.applied === 0 ? (

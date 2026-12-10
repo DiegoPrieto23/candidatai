@@ -126,7 +126,7 @@ describe('Resultados', () => {
     mockApi({ 'GET /status': status(), 'GET /stats/funnel': stats() })
     renderApp('/resultados')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Ver las cifras' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver como tabla' }))
     const funnel = await screen.findByRole('table', { name: 'Ofertas por paso del embudo' })
     const rows = within(funnel).getAllByRole('row').slice(1)
     // Intl separa la cifra del «%» con un espacio duro.
@@ -143,9 +143,9 @@ describe('Resultados', () => {
     ])
     // El gráfico lo dice en palabras a quien no lo ve, y cada rama lleva a esas candidaturas.
     expect(screen.getByRole('img', { name: /^5 enviadas, 3 con respuesta, 1 en entrevista, 1 con oferta y 1 aceptadas/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '2 esperando' })).toHaveAttribute('href', '/bandeja?stage=applied')
-    // «Ver las cifras», corto: las paradas, agrupadas por paso; la explicación, en el ⓘ del título.
-    expect(screen.getByRole('link', { name: '2 esperando' }).closest('li')).toHaveTextContent(/^Enviadas: 2 esperando/)
+    // Arriba, una frase con lo esencial; en el dibujo, lo que se quedó en cada fase.
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && /^De 5 candidaturas enviadas, 3 tuvieron respuesta/.test(el.textContent ?? ''))).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /^5 enviadas/ })).toHaveTextContent(/2 esperando/)
     expect(screen.getByRole('button', { name: 'Qué muestra este gráfico' })).toBeInTheDocument()
     expect(screen.getByText(/Sin contar 1 duplicadas/)).toBeInTheDocument()
 
@@ -239,7 +239,7 @@ describe('Resultados', () => {
     })
     renderApp('/resultados')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Ver las cifras' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver como tabla' }))
     const funnel = await screen.findByRole('table', { name: 'Ofertas por paso del embudo' })
     const text = (el: HTMLElement) => el.textContent?.replace(/\u00a0/g, ' ')
     const rows = within(funnel).getAllByRole('row').slice(1).map(text)
@@ -254,7 +254,7 @@ describe('Resultados', () => {
     try {
       mockApi({ 'GET /status': status(), 'GET /stats/funnel': stats() })
       renderApp('/resultados')
-      await userEvent.click(await screen.findByRole('button', { name: 'Show the numbers' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'View as a table' }))
       const funnel = await screen.findByRole('table', { name: 'Jobs per funnel step' })
       expect(within(funnel).getByRole('columnheader', { name: '% of previous step' })).toBeInTheDocument()
       expect(screen.getByRole('img', { name: /^5 sent, 3 with a reply/ })).toBeInTheDocument()

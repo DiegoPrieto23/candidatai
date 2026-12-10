@@ -35,12 +35,12 @@ proceso con sus entrevistas, respuestas y seguimientos.
 Es para quien busca trabajo y quiere tener toda la búsqueda en un sitio, con sus datos en su propio
 equipo. Lo que hay que leer y escribir lo hace un agente de IA que ya se use (Claude Code, Codex,
 Antigravity CLI…), que la app no incluye. Es un proyecto joven, con una sola persona detrás, y lo más
-probado es Windows 11 con Claude Code: ver las [limitaciones conocidas](#limitaciones-conocidas).
+probado es Windows 11 con Claude Code: ver los [límites y lo que falta por probar](#límites-y-lo-que-falta-por-probar).
 
-**Para empezar:** [instalación](#instalación) · [Primeros pasos](docs/EMPEZAR.md), sin necesidad de
+**Para empezar:** [instalación](#instalar) · [Primeros pasos](docs/EMPEZAR.md), sin necesidad de
 perfil técnico · [la web del proyecto](https://diegoprieto23.github.io/candidatai/).
 
-## Demo
+## Verlo en marcha
 
 <p align="center">
   <img src="docs/img/es/anim/tour.webp" alt="Un recorrido por la app: Inicio, aprobar y descartar ofertas en la revisión rápida, un CV verificado que cambia de plantilla y de color, el formulario de la candidatura rellenado y parado en la confirmación, una tarjeta arrastrada en el tablero de Procesos y los resultados" width="100%">
@@ -51,7 +51,37 @@ perfil técnico · [la web del proyecto](https://diegoprieto23.github.io/candida
 
 <p align="center"><a href="https://github.com/DiegoPrieto23/candidatai/releases/download/v1.0.0/candidatai-tour-es.mp4">Ver el recorrido completo en vídeo</a> (1:26, con subtítulos)</p>
 
-## Funcionalidades
+**Algunas páginas, una a una:**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/es/dark/home.webp">
+  <img src="docs/img/es/home.webp" alt="Inicio: lo pendiente de hoy para la persona y para el agente, los próximos siete días, el recorrido de las ofertas y cómo van las candidaturas" width="100%">
+</picture>
+<p align="center"><sub>Inicio muestra lo pendiente, para la persona y para el agente, y el siguiente paso.</sub></p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/es/triage.webp" alt="Revisión rápida: la lista de ofertas por encaje y, al lado, la elegida con el desglose de su encaje y sus skills" width="100%"><br><sub>Ofertas por encaje, decididas con una tecla.</sub></td>
+    <td width="50%"><img src="docs/img/es/job-cv.webp" alt="El CV de una oferta: verificado, junto a un panel para pedir cambios, editar el texto o cambiar el diseño" width="100%"><br><sub>Un CV verificado que se corrige pidiéndolo con palabras o se rediseña en segundos.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/es/processes.webp" alt="Tablero de procesos: aprobadas, CV listo, enviadas, en proceso y cerradas, con fechas de entrevista y seguimientos pendientes" width="100%"><br><sub>Todas las candidaturas en un tablero, movido por pasos registrados.</sub></td>
+    <td><img src="docs/img/es/funnel.webp" alt="Resultados: cuánto tardan las empresas en responder y, por canal y por fuente, la tasa y el tiempo de respuesta" width="100%"><br><sub>Qué canales consiguen respuesta, y en cuánto tiempo.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/es/replies.webp" alt="Respuestas de las empresas leídas del buzón, cada una con un paso propuesto que aceptar" width="100%"><br><sub>Los correos de las empresas, ordenados para aceptarlos.</sub></td>
+    <td><img src="docs/img/es/calendar.webp" alt="Calendario del mes con entrevistas, pruebas técnicas y el plazo de una oferta" width="100%"><br><sub>Entrevistas, pruebas y plazos en un calendario.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/es/search.webp" alt="Buscar ofertas: puestos, lugares, modalidad y nivel como etiquetas, y los portales que recorrerá el agente" width="100%"><br><sub>Qué se busca y en qué portales lo busca el agente.</sub></td>
+    <td><img src="docs/img/es/profile-experience.webp" alt="Mi perfil: la experiencia por empresa y las skills con su nivel privado, editadas por bloques" width="100%"><br><sub>El perfil, la única fuente de lo que va en un CV.</sub></td>
+  </tr>
+</table>
+
+<sub>Todas las capturas usan los datos inventados de la demo. Las animaciones cortas de cada funcionalidad están en
+[`docs/FUNCIONALIDADES.md`](docs/FUNCIONALIDADES.md).</sub>
+
+## Qué hace
 
 - **Ofertas de muchas fuentes:** un enlace o el texto pegado, empresas con portal propio seguidas por
   sus portales de empleo públicos (Greenhouse, Lever, Ashby y cinco más), las alertas de empleo por
@@ -85,37 +115,9 @@ perfil técnico · [la web del proyecto](https://diegoprieto23.github.io/candida
 
 **Todas las funcionalidades, página a página y skill a skill:** [`docs/FUNCIONALIDADES.md`](docs/FUNCIONALIDADES.md).
 
-## Capturas
+## Instalar
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/es/dark/home.webp">
-  <img src="docs/img/es/home.webp" alt="Inicio: lo pendiente de hoy para la persona y para el agente, los próximos siete días, el recorrido de las ofertas y cómo van las candidaturas" width="100%">
-</picture>
-<p align="center"><sub>Inicio muestra lo pendiente, para la persona y para el agente, y el siguiente paso.</sub></p>
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/img/es/triage.webp" alt="Revisión rápida: la lista de ofertas por encaje y, al lado, la elegida con el desglose de su encaje y sus skills" width="100%"><br><sub>Ofertas por encaje, decididas con una tecla.</sub></td>
-    <td width="50%"><img src="docs/img/es/job-cv.webp" alt="El CV de una oferta: verificado, junto a un panel para pedir cambios, editar el texto o cambiar el diseño" width="100%"><br><sub>Un CV verificado que se corrige pidiéndolo con palabras o se rediseña en segundos.</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/img/es/processes.webp" alt="Tablero de procesos: aprobadas, CV listo, enviadas, en proceso y cerradas, con fechas de entrevista y seguimientos pendientes" width="100%"><br><sub>Todas las candidaturas en un tablero, movido por pasos registrados.</sub></td>
-    <td><img src="docs/img/es/funnel.webp" alt="Resultados: cuánto tardan las empresas en responder y, por canal y por fuente, la tasa y el tiempo de respuesta" width="100%"><br><sub>Qué canales consiguen respuesta, y en cuánto tiempo.</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/img/es/replies.webp" alt="Respuestas de las empresas leídas del buzón, cada una con un paso propuesto que aceptar" width="100%"><br><sub>Los correos de las empresas, ordenados para aceptarlos.</sub></td>
-    <td><img src="docs/img/es/calendar.webp" alt="Calendario del mes con entrevistas, pruebas técnicas y el plazo de una oferta" width="100%"><br><sub>Entrevistas, pruebas y plazos en un calendario.</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/img/es/search.webp" alt="Buscar ofertas: puestos, lugares, modalidad y nivel como etiquetas, y los portales que recorrerá el agente" width="100%"><br><sub>Qué se busca y en qué portales lo busca el agente.</sub></td>
-    <td><img src="docs/img/es/profile-experience.webp" alt="Mi perfil: la experiencia por empresa y las skills con su nivel privado, editadas por bloques" width="100%"><br><sub>El perfil, la única fuente de lo que va en un CV.</sub></td>
-  </tr>
-</table>
-
-<sub>Todas las capturas usan los datos inventados de la demo. Las animaciones cortas de cada funcionalidad están en
-[`docs/FUNCIONALIDADES.md`](docs/FUNCIONALIDADES.md).</sub>
-
-## Instalación
+<a id="instalación"></a>
 
 1. **Lo que hace falta.** Un ordenador con Windows, macOS o Linux; sin Python, Node ni permisos de
    administrador, porque el instalador trae lo necesario. Y un agente de IA: Claude Code, Codex o
@@ -165,19 +167,7 @@ perfil técnico · [la web del proyecto](https://diegoprieto23.github.io/candida
    inventada para curiosear. Después, se crea el perfil a partir del CV y se conecta el agente:
    [Primeros pasos](docs/EMPEZAR.md) paso a paso, o la [guía de uso](docs/GUIA.md).
 
-## Documentación
-
-- [Primeros pasos](docs/EMPEZAR.md): lo que hace falta y cómo instalarla, sin perfil técnico.
-- [Guía de uso](docs/GUIA.md): cada página y cómo usarla en el día a día.
-- [Funcionalidades](docs/FUNCIONALIDADES.md): todo lo que hace la app, página a página y skill a
-  skill.
-- [Políticas](docs/POLICIES.md): las reglas de veracidad, privacidad y candidaturas.
-- [Agentes](docs/AGENTS_COMPAT.md): qué agentes funcionan y cuánto se han probado.
-- [Todos los documentos](docs/README.md), agrupados. Los documentos técnicos están en español; las
-  guías existen en los dos idiomas.
-- [Registro de cambios](CHANGELOG.md): qué cambió en cada versión.
-
-## Cómo funciona
+## Por qué está hecho así
 
 <p align="center">
   <img src="docs/img/como-funciona-es.svg" alt="Cómo funciona en ocho pasos: entran ofertas, el agente las extrae y valora, la persona las revisa, el agente escribe el CV, la app lo verifica y lo genera, la app rellena el formulario y solo la persona lo envía, la app sigue el proceso y el agente prepara las entrevistas" width="100%">
@@ -188,8 +178,6 @@ comprueba y automatiza. El agente trabaja con una interfaz propia (herramientas 
 `cai … --json` equivalente) y solo puede rellenar esquemas estrictos que el código valida. Los
 skills, como `generate-cv 42` o `process-jobs`, se lanzan desde el agente o con un botón de la app.
 Más en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-
-## Por qué CandidatAI
 
 Hay dos proyectos abiertos muy conocidos que también usan un agente de IA para buscar empleo, y los
 dos han inspirado este: [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search) y
@@ -221,7 +209,9 @@ La comparativa completa, función a función y con sus fuentes, está en
 [`docs/COMPARATIVA.md`](docs/COMPARATIVA.md).
 </details>
 
-## Limitaciones conocidas
+## Límites y lo que falta por probar
+
+<a id="limitaciones-conocidas"></a>
 
 - **Solo para ordenador.** La app está hecha para la pantalla de un ordenador; no está pensada para
   el móvil.
@@ -241,22 +231,45 @@ La comparativa completa, función a función y con sus fuentes, está en
   esas ofertas entran por las alertas de correo, el botón del navegador o el agente buscando con el
   navegador.
 
-## Seguridad
+## Privacidad y seguridad
 
 Nada sale del equipo sin confirmación, y el texto de las ofertas o de los correos nunca se sigue
 como instrucciones. Para avisar de una vulnerabilidad, ver [`SECURITY.md`](SECURITY.md); las reglas
 que aplica la app están en [`docs/POLICIES.md`](docs/POLICIES.md).
 
-## Desarrollo
+## Documentación y cómo contribuir
 
-Para contribuir: [`CONTRIBUTING.md`](CONTRIBUTING.md) y el
+- [Primeros pasos](docs/EMPEZAR.md): lo que hace falta y cómo instalarla, sin perfil técnico.
+- [Guía de uso](docs/GUIA.md): cada página y cómo usarla en el día a día.
+- [Funcionalidades](docs/FUNCIONALIDADES.md): todo lo que hace la app, página a página y skill a
+  skill.
+- [Políticas](docs/POLICIES.md): las reglas de veracidad, privacidad y candidaturas.
+- [Agentes](docs/AGENTS_COMPAT.md): qué agentes funcionan y cuánto se han probado.
+- [Todos los documentos](docs/README.md), agrupados. Los documentos técnicos están en español; las
+  guías existen en los dos idiomas.
+- [Registro de cambios](CHANGELOG.md): qué cambió en cada versión.
+
+**Para contribuir:** [`CONTRIBUTING.md`](CONTRIBUTING.md) y el
 [apartado de desarrollo de la guía](docs/GUIA.md#15-desarrollo).
 
-## Licencia
+## Licencia y créditos
 
-[MIT](LICENSE) © 2026 Diego Prieto.
+CandidatAI es software libre con [licencia MIT](LICENSE), © 2026 Diego Prieto. Se puede usar,
+modificar y compartir, también con fines comerciales, siempre que se mantengan el aviso de copyright
+y el texto de la licencia. Se ofrece sin garantía.
 
-Inspirado en [ackyer/job-search-agent-template](https://github.com/ackyer/job-search-agent-template)
-(MIT) y en ideas de [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search) y
-[career-ops](https://github.com/career-ops-hq/career-ops) (los dos MIT). Sin relación con
-Anthropic, OpenAI, Google, LinkedIn ni ningún portal de empleo.
+**Créditos.** Proyectos que han inspirado este:
+
+- **[Dossier](https://github.com/AienTech/dossier)**, de AienTech, es la inspiración principal.
+  Buena parte de cómo entiende CandidatAI una búsqueda de empleo viene de ahí: un único perfil como
+  fuente de cada CV y carta a medida, documentos que nunca inventan experiencia y cada candidatura
+  seguida desde la oferta publicada hasta la oferta de trabajo. Dossier es un proyecto aparte, con
+  licencia [AGPL-3.0](https://github.com/AienTech/dossier/blob/main/LICENSE).
+- [ackyer/job-search-agent-template](https://github.com/ackyer/job-search-agent-template) (MIT) fue
+  el punto de partida: una búsqueda de empleo guiada por un agente de IA.
+- [career-ops](https://github.com/career-ops-hq/career-ops) y
+  [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search) (los dos MIT) aportaron ideas
+  sobre trabajar con varios agentes, skills y fuentes de ofertas.
+
+CandidatAI no tiene relación con ninguno de estos proyectos, ni con Anthropic, OpenAI, Google,
+LinkedIn ni ningún portal de empleo.

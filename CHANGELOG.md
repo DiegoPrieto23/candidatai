@@ -11,6 +11,17 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- «¿Cómo van las candidaturas?», en Inicio y en Resultados, tiene un dibujo nuevo: un flujo centrado
+  que se estrecha fase a fase, con la conversión encima de cada franja, lo que se quedó en cada fase
+  saliendo por debajo (lo que sigue abierto, a rayas) y un eje con el nombre y la cifra de cada fase.
+  Arriba, una frase resume lo enviado, lo respondido y las entrevistas. «Ver las cifras» pasa a ser
+  «Ver como tabla».
+- En la app y las guías en inglés, el dosier de una empresa se llama «company brief» y el de una
+  entrevista, «prep guide»; en español no cambia.
+- El README y la web del proyecto tienen una estructura y un aspecto nuevos.
+
 ## [1.5.0] - 2026-12-08
 
 ### Añadido
