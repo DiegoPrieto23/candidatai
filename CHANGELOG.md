@@ -11,6 +11,8 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.6.0] - 2026-12-10
+
 ### Añadido
 
 - El sector en el que se busca trabajo (tecnología y datos, salud y psicología, arquitectura e
@@ -594,7 +596,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.5...v1.5.0
 [1.4.5]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.4...v1.4.5
 [1.4.4]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.3...v1.4.4

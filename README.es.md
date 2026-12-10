@@ -51,7 +51,7 @@ perfil técnico · [la web del proyecto](https://diegoprieto23.github.io/candida
   paso tarda de unos segundos a unos minutos. Se reproduce a 1,5× la velocidad real.</sub>
 </p>
 
-<p align="center"><a href="https://github.com/DiegoPrieto23/candidatai/releases/download/v1.0.0/candidatai-tour-es.mp4">Ver el recorrido completo en vídeo</a> (1:26, con subtítulos)</p>
+<p align="center"><a href="https://github.com/DiegoPrieto23/candidatai/releases/download/v1.6.0/candidatai-tour-es.mp4">Ver el recorrido completo en vídeo</a> (1:26, con subtítulos)</p>
 
 **Algunas páginas, una a una:**
 

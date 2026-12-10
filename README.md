@@ -51,7 +51,7 @@ you are not technical · [the project website](https://diegoprieto23.github.io/c
   seconds to a few minutes. Played at 1.5× speed.</sub>
 </p>
 
-<p align="center"><a href="https://github.com/DiegoPrieto23/candidatai/releases/download/v1.0.0/candidatai-tour-en.mp4">Watch the full tour on video</a> (1:26, with subtitles)</p>
+<p align="center"><a href="https://github.com/DiegoPrieto23/candidatai/releases/download/v1.6.0/candidatai-tour-en.mp4">Watch the full tour on video</a> (1:26, with subtitles)</p>
 
 **Some pages, one by one:**
 
