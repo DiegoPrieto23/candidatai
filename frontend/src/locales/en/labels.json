@@ -95,7 +95,9 @@
     "must_have_coverage": "Must-haves",
     "semantic_similarity": "Similarity",
     "preferences_fit": "Preferences",
-    "nice_to_have_coverage": "Nice-to-haves"
+    "nice_to_have_coverage": "Nice-to-haves",
+    "credentials_coverage": "Requirements",
+    "role_fit": "Role"
   },
   "level": {
     "F": "Strong",
@@ -195,7 +197,8 @@
     "signal": "Does not say which company is hiring",
     "salary": "Below your salary minimum",
     "contract": "Contract or working-time type",
-    "employer_kind": "Employer type"
+    "employer_kind": "Employer type",
+    "credential": "Missing registration or licence"
   },
   "sourceKind": {
     "manual_url": "Link",

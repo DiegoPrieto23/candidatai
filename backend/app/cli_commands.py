@@ -779,6 +779,13 @@ def eval_matching(
         f"Precision {_metric(m.precision)}   Recall {_metric(m.recall)}   F1 {_metric(m.f1)}"
         f"   (VP {m.tp}, FP {m.fp}, FN {m.fn}, VN {m.tn})"
     )
+    if len(report.by_source) > 1:
+        for source in report.by_source:
+            sm = source.metrics
+            typer.echo(
+                f"  {source.path}: Precision {_metric(sm.precision)}   Recall "
+                f"{_metric(sm.recall)}   F1 {_metric(sm.f1)}"
+            )
     typer.echo("\nUmbral  Precision  Recall     F1")
     for point in report.curve:
         pm = point.metrics

@@ -31690,6 +31690,40 @@
         ],
         "title": "CoverageCounts"
       },
+      "CoveredCredential": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "degree",
+              "registration",
+              "license",
+              "language_certificate"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "mandatory": {
+            "type": "boolean",
+            "title": "Mandatory"
+          },
+          "profile_item": {
+            "type": "string",
+            "title": "Profile Item"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "mandatory",
+          "profile_item"
+        ],
+        "title": "CoveredCredential"
+      },
       "CoveredSkill": {
         "properties": {
           "skill": {
@@ -31742,6 +31776,76 @@
           "profile_version_id"
         ],
         "title": "CreateResult"
+      },
+      "CredentialCoverage": {
+        "properties": {
+          "ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio"
+          },
+          "covered": {
+            "items": {
+              "$ref": "#/components/schemas/CoveredCredential"
+            },
+            "type": "array",
+            "title": "Covered"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/CredentialRequirement"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ratio",
+          "covered",
+          "missing"
+        ],
+        "title": "CredentialCoverage",
+        "description": "`ratio`: obligatorios cubiertos / obligatorios; `None` si no pide ninguno (no cuenta)."
+      },
+      "CredentialRequirement": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "degree",
+              "registration",
+              "license",
+              "language_certificate"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "mandatory": {
+            "type": "boolean",
+            "title": "Mandatory"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "mandatory"
+        ],
+        "title": "CredentialRequirement",
+        "description": "Un requisito habilitante que no es una skill (fase 55.5): una titulación, una colegiación o\nhabilitación profesional, un carné o un idioma certificado."
       },
       "CvBriefInput": {
         "properties": {
@@ -33798,7 +33902,8 @@
               "signal",
               "salary",
               "contract",
-              "employer_kind"
+              "employer_kind",
+              "credential"
             ],
             "title": "Filter"
           },
@@ -35406,6 +35511,21 @@
               }
             ],
             "title": "Requirements"
+          },
+          "required_credentials": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CredentialRequirement"
+                },
+                "type": "array",
+                "maxItems": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Credentials"
           }
         },
         "additionalProperties": false,
@@ -44530,6 +44650,9 @@
           "nice_to_have": {
             "$ref": "#/components/schemas/SkillCoverage"
           },
+          "credentials": {
+            "$ref": "#/components/schemas/CredentialCoverage"
+          },
           "semantic": {
             "anyOf": [
               {
@@ -44570,7 +44693,9 @@
               "must_have_coverage",
               "semantic_similarity",
               "preferences_fit",
-              "nice_to_have_coverage"
+              "nice_to_have_coverage",
+              "credentials_coverage",
+              "role_fit"
             ],
             "title": "Name"
           },

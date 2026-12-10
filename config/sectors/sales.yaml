@@ -1,0 +1,85 @@
+# Alias del sector «Comercial, marketing y comunicación» (fase 55.5). Se suman a los generales de
+# `config/title_aliases.yaml` y `config/skill_aliases.yaml` cuando el perfil es de este sector
+# y con «Otro». Mismo formato que los generales: `titles` (puesto en inglés -> otras formas
+# en español, sin tildes) y `skills` (canónico -> sinónimos). Amplíalo si ves que no casan.
+
+titles:
+  salesperson:
+    - comercial
+    - vendedor
+    - vendedora
+    - vendedor a
+    - vendedor ora
+    - agente comercial
+  field sales representative:
+    - comercial de calle
+    - delegado comercial
+    - delegada comercial
+    - delegado a comercial
+  inside sales representative:
+    - televendedor
+    - televendedora
+    - televendedor a
+    - televendedor ora
+    - comercial telefonico
+  community manager:
+    - gestor de redes sociales
+    - gestora de redes sociales
+    - gestor a de redes sociales
+    - gestor ora de redes sociales
+    - responsable de redes sociales
+  journalist:
+    - periodista
+    - redactor
+    - redactora
+    - redactor a
+    - redactor ora
+  copywriter:
+    - redactor publicitario
+    - redactora publicitario
+    - redactor a publicitario
+    - redactor ora publicitario
+    - redactora publicitaria
+  communications manager:
+    - responsable de comunicacion
+    - director de comunicacion
+    - directora de comunicacion
+    - director a de comunicacion
+    - director ora de comunicacion
+  press officer:
+    - tecnico de comunicacion
+    - tecnica de comunicacion
+    - tecnico a de comunicacion
+    - gabinete de prensa
+  seo specialist:
+    - especialista seo
+    - consultor seo
+    - consultora seo
+    - consultor a seo
+    - consultor ora seo
+  content manager:
+    - responsable de contenidos
+    - gestor de contenidos
+    - gestora de contenidos
+    - gestor a de contenidos
+    - gestor ora de contenidos
+  trade marketing specialist:
+    - tecnico de trade marketing
+    - tecnica de trade marketing
+    - tecnico a de trade marketing
+  event manager:
+    - organizador de eventos
+    - organizadora de eventos
+    - organizador a de eventos
+    - organizador ora de eventos
+    - responsable de eventos
+
+skills:
+  "CRM": ["customer relationship management", "gestion de clientes"]
+  "Salesforce": ["salesforce crm", "sfdc"]
+  "HubSpot": ["hubspot crm"]
+  "Google Ads": ["adwords", "google adwords"]
+  "SEO": ["search engine optimization", "posicionamiento web", "posicionamiento seo"]
+  "SEM": ["search engine marketing"]
+  "Redes sociales": ["social media", "redes sociales", "rrss"]
+  "Negociación": ["negotiation", "negociacion", "tecnicas de negociacion"]

@@ -60,6 +60,21 @@ class Requirement(_Strict):
     keywords: list[RequirementKeyword] = Field(min_length=1, max_length=MAX_REQUIREMENT_KEYWORDS)
 
 
+MAX_CREDENTIALS = 10
+MAX_CREDENTIAL_NAME = 120
+
+RequiredCredentialKind = Literal["degree", "registration", "license", "language_certificate"]
+
+
+class CredentialRequirement(_Strict):
+    """Un requisito habilitante que no es una skill (fase 55.5): una titulación, una colegiación o
+    habilitación profesional, un carné o un idioma certificado."""
+
+    kind: RequiredCredentialKind
+    name: str = Field(min_length=1, max_length=MAX_CREDENTIAL_NAME)  # en el idioma de la oferta
+    mandatory: bool  # «imprescindible» frente a «se valorará»
+
+
 class JobExtraction(_Strict):
     """Datos de una oferta (schema_version 1). Lo que no dice el texto: null o unknown."""
 
@@ -94,6 +109,9 @@ class JobExtraction(_Strict):
     # «observability»), para cruzarlos con el perfil al redactar el CV. `None` en las antiguas:
     # se pueden volver a leer desde la ficha.
     requirements: list[Requirement] | None = _optional(max_length=MAX_REQUIREMENTS)
+    # Fase 55.5: titulación, colegiación, carné o idioma certificado que pide la oferta, para
+    # cualquier sector. `None` en las antiguas (no se vuelca: se guardan igual que antes).
+    required_credentials: list[CredentialRequirement] | None = _optional(max_length=MAX_CREDENTIALS)
 
     @model_validator(mode="after")
     def _excerpt_only_if_suspected(self) -> Self:

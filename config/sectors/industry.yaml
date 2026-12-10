@@ -1,0 +1,136 @@
+# Alias del sector «Industria, logística y oficios» (fase 55.5). Se suman a los generales de
+# `config/title_aliases.yaml` y `config/skill_aliases.yaml` cuando el perfil es de este sector
+# y con «Otro». Mismo formato que los generales: `titles` (puesto en inglés -> otras formas
+# en español, sin tildes) y `skills` (canónico -> sinónimos). Amplíalo si ves que no casan.
+
+titles:
+  production operator:
+    - operario
+    - operaria
+    - operario a
+    - operario de produccion
+    - operaria de produccion
+    - operario a de produccion
+    - operador de maquina
+    - operadora de maquina
+    - operador a de maquina
+    - operador ora de maquina
+  maintenance technician:
+    - tecnico de mantenimiento
+    - tecnica de mantenimiento
+    - tecnico a de mantenimiento
+    - mecanico de mantenimiento
+    - mecanica de mantenimiento
+    - mecanico a de mantenimiento
+  electrician:
+    - electricista
+    - oficial electricista
+  plumber:
+    - fontanero
+    - fontanera
+    - fontanero a
+  welder:
+    - soldador
+    - soldadora
+    - soldador a
+    - soldador ora
+  mechanic:
+    - mecanico
+    - mecanica
+    - mecanico a
+    - mecanico de automocion
+    - mecanica de automocion
+    - mecanico a de automocion
+  warehouse operative:
+    - mozo de almacen
+    - moza de almacen
+    - mozo a de almacen
+    - operario de almacen
+    - operaria de almacen
+    - operario a de almacen
+    - preparador de pedidos
+    - preparadora de pedidos
+    - preparador a de pedidos
+    - preparador ora de pedidos
+  warehouse manager:
+    - jefe de almacen
+    - jefa de almacen
+    - responsable de almacen
+    - encargado de almacen
+    - encargada de almacen
+    - encargado a de almacen
+  forklift operator:
+    - carretillero
+    - carretillera
+    - carretillero a
+    - operario de carretilla
+    - operaria de carretilla
+    - operario a de carretilla
+  truck driver:
+    - conductor de camion
+    - conductora de camion
+    - conductor a de camion
+    - conductor ora de camion
+    - camionero
+    - camionera
+    - camionero a
+    - chofer de camion
+  delivery driver:
+    - repartidor
+    - repartidora
+    - repartidor a
+    - repartidor ora
+    - conductor repartidor
+    - conductora repartidor
+    - conductor a repartidor
+    - conductor ora repartidor
+  driver:
+    - conductor
+    - conductora
+    - conductor a
+    - conductor ora
+    - chofer
+  logistics coordinator:
+    - tecnico de logistica
+    - tecnica de logistica
+    - tecnico a de logistica
+    - coordinador de logistica
+    - coordinadora de logistica
+    - coordinador a de logistica
+    - coordinador ora de logistica
+  quality technician:
+    - tecnico de calidad
+    - tecnica de calidad
+    - tecnico a de calidad
+    - inspector de calidad
+    - inspectora de calidad
+    - inspector a de calidad
+    - inspector ora de calidad
+  production manager:
+    - jefe de produccion
+    - jefa de produccion
+    - responsable de produccion
+  carpenter:
+    - carpintero
+    - carpintera
+    - carpintero a
+  cnc operator:
+    - operario cnc
+    - operaria cnc
+    - operario a cnc
+    - tornero
+    - tornera
+    - tornero a
+    - fresador
+    - fresadora
+    - fresador a
+    - fresador ora
+
+skills:
+  "Carné C": ["carne c", "carnet c", "permiso c", "permiso de conducir c", "carne de camion"]
+  "Carné C+E": ["carne c+e", "carnet c+e", "permiso c+e", "carne ce", "trailer"]
+  "CAP": ["certificado de aptitud profesional", "cap mercancias", "cap viajeros"]
+  "Carné de carretillero": ["carne de carretillero", "carnet de carretillero", "forklift licence", "forklift license", "carretilla elevadora"]
+  "Tarjeta de tacógrafo": ["tacografo", "tarjeta tacografo"]
+  "Lean Manufacturing": ["lean", "metodologia lean"]
+  "SGA": ["sistema de gestion de almacenes", "wms", "warehouse management system"]

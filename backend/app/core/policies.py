@@ -1,17 +1,24 @@
 """Reglas genéricas de `config/`: `policies.yaml`, `injection_patterns.yaml`, `skill_aliases.yaml`,
-`title_aliases.yaml` y `countries.yaml`.
+`title_aliases.yaml`, los alias de cada sector (`sectors/<sector>.yaml`) y `countries.yaml`.
 
 Solo se modelan las secciones que usa el código; el resto del YAML se ignora hasta que haga falta.
 """
 
+import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.core.config import REPO_ROOT
+
+logger = logging.getLogger(__name__)
 
 CONFIG_DIR = REPO_ROOT / "config"
 
@@ -34,6 +41,8 @@ class ScoringWeights(BaseModel):
     semantic_similarity: float = Field(ge=0)
     preferences_fit: float = Field(ge=0)
     nice_to_have_coverage: float = Field(ge=0)
+    # Fase 55.5: titulación, colegiación, carné… obligatorios que pide la oferta.
+    credentials_coverage: float = Field(default=0.0, ge=0)
 
     @model_validator(mode="after")
     def _some_weight(self) -> "ScoringWeights":
@@ -76,6 +85,9 @@ class ScoringPolicy(BaseModel):
     triage_threshold: int = Field(ge=0, le=100)
     semantic: SemanticPolicy
     preferences: PreferencesPolicy
+    # Fase 55.5: con menos skills obligatorias que estas, su peso baja en proporción (con una de
+    # dos, a la mitad): una oferta que pide una sola skill no se decide solo por ella.
+    full_weight_skills: int = Field(default=2, ge=1)
 
 
 class CvPolicy(BaseModel):
@@ -328,34 +340,122 @@ def get_doubtful_patterns() -> DoubtfulPatterns:
 
 SKILL_ALIASES_PATH = CONFIG_DIR / "skill_aliases.yaml"
 TITLE_ALIASES_PATH = CONFIG_DIR / "title_aliases.yaml"
+SECTORS_DIR = CONFIG_DIR / "sectors"
+# Fase 55.5: sin sector en el perfil se usan los de tecnología, como antes de haber sectores.
+NO_SECTOR_ALIASES = ("technology",)
+OTHER_SECTOR = "other"  # con «otro» se usan los de todos los sectores
+
+AliasKind = Literal["skills", "titles"]
+Stamp = tuple[str, int, int]
 
 
-def _stamp(path: Path) -> tuple[str, int, int]:
+def _stamp(path: Path) -> Stamp:
     """Ruta, fecha de modificación y tamaño: cambian si alguien edita el fichero."""
     stat = path.stat()
     return str(path), stat.st_mtime_ns, stat.st_size
 
 
-@lru_cache(maxsize=8)
-def _read_aliases(stamp: tuple[str, int, int], what: str) -> dict[str, list[str]]:
-    path = Path(stamp[0])
-    data = _read_yaml(path) or {}
+def _as_aliases(data: object, where: str, what: str) -> dict[str, list[str]]:
+    data = data or {}
     if not isinstance(data, dict):
-        raise ValueError(f"config/{path.name} debe ser un diccionario {what} -> sinónimos.")
+        raise ValueError(f"{where} debe ser un diccionario {what} -> sinónimos.")
     return {str(name): [str(alias) for alias in (aliases or [])] for name, aliases in data.items()}
 
 
-def get_skill_aliases() -> dict[str, list[str]]:
-    """Nombre canónico -> sinónimos. Un canónico sin sinónimos puede venir como `[]` o `null`.
+@lru_cache(maxsize=32)
+def _read_aliases(stamp: Stamp, kind: AliasKind, sector_file: bool) -> dict[str, list[str]]:
+    """Un fichero de alias: el general de `kind` o la sección `kind` de uno de sector."""
+    path = Path(stamp[0])
+    what = "nombre" if kind == "skills" else "puesto"
+    if not path.is_file():
+        return {}
+    if sector_file:
+        data = _read_yaml(path) or {}
+        if not isinstance(data, dict):
+            raise ValueError(f"config/sectors/{path.name} debe tener `titles` y `skills`.")
+        return _as_aliases(data.get(kind), f"config/sectors/{path.name} › {kind}", what)
+    return _as_aliases(_read_yaml(path), f"config/{path.name}", what)
 
-    La caché depende de la fecha de modificación del fichero, no del proceso: un alias añadido
+
+@lru_cache(maxsize=16)
+def _merged(stamps: tuple[Stamp, ...], kind: AliasKind) -> dict[str, list[str]]:
+    """Los de los sectores y los generales, en ese orden (el general, el último). Un mismo nombre
+    suma sus sinónimos."""
+    out: dict[str, list[str]] = {}
+    for i, stamp in enumerate(stamps):
+        for name, aliases in _read_aliases(stamp, kind, i < len(stamps) - 1).items():
+            merged = out.setdefault(name, [])
+            merged.extend(a for a in aliases if a not in merged)
+    return out
+
+
+# Sector cuyos alias se usan. `None`: el del perfil activo (`data/profile.yaml`); dentro de
+# `alias_sector(...)`, el que se fije (el eval puntúa con perfiles de otros sectores).
+_SECTOR_OVERRIDE: ContextVar[tuple[str | None] | None] = ContextVar("alias_sector", default=None)
+
+
+@contextmanager
+def alias_sector(sector: str | None) -> Iterator[None]:
+    """Usa los alias de `sector` (o los de sin sector, con `None`) en lugar de los del perfil."""
+    token = _SECTOR_OVERRIDE.set((sector,))
+    try:
+        yield
+    finally:
+        _SECTOR_OVERRIDE.reset(token)
+
+
+@lru_cache(maxsize=4)
+def _sector_in_profile(stamp: Stamp) -> str | None:
+    try:
+        data = _read_yaml(Path(stamp[0]))
+    except (OSError, yaml.YAMLError):
+        logger.warning("No se pudo leer el sector de %s: se usan los alias sin sector.", stamp[0])
+        return None
+    prefs = data.get("preferences") if isinstance(data, dict) else None
+    sector = prefs.get("sector") if isinstance(prefs, dict) else None
+    return sector if isinstance(sector, str) else None
+
+
+def active_sector() -> str | None:
+    """El sector de los alias: el fijado con `alias_sector` o el de `preferences.sector`."""
+    override = _SECTOR_OVERRIDE.get()
+    if override is not None:
+        return override[0]
+    from app.core.config import get_settings  # sin ciclo: config no importa policies
+
+    path = get_settings().data_dir / "profile.yaml"
+    return _sector_in_profile(_stamp(path)) if path.is_file() else None
+
+
+def sector_alias_files(sector: str | None) -> list[Path]:
+    """Los ficheros de sector que se suman a los generales: sin sector, los de tecnología; con
+    «otro», todos; con uno de la lista, el suyo (si existe)."""
+    if sector == OTHER_SECTOR:
+        return sorted(SECTORS_DIR.glob("*.yaml"))
+    names = NO_SECTOR_ALIASES if sector is None else (sector,)
+    return [path for name in names if (path := SECTORS_DIR / f"{name}.yaml").is_file()]
+
+
+def _aliases(general: Path, kind: AliasKind, sector: str | None) -> dict[str, list[str]]:
+    # Los del sector primero: lo que se añade al general (también desde la UI) va detrás.
+    # El general siempre va (vacío si falta): `_merged` lo reconoce por ser el último.
+    files = [*sector_alias_files(sector), general]
+    return _merged(tuple(_stamp(f) if f.is_file() else (str(f), 0, 0) for f in files), kind)
+
+
+def get_skill_aliases() -> dict[str, list[str]]:
+    """Nombre canónico -> sinónimos: los de `config/skill_aliases.yaml` y los del sector
+    (`active_sector`). Un canónico sin sinónimos puede venir como `[]` o `null`.
+
+    La caché depende de la fecha de modificación de los ficheros, no del proceso: un alias añadido
     desde la UI (fase 14) o a mano lo ven también el worker y la API sin reiniciarlos."""
-    return _read_aliases(_stamp(SKILL_ALIASES_PATH), "nombre")
+    return _aliases(SKILL_ALIASES_PATH, "skills", active_sector())
 
 
 def get_title_aliases() -> dict[str, list[str]]:
-    """Puesto en inglés -> otras formas de escribirlo («ingeniero de datos» -> «data engineer»)."""
-    return _read_aliases(_stamp(TITLE_ALIASES_PATH), "puesto")
+    """Puesto en inglés -> otras formas de escribirlo («ingeniero de datos» -> «data engineer»),
+    generales y del sector, como `get_skill_aliases`."""
+    return _aliases(TITLE_ALIASES_PATH, "titles", active_sector())
 
 
 @lru_cache

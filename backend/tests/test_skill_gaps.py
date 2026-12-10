@@ -184,25 +184,29 @@ def test_add_alias_keeps_comments_and_order(aliases_file: Path) -> None:
     with session_scope() as session:
         added = skill_aliases.add_alias(session, "Data Warehousing", "Snowflake")
         created = skill_aliases.add_alias(session, "Modelado semántico", "Modelado dimensional")
+        again = skill_aliases.add_alias(session, "DWH", "Snowflake")
     assert (added.canonical, added.added, added.rescore_queued) == ("Snowflake", True, True)
-    assert created.canonical == "Modelado de datos"  # «Modelado dimensional» ya era sinónimo
+    # «Modelado dimensional» ya era sinónimo de «Modelado de datos» (en config/sectors/).
+    assert created.canonical == "Modelado de datos"
+    assert again.canonical == "Snowflake"
 
     after = aliases_file.read_bytes().decode("utf-8")
     before = before_bytes.decode("utf-8")
     old_lines = before.splitlines()
     new_lines = after.splitlines()
-    assert len(new_lines) == len(old_lines)  # nada se reparte ni se reordena
-    changed = [(o, n) for o, n in zip(old_lines, new_lines, strict=True) if o != n]
-    assert [o.split(":")[0] for o, _ in changed] == ["Snowflake", "Modelado de datos"]
+    # Lo de antes, igual y en su orden; lo nuevo, al final, y el segundo alias en la misma línea.
+    assert new_lines[: len(old_lines)] == old_lines
+    assert new_lines[len(old_lines) :] == [
+        "Snowflake: [Data Warehousing, DWH]",
+        "Modelado de datos: [Modelado semántico]",
+    ]
     assert new_lines[0].startswith("# Sinónimos")  # el comentario sigue
-    assert "Snowflake: [snowflake db, Data Warehousing]" in after
-    assert after.count("\r\n") == before.count("\r\n")
-    # Las demás líneas, idénticas (comillas incluidas).
-    assert 'Python: [python3, "python 3"]' in after
+    assert after.count("\r\n") == before.count("\r\n") + 2  # mismo fin de línea
 
     data = yaml.safe_load(after)
-    assert list(data) == list(yaml.safe_load(before))
-    assert policies.get_skill_aliases()["Snowflake"] == ["snowflake db", "Data Warehousing"]
+    assert list(data)[: len(yaml.safe_load(before))] == list(yaml.safe_load(before))
+    # Los del fichero de sector y los añadidos se suman.
+    assert policies.get_skill_aliases()["Snowflake"] == ["snowflake db", "Data Warehousing", "DWH"]
 
 
 def test_add_alias_creates_entry_for_profile_skill(aliases_file: Path) -> None:

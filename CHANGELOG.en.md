@@ -28,6 +28,15 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   (shown on the CV next to the issuer, e.g. “COAG · No. 4567”) and, for a registration, the country.
   With any of them, the CV section is called “Licences and certifications”.
 - When adding a skill, the usual categories of the sector are suggested.
+- The agent reads from each job the requirements that are not skills: degree, professional
+  registration or authorisation, licence and language certificate, required or preferred. They show
+  on the job page and in the fit breakdown (“Required credentials”), with what the profile has and
+  what it lacks, and they count in the fit (“Requirements”).
+- “More settings” in “Search jobs” can discard jobs that require a professional registration or a
+  licence that is not in the profile. It is optional and shows in every sector except technology.
+- Job title and skill synonyms for each sector (health psychologist, site manager, teacher,
+  accountant, cook, forklift operator…; AutoCAD, cognitive behavioural therapy, HACCP, SAP…). The
+  ones of the profile's sector are used; without a sector, the technology ones, as before.
 
 ### Changed
 
@@ -47,6 +56,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   described as “expert”, “fluent at work”, “known” and “basic”.
 - The GitHub field in “My profile” only shows for technology, another sector or no sector, or when
   it already has something in it.
+- The fit no longer penalises jobs that list few skills: with a single one, or none, how close the
+  job title is to the roles in the search counts more (“Role” in the breakdown). A title with the
+  role and more words (“Architect for a small practice”) also counts, and words such as “head”,
+  “lead” or “trainee” in Spanish titles are read as a level unless they are part of the role in the
+  search. Fits are recalculated automatically.
 
 ## [1.5.0] - 2026-12-08
 

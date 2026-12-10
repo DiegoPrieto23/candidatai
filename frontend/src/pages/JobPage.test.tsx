@@ -188,6 +188,43 @@ describe('Ficha de oferta', () => {
     expect(within(panel).getByText(/Nivel en cada skill/)).toHaveTextContent('F fuerte · bás. conocimientos básicos')
   })
 
+  it('el desglose enseña los requisitos habilitantes solo si la oferta los pide (fase 55.5)', async () => {
+    const base = matchView()
+    const credentials: ReturnType<typeof matchView>['breakdown']['credentials'] = {
+      ratio: 0.5,
+      covered: [{ kind: 'registration', name: 'Colegiación en el COAG', mandatory: true, profile_item: 'Colegiación COAG' }],
+      missing: [{ kind: 'license', name: 'Carné de conducir B', mandatory: true }],
+    }
+    const components = base.breakdown.components.map((c) =>
+      c.name === 'credentials_coverage' ? { ...c, value: 0.5, effective_weight: 0.17, points: 8.5 } : c,
+    )
+    const notes = ['La oferta pide 1 skill obligatoria, menos de 2: su peso baja en proporción.']
+    mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': jobView(),
+      'GET /jobs/1/match': matchView({ breakdown: { ...base.breakdown, components, credentials, notes } }),
+    })
+    renderApp('/jobs/1')
+    const panel = await screen.findByRole('region', { name: 'Encaje' })
+    expect(await within(panel).findByText('Requisitos habilitantes')).toBeInTheDocument()
+    expect(within(panel).getByText('Requisitos')).toBeInTheDocument()
+    expect(within(panel).getByText('Colegiación en el COAG')).toBeInTheDocument()
+    expect(within(panel).getByText('Carné de conducir B').closest('li')).toHaveAttribute(
+      'title',
+      'Carné · Imprescindible. No está en el perfil',
+    )
+    expect(within(panel).getByText(/pide pocas skills obligatorias \(1\)/)).toBeInTheDocument()
+  })
+
+  it('sin requisitos habilitantes, el desglose no los menciona', async () => {
+    mockApi({ 'GET /status': status(), 'GET /jobs/1': jobView(), 'GET /jobs/1/match': matchView() })
+    renderApp('/jobs/1')
+    const panel = await screen.findByRole('region', { name: 'Encaje' })
+    await within(panel).findByText('De dónde sale el número')
+    expect(within(panel).queryByText('Requisitos habilitantes')).not.toBeInTheDocument()
+    expect(within(panel).queryByText('Requisitos')).not.toBeInTheDocument()
+  })
+
   it('leída y sin perfil: el encaje dice que falta el perfil y que la lectura ya está', async () => {
     mockApi({ 'GET /status': status(), 'GET /jobs/1': jobView() }) // /match sin simular: 404
     renderApp('/jobs/1')

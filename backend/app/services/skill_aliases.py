@@ -157,7 +157,9 @@ def _add_locked(
         raise ValueError(f"config/{path.name} debe ser un diccionario nombre -> sinónimos.")
     entry = next((k for k in data if skills.skill_key(str(k)) == target), None)
     if entry is None:
-        entry = match
+        # Con el nombre del canónico si ya lo tiene un fichero de sector (los sinónimos de un mismo
+        # nombre se suman); si no, con el del perfil.
+        entry = _canonical_name(target, match)
         data[entry] = None
     seq = data[entry]
     if not isinstance(seq, CommentedSeq):

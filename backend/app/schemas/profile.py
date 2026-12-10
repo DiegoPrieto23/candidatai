@@ -483,6 +483,9 @@ class Preferences(_Strict):
     excluded_employer_kinds: list[EmployerKind] = Field(
         default_factory=list, exclude_if=lambda value: not value
     )
+    # Fase 55.5: descartar las ofertas que piden como imprescindible una colegiación o un carné
+    # que no está en el perfil. `false` no se vuelca.
+    require_credentials: bool = Field(default=False, exclude_if=lambda value: not value)
 
     @model_validator(mode="after")
     def _sector_other_only_with_other(self) -> Self:

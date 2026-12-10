@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { effectiveSector, freshSuggestions, showsConsultancy } from './sectors'
+import { effectiveSector, freshSuggestions, showsConsultancy, showsRequireCredentials } from './sectors'
 
 describe('sectores', () => {
   it('«otro» y sin sector cuentan como sin sector', () => {
@@ -17,6 +17,14 @@ describe('sectores', () => {
     expect(showsConsultancy('other')).toBe(true)
     expect(showsConsultancy('health')).toBe(false)
     expect(showsConsultancy('hospitality')).toBe(false)
+  })
+
+  it('el filtro de colegiación y carnés, en todos los sectores salvo tecnología (fase 55.5)', () => {
+    expect(showsRequireCredentials('technology')).toBe(false)
+    expect(showsRequireCredentials('health')).toBe(true)
+    expect(showsRequireCredentials('industry')).toBe(true)
+    expect(showsRequireCredentials('other')).toBe(true)
+    expect(showsRequireCredentials(null)).toBe(true)
   })
 
   it('las sugerencias no repiten lo que ya descarta', () => {

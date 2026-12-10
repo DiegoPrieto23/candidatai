@@ -95,7 +95,9 @@
     "must_have_coverage": "Obligatorias",
     "semantic_similarity": "Similitud",
     "preferences_fit": "Preferencias",
-    "nice_to_have_coverage": "Deseables"
+    "nice_to_have_coverage": "Deseables",
+    "credentials_coverage": "Requisitos",
+    "role_fit": "Puesto"
   },
   "level": {
     "F": "Fuerte",
@@ -195,7 +197,8 @@
     "signal": "No dice qué empresa contrata",
     "salary": "Por debajo del sueldo mínimo",
     "contract": "Tipo de contrato o jornada",
-    "employer_kind": "Tipo de empresa"
+    "employer_kind": "Tipo de empresa",
+    "credential": "Falta una colegiación o un carné"
   },
   "sourceKind": {
     "manual_url": "Enlace",

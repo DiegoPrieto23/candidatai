@@ -844,6 +844,27 @@ describe('Buscar ofertas: lo que cambia con el sector', () => {
     await waitFor(() => expect(puts().at(-1)?.body.content.excluded_employer_kinds).toEqual(['agency']))
   })
 
+  it('en salud se puede descartar lo que pide una colegiación o un carné que falta (fase 55.5)', async () => {
+    const puts = withPrefs({ sector: 'health' })
+    renderApp('/buscar')
+    const panel = await openMore()
+    await userEvent.click(within(panel).getByLabelText(/piden como imprescindible una colegiación o un carné/))
+    await userEvent.click(within(panel).getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(puts().at(-1)?.body.content.require_credentials).toBe(true))
+  })
+
+  it('en tecnología no enseña el filtro de colegiación, salvo si ya estaba puesto', async () => {
+    withPrefs({ sector: 'technology' })
+    const { unmount } = renderApp('/buscar')
+    let panel = await openMore()
+    expect(within(panel).queryByLabelText(/una colegiación o un carné/)).not.toBeInTheDocument()
+    unmount()
+    withPrefs({ sector: 'technology', require_credentials: true })
+    renderApp('/buscar')
+    panel = await openMore()
+    expect(within(panel).getByLabelText(/una colegiación o un carné/)).toBeChecked()
+  })
+
   it('una sugerencia se añade a las palabras que descartan', async () => {
     const puts = withPrefs({ sector: 'hospitality', discard_title_keywords: ['extra'] })
     renderApp('/buscar')

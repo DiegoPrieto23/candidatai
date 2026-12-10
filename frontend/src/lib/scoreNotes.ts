@@ -12,6 +12,7 @@ const KNOWN: readonly [RegExp, string][] = [
   [/^No se pudo calcular la similitud semántica \((?<error>.+)\)\.$/s, 'failed'],
   [/^La oferta no lista skills obligatorias:/, 'noMust'],
   [/^La oferta no lista skills deseables:/, 'noNice'],
+  [/^La oferta pide (?<count>\d+) skills? obligatorias?, menos de \d+:/, 'fewMust'],
 ]
 
 /** La nota de «similitud semántica sin instalar»: la UI ofrece instalarla en su lugar. */
@@ -22,7 +23,10 @@ export function isSemanticNotInstalled(note: string): boolean {
 export function scoreNote(note: string): string {
   for (const [pattern, key] of KNOWN) {
     const match = pattern.exec(note)
-    if (match) return String(i18n.t(`match:notes.${key}` as never, { error: match.groups?.error ?? '' } as never))
+    if (match) {
+      const groups = match.groups ?? {}
+      return String(i18n.t(`match:notes.${key}` as never, { error: groups.error ?? '', count: Number(groups.count ?? 0) } as never))
+    }
   }
   return note
 }

@@ -182,6 +182,9 @@
     "unsavedConfirm": "Hay cambios sin guardar en «Más ajustes». ¿Salir sin guardarlos?",
     "consultancyKept": "«Excluir consultoras» sigue activo, aunque en este sector no se enseña.",
     "consultancyRemove": "Quitarlo",
+    "requireCredentials": "Ofertas que piden como imprescindible una colegiación o un carné que no está en el perfil",
+    "requireCredentialsHint": "Se descartan si piden, como imprescindible, una colegiación, una habilitación o un carné que no figura en «Certificaciones, colegiación y carnés» del perfil. Las titulaciones no descartan: solo bajan el encaje.",
+    "requireCredentialsHintLabel": "Qué hace este filtro",
     "suggestionsLabel": "Sugerencias",
     "suggestionAdd": "Añadir «{{word}}»",
     "discardSuggestions": {

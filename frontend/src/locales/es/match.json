@@ -19,10 +19,20 @@
   "answeredQuestions": "Preguntas contestadas",
   "failsFilters": "No pasa los filtros",
   "failsHardFilters": "No pasa los filtros duros",
+  "credentialKind": {
+      "degree": "Titulación",
+      "registration": "Colegiación o habilitación",
+      "license": "Carné",
+      "language_certificate": "Idioma certificado"
+  },
+  "credentialMandatory": "Imprescindible",
+  "credentialPreferred": "Se valora",
+  "credentialCoveredBy": "En el perfil: {{item}}",
   "sections": {
     "breakdown": "De dónde sale el número",
     "mustHave": "Skills obligatorias",
     "niceToHave": "Skills deseables",
+    "credentials": "Requisitos habilitantes",
     "assessment": "Valoración del agente"
   },
   "notes": {
@@ -30,8 +40,9 @@
     "notInstalled": "Comparación por significado sin activar: es opcional y la guía explica cómo activarla.",
     "unavailable": "Ahora mismo la app solo reconoce las skills del perfil si se llaman igual que en la oferta: no ve sinónimos ni frases parecidas.",
     "failed": "No se pudieron comparar los sinónimos ({{error}}): la app solo reconoce las skills del perfil si se llaman igual que en la oferta.",
-    "noMust": "La oferta no dice qué skills son obligatorias, así que esa parte no cuenta en el encaje.",
-    "noNice": "La oferta no dice qué skills son deseables, así que esa parte no cuenta en el encaje."
+    "noMust": "La oferta no dice qué skills son obligatorias, así que esa parte no cuenta en el encaje y su peso pasa al puesto.",
+    "noNice": "La oferta no dice qué skills son deseables, así que esa parte no cuenta en el encaje.",
+    "fewMust": "La oferta pide pocas skills obligatorias ({{count}}), así que pesan menos en el encaje y cuenta más el puesto."
   },
   "belowAssessThreshold": "El agente no la valora en segundo plano: su encaje ({{score}}) está por debajo del mínimo ({{threshold}}). El mínimo se cambia en la página «Agente», o se valora «En terminal».",
   "salaryGap": "{{amount}} por debajo del sueldo mínimo (dato privado).",
@@ -120,7 +131,9 @@
     "must_have_coverage": "Cuántas de las skills obligatorias de la oferta están en el perfil, y con qué nivel. Es lo que más pesa.",
     "semantic_similarity": "Cuánto se parecen lo que cuenta el perfil y lo que pide la oferta, aunque usen palabras distintas.",
     "preferences_fit": "Si el tipo de puesto, la modalidad y la zona coinciden con las preferencias.",
-    "nice_to_have_coverage": "Cuántas de las skills deseables de la oferta están en el perfil."
+    "nice_to_have_coverage": "Cuántas de las skills deseables de la oferta están en el perfil.",
+    "credentials_coverage": "Cuántos de los requisitos imprescindibles que no son skills (titulación, colegiación, carné, idioma certificado) están en el perfil. Solo cuenta si la oferta los pide.",
+    "role_fit": "Cuánto se parece el puesto de la oferta a los puestos buscados. Solo cuenta si la oferta pide pocas skills obligatorias o ninguna: se queda con el peso que pierden."
   },
   "componentPoints": "Aquí suma {{points}} de los {{max}} puntos que puede dar.",
   "componentOff": "No cuenta: hace falta la comparación por significado. Sus puntos se reparten entre las demás partes.",

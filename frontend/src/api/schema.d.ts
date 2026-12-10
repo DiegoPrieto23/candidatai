@@ -6145,6 +6145,20 @@ export interface components {
             /** Gap */
             gap: number;
         };
+        /** CoveredCredential */
+        CoveredCredential: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "degree" | "registration" | "license" | "language_certificate";
+            /** Name */
+            name: string;
+            /** Mandatory */
+            mandatory: boolean;
+            /** Profile Item */
+            profile_item: string;
+        };
         /** CoveredSkill */
         CoveredSkill: {
             /** Skill */
@@ -6165,6 +6179,34 @@ export interface components {
             file_hash: string;
             /** Profile Version Id */
             profile_version_id: number;
+        };
+        /**
+         * CredentialCoverage
+         * @description `ratio`: obligatorios cubiertos / obligatorios; `None` si no pide ninguno (no cuenta).
+         */
+        CredentialCoverage: {
+            /** Ratio */
+            ratio: number | null;
+            /** Covered */
+            covered: components["schemas"]["CoveredCredential"][];
+            /** Missing */
+            missing: components["schemas"]["CredentialRequirement"][];
+        };
+        /**
+         * CredentialRequirement
+         * @description Un requisito habilitante que no es una skill (fase 55.5): una titulación, una colegiación o
+         *     habilitación profesional, un carné o un idioma certificado.
+         */
+        CredentialRequirement: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "degree" | "registration" | "license" | "language_certificate";
+            /** Name */
+            name: string;
+            /** Mandatory */
+            mandatory: boolean;
         };
         /** CvBriefInput */
         CvBriefInput: {
@@ -6947,7 +6989,7 @@ export interface components {
              * Filter
              * @enum {string}
              */
-            filter: "seniority" | "years" | "remote_mode" | "location" | "language" | "title_keyword" | "signal" | "salary" | "contract" | "employer_kind";
+            filter: "seniority" | "years" | "remote_mode" | "location" | "language" | "title_keyword" | "signal" | "salary" | "contract" | "employer_kind" | "credential";
             /** Reason */
             reason: string;
         };
@@ -7492,6 +7534,8 @@ export interface components {
             employer_kind?: ("direct" | "consultancy" | "agency" | "unknown") | null;
             /** Requirements */
             requirements?: components["schemas"]["Requirement"][] | null;
+            /** Required Credentials */
+            required_credentials?: components["schemas"]["CredentialRequirement"][] | null;
         };
         /** JobNetwork */
         JobNetwork: {
@@ -10483,6 +10527,7 @@ export interface components {
             components: components["schemas"]["ScoreComponent"][];
             must_have: components["schemas"]["SkillCoverage"];
             nice_to_have: components["schemas"]["SkillCoverage"];
+            credentials?: components["schemas"]["CredentialCoverage"];
             semantic: components["schemas"]["SemanticResult"] | null;
             preferences: components["schemas"]["PreferencesFit"];
             /** Notes */
@@ -10494,7 +10539,7 @@ export interface components {
              * Name
              * @enum {string}
              */
-            name: "must_have_coverage" | "semantic_similarity" | "preferences_fit" | "nice_to_have_coverage";
+            name: "must_have_coverage" | "semantic_similarity" | "preferences_fit" | "nice_to_have_coverage" | "credentials_coverage" | "role_fit";
             /** Value */
             value: number | null;
             /** Weight */

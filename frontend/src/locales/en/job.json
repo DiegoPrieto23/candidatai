@@ -31,6 +31,7 @@
     "deadline": "Deadline",
     "mustHave": "Must-haves",
     "niceToHave": "Nice-to-haves",
+    "credentials": "Required credentials",
     "responsibilities": "Responsibilities",
     "redFlags": "Worth noting",
     "extractedAt": "Read on {{date}}"

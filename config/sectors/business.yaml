@@ -1,0 +1,96 @@
+# Alias del sector «Administración, finanzas y legal» (fase 55.5). Se suman a los generales de
+# `config/title_aliases.yaml` y `config/skill_aliases.yaml` cuando el perfil es de este sector
+# y con «Otro». Mismo formato que los generales: `titles` (puesto en inglés -> otras formas
+# en español, sin tildes) y `skills` (canónico -> sinónimos). Amplíalo si ves que no casan.
+
+titles:
+  administrative assistant:
+    - administrativo
+    - administrativa
+    - administrativo a
+    - auxiliar administrativo
+    - auxiliar administrativa
+    - auxiliar administrativo a
+    - asistente administrativo
+  office manager:
+    - responsable de oficina
+  executive assistant:
+    - secretario de direccion
+    - secretaria de direccion
+    - secretario a de direccion
+    - asistente de direccion
+  accountant:
+    - contable
+    - tecnico contable
+    - tecnica contable
+    - tecnico a contable
+  accounting manager:
+    - jefe de contabilidad
+    - jefa de contabilidad
+    - responsable de contabilidad
+  tax advisor:
+    - asesor fiscal
+    - asesora fiscal
+    - asesor a fiscal
+    - asesor ora fiscal
+    - tecnico fiscal
+    - tecnica fiscal
+    - tecnico a fiscal
+  auditor:
+    - auditor
+    - auditora
+    - auditor a
+    - auditor ora
+  lawyer:
+    - abogado
+    - abogada
+    - abogado a
+    - letrado
+    - letrada
+    - letrado a
+  paralegal:
+    - asistente legal
+    - auxiliar juridico
+  legal advisor:
+    - asesor juridico
+    - asesora juridico
+    - asesor a juridico
+    - asesor ora juridico
+    - asesora juridica
+  hr specialist:
+    - tecnico de recursos humanos
+    - tecnica de recursos humanos
+    - tecnico a de recursos humanos
+    - tecnico de rrhh
+    - tecnica de rrhh
+    - tecnico a de rrhh
+  hr manager:
+    - responsable de recursos humanos
+    - responsable de rrhh
+    - jefe de personal
+    - jefa de personal
+  payroll specialist:
+    - tecnico de nominas
+    - tecnica de nominas
+    - tecnico a de nominas
+  purchasing specialist:
+    - tecnico de compras
+    - tecnica de compras
+    - tecnico a de compras
+    - comprador
+    - compradora
+    - comprador a
+    - comprador ora
+  treasury analyst:
+    - tecnico de tesoreria
+    - tecnica de tesoreria
+    - tecnico a de tesoreria
+
+skills:
+  "SAP": ["sap erp", "sap fi", "sap fico", "sap s/4hana"]
+  "A3": ["a3 asesor", "a3innuva", "a3 nom", "a3 con"]
+  "Contaplus": ["sage contaplus"]
+  "Sage": ["sage 50", "sage 200"]
+  "Contabilidad": ["accounting", "contabilidad general", "general accounting"]
+  "Nóminas": ["payroll", "nominas", "gestion de nominas"]
+  "Plan General Contable": ["pgc", "plan general de contabilidad"]

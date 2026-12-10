@@ -30,6 +30,16 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   una colegiación, el país. Con alguno de ellos, la sección del CV se llama «Habilitaciones y
   certificaciones».
 - Al añadir una skill, se sugieren las categorías típicas del sector.
+- El agente lee de cada oferta los requisitos que no son skills: titulación, colegiación o
+  habilitación, carné e idioma certificado, imprescindibles o que se valoran. Salen en la ficha y en
+  el desglose del encaje («Requisitos habilitantes»), con lo que el perfil tiene y lo que no, y
+  cuentan en el encaje («Requisitos»).
+- «Más ajustes» de «Buscar ofertas» puede descartar las ofertas que piden como imprescindible una
+  colegiación o un carné que no está en el perfil. Es opcional y sale en todos los sectores salvo
+  tecnología.
+- Sinónimos de puestos y skills para cada sector (psicóloga sanitaria, jefa de obra, docente,
+  contable, cocinero, carretillero…; AutoCAD, terapia cognitivo-conductual, APPCC, SAP…). Se usan
+  los del sector del perfil; sin sector, los de tecnología, como antes.
 
 ### Cambiado
 
@@ -50,6 +60,10 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   «básica».
 - El campo de GitHub de «Mi perfil» solo se ve en tecnología, con otro sector o sin sector, o si ya
   tiene algo escrito.
+- El encaje ya no castiga a las ofertas que piden pocas skills: con una sola, o ninguna, pesa más
+  cuánto se parece el puesto a los buscados («Puesto» en el desglose). Un título con el puesto y
+  más palabras («Arquitecta para despacho») también cuenta, y «jefe», «responsable» o «becario» se
+  leen como nivel salvo que sean parte del puesto buscado. Los encajes se recalculan solos.
 
 ## [1.5.0] - 2026-12-08
 

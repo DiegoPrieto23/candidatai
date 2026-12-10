@@ -20,6 +20,7 @@ export interface MoreDraft {
   employment_types: EmploymentType[]
   excluded_employer_kinds: EmployerKind[]
   exclude_signals: ExcludeSignal[]
+  require_credentials: boolean
 }
 
 /**
@@ -41,6 +42,7 @@ export function readMore(prefs: Preferences): MoreDraft {
     employment_types: prefs.employment_types ?? [],
     excluded_employer_kinds: prefs.excluded_employer_kinds ?? [],
     exclude_signals: signals.filter((s) => s !== 'fixed_term'),
+    require_credentials: prefs.require_credentials ?? false,
   }
 }
 
@@ -55,6 +57,7 @@ export function clearedMore(draft: MoreDraft): MoreDraft {
     employment_types: [],
     excluded_employer_kinds: [],
     exclude_signals: draft.exclude_signals.filter((s) => s !== 'employer_hidden'),
+    require_credentials: false,
   }
 }
 
@@ -66,7 +69,7 @@ export function activeGroups(draft: MoreDraft, salary: number | null): Set<MoreG
   if (draft.min_years_required != null || draft.max_years_required != null || salary != null) on.add('experience')
   if (draft.languages_for_work.length > 0) on.add('languages')
   if (draft.contract_types.length > 0 || draft.employment_types.length > 0) on.add('contract')
-  if (draft.discard_title_keywords.length > 0 || draft.excluded_employer_kinds.length > 0 || draft.exclude_signals.includes('employer_hidden')) {
+  if (draft.discard_title_keywords.length > 0 || draft.excluded_employer_kinds.length > 0 || draft.exclude_signals.includes('employer_hidden') || draft.require_credentials) {
     on.add('discard')
   }
   return on

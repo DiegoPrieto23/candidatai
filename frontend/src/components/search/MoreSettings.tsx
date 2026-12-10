@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { errorMessage } from '@/lib/errors'
 import { activeGroups, clearedMore, readMore, type MoreDraft } from '@/lib/moreSettings'
-import { effectiveSector, freshSuggestions, showsConsultancy } from '@/lib/sectors'
+import { effectiveSector, freshSuggestions, showsConsultancy, showsRequireCredentials } from '@/lib/sectors'
 import { cn } from '@/lib/utils'
 import { ChipChoices } from './ChipChoices'
 
@@ -159,6 +159,8 @@ export function MoreSettings({
   const consultancy = showsConsultancy(prefs.sector)
   const kinds = consultancy ? [...EMPLOYER_KINDS] : EMPLOYER_KINDS.filter((k) => k !== 'consultancy')
   const keptConsultancy = !consultancy && view.excluded_employer_kinds.includes('consultancy')
+  // Fase 55.5: también se enseña si ya estaba puesto, para poder quitarlo.
+  const credentialsShown = showsRequireCredentials(prefs.sector) || server.require_credentials
   const suggestions = freshSuggestions(t(`discardSuggestions.${effectiveSector(prefs.sector) ?? 'none'}`), view.discard_title_keywords)
 
   return (
@@ -336,7 +338,22 @@ export function MoreSettings({
                 </button>
               </p>
             )}
-            <FieldError id={`${ids}-employer-error`} error={err('excluded_employer_kinds') ?? err('exclude_signals')} />
+            {credentialsShown && (
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 accent-primary"
+                  disabled={busy}
+                  checked={view.require_credentials}
+                  onChange={(e) => set({ require_credentials: e.target.checked })}
+                />
+                <span className="flex items-center gap-1">
+                  {t('requireCredentials')}
+                  <Hint text={t('requireCredentialsHint')} label={t('requireCredentialsHintLabel')} />
+                </span>
+              </label>
+            )}
+            <FieldError id={`${ids}-employer-error`} error={err('excluded_employer_kinds') ?? err('exclude_signals') ?? err('require_credentials')} />
           </div>
         </SettingsGroup>
       </div>

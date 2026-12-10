@@ -182,6 +182,9 @@
     "unsavedConfirm": "You have unsaved changes in “More settings”. Leave without saving them?",
     "consultancyKept": "“Exclude consultancies” is still on, although this sector does not show it.",
     "consultancyRemove": "Turn it off",
+    "requireCredentials": "Jobs that require a professional registration or a licence that is not in the profile",
+    "requireCredentialsHint": "Jobs are discarded if they require a professional registration, an authorisation to practise or a licence that is not listed under “Certifications, registrations and licences” in the profile. Degrees do not discard a job: they only lower the fit.",
+    "requireCredentialsHintLabel": "What this filter does",
     "suggestionsLabel": "Suggestions",
     "suggestionAdd": "Add “{{word}}”",
     "discardSuggestions": {

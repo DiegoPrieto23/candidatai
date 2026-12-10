@@ -1,0 +1,234 @@
+# Alias del sector «Tecnología y datos» (fase 55.5). Se suman a los generales de
+# `config/title_aliases.yaml` y `config/skill_aliases.yaml` cuando el perfil es de este sector,
+# cuando no tiene sector (como antes de haber sectores) y con «Otro». Mismo formato que los
+# generales: `titles` (puesto en inglés -> otras formas) y `skills` (canónico -> sinónimos).
+
+titles:
+  # Datos
+  data engineer:
+    - ingeniero de datos
+    - ingeniera de datos
+    - ingeniero a de datos
+    - ingeniero del dato
+    - ingeniera del dato
+    - ingeniero a del dato
+    - ingenieros de datos
+  big data engineer:
+    - ingeniero big data
+    - ingeniera big data
+    - ingeniero a big data
+    - ingeniero de big data
+    - ingeniera de big data
+    - ingeniero a de big data
+  analytics engineer:
+    - ingeniero de analitica
+    - ingeniera de analitica
+    - ingeniero a de analitica
+  data analyst:
+    - analista de datos
+    - analista del dato
+  bi analyst:
+    - analista bi
+    - analista de business intelligence
+    - analista de inteligencia de negocio
+  bi developer:
+    - desarrollador bi
+    - desarrolladora bi
+    - desarrollador a bi
+    - desarrollador ora bi
+    - desarrollador de business intelligence
+    - desarrolladora de business intelligence
+    - desarrollador a de business intelligence
+    - desarrollador ora de business intelligence
+  data scientist:
+    - cientifico de datos
+    - cientifica de datos
+    - cientifico a de datos
+    - cientifico del dato
+    - cientifica del dato
+    - cientifico a del dato
+  data architect:
+    - arquitecto de datos
+    - arquitecta de datos
+    - arquitecto a de datos
+    - arquitecto del dato
+    - arquitecta del dato
+    - arquitecto a del dato
+  machine learning engineer:
+    - ingeniero de machine learning
+    - ingeniera de machine learning
+    - ingeniero a de machine learning
+    - ingeniero de aprendizaje automatico
+    - ingeniera de aprendizaje automatico
+    - ingeniero a de aprendizaje automatico
+  data manager:
+    - responsable de datos
+    - jefe de datos
+    - jefa de datos
+    - jefe a de datos
+  database administrator:
+    - administrador de bases de datos
+    - administradora de bases de datos
+    - administrador a de bases de datos
+    - administrador ora de bases de datos
+    - administrador de base de datos
+    - administradora de base de datos
+    - administrador a de base de datos
+    - administrador ora de base de datos
+
+  # Desarrollo
+  software engineer:
+    - ingeniero de software
+    - ingeniera de software
+    - ingeniero a de software
+  software developer:
+    - desarrollador de software
+    - desarrolladora de software
+    - desarrollador a de software
+    - desarrollador ora de software
+  developer:
+    - programador
+    - programadora
+    - programador a
+    - programador ora
+    - desarrollador de aplicaciones
+    - desarrolladora de aplicaciones
+    - desarrollador a de aplicaciones
+    - desarrollador ora de aplicaciones
+  backend developer:
+    - desarrollador backend
+    - desarrolladora backend
+    - desarrollador a backend
+    - desarrollador ora backend
+    - desarrollador back end
+    - desarrolladora back end
+    - desarrollador a back end
+    - desarrollador ora back end
+    - programador backend
+    - programadora backend
+    - programador a backend
+    - programador ora backend
+  frontend developer:
+    - desarrollador frontend
+    - desarrolladora frontend
+    - desarrollador a frontend
+    - desarrollador ora frontend
+    - desarrollador front end
+    - desarrolladora front end
+    - desarrollador a front end
+    - desarrollador ora front end
+    - programador frontend
+    - programadora frontend
+    - programador a frontend
+    - programador ora frontend
+  full stack developer:
+    - desarrollador full stack
+    - desarrolladora full stack
+    - desarrollador a full stack
+    - desarrollador ora full stack
+    - desarrollador fullstack
+    - desarrolladora fullstack
+    - desarrollador a fullstack
+    - desarrollador ora fullstack
+  mobile developer:
+    - desarrollador movil
+    - desarrolladora movil
+    - desarrollador a movil
+    - desarrollador ora movil
+    - desarrollador de aplicaciones moviles
+    - desarrolladora de aplicaciones moviles
+    - desarrollador a de aplicaciones moviles
+    - desarrollador ora de aplicaciones moviles
+  web developer:
+    - desarrollador web
+    - desarrolladora web
+    - desarrollador a web
+    - desarrollador ora web
+    - programador web
+    - programadora web
+    - programador a web
+    - programador ora web
+  devops engineer:
+    - ingeniero devops
+    - ingeniera devops
+    - ingeniero a devops
+  cloud engineer:
+    - ingeniero cloud
+    - ingeniera cloud
+    - ingeniero a cloud
+    - ingeniero de cloud
+    - ingeniera de cloud
+    - ingeniero a de cloud
+    - ingeniero en la nube
+    - ingeniera en la nube
+    - ingeniero a en la nube
+  qa engineer:
+    - ingeniero qa
+    - ingeniera qa
+    - ingeniero a qa
+    - ingeniero de qa
+    - ingeniera de qa
+    - ingeniero a de qa
+    - ingeniero de pruebas
+    - ingeniera de pruebas
+    - ingeniero a de pruebas
+  qa analyst:
+    - analista qa
+    - analista de pruebas
+    - analista de calidad del software
+  systems engineer:
+    - ingeniero de sistemas
+    - ingeniera de sistemas
+    - ingeniero a de sistemas
+  systems administrator:
+    - administrador de sistemas
+    - administradora de sistemas
+    - administrador a de sistemas
+    - administrador ora de sistemas
+  software architect:
+    - arquitecto de software
+    - arquitecta de software
+    - arquitecto a de software
+  solutions architect:
+    - arquitecto de soluciones
+    - arquitecta de soluciones
+    - arquitecto a de soluciones
+  security engineer:
+    - ingeniero de seguridad
+    - ingeniera de seguridad
+    - ingeniero a de seguridad
+    - ingeniero de ciberseguridad
+    - ingeniera de ciberseguridad
+    - ingeniero a de ciberseguridad
+  security analyst:
+    - analista de seguridad
+    - analista de ciberseguridad
+  tech lead:
+    - lider tecnico
+    - lider tecnica
+    - lider tecnico a
+    - responsable tecnico
+    - responsable tecnica
+    - responsable tecnico a
+
+skills:
+  Python: [python3, "python 3"]
+  SQL: [t-sql, tsql, pl/sql, plsql, "ansi sql"]
+  SQL Server: ["ms sql", mssql, "microsoft sql server"]
+  Apache Spark: [spark, pyspark, "spark sql"]
+  Apache Airflow: [airflow]
+  Power BI: [powerbi, "power-bi", "microsoft power bi"]
+  Snowflake: [snowflake db]
+  dbt: ["data build tool", dbt-core]
+  AWS: ["amazon web services"]
+  Azure: ["microsoft azure"]
+  Google Cloud: [gcp, "google cloud platform"]
+  Databricks: []
+  Microsoft Fabric: [fabric, "ms fabric"]
+  LangChain: [langchain]
+  LLMs: ["large language models", "genai", "generative ai", "ia generativa"]
+  ETL: [elt, "etl/elt", "data pipelines", "pipelines de datos", "pipelines elt", "pipelines etl", "elt pipelines", "etl pipelines", "procesos etl", "procesos etl/elt"]
+  Modelado de datos: ["data modeling", "data modelling", "modelado dimensional", "dimensional modeling", "dimensional modelling", "modelado de datos analíticos"]
+  Data Quality: ["data quality", "calidad del dato", "calidad de datos", "calidad de los datos"]
+  Testing de datos: ["data testing", "data tests", "pruebas de datos"]
+  Optimización de rendimiento: ["performance optimization", "performance optimisation", "performance tuning", "optimización del rendimiento"]

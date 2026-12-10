@@ -933,11 +933,17 @@ requirements: [{text: str, kind: basic|preferred, keywords: [str]}] | null
                                        # una entrada por línea de requisitos, en el idioma de la
                                        # oferta; máx. 20, `text` de 200 caracteres y de 1 a 8
                                        # keywords literales de 60
+# Fase 55.5 (opcional, como los anteriores):
+required_credentials: [{kind: degree|registration|license|language_certificate, name: str,
+                        mandatory: bool}] | null
+                                       # titulación, colegiación o habilitación, carné u oficio e
+                                       # idioma certificado que pide la oferta; máx. 10, `name` de
+                                       # 120 caracteres, en el idioma de la oferta
 ```
 Regla: lo que no está en el texto es `null`/`unknown`. No se infiere.
 Validación: todos los campos son obligatorios salvo `injection_excerpt` (por defecto `null`, y solo
-admitido si `injection_suspected` es true), los cuatro de la fase 25.3, `employer_kind` y
-`requirements` (por defecto `null`); no se aceptan campos extra; `responsibilities` admite
+admitido si `injection_suspected` es true), los cuatro de la fase 25.3, `employer_kind`,
+`requirements` y `required_credentials` (por defecto `null`); no se aceptan campos extra; `responsibilities` admite
 como mucho 6; `salary.min` no puede superar `salary.max`. Se guarda con `schema_version = 1`.
 Una oferta aprobada o con el CV listo se puede volver a leer: `save_extraction` guarda la extracción
 nueva y la oferta se queda en su etapa (con un score nuevo y la valoración marcada como antigua). Los

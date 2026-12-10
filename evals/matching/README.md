@@ -7,6 +7,13 @@ personales. Siete fallan con la configuración por defecto, y están explicados 
 `evals/REPORT.md` (p. ej. `sales-engineer-data`, que solo se descarta si añades `sales` a
 `hard_filters.discard_title_keywords`).
 
+Desde la fase 55.5 hay también casos de otros sectores, inventados como la semilla:
+`arquitectura.jsonl`, `psicologia.jsonl` y `hosteleria.jsonl` (20 cada uno, 10 `encaja` y 10
+`no_encaja`). Cada uno se evalúa contra su perfil ficticio, `profiles/<mismo nombre>.yaml` (una
+arquitecta colegiada, una psicóloga general sanitaria y un cocinero), y con los alias de su
+sector. Un fichero sin perfil propio usa el de `demo/`. El informe da las métricas de todo y de
+cada fichero, para comparar sectores.
+
 Tus casos reales van en `data/evals/*.jsonl` (no se versionan) y se evalúan contra
 `data/profile.yaml`. Mismo formato, un caso por línea (las líneas que empiezan por `#` se ignoran):
 

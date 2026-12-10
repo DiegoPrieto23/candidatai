@@ -19,6 +19,14 @@ export function showsConsultancy(sector: Sector | null | undefined): boolean {
   return effective === null || CONSULTANCY_SECTORS.has(effective)
 }
 
+/**
+ * Si «Descartar si falta una colegiación o un carné» tiene sentido (fase 55.5): en tecnología casi
+ * ninguna oferta los pide.
+ */
+export function showsRequireCredentials(sector: Sector | null | undefined): boolean {
+  return effectiveSector(sector) !== 'technology'
+}
+
 /** Las palabras sugeridas que no están ya entre las que descartan (sin mayúsculas ni espacios de más). */
 export function freshSuggestions(text: string, current: readonly string[]): string[] {
   const have = new Set(current.map((word) => word.trim().toLocaleLowerCase()))

@@ -207,6 +207,8 @@ export interface Preferences {
   employment_types?: EmploymentType[]
   excluded_employer_kinds?: EmployerKind[]
   exclude_signals?: ExcludeSignal[]
+  // Fase 55.5: descartar si falta una colegiación o un carné imprescindibles.
+  require_credentials?: boolean
   cv: CvPreferences
   cover_letter?: CoverLetterPreferences | null
   [key: string]: unknown
