@@ -111,7 +111,7 @@ def test_missing_evidence_lists_the_closest_ones(approved: int) -> None:
     error = call("save_cv_content", {"job_id": approved, "content": content})
     detail = details(error)["content.experience.0.bullets.0.evidence.0"]
     assert detail.received == "exp-norteconsulting/a9"
-    assert "`exp-norteconsulting/a1`" in (detail.hint or "")
+    assert "`exp-norteconsulting/a2`" in (detail.hint or "")
     assert (detail.hint or "").count("`") <= 10  # como mucho 5 sugerencias
 
 

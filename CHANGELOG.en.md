@@ -83,6 +83,17 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   the sector, links, professional registrations and licences, credentials in the fit and the
   suggested job boards. The help has three new questions: whether it works outside tech, what the
   sector is for and where to put a registration number, a licence or a portfolio.
+- The screenshots, animations and videos in the README, the website and the guides show the current
+  interface, with the new funnel. The image shown when the website link is shared is new, in the
+  website's style and with an example Data Engineer job, as is the example card on the website.
+- In the demo, the example CV for the first job uses the whole page: the candidate (Olivia in
+  English, Lucía in Spanish) has a few more achievements, a project and a talk. In the English demo,
+  that job comes with its requirements one by one, as in the Spanish one.
+
+### Fixed
+
+- With the app in English, the “Room left on the page” notice on a CV no longer adds an explanation
+  in Spanish: the fix suggestion is enough.
 
 ## [1.5.0] - 2026-12-08
 

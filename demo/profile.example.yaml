@@ -51,6 +51,17 @@ experience:
         text: Construí un asistente interno con LangChain para consultar documentación técnica de proyectos.
         nda: true
         skills: [Python, LangChain, LLMs]
+      - id: a4
+        text: Implanté pruebas de calidad de datos en SQL sobre los modelos de Snowflake.
+        metrics: "-60 % de incidencias en los informes de negocio"
+        skills: [SQL, Snowflake]
+      - id: a5
+        text: Definí con negocio los KPIs de ventas y los publiqué en un cuadro de mando de Power BI.
+        skills: [Power BI, DAX, SQL]
+      - id: a6
+        text: Automaticé en Python el alta de nuevas fuentes de datos en los pipelines.
+        metrics: "de 2 días a 2 horas por fuente"
+        skills: [Python, ETL]
   - id: exp-datagal
     company: DataGal (ficticia)
     city: Vigo
@@ -66,6 +77,12 @@ experience:
       - id: a2
         text: Participé en la creación de pipelines de ingesta de datos de sensores.
         skills: [Python, ETL]
+      - id: a3
+        text: Documenté el catálogo de tablas del almacén de datos para el equipo de operaciones.
+        skills: [SQL]
+      - id: a4
+        text: Creé alertas en SQL que avisan de los fallos en las cargas de datos de sensores.
+        skills: [SQL, ETL]
 
 projects:
   - id: prj-tfg
@@ -75,6 +92,11 @@ projects:
     url: github.com/lucia-varela-demo/tfg-anomalias   # opcional; sale en el CV como enlace
     source: https://github.com/lucia-varela-demo/tfg-anomalias   # opcional: de dónde salió (skill expand)
     skills: [Python, scikit-learn, Series temporales]
+  - id: prj-ventas
+    name: Previsión de ventas para un comercio local (voluntario)
+    date: 2024-11
+    text: Pipeline en Python y SQL que carga las ventas diarias y un cuadro de mando de previsión en Power BI.
+    skills: [Python, SQL, Power BI, Series temporales]
 
 education:
   - id: edu-grado
@@ -111,6 +133,9 @@ extra_sections:
       - id: v1
         text: Mentora de análisis de datos en un programa de iniciación para estudiantes de FP
         date: 2023-10
+      - id: v2
+        text: Charla sobre migrar de SSIS a Snowflake en un meetup de datos de Vigo
+        date: 2024-04
 
 languages:
   - {language: Español, level: Nativo}

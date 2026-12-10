@@ -3,9 +3,11 @@
 Uso (desde backend/, que tiene Playwright): python illustrations.py OUT_DIR
 La imagen social (`social-en.png` y `social-es.png`, 1280×640) es la que se ve al compartir un
 enlace: la inglesa se sube a mano en GitHub (Settings → Social preview) y la web usa la de su
-idioma en Open Graph y Twitter.
+idioma en Open Graph y Twitter. Se monta en HTML con la fuente Geist de la web
+(`site/assets/fonts/geist-latin-wght-normal.woff2`, incrustada) y Playwright la pasa a PNG.
 """
 
+import base64
 import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -15,12 +17,17 @@ FONT = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
 
 TEXT = {
     "en": {
-        "tagline": "Your job search, end to end, on your own machine.",
-        "sub": "Your AI agent does the thinking. The app keeps the state, the rules and the checks.",
-        "steps": [
-            "Search job boards", "Assess fit", "Approve or discard", "Tailor CV",
-            "Apply", "Follow up", "Interview", "Offer",
+        "title": ("Your whole job search,", "in one app"),
+        "any": "For any profession.",
+        "sub": "Your AI agent reads and writes. You decide, and nothing is sent without your click.",
+        "job": ("Data Engineer", "Example job"),
+        "reqs": [
+            ("Python and SQL", "Evidence: 3+ years in your experience"),
+            ("Snowflake", "Evidence: your most recent role"),
+            ("AWS certification", "Evidence: your certifications"),
         ],
+        "gap": ("Kafka", "Gap: not in your profile, so not written"),
+        "social": ("Free · open source · your data on your computer", "diegoprieto23.github.io/candidatai"),
         "how_title": "How it works",
         "lanes": ["You", "Your AI agent", "CandidatAI"],
         "cards": [
@@ -35,15 +42,19 @@ TEXT = {
             ("8", 1, "Interviews", "prep plan, mock interview,\nnegotiation script"),
         ],
         "foot": "The app never calls an LLM · nothing leaves without your confirmation · your data stays in data/",
-        "social": "Open source · MIT · works with Claude Code, Codex, OpenCode, Qwen Code…",
     },
     "es": {
-        "tagline": "Tu búsqueda de empleo, de principio a fin, en tu equipo.",
-        "sub": "Tu agente de IA pone el criterio. La app guarda el estado, las reglas y las comprobaciones.",
-        "steps": [
-            "Buscar ofertas en portales", "Valorar encaje", "Aprobar o descartar", "CV a medida",
-            "Postular", "Seguir", "Entrevista", "Oferta",
+        "title": ("Toda tu búsqueda de empleo,", "en una app"),
+        "any": "Para cualquier profesión.",
+        "sub": "Tu agente de IA lee y escribe. Tú decides, y nada se envía sin tu clic.",
+        "job": ("Data Engineer", "Oferta de ejemplo"),
+        "reqs": [
+            ("Python y SQL", "Evidencia: más de 3 años en tu experiencia"),
+            ("Snowflake", "Evidencia: tu puesto más reciente"),
+            ("Certificación de AWS", "Evidencia: tus certificaciones"),
         ],
+        "gap": ("Kafka", "Hueco: no está en tu perfil, no se escribe"),
+        "social": ("Gratis · código abierto · tus datos en tu equipo", "diegoprieto23.github.io/candidatai"),
         "how_title": "Cómo funciona",
         "lanes": ["Tú", "Tu agente de IA", "CandidatAI"],
         "cards": [
@@ -57,56 +68,10 @@ TEXT = {
             ("8", 1, "Entrevistas", "plan, simulacro y\nguion de negociación"),
         ],
         "foot": "La app nunca llama a un LLM · nada sale sin tu confirmación · tus datos se quedan en data/",
-        "social": "Código abierto · MIT · funciona con Claude Code, Codex, OpenCode, Qwen Code…",
     },
 }
 
 TEAL = "#0F766E"  # docs/brand
-TEAL_LIGHT = "#5EEAD4"
-
-
-def header(lang: str) -> str:
-    """La cabecera de la imagen social: marca, frase y los pasos de la búsqueda (1280×400)."""
-    t = TEXT[lang]
-    w, h = 1280, 400
-    chips = []
-    # Dos filas de cuatro (fase 28.4): ocho pasos, algunos largos, no caben en una.
-    per_row = (len(t["steps"]) + 1) // 2
-    x, y = 96, 262
-    for i, step in enumerate(t["steps"]):
-        width = 34 + 10.5 * len(step)
-        if i and i % per_row == 0:
-            x, y = 62, y + 54  # la segunda fila empieza con la flecha que sigue a la primera
-        if i:
-            chips.append(
-                f'<path d="M{x + 8:.0f} {y + 20} h18 m-6 -6 l6 6 l-6 6" stroke="{TEAL_LIGHT}" '
-                f'stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-            )
-            x += 34
-        chips.append(
-            f'<g transform="translate({x:.0f},{y})">'
-            f'<rect width="{width:.0f}" height="40" rx="20" fill="#ffffff" fill-opacity="0.12" '
-            f'stroke="#ffffff" stroke-opacity="0.35"/>'
-            f'<text x="{width / 2:.0f}" y="26" text-anchor="middle" font-size="17" '
-            f'font-weight="600" fill="#ffffff">{escape(step)}</text></g>'
-        )
-        x += width
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="CandidatAI — {escape(t['tagline'])}">
-  <rect width="{w}" height="{h}" rx="20" fill="{TEAL}"/>
-  <g font-family="{FONT}">
-    <g transform="translate(96,66) scale(1.25)">
-      <rect width="64" height="64" rx="14" fill="#ffffff"/>
-      <path d="M12 64 C12 47 20.5 40.5 32 40.5 C43.5 40.5 52 47 52 64 Z" fill="{TEAL}"/>
-      <polygon points="32.00,9.40 34.74,11.76 38.30,11.09 39.50,14.50 42.91,15.70 42.24,19.26 44.60,22.00 42.24,24.74 42.91,28.30 39.50,29.50 38.30,32.91 34.74,32.24 32.00,34.60 29.26,32.24 25.70,32.91 24.50,29.50 21.09,28.30 21.76,24.74 19.40,22.00 21.76,19.26 21.09,15.70 24.50,14.50 25.70,11.09 29.26,11.76" fill="{TEAL}" stroke="{TEAL}" stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M26.4 21.6 L30.4 25.6 L37.8 18.2" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
-    <text x="196" y="122" font-size="64" font-weight="700" fill="#ffffff" letter-spacing="-1.6">Candidat<tspan fill="{TEAL_LIGHT}">AI</tspan></text>
-    <text x="96" y="194" font-size="28" font-weight="600" fill="#ffffff">{escape(t['tagline'])}</text>
-    <text x="96" y="230" font-size="19" fill="#D7F2EE">{escape(t['sub'])}</text>
-    {''.join(chips)}
-  </g>
-</svg>
-"""
 
 
 LANE_COLORS = [
@@ -200,26 +165,92 @@ def how(lang: str) -> str:
     return "\n".join(parts)
 
 
+# La imagen social (variante B, elegida en diciembre de 2026): el estilo del panel de cierre de la
+# web (fondo oscuro con la aurora, fuente Geist) y una tarjeta de encaje de ejemplo.
+GEIST = Path(__file__).resolve().parents[2] / "site" / "assets" / "fonts" / "geist-latin-wght-normal.woff2"
+LOGO = (
+    '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f766e"/>'
+    '<path d="M12 64 C12 47 20.5 40.5 32 40.5 C43.5 40.5 52 47 52 64 Z" fill="#fff"/>'
+    '<polygon points="32.00,9.40 34.74,11.76 38.30,11.09 39.50,14.50 42.91,15.70 42.24,19.26 44.60,22.00 '
+    "42.24,24.74 42.91,28.30 39.50,29.50 38.30,32.91 34.74,32.24 32.00,34.60 29.26,32.24 25.70,32.91 "
+    "24.50,29.50 21.09,28.30 21.76,24.74 19.40,22.00 21.76,19.26 21.09,15.70 24.50,14.50 25.70,11.09 "
+    '29.26,11.76" fill="#fff" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>'
+    '<path d="M26.4 21.6 L30.4 25.6 L37.8 18.2" fill="none" stroke="#0f766e" stroke-width="3.6" '
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
+CHECK = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" '
+    'stroke-linejoin="round"><path d="M12 2.5l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2'
+    'L12 21.5l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path d="M8.6 12.2l2.3 2.3 '
+    '4.5-4.6"/></svg>'
+)
+WARN = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf77" stroke-width="2.2" stroke-linecap="round" '
+    'stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>'
+)
+SOCIAL_CSS = """
+body { margin: 0; }
+.card { position: relative; width: 1280px; height: 640px; overflow: hidden; background: #0a1211;
+  color: #e6efed; font-family: "Geist", "Segoe UI", sans-serif; }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(90px); }
+.aurora i:nth-child(1) { width: 620px; height: 540px; left: -120px; top: -220px; background: #2dd4bf; opacity: .42; }
+.aurora i:nth-child(2) { width: 600px; height: 520px; right: -140px; bottom: -280px; background: #38bdf8; opacity: .38; }
+.aurora i:nth-child(3) { width: 520px; height: 420px; left: 520px; top: 120px; background: #a78bfa; opacity: .3; }
+.brand { display: flex; align-items: center; gap: 18px; }
+.brand svg { width: 64px; height: 64px; }
+.brand b { font-size: 46px; font-weight: 700; letter-spacing: -1.4px; }
+.brand b span { color: #5eead4; }
+.left { position: absolute; left: 80px; top: 70px; width: 560px; }
+h1 { margin: 54px 0 0; font-size: 54px; line-height: 1.05; letter-spacing: -1.8px; font-weight: 700; }
+h1 em { font-style: normal; color: #5eead4; }
+.sub { width: 580px; margin: 22px 0 0; font-size: 23px; line-height: 1.4; color: #cfdcd9; }
+.sub b { color: #e6efed; }
+.report { position: absolute; right: 70px; top: 78px; width: 470px; padding: 26px 28px; border-radius: 20px;
+  background: rgb(16 27 26 / .72); border: 1px solid rgb(230 239 237 / .14);
+  box-shadow: 0 30px 70px -30px rgb(0 0 0 / .7); backdrop-filter: blur(14px); }
+.report header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+h2 { margin: 0; font-size: 25px; font-weight: 650; }
+h2 small { display: block; font-size: 15px; font-weight: 500; color: #97a9a6; margin-top: 3px; }
+.fit { font-size: 46px; font-weight: 700; color: #5eead4; line-height: 1; }
+.fit small { font-size: 17px; color: #97a9a6; font-weight: 500; }
+ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 12px; }
+li { display: grid; grid-template-columns: 26px 1fr; gap: 2px 10px; font-size: 18px; }
+li svg { width: 22px; height: 22px; grid-row: span 2; margin-top: 1px; }
+li b { font-weight: 600; }
+li span { color: #97a9a6; font-size: 15px; }
+li.gap b { color: #fbbf77; }
+.foot { position: absolute; left: 80px; right: 70px; bottom: 44px; display: flex;
+  justify-content: space-between; font-size: 21px; color: #97a9a6; }
+"""
+
+
 def social(lang: str) -> str:
-    """La imagen social (1280×640): la cabecera, centrada en alto, y una línea al pie."""
-    inner = header(lang).split(">", 1)[1].rsplit("</svg>", 1)[0]
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">'
-        f'<rect width="1280" height="640" fill="{TEAL}"/>'
-        f'<g transform="translate(0,90)">{inner}</g>'
-        f'<text x="96" y="570" font-family="{FONT}" font-size="22" fill="#D7F2EE">'
-        f"{escape(TEXT[lang]['social'])}</text>"
-        "</svg>"
-    )
+    """La imagen social (1280×640), en HTML: la frase a la izquierda y la tarjeta de encaje a la derecha."""
+    t = TEXT[lang]
+    font = base64.b64encode(GEIST.read_bytes()).decode()
+    reqs = "".join(f"<li>{CHECK}<b>{escape(b)}</b><span>{escape(s)}</span></li>" for b, s in t["reqs"])
+    gap = f'<li class="gap">{WARN}<b>{escape(t["gap"][0])}</b><span>{escape(t["gap"][1])}</span></li>'
+    return f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><style>
+@font-face {{ font-family: "Geist"; src: url(data:font/woff2;base64,{font}) format("woff2"); font-weight: 100 900; }}
+{SOCIAL_CSS}</style></head><body><div class="card">
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="left"><div class="brand">{LOGO}<b>Candidat<span>AI</span></b></div>
+<h1>{escape(t["title"][0])} <em>{escape(t["title"][1])}</em></h1>
+<p class="sub"><b>{escape(t["any"])}</b> {escape(t["sub"])}</p></div>
+<div class="report"><header><h2>{escape(t["job"][0])}<small>{escape(t["job"][1])}</small></h2>
+<span class="fit">78<small>/100</small></span></header><ul>{reqs}{gap}</ul></div>
+<div class="foot"><span>{escape(t["social"][0])}</span><span>{escape(t["social"][1])}</span></div>
+</div></body></html>"""
 
 
-def render_png(svg: str, target: Path) -> None:
+def render_png(html: str, target: Path) -> None:
     from playwright.sync_api import sync_playwright  # noqa: PLC0415
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1280, "height": 640})
-        page.set_content(f"<body style='margin:0'>{svg}</body>")
+        page.set_content(html)
+        page.evaluate("document.fonts.ready")
         page.screenshot(path=str(target))
         browser.close()
 

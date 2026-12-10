@@ -157,7 +157,7 @@ def test_short_keywords_only_match_by_skill() -> None:
 
 
 def test_evidence_is_capped_per_keyword_with_skills_first() -> None:
-    assert cover(req("Python"))[0].evidence_truncated is False  # tres logros, proyecto y skill
+    assert cover(req("Snowflake"))[0].evidence_truncated is False  # tres logros y skill
     profile = demo_profile()
     profile.experience[0].achievements[1].skills.append("Python")
     profile.experience[1].achievements[0].text += " Con Python."  # por texto: va al final

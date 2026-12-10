@@ -45,6 +45,17 @@ experience:
         text: Built an internal LangChain assistant to search project technical documentation.
         nda: true
         skills: [Python, LangChain, LLMs]
+      - id: a4
+        text: Introduced SQL data-quality tests on the Snowflake models.
+        metrics: "-60% incidents in business reports"
+        skills: [SQL, Snowflake]
+      - id: a5
+        text: Defined the sales KPIs with the business and published them in a Power BI dashboard.
+        skills: [Power BI, DAX, SQL]
+      - id: a6
+        text: Automated in Python the onboarding of new data sources into the pipelines.
+        metrics: "from 2 days to 2 hours per source"
+        skills: [Python, ETL]
   - id: exp-datawest
     company: DataWest (fictitious)
     city: Galway
@@ -60,6 +71,12 @@ experience:
       - id: a2
         text: Helped build ingestion pipelines for sensor data.
         skills: [Python, ETL]
+      - id: a3
+        text: Documented the data warehouse table catalogue for the operations team.
+        skills: [SQL]
+      - id: a4
+        text: Built SQL alerts that flag failures in the sensor-data loads.
+        skills: [SQL, ETL]
 
 projects:
   - id: prj-fyp
@@ -68,6 +85,11 @@ projects:
     text: Anomaly detection model on energy-consumption time series from 500 homes.
     url: github.com/olivia-smith-demo/fyp-anomalies   # optional; shown in the CV as a link
     skills: [Python, scikit-learn, Time series]
+  - id: prj-sales
+    name: Sales forecasting for a local shop (volunteer)
+    date: 2024-11
+    text: Python and SQL pipeline that loads daily sales and a forecasting dashboard in Power BI.
+    skills: [Python, SQL, Power BI, Time series]
 
 education:
   - id: edu-bsc
@@ -89,6 +111,9 @@ extra_sections:
       - id: v1
         text: Data analysis mentor in an introductory programme for further-education students
         date: 2023-10
+      - id: v2
+        text: Talk on moving from SSIS to Snowflake at a Galway data meetup
+        date: 2024-04
 
 languages:
   - {language: English, level: Native}

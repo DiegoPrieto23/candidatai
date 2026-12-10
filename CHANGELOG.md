@@ -86,6 +86,17 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   el sector, los enlaces, la colegiación y los carnés, los requisitos habilitantes y los portales
   sugeridos. La ayuda tiene tres preguntas nuevas: si sirve fuera de tecnología, para qué sirve el
   sector y dónde se pone el número de colegiación, un carné o el portfolio.
+- Las capturas, animaciones y vídeos del README, la web y las guías enseñan la interfaz actual, con
+  el embudo nuevo. La imagen que sale al compartir el enlace de la web es nueva, con el estilo de la
+  web y una oferta de ejemplo de Data Engineer, igual que la tarjeta de ejemplo de la web.
+- En la demo, el CV de ejemplo de la primera oferta aprovecha la hoja: la candidata (Lucía en
+  español, Olivia en inglés) tiene algunos logros más, un proyecto y una charla. En la demo en
+  inglés, esa oferta trae sus requisitos uno a uno, como en la española.
+
+### Corregido
+
+- Con la app en inglés, el aviso «Room left on the page» de un CV ya no añade una explicación en
+  español: basta la que da cómo arreglarlo.
 
 ## [1.5.0] - 2026-12-08
 

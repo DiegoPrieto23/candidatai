@@ -194,7 +194,7 @@ VIDEO_CAPTIONS = {
         "calendar": "Entrevistas, pruebas y seguimientos en un calendario",
         "interview": "Para cada entrevista, una guía de preparación",
         "results": "Resultados: qué fuentes, puestos y plantillas funcionan",
-        "end": "Código abierto y local. Funciona con el agente de IA que ya usas",
+        "end": "Para cualquier profesión. Código abierto y local, con el agente de IA que ya usas",
     },
     "en": {
         "home": "CandidatAI: your job search, on your own machine",
@@ -214,14 +214,14 @@ VIDEO_CAPTIONS = {
         "calendar": "Interviews, tests and follow-ups in one calendar",
         "interview": "A preparation guide for every interview",
         "results": "Results: which sources, roles and templates work",
-        "end": "Open source and local. Works with the AI agent you already use",
+        "end": "For any profession. Open source and local, with the AI agent you already use",
     },
 }
 
 # El cierre del vídeo corto (`promo`), que no lleva subtítulos: qué es y qué cuesta.
 PROMO_END = {
-    "es": ("Toda tu búsqueda de empleo, en una app", "Gratis y de código abierto"),
-    "en": ("Your whole job search, in one app", "Free and open source"),
+    "es": ("Toda tu búsqueda de empleo, en una app", "Para cualquier profesión · Gratis y de código abierto"),
+    "en": ("Your whole job search, in one app", "For any profession · Free and open source"),
 }
 
 # El cierre del vídeo corto: la marca, la frase final y la web, a pantalla completa.

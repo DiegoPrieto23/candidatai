@@ -339,7 +339,7 @@ def test_extra_sections_validation(tmp_path: Path) -> None:
         d["extra_sections"][1]["title"] = {"es": "Premios"}
 
     issues = _issues(tmp_path, fixed)
-    assert set(issues) == {"extra_sections[0].items[1].id", "extra_sections[1].id"}
+    assert set(issues) == {"extra_sections[0].items[2].id", "extra_sections[1].id"}
 
 
 def test_story_can_cite_an_extra_item(tmp_path: Path) -> None:

@@ -38,7 +38,7 @@ def test_validate_example_by_repo_relative_path(monkeypatch: pytest.MonkeyPatch)
     code, out, _ = _jh("profile", "validate", "demo/profile.example.yaml")
     assert code == 0
     assert "Perfil válido" in out
-    assert "2 experiencias, 5 logros, 12 skills, 2 historias." in out
+    assert "2 experiencias, 10 logros, 12 skills, 2 historias." in out
 
 
 def test_validate_json() -> None:
@@ -47,7 +47,7 @@ def test_validate_json() -> None:
     assert json.loads(out) == {
         "ok": True,
         "path": str(EXAMPLE_PATH),
-        "counts": {"experience": 2, "achievements": 5, "skills": 12, "stories": 2},
+        "counts": {"experience": 2, "achievements": 10, "skills": 12, "stories": 2},
     }
 
 

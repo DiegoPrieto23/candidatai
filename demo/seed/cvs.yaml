@@ -12,7 +12,9 @@
     subtitle: Data Engineer · Python · SQL · Snowflake
     summary: >-
       Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos
-      analíticos sobre Snowflake para clientes de retail y banca, entre la ingeniería y el negocio.
+      analíticos sobre Snowflake para clientes de retail y banca. Cómoda entre la ingeniería (Python,
+      SQL, orquestación) y el negocio (Power BI, definición de KPIs), y aplicando LLMs a problemas de
+      datos.
     experience:
       - experience_id: exp-norteconsulting
         bullets:
@@ -20,25 +22,45 @@
             evidence: [exp-norteconsulting/a1]
           - text: Diseñé el modelo dimensional de ventas y stock usado por 3 equipos de negocio.
             evidence: [exp-norteconsulting/a2]
+          - text: Implanté pruebas de calidad de datos en SQL sobre Snowflake (-60 % de incidencias en informes).
+            evidence: [exp-norteconsulting/a4]
+          - text: Definí con negocio los KPIs de ventas y los publiqué en un cuadro de mando de Power BI.
+            evidence: [exp-norteconsulting/a5]
+          - text: Automaticé en Python el alta de nuevas fuentes de datos (de 2 días a 2 horas por fuente).
+            evidence: [exp-norteconsulting/a6]
+          - text: Construí un asistente interno con LangChain para consultar documentación técnica.
+            evidence: [exp-norteconsulting/a3]
       - experience_id: exp-datagal
         bullets:
           - text: Automaticé informes semanales en Power BI (6 h/semana ahorradas a operaciones).
             evidence: [exp-datagal/a1]
           - text: Participé en la creación de pipelines de ingesta de datos de sensores en Python.
             evidence: [exp-datagal/a2]
+          - text: Documenté el catálogo de tablas del almacén de datos para el equipo de operaciones.
+            evidence: [exp-datagal/a3]
+          - text: Creé alertas en SQL que avisan de los fallos en las cargas de datos de sensores.
+            evidence: [exp-datagal/a4]
     projects:
       - project_id: prj-tfg
         bullets:
           - text: Detección de anomalías en series temporales de consumo de 500 hogares.
             evidence: [prj-tfg]
+      - project_id: prj-ventas
+        bullets:
+          - text: Pipeline en Python y SQL de las ventas diarias y cuadro de mando de previsión en Power BI.
+            evidence: [prj-ventas]
     skills:
       - {group: Lenguajes, items: [Python, SQL]}
       - {group: Datos, items: [Snowflake, ETL, Modelado dimensional, dbt]}
       - {group: BI y herramientas, items: [Power BI, Docker]}
+      - {group: IA y ML, items: [LangChain, LLMs, scikit-learn]}
     education_ids: [edu-grado]
     certification_ids: [cert-aws-ccp]
+    extra_sections:
+      - {section_id: voluntariado, item_ids: [v1, v2]}
     languages:
       - {language: Español, level: Nativo}
+      - {language: Gallego, level: Nativo}
       - {language: Inglés, level: B2}
     keywords_targeted: [Python, SQL, Snowflake, dbt, Power BI]
 

@@ -6,7 +6,7 @@ las listas de funcionalidades y las guías. Todo sale de la **demo** (datos inve
 
 | Fichero | Genera | Destino |
 |---|---|---|
-| `illustrations.py` | Diagrama «cómo funciona» (SVG, con modo oscuro) e imagen social (PNG 1280×640) en los dos idiomas | `docs/img/*.svg`, `docs/img/social-<idioma>.png` |
+| `illustrations.py` | Diagrama «cómo funciona» (SVG, con modo oscuro) e imagen social (PNG 1280×640, desde HTML con la fuente Geist de la web) en los dos idiomas | `docs/img/*.svg`, `docs/img/social-<idioma>.png` |
 | `screenshots.py` | Capturas de la UI en una ventana de 1440×900, en WebP, en un idioma: las 9 del README (`README`) a ×2 (2880×1800) y el resto a ×1; las de `DARK`, también en oscuro | `docs/img/<idioma>/` y `docs/img/<idioma>/dark/` |
 | `recordings.py` | Animaciones (WebP animado) de una escena: `tour` (la de la sección «Demo», 25-30 s, 1280×800, de hasta 1,5 MB y sin leyendas) o una corta (< 20 s, con leyenda abajo): `triage`, `discard`, `mailbox`, `cv`, `profile`, `apply`, `extension` o `start`. Y `video`: el tour en vídeo; `promo`: el vídeo corto para redes | `docs/img/<idioma>/anim/`; el vídeo, en `data/tmp/video/<idioma>/` |
 | `all.py` | Todo lo de un idioma de una vez: siembra su demo, arranca API y worker, hace capturas y escenas y lo para | lo de las dos filas anteriores |
@@ -95,9 +95,10 @@ Chromium, y un agente puede cortar sus tareas cuando falta memoria. Tu app puede
   (`all.py es tour` regenera capturas y la escena `tour`), después el resto de escenas con
   `--sin-capturas`.
 - **`apply` falla con `Timeout` esperando «Preparar candidatura» / «Prepare application»**: en la
-  misma demo, `tour` ya dejó la candidatura de la oferta 1 parada en la confirmación, y ese botón
-  ya no sale. Repite `apply` y `triage` sobre una demo recién sembrada, que es lo que hace cada
-  llamada a `all.py`:
+  misma demo, `tour` (o `video` o `promo`) ya dejó la candidatura de la oferta 1 parada en la
+  confirmación, y ese botón ya no sale. `all.py` lo evita grabando `apply` y lo que le sigue en una
+  segunda vuelta, sobre una demo sembrada de nuevo; si aun así pasa (con escenas lanzadas a mano),
+  repite `apply` y `triage` solas:
 
   ```powershell
   uv run --with imageio-ffmpeg python ../scripts/readme_media/all.py es apply,triage --sin-capturas
