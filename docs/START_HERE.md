@@ -5,6 +5,10 @@
 A guide for anyone, technical or not: what you need, how to install CandidatAI, a first look with
 the demo, your profile and your first search. For everything else, the [user guide](GUIDE.md).
 
+It works for **any profession**: a psychologist, a site manager, a teacher, a salesperson or a cook
+use it just like someone looking for a job in tech. At the start you pick your sector, and the app
+shows the settings, examples and job boards that suit it.
+
 ## Contents
 
 1. [What you need](#1-what-you-need)
@@ -187,6 +191,11 @@ Your **profile** is the single source of truth: nothing goes into a CV that is n
 have to fill it in by hand: your agent builds it from your CV. With no CV or no agent, you can also
 start it by hand.
 
+First, in **Getting started** on **Home**, pick your **sector** (health and psychology, education,
+hospitality, technology…) from a card. It is optional and you can change it in **My profile**, but
+with it the app shows only what helps in that sector: the search settings, the examples and the
+suggested job boards. If you do not pick one, your agent proposes it when it builds your profile.
+
 The easiest way is from the app. Open **My profile**: while you have no profile, it suggests
 starting with your CV. Click **Upload my CV** (PDF or Word) and then **Create my profile from my
 CV**. With Claude Code, your agent works in the panel at the bottom right of the portal, with no
@@ -217,8 +226,9 @@ If you would rather do it from your agent:
    `update-profile` skill: it reads your CV, asks you for what is missing and saves it, without
    making anything up.
 3. Then review it block by block in **My profile**: experience and achievements (with numbers if you
-   have them), skills and languages; and in **Search jobs**, what you are looking for: roles, locations and work mode at the
-   top, and under **More settings** your salary minimum, years of experience and contract. Each change can be undone.
+   have them), skills and languages, your links (portfolio, website, your professional body…) and,
+   if you have them, your professional registration or licences with their number; and in
+   **Search jobs**, what you are looking for: roles, locations and work mode at the top, and under **More settings** your salary minimum, years of experience and contract. Each change can be undone.
 
 <img src="img/en/search-settings.webp" alt="“Search jobs” with “More settings” open" width="88%">
 
@@ -230,6 +240,9 @@ sees the figure**.
 Jobs can come in several ways; start with one or two:
 
 - **Paste a job** you have seen: **New job**, paste its link or its text.
+- **Job boards**: in **Getting started** and in **Where to search → Job boards**, the app suggests
+  the ones for your sector (in Spain and in the countries of your locations), and your agent
+  browses them with your browser. Those that do not allow it are listed apart, with how to use them.
 - **Companies you would like to work for**: in **Search jobs**, the **Where to search → Company career sites** section. If they use Greenhouse, Lever,
   Ashby and the like, their new jobs arrive every day by themselves.
 - **Job alerts by email** (LinkedIn, InfoJobs, Indeed…): **Where to search → Email alerts**, add your mailbox step by step.

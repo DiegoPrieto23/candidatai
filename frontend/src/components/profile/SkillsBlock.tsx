@@ -7,9 +7,10 @@ import { Combobox } from '@/components/ui/combobox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { SuggestInput } from '@/components/ui/suggest-input'
+import { effectiveSector, freshSuggestions } from '@/lib/sectors'
 import { ALL, CATEGORY_CHIPS_MAX, NO_CATEGORY, NO_FILTER, categoriesOf, countWith, isFiltered, matches, type SkillFilter } from '@/lib/skillFilters'
 import { Block, BlockActions, FieldError, ItemControls, TagsField } from './fields'
-import { move, removeAt, replaceAt, useBlockEditor } from './editor'
+import { move, removeAt, replaceAt, useBlockEditor, useProfileState } from './editor'
 import { LANGUAGE_LEVELS, SKILL_LEVELS, type Language, type ProfileData, type Skill } from './types'
 
 interface Draft {
@@ -338,6 +339,9 @@ export function SkillsBlock() {
   const { t } = useTranslation('profileEditor')
   const block = useBlockEditor('skills', read, write)
   const { skills, basic_skills } = block.draft
+  const { profile } = useProfileState()
+  // Las categorías que ya usa y, después, las típicas de su sector (fase 55.4).
+  const used = [...new Set(skills.map((s) => s.category?.trim() ?? '').filter(Boolean))]
   const [filter, setChosen] = useState<SkillFilter>(NO_FILTER)
   // Cómo se llamaba la categoría elegida: si la renombras o la vacías, el filtro sigue (a 0) hasta que lo cambies.
   const [chosenLabel, setChosenLabel] = useState('')
@@ -472,7 +476,7 @@ export function SkillsBlock() {
         <AddSkillDialog
           open={adding}
           onOpenChange={setAdding}
-          categories={[...new Set(skills.map((s) => s.category?.trim() ?? '').filter(Boolean))]}
+          categories={[...used, ...freshSuggestions(t(`skillCategories.${effectiveSector(profile?.preferences?.sector) ?? 'none'}`), used)]}
           existing={skills.map((s) => s.name)}
           saving={block.saving}
           onAdd={(skill) => {

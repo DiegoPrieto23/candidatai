@@ -1,0 +1,105 @@
+# Alias del sector «Educación y servicios sociales» (fase 55.5). Se suman a los generales de
+# `config/title_aliases.yaml` y `config/skill_aliases.yaml` cuando el perfil es de este sector
+# y con «Otro». Mismo formato que los generales: `titles` (puesto en inglés -> otras formas
+# en español, sin tildes) y `skills` (canónico -> sinónimos). Amplíalo si ves que no casan.
+
+titles:
+  teacher:
+    - profesor
+    - profesora
+    - profesor a
+    - profesor ora
+    - docente
+    - maestro
+    - maestra
+    - maestro a
+  secondary school teacher:
+    - profesor de secundaria
+    - profesora de secundaria
+    - profesor a de secundaria
+    - profesor ora de secundaria
+    - docente de secundaria
+  primary school teacher:
+    - maestro de primaria
+    - maestra de primaria
+    - maestro a de primaria
+    - profesor de primaria
+    - profesora de primaria
+    - profesor a de primaria
+    - profesor ora de primaria
+  early childhood educator:
+    - educador infantil
+    - educadora infantil
+    - educador a infantil
+    - educador ora infantil
+    - tecnico en educacion infantil
+    - tecnica en educacion infantil
+    - tecnico a en educacion infantil
+    - maestro de infantil
+    - maestra de infantil
+    - maestro a de infantil
+  school counselor:
+    - orientador
+    - orientadora
+    - orientador a
+    - orientador ora
+    - orientador escolar
+    - orientadora escolar
+    - orientador a escolar
+    - orientador ora escolar
+    - orientador educativo
+    - orientadora educativo
+    - orientador a educativo
+    - orientador ora educativo
+  social educator:
+    - educador social
+    - educadora social
+    - educador a social
+    - educador ora social
+  social worker:
+    - trabajador social
+    - trabajadora social
+    - trabajador a social
+    - trabajador ora social
+  trainer:
+    - formador
+    - formadora
+    - formador a
+    - formador ora
+  tutor:
+    - tutor
+    - tutora
+    - tutor a
+    - tutor ora
+  special education teacher:
+    - profesor de pedagogia terapeutica
+    - profesora de pedagogia terapeutica
+    - profesor a de pedagogia terapeutica
+    - profesor ora de pedagogia terapeutica
+    - maestro de audicion y lenguaje
+    - maestra de audicion y lenguaje
+    - maestro a de audicion y lenguaje
+  language teacher:
+    - profesor de idiomas
+    - profesora de idiomas
+    - profesor a de idiomas
+    - profesor ora de idiomas
+    - profesor de ingles
+    - profesora de ingles
+    - profesor a de ingles
+    - profesor ora de ingles
+  integration specialist:
+    - integrador social
+    - integradora social
+    - integrador a social
+    - integrador ora social
+    - tecnico de integracion social
+    - tecnica de integracion social
+    - tecnico a de integracion social
+
+skills:
+  "Programación didáctica": ["programacion didactica", "lesson planning", "curriculum planning"]
+  "Atención a la diversidad": ["atencion a la diversidad", "inclusive education", "educacion inclusiva"]
+  "Moodle": ["plataforma moodle"]
+  "Google Classroom": ["classroom"]
+  "Mediación": ["mediacion", "mediation", "mediacion familiar"]

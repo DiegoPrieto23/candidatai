@@ -188,7 +188,7 @@ def test_new_items_get_stable_ids_from_their_name(session: Session, path: Path) 
         "exp-ria-analytics",
         "exp-ria-analytics/a1",
         "exp-ria-analytics/a2",
-        "exp-norteconsulting/a4",
+        "exp-norteconsulting/a7",
     ]
     saved = profiles.load_from_yaml(path)
     assert saved.experience[0].id == "exp-ria-analytics"
@@ -220,7 +220,7 @@ def test_deleting_what_a_story_cites_is_rejected(session: Session, path: Path) -
     del experience[0]["achievements"][1]  # a2: no la cita ninguna historia
     _save(session, path, "experience", experience)
     ids = [a.id for a in profiles.load_from_yaml(path).experience[0].achievements]
-    assert ids == ["a1", "a3"]
+    assert ids == ["a1", "a3", "a4", "a5", "a6"]
 
 
 def test_contact_fields_are_editable_but_never_public(session: Session, path: Path) -> None:

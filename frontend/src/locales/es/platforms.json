@@ -144,7 +144,7 @@
     "urlsHintGenerated": "Salen de los puestos y las ubicaciones del perfil (se cambian en «Buscar ofertas»). Se pueden quitar o añadir líneas: una dirección por búsqueda.",
     "urlsHintNoRoles": "Con los puestos añadidos en «Buscar ofertas», se rellenan solas. O se hace la búsqueda en el portal y se copia aquí la dirección de los resultados.",
     "willSearch": "Buscará:",
-    "namePlaceholder": "p. ej. Tecnoempleo o el nombre del portal",
+    "namePlaceholder": "Nombre del portal (p. ej. Infoempleo)",
     "recognized": "Se reconoce como {{name}}.",
     "urlsFormat": "Una dirección por línea: la de la página de resultados de cada búsqueda, copiada del navegador. Por ejemplo, dos búsquedas:",
     "exampleOne": "https://www.portal.com/empleos?q=data+engineer&l=madrid",
@@ -156,5 +156,42 @@
     "description": "El nombre o las búsquedas. El orden, el acceso y si la recorre el agente se cambian en su fila.",
     "submit": "Guardar"
   },
-  "search": "Buscar ofertas"
+  "search": "Buscar ofertas",
+  "suggest": {
+    "agent": "Sugeridos: los recorre el agente",
+    "agentFor": "Sugeridos para {{sector}}: los recorre el agente",
+    "agentList": "Portales sugeridos que recorre el agente",
+    "without": "Con alertas por correo o el botón «Enviar a CandidatAI» (no dejan que los recorra un agente)",
+    "withoutList": "Portales sugeridos que se usan sin el agente",
+    "add": "Añadir",
+    "addLabel": "Añadir {{name}}",
+    "how": "Cómo",
+    "with": {
+      "alerts": "Con sus alertas por correo.",
+      "capture": "Con el botón «Enviar a CandidatAI».",
+      "api": "Con su búsqueda directa en «Dónde buscar → Empresas con portal propio» (pide una clave gratuita)."
+    },
+    "why": {
+      "infoempleo": "Generalista, con un área por sector.",
+      "trabajos": "Generalista, con búsqueda por puesto.",
+      "talent": "Agregador de muchas webs; también fuera de España.",
+      "manfred": "Ofertas de tecnología con el salario a la vista.",
+      "portalesmedicos": "Medicina, enfermería, psicología y otras profesiones sanitarias.",
+      "colejobs": "Colegios concertados y privados, por provincia.",
+      "edutalent": "Docentes y personal de centros, de infantil a FP.",
+      "turijobs": "Hoteles, restauración y turismo; también Portugal y México.",
+      "hosteleo": "Cocina, sala, pisos y recepción.",
+      "infojobs": "El generalista con más ofertas en España.",
+      "indeed": "Generalista en casi todos los países.",
+      "linkedin": "Red profesional, con ofertas de todos los sectores.",
+      "tecnoempleo": "Ofertas de tecnología.",
+      "jobfluent": "Ofertas de startups.",
+      "domestika": "Ofertas de diseño y creatividad.",
+      "dribbble": "Ofertas de diseño, muchas en remoto.",
+      "hosco": "Hostelería internacional.",
+      "colegios": "Ofertas de profesorado.",
+      "tdrjobs": "Conductores y transporte.",
+      "jobtoday": "Empleo rápido en hostelería, comercio y logística."
+    }
+  }
 }

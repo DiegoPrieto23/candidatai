@@ -3,17 +3,20 @@ import type { ReactNode } from 'react'
 import { CertificateIcon, FolderSimpleIcon, GraduationCapIcon, ListBulletsIcon, PlusIcon } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Block, BlockActions, CheckField, ItemControls, MonthField, TagsField, TextField } from './fields'
+import { Block, BlockActions, CheckField, ItemControls, MonthField, SelectField, TagsField, TextField } from './fields'
 import { move, removeAt, replaceAt, useBlockEditor, useProfileState, type BlockEditor } from './editor'
 import { FoldAllButton, FoldItem } from './fold'
 import { useListFolding, type ListFolding } from './folding'
+import { codeOptions } from '@/lib/codes'
 import { portalLang } from '@/lib/i18n'
 import {
   PRESENT,
   localizedLabel,
   skillNames,
   splitLocalized,
+  CREDENTIAL_KINDS,
   type Certification,
+  type CredentialKind,
   type Education,
   type ExtraItem,
   type ExtraSection,
@@ -235,8 +238,17 @@ export function EducationBlock() {
 const readCertifications = (p: ProfileData): Certification[] => p.certifications ?? []
 const writeCertifications = (d: Certification[]) => ({ certifications: d })
 
+/** Cambia el tipo; sin número ni país donde no se usan (una certificación no lleva número). */
+function credentialKind(kind: CredentialKind, cert: Certification): Partial<Certification> {
+  return {
+    kind: kind === 'certification' ? null : kind,
+    number: kind === 'certification' ? null : cert.number,
+    country: kind === 'registration' ? cert.country : null,
+  }
+}
+
 export function CertificationsBlock() {
-  const { t } = useTranslation('profileEditor')
+  const { t, i18n } = useTranslation('profileEditor')
   const block = useBlockEditor('certifications', readCertifications, writeCertifications)
   const folding = useListFolding(block, 'certifications')
   const err = (path: string) => block.errors.get(path)
@@ -274,7 +286,34 @@ export function CertificationsBlock() {
             error={err(`certifications.${i}.name`)}
             onChange={(v) => set(i, { name: v })}
           />
-          <TextField label={t('fields.issuer')} value={cert.issuer} onChange={(v) => set(i, { issuer: v })} />
+          <SelectField
+            label={t('fields.credentialKind')}
+            value={cert.kind ?? 'certification'}
+            options={CREDENTIAL_KINDS.map((k) => ({ value: k, label: t(`credentialKinds.${k}`) }))}
+            error={err(`certifications.${i}.kind`)}
+            onChange={(v) => set(i, credentialKind(v as CredentialKind, cert))}
+          />
+          <TextField label={t('fields.issuer')} hint={cert.kind === 'registration' ? t('fields.issuerRegistrationHint') : undefined} value={cert.issuer} onChange={(v) => set(i, { issuer: v })} />
+          {cert.kind === 'registration' || cert.kind === 'license' ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField
+                label={t('fields.credentialNumber')}
+                hint={t('fields.credentialNumberHint')}
+                value={cert.number}
+                error={err(`certifications.${i}.number`)}
+                onChange={(v) => set(i, { number: v || null })}
+              />
+              {cert.kind === 'registration' && (
+                <SelectField
+                  label={t('fields.credentialCountry')}
+                  value={cert.country ?? ''}
+                  options={[{ value: '', label: t('fields.noCountry') }, ...codeOptions('region', i18n.language).map((o) => ({ value: o.code, label: o.name }))]}
+                  error={err(`certifications.${i}.country`)}
+                  onChange={(v) => set(i, { country: v || null })}
+                />
+              )}
+            </div>
+          ) : null}
           <MonthField label={t('fields.date')} value={cert.date} error={err(`certifications.${i}.date`)} onChange={(v) => set(i, { date: v })} />
           <TextField label={t('fields.verifyUrl')} type="url" value={cert.source} error={err(`certifications.${i}.source`)} onChange={(v) => set(i, { source: v })} />
         </Item>

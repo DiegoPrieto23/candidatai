@@ -28,14 +28,14 @@
       "title": "Start by hand",
       "intro": "No CV or no agent? Write the basics and fill in the rest block by block, right here.",
       "open": "Start by hand",
-      "headlineHint": "What you would put under your name on a CV, e.g. “Data Analyst · SQL · Power BI”.",
+      "headlineHint": "What would go under your name on a CV, e.g. \"Nurse · Emergency and ICU\" or \"Data Analyst · SQL · Power BI\".",
       "role": "Role you are looking for",
       "roleHint": "One to start with; add more later in “Search jobs”.",
       "summary": "Summary (optional)",
       "summaryHint": "Two or three sentences about you. Left empty, your headline is used.",
       "defaults": "Everything else, such as work mode or the photo on the CV, starts open to anything and you change it in “Search jobs” and “Documents”. Your experience and skills go in “Experience and education”.",
       "required": "Needed to create your profile.",
-      "pickOne": "Pick at least one.",
+      "seniorityHint": "Optional: with none ticked, the level does not discard any job.",
       "create": "Create my profile",
       "creating": "Creating…",
       "cancel": "Cancel",
@@ -102,7 +102,7 @@
     },
     "projects": {
       "title": "Projects",
-      "hint": "Personal, academic or work projects. With the link to the repository or demo if there is one.",
+      "hint": "Personal, academic or work projects. With their link if there is one (portfolio, publication, repository or demo).",
       "add": "Add project",
       "untitled": "New project"
     },
@@ -112,9 +112,9 @@
       "untitled": "New education"
     },
     "certifications": {
-      "title": "Certifications",
-      "add": "Add certification",
-      "untitled": "New certification"
+      "title": "Certifications, registrations and licences",
+      "add": "Add",
+      "untitled": "New"
     },
     "extra": {
       "title": "Other sections",
@@ -131,7 +131,7 @@
     "skills": {
       "title": "Skills",
       "hint": "Levels are private: they decide what a CV may claim, but never appear in it. Saving recalculates the fit of your jobs.",
-      "levels": "F: strong, you use it daily · C+: used in real projects · C: you know it · B: basic, only as \"knowledge of\".",
+      "levels": "F: expert, used daily · C+: used fluently at work · C: known · B: basic, only as \"knowledge of\".",
       "addSkill": "Add skill",
       "filterLabel": "Filter skills by level",
       "categoryFilterLabel": "Filter skills by category",
@@ -195,12 +195,16 @@
         "saving": "Saving…",
         "failed": "The photo could not be cropped. Try another image."
       }
+    },
+    "sector": {
+      "title": "Sector",
+      "hint": "The sector of the job search. It decides which filters, examples and help are shown; it never appears on a CV."
     }
   },
   "fields": {
     "name": "Name",
     "headline": "Headline",
-    "headlineHint": "One line under your name, e.g. \"Data Engineer · Python · SQL\".",
+    "headlineHint": "One line under your name, e.g. \"Architect · AutoCAD · Revit\" or \"Data Engineer · Python · SQL\".",
     "privateContact": "Private: only goes in the CV you hand in. Your agent does not see it.",
     "email": "Email",
     "phone": "Phone",
@@ -339,7 +343,13 @@
     "addLanguage": "Type a language",
     "addCountry": "Type a country",
     "unknownLanguage": "“{{text}}” is not a language on the list.",
-    "unknownCountry": "“{{text}}” is not a country on the list."
+    "unknownCountry": "“{{text}}” is not a country on the list.",
+    "credentialKind": "Type",
+    "issuerRegistrationHint": "The professional body, e.g. “Royal Institute of British Architects”.",
+    "credentialNumber": "Number",
+    "credentialNumberHint": "Shown on the CV next to the issuer.",
+    "credentialCountry": "Country",
+    "noCountry": "Not specified"
   },
   "star": {
     "situation": {
@@ -360,17 +370,17 @@
     }
   },
   "levels": {
-    "F": "F · strong",
-    "C+": "C+ · used in projects",
-    "C": "C · I know it",
+    "F": "F · expert",
+    "C+": "C+ · fluent at work",
+    "C": "C · known",
     "B": "B · basic"
   },
   "seniority": {
     "intern": "Internship",
     "junior": "Junior",
-    "mid": "Mid",
+    "mid": "Mid-level",
     "senior": "Senior",
-    "lead": "Lead"
+    "lead": "Lead or manager"
   },
   "remote": {
     "remote": "Remote",
@@ -565,5 +575,80 @@
     "discard": "Discard",
     "saveFirst": "Your agent translates the saved summary. Save your changes to the Spanish summary first.",
     "saveFirstLabel": "Why it is disabled"
+  },
+  "sector": {
+    "title": "Sector",
+    "hint": "The sector of the job search. It decides which filters, examples and help are shown; it never appears on a CV.",
+    "none": "Not chosen: everything is shown, as in technology.",
+    "change": "Change",
+    "cancelChange": "Keep it",
+    "choose": "Choose the sector",
+    "otherLabel": "Which one?",
+    "otherPlaceholder": "E.g. agricultural research",
+    "current": "Sector: {{name}}",
+    "names": {
+      "technology": "Technology and data",
+      "health": "Health and psychology",
+      "engineering": "Architecture, engineering and construction",
+      "education": "Education and social services",
+      "business": "Administration, finance and legal",
+      "sales": "Sales, marketing and communication",
+      "creative": "Design and creative",
+      "industry": "Industry, logistics and trades",
+      "hospitality": "Hospitality, tourism and customer service",
+      "other": "Other"
+    },
+    "examples": {
+      "technology": "software, data, IT",
+      "health": "psychologist, nurse, physiotherapist",
+      "engineering": "architect, site manager, drafter",
+      "education": "teacher, counsellor, social educator",
+      "business": "accountant, lawyer, HR",
+      "sales": "sales, marketing, press",
+      "creative": "graphic design, UX, video",
+      "industry": "maintenance, warehouse, driver",
+      "hospitality": "kitchen, reception, retail",
+      "other": "type which one"
+    },
+    "saveOther": "Save"
+  },
+  "credentialKinds": {
+    "certification": "Certification",
+    "registration": "Professional registration",
+    "license": "Licence or permit"
+  },
+  "links": {
+    "title": "Other links",
+    "hint": "Portfolio, website, Behance, your professional body profile… They go in the CV contact details when “On the CV” is ticked.",
+    "item": "Link {{n}}",
+    "kind": "Type",
+    "url": "Address",
+    "label": "What it is",
+    "inCv": "On the CV",
+    "remove": "Remove",
+    "add": "Add link",
+    "kinds": {
+      "portfolio": "Portfolio",
+      "website": "Personal website",
+      "behance": "Behance",
+      "dribbble": "Dribbble",
+      "scholar": "Google Scholar",
+      "orcid": "ORCID",
+      "kaggle": "Kaggle",
+      "professional_body": "Professional body",
+      "other": "Other"
+    }
+  },
+  "skillCategories": {
+    "none": "Tools, Languages, Management, Communication",
+    "technology": "Programming languages, Data, Cloud, Tools",
+    "health": "Clinical skills, Patient care, Clinical systems, Regulations",
+    "engineering": "Design and CAD, Calculations, Codes and standards, Site management",
+    "education": "Teaching, Subjects, Digital tools, Inclusive education",
+    "business": "Finance, Management, Tools, Regulations",
+    "sales": "Sales, Negotiation, CRM, Customer service",
+    "creative": "Design, Creative software, Production, Communication",
+    "industry": "Production, Maintenance, Quality, Safety",
+    "hospitality": "Customer service, Kitchen, Management, Languages"
   }
 }

@@ -147,13 +147,12 @@ describe('Mi perfil', () => {
     // Sin rellenar, dice qué falta y no envía nada.
     await userEvent.click(screen.getByRole('button', { name: 'Crear el perfil' }))
     expect(screen.getAllByText('Hace falta para crear el perfil.')).toHaveLength(3)
-    expect(screen.getByText('Hace falta al menos uno.')).toBeInTheDocument()
     expect(calls.some((c) => c.method === 'POST' && c.path === '/profile')).toBe(false)
 
     await userEvent.type(screen.getByLabelText('Nombre'), 'Demo Persona')
     await userEvent.type(screen.getByLabelText(/^Titular/), 'Analista')
     await userEvent.type(screen.getByLabelText(/^Puesto buscado/), 'Data Analyst')
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Mid' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Intermedio' }))
     await userEvent.click(screen.getByRole('button', { name: 'Crear el perfil' }))
     await waitFor(() =>
       expect(calls.find((c) => c.method === 'POST' && c.path === '/profile')?.body).toEqual({

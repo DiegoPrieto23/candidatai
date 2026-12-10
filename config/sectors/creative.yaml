@@ -1,0 +1,86 @@
+# Alias del sector «Diseño y creatividad» (fase 55.5). Se suman a los generales de
+# `config/title_aliases.yaml` y `config/skill_aliases.yaml` cuando el perfil es de este sector
+# y con «Otro». Mismo formato que los generales: `titles` (puesto en inglés -> otras formas
+# en español, sin tildes) y `skills` (canónico -> sinónimos). Amplíalo si ves que no casan.
+
+titles:
+  graphic designer:
+    - disenador grafico
+    - disenadora grafico
+    - disenador a grafico
+    - disenador ora grafico
+    - disenadora grafica
+  illustrator:
+    - ilustrador
+    - ilustradora
+    - ilustrador a
+    - ilustrador ora
+  interior designer:
+    - interiorista
+    - disenador de interiores
+    - disenadora de interiores
+    - disenador a de interiores
+    - disenador ora de interiores
+  art director:
+    - director de arte
+    - directora de arte
+    - director a de arte
+    - director ora de arte
+    - director creativo
+    - directora creativo
+    - director a creativo
+    - director ora creativo
+  motion graphics designer:
+    - disenador de motion graphics
+    - disenadora de motion graphics
+    - disenador a de motion graphics
+    - disenador ora de motion graphics
+    - animador
+    - animadora
+    - animador a
+    - animador ora
+  video editor:
+    - editor de video
+    - editora de video
+    - editor a de video
+    - editor ora de video
+    - montador
+    - montadora
+    - montador a
+    - montador ora
+  photographer:
+    - fotografo
+    - fotografa
+    - fotografo a
+  fashion designer:
+    - disenador de moda
+    - disenadora de moda
+    - disenador a de moda
+    - disenador ora de moda
+  industrial designer:
+    - disenador industrial
+    - disenadora industrial
+    - disenador a industrial
+    - disenador ora industrial
+  web designer:
+    - disenador web
+    - disenadora web
+    - disenador a web
+    - disenador ora web
+  3d artist:
+    - artista 3d
+    - modelador 3d
+    - modeladora 3d
+    - modelador a 3d
+    - modelador ora 3d
+
+skills:
+  "Adobe Photoshop": ["photoshop"]
+  "Adobe Illustrator": ["illustrator"]
+  "Adobe InDesign": ["indesign"]
+  "Adobe Premiere Pro": ["premiere", "premiere pro"]
+  "Adobe After Effects": ["after effects"]
+  "Adobe Creative Cloud": ["adobe cc", "suite de adobe", "paquete adobe", "adobe creative suite"]
+  "Figma": ["figma design"]
+  "Blender": ["blender 3d"]
+  "Cinema 4D": ["c4d"]

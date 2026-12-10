@@ -93,6 +93,13 @@ def _named(host: str, names: dict[str, str]) -> str | None:
     return None
 
 
+def _catalog_name(host: str) -> str | None:
+    """El nombre del portal en el catálogo de portales sugeridos (fase 55.6), si está."""
+    from app.services import portal_catalog  # importa los servicios del perfil
+
+    return _named(host, portal_catalog.names_by_domain())
+
+
 def site_of(url: str | None) -> JobSite | None:
     """La web de una oferta, o `None` si la URL no es `http(s)` con dominio."""
     if not url:
@@ -108,7 +115,7 @@ def site_of(url: str | None) -> JobSite | None:
     platform = platforms.platform_of_host(host)
     if platform is not None:
         return JobSite(kind="portal", name=PLATFORM_NAMES.get(platform, platform), host=shown)
-    if (portal := _named(host, _MORE_PORTALS)) is not None:
+    if (portal := _named(host, _MORE_PORTALS) or _catalog_name(host)) is not None:
         return JobSite(kind="portal", name=portal, host=shown)
     ats = _named(host, ATS_NAMES) or _named(host, _MORE_ATS)
     if ats is not None:

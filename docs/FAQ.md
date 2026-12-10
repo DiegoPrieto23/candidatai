@@ -14,9 +14,15 @@ CandidatAI organises your job search: it gathers the jobs, scores their fit, kee
 
 Where: “How it works”.
 
+### Does it work if I do not work in tech?
+
+Yes. CandidatAI works for any profession: health and psychology, education, architecture and construction, administration, sales, design, industry and trades, hospitality… Once you pick your sector, the app shows the settings, examples, synonyms for job titles and skills and the job boards that suit it. Your agent also reads the degree, professional registration or licence each job asks for, and prepares your interview in the format of your profession (competency-based, clinical case, trial lesson, portfolio…).
+
+Where: “My profile”.
+
 ### Where do I start?
 
-With your profile: upload your CV and create the profile from it. Then search for jobs or add one you have seen. Home shows your next step at every moment.
+With your sector, if you want (a set of cards in “Getting started”), and your profile: upload your CV and create the profile from it. Then search for jobs or add one you have seen. Home shows your next step at every moment.
 
 Where: “Home”.
 
@@ -29,6 +35,18 @@ Where: “My profile”.
 ### Can I create the profile without an agent?
 
 Yes. In “My profile”, “Start by hand” creates a profile with your name, your headline and the role you are after, and opens the editor to complete the rest.
+
+Where: “My profile”.
+
+### What is the sector for and where do I change it?
+
+Your sector decides what you see: the options in “More settings” (for example, excluding consultancies does not show in health, education, sales, design, industry or hospitality), the suggested words that discard a job, the skill categories, the suggested job boards and the synonyms for job titles and skills used to compute the fit. Pick it in the first step of “Getting started” or in “My profile → About you → Sector”; your agent proposes it when it builds your profile from your CV. It is optional: with no sector, everything works as in technology. It never appears on a CV.
+
+Where: “My profile”.
+
+### Where do I put my registration number, a licence or my portfolio?
+
+In “My profile → About you”. Under “Certifications, registrations and licences”, each one has its type: certification, professional registration or authorisation (with number and country) or licence or permit (with number); the number goes on the CV next to whoever issues it. Your portfolio, website, Behance or professional body profile go in “Other links”, which appear in the CV contact details unless you untick “On the CV”. In “More settings”, outside technology, you can discard jobs that require a professional registration or a licence that is not in your profile.
 
 Where: “My profile”.
 
@@ -138,7 +156,7 @@ Where: “Company career sites”.
 
 ### How do I search for jobs on the job boards?
 
-In “Search jobs”, press “Search now”: your agent goes through the job boards you have chosen with your browser and adds what it finds. A notice tells you when it finishes. The job boards are chosen in “Where to search → Job boards”: “Set up with my agent” proposes them one by one in its panel (you keep each with “Save”) and “Add job board” only asks for the name and the addresses of its searches, one per line.
+In “Search jobs”, press “Search now”: your agent goes through the job boards you have chosen with your browser and adds what it finds. A notice tells you when it finishes. The job boards are chosen in “Where to search → Job boards”: while you have none, the ones for your profile's sector are suggested, and “Set up with my agent” proposes them one by one in its panel (you keep each with “Save”) and “Add job board” only asks for the name and the addresses of its searches, one per line.
 
 Where: “Search jobs”.
 
@@ -156,7 +174,7 @@ Where: “Browser button”.
 
 ### How do I know whether a job fits me?
 
-Every job that has been read has a fit from 0 to 100 against your profile; hover over it to see where it comes from. “Assess new jobs” adds your agent's reasoned assessment.
+Every job that has been read has a fit from 0 to 100 against your profile; hover over it to see where it comes from: skills, credentials (degree, professional registration, licence, language certificate), the job title and your preferences. “Assess new jobs” adds your agent's reasoned assessment.
 
 Where: “Quick review”.
 
@@ -174,7 +192,7 @@ Where: “Quick review”.
 
 ### Where do I say which jobs I want and which are discarded?
 
-In “Search jobs”. In the strip at the top, your roles, your places (click one to choose what you accept there), work mode and level. In “More settings”, years of experience, your minimum salary, languages, contract type and what you rule out. Your agent never sees your minimum salary.
+In “Search jobs”. In the strip at the top, your roles, your places (click one to choose what you accept there), work mode and level. In “More settings”, years of experience, your minimum salary, languages, contract type and what you rule out, with what suits your profile's sector. Your agent never sees your minimum salary.
 
 Where: “More settings for your search”.
 
@@ -268,7 +286,7 @@ Where: “Results”.
 
 ### What are the “Skills to build”?
 
-The skills the jobs you approve ask for that are not in your profile yet. Mark them as yours, as a synonym of one in your profile or for the training plan your agent prepares.
+The skills (tools, techniques or know-how of your profession) the jobs you approve ask for that are not in your profile yet. Mark them as yours, as a synonym of one in your profile or for the training plan your agent prepares.
 
 Where: “Skills to build”.
 

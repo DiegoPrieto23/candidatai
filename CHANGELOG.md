@@ -11,8 +11,50 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.6.0] - 2026-12-10
+
+### Añadido
+
+- El sector en el que se busca trabajo (tecnología y datos, salud y psicología, arquitectura e
+  ingeniería, educación, administración y legal, comercial y marketing, diseño, industria y oficios,
+  hostelería y atención al público, u otro). Se elige con unas tarjetas en Primeros pasos, antes de
+  crear el perfil, o en «Mi perfil», y el agente lo propone al crear el perfil desde el CV. Sin
+  sector, todo sigue como antes.
+- Con el sector, «Más ajustes» de «Buscar ofertas» enseña solo lo que sirve: «Excluir consultoras
+  que asignan a su personal» sale en tecnología, ingeniería y administración (si estaba puesto en
+  otro sector, se sigue aplicando y se puede quitar), y hay sugerencias de palabras que descartan
+  una oferta. El ejemplo del campo de puestos también es del sector.
+- «Otros enlaces» en «Mi perfil»: portfolio, web, Behance, Dribbble, Google Scholar, ORCID, Kaggle,
+  la ficha del colegio profesional u otro. Salen en el contacto del CV, con su enlace, salvo que se
+  desmarque «En el CV».
+- Las certificaciones admiten también una colegiación o habilitación profesional y un carné o
+  licencia, con su número (que sale en el CV junto a quien lo expide, p. ej. «COAG · nº 4567») y, en
+  una colegiación, el país. Con alguno de ellos, la sección del CV se llama «Habilitaciones y
+  certificaciones».
+- Al añadir una skill, se sugieren las categorías típicas del sector.
+- El agente lee de cada oferta los requisitos que no son skills: titulación, colegiación o
+  habilitación, carné e idioma certificado, imprescindibles o que se valoran. Salen en la ficha y en
+  el desglose del encaje («Requisitos habilitantes»), con lo que el perfil tiene y lo que no, y
+  cuentan en el encaje («Requisitos»).
+- «Más ajustes» de «Buscar ofertas» puede descartar las ofertas que piden como imprescindible una
+  colegiación o un carné que no está en el perfil. Es opcional y sale en todos los sectores salvo
+  tecnología.
+- Sinónimos de puestos y skills para cada sector (psicóloga sanitaria, jefa de obra, docente,
+  contable, cocinero, carretillero…; AutoCAD, terapia cognitivo-conductual, APPCC, SAP…). Se usan
+  los del sector del perfil; sin sector, los de tecnología, como antes.
+- Portales sugeridos según el sector, en Primeros pasos y en «Dónde buscar → Portales de empleo»
+  mientras no hay ninguno: los generalistas (Infoempleo, Trabajos.com, Talent.com) y los del sector
+  (PortalesMedicos, Colejobs, Edutalent, Turijobs, Hosteleo, Manfred…), en España y en los países
+  de las ubicaciones del perfil. «Añadir» abre «Añadir portal» ya relleno con las búsquedas de los
+  puestos y las ubicaciones del perfil. Los que no permiten que un agente los recorra (InfoJobs,
+  Indeed, LinkedIn, Tecnoempleo, Domestika…) salen aparte, con cómo usarlos: alertas por correo, el
+  botón «Enviar a CandidatAI» o su API. «Configurar con el agente» parte de esas mismas
+  sugerencias.
+
 ### Cambiado
 
+- Los niveles se llaman «Prácticas», «Junior», «Intermedio», «Senior» y «Responsable o dirección».
+  Elegirlos es opcional: sin ninguno, el nivel de la oferta no la descarta.
 - «¿Cómo van las candidaturas?», en Inicio y en Resultados, tiene un dibujo nuevo: un flujo centrado
   que se estrecha fase a fase, con la conversión encima de cada franja, lo que se quedó en cada fase
   saliendo por debajo (lo que sigue abierto, a rayas) y un eje con el nombre y la cifra de cada fase.
@@ -21,6 +63,42 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - En la app y las guías en inglés, el dosier de una empresa se llama «company brief» y el de una
   entrevista, «prep guide»; en español no cambia.
 - El README y la web del proyecto tienen una estructura y un aspecto nuevos.
+- Textos que solo servían para tecnología, ahora para cualquier profesión: «Prueba o ejercicio» en
+  lugar de «Prueba técnica», la entrevista «Técnica o práctica», el motivo de descarte «No tiene lo
+  que piden», y en el dosier de una empresa «Cómo trabajan» y «Herramientas y tecnologías». Los
+  niveles de una skill se describen como «dominio alto», «con soltura en el trabajo», «conocida» y
+  «básica».
+- El campo de GitHub de «Mi perfil» solo se ve en tecnología, con otro sector o sin sector, o si ya
+  tiene algo escrito.
+- El encaje ya no castiga a las ofertas que piden pocas skills: con una sola, o ninguna, pesa más
+  cuánto se parece el puesto a los buscados («Puesto» en el desglose). Un título con el puesto y
+  más palabras («Arquitecta para despacho») también cuenta, y «jefe», «responsable» o «becario» se
+  leen como nivel salvo que sean parte del puesto buscado. Los encajes se recalculan solos.
+- El agente se adapta a la profesión del perfil:
+  - la guía y el simulacro de una entrevista preparan la ronda que toca en cada oficio (un caso
+    clínico, una clase de prueba, una revisión de portfolio, un role-play de venta, una prueba
+    práctica…) y solo ponen código en puestos de software o datos;
+  - la investigación de una empresa busca en las fuentes de su sector (cartera de servicios,
+    proyectos publicados, certificaciones…);
+  - «Mejorar el contenido del perfil» lee el portfolio, las publicaciones o la ficha del colegio profesional;
+  - la valoración tiene en cuenta la colegiación o el carné que pide la oferta;
+  - el CV incluye siempre la titulación, la colegiación o el carné que pide la oferta si el perfil
+    los tiene, y la matriz de cobertura puede apuntar a «Formación» y «Certificaciones».
+- La ayuda, las guías, el README y la web dicen que la app sirve para cualquier profesión y explican
+  el sector, los enlaces, la colegiación y los carnés, los requisitos habilitantes y los portales
+  sugeridos. La ayuda tiene tres preguntas nuevas: si sirve fuera de tecnología, para qué sirve el
+  sector y dónde se pone el número de colegiación, un carné o el portfolio.
+- Las capturas, animaciones y vídeos del README, la web y las guías enseñan la interfaz actual, con
+  el embudo nuevo. La imagen que sale al compartir el enlace de la web es nueva, con el estilo de la
+  web y una oferta de ejemplo de Data Engineer, igual que la tarjeta de ejemplo de la web.
+- En la demo, el CV de ejemplo de la primera oferta aprovecha la hoja: la candidata (Lucía en
+  español, Olivia en inglés) tiene algunos logros más, un proyecto y una charla. En la demo en
+  inglés, esa oferta trae sus requisitos uno a uno, como en la española.
+
+### Corregido
+
+- Con la app en inglés, el aviso «Room left on the page» de un CV ya no añade una explicación en
+  español: basta la que da cómo arreglarlo.
 
 ## [1.5.0] - 2026-12-08
 
@@ -518,7 +596,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.5...v1.5.0
 [1.4.5]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.4...v1.4.5
 [1.4.4]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.3...v1.4.4

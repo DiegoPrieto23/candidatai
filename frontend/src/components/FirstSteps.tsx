@@ -1,16 +1,22 @@
 /**
- * Inicio con la app recién instalada: qué hace la app y qué es tu agente, y los dos pasos para
- * empezar, con su botón. Tu perfil (sube tu CV y tu agente lo crea, o empiézalo a mano en «Mi
- * perfil») y dónde buscar (tu agente configura los portales con los puestos de tu perfil). Cada paso
- * se marca al hacerlo y la tarjeta desaparece con los dos hechos.
+ * Inicio con la app recién instalada: qué hace la app y qué es tu agente, y los pasos para empezar,
+ * con su botón. El sector (fase 55.3, opcional: decide qué filtros y ayudas se enseñan; sin perfil se
+ * guarda aparte y pasa al perfil al crearlo), tu perfil (sube tu CV y tu agente lo crea, o empiézalo
+ * a mano en «Mi perfil») y dónde buscar (tu agente configura los portales con los puestos de tu
+ * perfil). Cada paso se marca al hacerlo y la tarjeta desaparece con el perfil y los portales hechos.
  */
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Trans, useTranslation } from 'react-i18next'
 import { CheckCircleIcon } from '@phosphor-icons/react'
-import { useEditableProfile, usePlatforms, useSourceDocuments } from '@/api/queries'
+import { PortalSuggestions } from '@/components/PortalSuggestions'
+import { useEditableProfile, usePendingSector, usePlatforms, useSavePendingSector, useSourceDocuments } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
+import { SectorPicker } from '@/components/profile/SectorPicker'
 import { UploadCv } from '@/components/profile/StartFromCv'
+import type { Preferences, Sector } from '@/components/profile/types'
+import { Button } from '@/components/ui/button'
+import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
 function Step({ n, done, title, children }: { n: number; done: boolean; title: string; children: ReactNode }) {
@@ -33,6 +39,70 @@ function Step({ n, done, title, children }: { n: number; done: boolean; title: s
 
 const LINK = 'text-sm text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary'
 
+/** El paso del sector. Sin perfil, las tarjetas guardan la elección aparte; con perfil, se cambia en «Mi perfil». */
+function SectorStep({ hasProfile, profileSector }: { hasProfile: boolean; profileSector: Sector | null }) {
+  const { t } = useTranslation('home', { keyPrefix: 'firstSteps.sector' })
+  const { t: tp } = useTranslation('profileEditor', { keyPrefix: 'sector' })
+  const pending = usePendingSector(!hasProfile)
+  const save = useSavePendingSector()
+  const [changing, setChanging] = useState(false)
+  const [other, setOther] = useState<string | null>(null)
+  const chosen = hasProfile ? profileSector : (pending.data?.sector ?? null)
+  const otherText = other ?? pending.data?.sector_other ?? ''
+  const name = chosen ? (chosen === 'other' && otherText.trim() ? `${tp('names.other')} · ${otherText.trim()}` : tp(`names.${chosen}`)) : null
+  const store = (sector: Sector, text: string | null = null) =>
+    save.mutate({ sector, sector_other: sector === 'other' && text?.trim() ? text.trim() : null }, { onSuccess: () => setChanging(sector === 'other') })
+  return (
+    <Step n={1} done={chosen !== null} title={t('title')}>
+      {chosen !== null && name && !changing ? (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>{tp('current', { name })}</span>
+          {hasProfile ? (
+            <Link to="/perfil" className={LINK}>
+              {t('doneLink')}
+            </Link>
+          ) : (
+            <Button type="button" variant="ghost" size="sm" onClick={() => setChanging(true)}>
+              {tp('change')}
+            </Button>
+          )}
+        </p>
+      ) : hasProfile ? (
+        <>
+          <p className="text-muted-foreground">{t('body')}</p>
+          <Link to="/perfil" className={LINK}>
+            {t('pickInProfile')}
+          </Link>
+        </>
+      ) : (
+        <>
+          <p className="text-muted-foreground">{t('body')}</p>
+          <SectorPicker
+            label={t('title')}
+            value={chosen}
+            other={otherText}
+            disabled={save.isPending || pending.isPending}
+            onChange={(sector) => store(sector, sector === 'other' ? otherText : null)}
+            onOtherChange={setOther}
+          />
+          {chosen === 'other' && (
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" disabled={save.isPending} onClick={() => store('other', otherText)}>
+                {tp('saveOther')}
+              </Button>
+            </div>
+          )}
+          {save.isError && (
+            <p role="alert" className="text-destructive">
+              {t('saveError', { error: errorMessage(save.error) })}
+            </p>
+          )}
+        </>
+      )}
+    </Step>
+  )
+}
+
 export function FirstSteps() {
   const { t } = useTranslation('home', { keyPrefix: 'firstSteps' })
   const { t: tAgent } = useTranslation('agent')
@@ -45,6 +115,7 @@ export function FirstSteps() {
   const hasPlatforms = platforms.data.sources.length > 0
   if (hasProfile && hasPlatforms) return null
   const hasCv = (cvs.data?.length ?? 0) > 0
+  const sector = ((profile.data.profile as { preferences?: Preferences } | null | undefined)?.preferences?.sector ?? null) as Sector | null
   const agentLink = <Link to="/agente" className={LINK} />
 
   return (
@@ -62,7 +133,8 @@ export function FirstSteps() {
       </p>
       <p className="mt-4 text-sm font-medium">{t('intro')}</p>
       <ol className="mt-5 grid gap-6 text-sm">
-        <Step n={1} done={hasProfile} title={t('profile.title')}>
+        <SectorStep hasProfile={hasProfile} profileSector={sector} />
+        <Step n={2} done={hasProfile} title={t('profile.title')}>
           {hasProfile ? (
             <Link to="/perfil" className={LINK}>
               {t('profile.done')}
@@ -82,7 +154,7 @@ export function FirstSteps() {
             </>
           )}
         </Step>
-        <Step n={2} done={hasPlatforms} title={t('search.title')}>
+        <Step n={3} done={hasPlatforms} title={t('search.title')}>
           {hasPlatforms ? (
             <Link to="/fuentes/plataformas" className={LINK}>
               {t('search.done')}
@@ -90,6 +162,7 @@ export function FirstSteps() {
           ) : (
             <>
               <p className="text-muted-foreground">{t('search.body')}</p>
+              <PortalSuggestions />
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <AgentButton action="configure-platforms" primary={hasProfile}>
                   {tAgent('actions.configure-platforms')}

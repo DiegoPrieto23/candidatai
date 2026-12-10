@@ -65,6 +65,7 @@ export const keys = {
   profileAction: (id: number) => ['profile', 'history', id] as const,
   // Fase 27.5: el sueldo mínimo (`private`), solo para la UI. Bajo `profile`: guardar lo refresca.
   salaryFloor: ['profile', 'salary-floor'] as const,
+  pendingSector: ['profile', 'pending-sector'] as const,
   salaryGap: (id: number) => ['profile', 'salary-gap', id] as const,
   contextDocument: (section: string) => ['context', 'document', section] as const,
   styleSamples: ['context', 'style-samples'] as const,
@@ -658,6 +659,18 @@ export function usePlatforms() {
     queryFn: () => unwrap(api.GET('/sources', { params: { query: { kind: 'agent_browse' } } })),
     // El agente anota sus recorridos por su cuenta: se refresca solo.
     refetchInterval: 60_000,
+  })
+}
+
+/**
+ * Fase 55.6: portales sugeridos para el sector y los países del perfil. Bajo `sources`: añadir una
+ * plataforma los vuelve a pedir (cambia `added`).
+ */
+export function usePortalSuggestions(enabled = true) {
+  return useQuery({
+    queryKey: [...keys.sources, 'suggestions'] as const,
+    queryFn: () => unwrap(api.GET('/sources/platforms/suggestions')),
+    enabled,
   })
 }
 
@@ -2015,6 +2028,19 @@ export function useSaveSalaryFloor() {
       client.setQueryData(keys.salaryFloor, { salary_floor_eur: body.salary_floor_eur, file_hash: result.file_hash })
       void client.invalidateQueries({ queryKey: keys.profile })
     },
+  })
+}
+
+/** El sector elegido en Primeros pasos antes de tener perfil (al crear el perfil pasa a él). */
+export function usePendingSector(enabled = true) {
+  return useQuery({ queryKey: keys.pendingSector, queryFn: () => unwrap(api.GET('/profile/pending-sector')), enabled })
+}
+
+export function useSavePendingSector() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: Schemas['PendingSector']) => unwrap(api.PUT('/profile/pending-sector', { body })),
+    onSuccess: (result) => client.setQueryData(keys.pendingSector, result),
   })
 }
 

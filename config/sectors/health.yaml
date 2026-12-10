@@ -1,0 +1,89 @@
+# Alias del sector «Salud y psicología» (fase 55.5). Se suman a los generales de
+# `config/title_aliases.yaml` y `config/skill_aliases.yaml` cuando el perfil es de este sector
+# y con «Otro». Mismo formato que los generales: `titles` (puesto en inglés -> otras formas
+# en español, sin tildes) y `skills` (canónico -> sinónimos). Amplíalo si ves que no casan.
+
+titles:
+  psychologist:
+    - psicologo
+    - psicologa
+    - psicologo a
+  clinical psychologist:
+    - psicologo clinico
+    - psicologa clinico
+    - psicologo a clinico
+    - psicologa clinica
+    - psicologo a clinico a
+  health psychologist:
+    - psicologo sanitario
+    - psicologa sanitario
+    - psicologo a sanitario
+    - psicologa sanitaria
+    - psicologo a sanitario a
+    - psicologo general sanitario
+    - psicologa general sanitario
+    - psicologo a general sanitario
+  psychotherapist:
+    - psicoterapeuta
+  nurse:
+    - enfermero
+    - enfermera
+    - enfermero a
+    - diplomado en enfermeria
+    - graduado en enfermeria
+  nursing assistant:
+    - tcae
+    - auxiliar de enfermeria
+    - tecnico en cuidados auxiliares de enfermeria
+    - tecnica en cuidados auxiliares de enfermeria
+  physiotherapist:
+    - fisioterapeuta
+  pharmacist:
+    - farmaceutico
+    - farmaceutica
+    - farmaceutico a
+  pharmacy technician:
+    - tecnico en farmacia
+    - tecnica en farmacia
+    - tecnico a en farmacia
+    - auxiliar de farmacia
+  speech therapist:
+    - logopeda
+  occupational therapist:
+    - terapeuta ocupacional
+  nutritionist:
+    - nutricionista
+    - dietista nutricionista
+  physician:
+    - medico
+    - medica
+    - medico a
+    - facultativo
+    - facultativa
+    - facultativo a
+  dentist:
+    - odontologo
+    - odontologa
+    - odontologo a
+    - dentista
+  caregiver:
+    - cuidador
+    - cuidadora
+    - cuidador a
+    - cuidador ora
+    - gerocultor
+    - gerocultora
+    - gerocultor a
+    - gerocultor ora
+  medical receptionist:
+    - recepcionista de clinica
+    - administrativo sanitario
+    - administrativa sanitario
+    - administrativo a sanitario
+
+skills:
+  "Terapia cognitivo-conductual": ["tcc", "cbt", "cognitive behavioral therapy", "cognitive behavioural therapy", "terapia cognitivo conductual"]
+  "Evaluación psicológica": ["psychological assessment", "evaluacion psicologica", "psicodiagnostico"]
+  "Intervención en crisis": ["crisis intervention", "intervencion en crisis"]
+  "Soporte vital básico": ["svb", "bls", "basic life support"]
+  "Historia clínica electrónica": ["hce", "ehr", "electronic health records", "historia clinica electronica"]

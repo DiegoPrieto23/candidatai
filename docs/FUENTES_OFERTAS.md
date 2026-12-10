@@ -307,6 +307,21 @@ hayas aprobado. Skill `search-jobs`.
   su prioridad, su acceso, cuántas ofertas abre en cada recorrido (`max_offers`, de 1 a 100) y si
   el agente puede recorrerla. Si el
   agente vuelve a guardarla sin `max_offers`, se conserva el que tenía.
+- **Portales sugeridos por sector** (fase 55.6). `config/job_portals.yaml` es el catálogo: los
+  generalistas (Infoempleo, Trabajos.com y Talent.com, este con un sitio por país) y los de cada
+  sector (Manfred en tecnología, PortalesMedicos en salud, Colejobs y Edutalent en educación,
+  Turijobs y Hosteleo en hostelería). Cada sector tiene al menos dos que el agente puede recorrer.
+  Solo se sugieren para el agente los que lo permiten: su robots.txt no cierra las búsquedas a los
+  agentes de IA y sus condiciones de uso no prohíben el acceso con robots o herramientas
+  automáticas (cada portal dice en `checked` cuándo se comprobó). Los que lo prohíben (InfoJobs, Indeed, LinkedIn,
+  Domestika, Dribbble, Hosco, Colegios.es, TDRJOBS, JOB TODAY) o cierran su web a los agentes de IA
+  (Tecnoempleo, JobFluent) se sugieren aparte, con la forma de usarlos sin agente: alertas por
+  correo, el botón «Enviar a CandidatAI» o su API. Las plataformas que ya estaban guardadas no
+  cambian. Las sugerencias salen en Primeros pasos y en «Dónde buscar → Portales de empleo»
+  mientras no hay ninguno, para el sector del perfil (sin sector o con «otro», solo los
+  generalistas) y en España y los países de sus ubicaciones; «Añadir» abre «Añadir portal» ya
+  relleno con sus búsquedas. El agente las lee con `get_portal_suggestions` en
+  `search-jobs configurar`.
 - **Ofertas por portal para todos a la vez.** En la franja de «Buscar», «Hasta N ofertas por
   portal» pone el mismo `max_offers` a todos los portales elegidos en una operación
   (`POST /sources/browse/max-offers`, solo desde la UI) y ese número pasa a ser el de las

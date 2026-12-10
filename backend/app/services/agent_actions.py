@@ -213,6 +213,7 @@ ASSISTANT_READS: tuple[str, ...] = (
     "get_cover_letter",
     "get_application_answers",
     "list_sources",
+    "get_portal_suggestions",
     "list_mail_sources",
     "list_followups_due",
     "list_upcoming",
@@ -253,7 +254,7 @@ ACTIONS: dict[ActionId, Action] = {
         "portales de empleo buscar y prepara sus búsquedas a partir de los puestos y las "
         "ubicaciones de mi perfil.",
         skill="search-jobs",
-        background=("get_profile", "list_sources", "propose_source"),
+        background=("get_profile", "list_sources", "get_portal_suggestions", "propose_source"),
         web="ask",
     ),
     # Las tres que admiten segundo plano (fase 19). Cada lista es lo mínimo que usan el skill y

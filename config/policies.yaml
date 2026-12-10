@@ -17,6 +17,8 @@ scoring:
     semantic_similarity: 0.30
     preferences_fit: 0.15          # tipo de puesto, modalidad y zona según prioridad
     nice_to_have_coverage: 0.10
+    credentials_coverage: 0.20     # titulación, colegiación, carné… obligatorios (si la oferta los pide)
+  full_weight_skills: 2            # con menos skills obligatorias (una), su peso baja en proporción
   level_weights: {F: 1.0, "C+": 0.8, C: 0.5, B: 0.2}
   triage_threshold: 55             # por debajo, la oferta se muestra atenuada en «Por revisar»
   semantic:                        # embeddings locales (extra `matching`)

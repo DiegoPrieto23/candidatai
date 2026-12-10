@@ -10,8 +10,48 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-10
+
+### Added
+
+- The sector of the job search (technology and data, health and psychology, architecture and
+  engineering, education, administration and legal, sales and marketing, design, industry and
+  trades, hospitality and customer service, or other). It is chosen with cards in “Getting started”,
+  before the profile is created, or in “My profile”, and the agent suggests it when it creates the
+  profile from the CV. Without a sector, everything works as before.
+- With a sector, “More settings” in “Search jobs” shows only what applies: “Exclude consultancies
+  that place their staff with a client” appears in technology, engineering and administration (if it
+  was on in another sector, it still applies and can be turned off), and there are suggested words
+  that discard a job. The example in the job title field also follows the sector.
+- “Other links” in “My profile”: portfolio, website, Behance, Dribbble, Google Scholar, ORCID,
+  Kaggle, your professional body profile or other. They go in the CV contact details, as links,
+  unless “On the CV” is unticked.
+- Certifications can also be a professional registration or a licence or permit, with its number
+  (shown on the CV next to the issuer, e.g. “COAG · No. 4567”) and, for a registration, the country.
+  With any of them, the CV section is called “Licences and certifications”.
+- When adding a skill, the usual categories of the sector are suggested.
+- The agent reads from each job the requirements that are not skills: degree, professional
+  registration or authorisation, licence and language certificate, required or preferred. They show
+  on the job page and in the fit breakdown (“Required credentials”), with what the profile has and
+  what it lacks, and they count in the fit (“Requirements”).
+- “More settings” in “Search jobs” can discard jobs that require a professional registration or a
+  licence that is not in the profile. It is optional and shows in every sector except technology.
+- Job title and skill synonyms for each sector (health psychologist, site manager, teacher,
+  accountant, cook, forklift operator…; AutoCAD, cognitive behavioural therapy, HACCP, SAP…). The
+  ones of the profile's sector are used; without a sector, the technology ones, as before.
+- Job boards suggested for the sector, in “Getting started” and in “Where to search → Job boards”
+  while there are none: general ones (Infoempleo, Trabajos.com, Talent.com) and those of the sector
+  (PortalesMedicos, Colejobs, Edutalent, Turijobs, Hosteleo, Manfred…), in Spain and in the
+  countries of the profile locations. “Add” opens “Add job board” already filled in with searches
+  for the roles and locations in the profile. Those that do not allow an agent to browse them
+  (InfoJobs, Indeed, LinkedIn, Tecnoempleo, Domestika…) are listed apart, with how to use them:
+  email alerts, the “Send to CandidatAI” button or their API. “Set up with my agent” starts from
+  the same suggestions.
+
 ### Changed
 
+- The levels are now called “Internship”, “Junior”, “Mid-level”, “Senior” and “Lead or manager”.
+  Choosing them is optional: with none, a job's level does not discard it.
 - “How are my applications going?”, on Home and in Results, has a new drawing: a centred flow that
   narrows step by step, with the conversion above each band, what stopped at each step leaving from
   underneath (what is still open, striped) and an axis with each step's name and figure. A sentence
@@ -20,6 +60,42 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - The company research is now called a “company brief” in the English app and guides, and the
   interview prep file a “prep guide”.
 - The README and the project website have a new structure and look.
+- Wording that only fitted technology now fits any profession: “Test or exercise” instead of
+  “Technical test”, the “Technical or practical” interview, the “Missing what they ask for” discard
+  reason, and “How they work” and “Tools and technologies” in a company brief. Skill levels are
+  described as “expert”, “fluent at work”, “known” and “basic”.
+- The GitHub field in “My profile” only shows for technology, another sector or no sector, or when
+  it already has something in it.
+- The fit no longer penalises jobs that list few skills: with a single one, or none, how close the
+  job title is to the roles in the search counts more (“Role” in the breakdown). A title with the
+  role and more words (“Architect for a small practice”) also counts, and words such as “head”,
+  “lead” or “trainee” in Spanish titles are read as a level unless they are part of the role in the
+  search. Fits are recalculated automatically.
+- The agent adapts to the profession in the profile:
+  - interview prep guides and mock interviews prepare the round each profession expects (a clinical
+    case, a demo lesson, a portfolio review, a sales role-play, a practical test…) and only include
+    code for software or data jobs;
+  - company research looks at the sources of its sector (services offered, published projects,
+    certifications…);
+  - “Improve my profile content” reads the portfolio, publications or the professional body's register;
+  - the assessment takes into account the registration or licence the job asks for;
+  - the CV always includes the degree, registration or licence the job asks for if the profile has
+    it, and the coverage matrix can point to “Education” and “Certifications”.
+- The help, the guides, the README and the website say the app works for any profession and explain
+  the sector, links, professional registrations and licences, credentials in the fit and the
+  suggested job boards. The help has three new questions: whether it works outside tech, what the
+  sector is for and where to put a registration number, a licence or a portfolio.
+- The screenshots, animations and videos in the README, the website and the guides show the current
+  interface, with the new funnel. The image shown when the website link is shared is new, in the
+  website's style and with an example Data Engineer job, as is the example card on the website.
+- In the demo, the example CV for the first job uses the whole page: the candidate (Olivia in
+  English, Lucía in Spanish) has a few more achievements, a project and a talk. In the English demo,
+  that job comes with its requirements one by one, as in the Spanish one.
+
+### Fixed
+
+- With the app in English, the “Room left on the page” notice on a CV no longer adds an explanation
+  in Spanish: the fix suggestion is enough.
 
 ## [1.5.0] - 2026-12-08
 
@@ -525,7 +601,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.5...v1.5.0
 [1.4.5]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.4...v1.4.5
 [1.4.4]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.3...v1.4.4

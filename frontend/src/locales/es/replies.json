@@ -1,7 +1,7 @@
 {
   "event": {
     "interview_scheduled": "Entrevista",
-    "test_assigned": "Prueba técnica",
+    "test_assigned": "Prueba o ejercicio",
     "offer_received": "Oferta de trabajo",
     "rejected": "Rechazo",
     "reply_received": "Respuesta (el proceso sigue)",
@@ -20,7 +20,7 @@
   },
   "likely": {
     "interview_scheduled": "Parece una invitación a entrevista",
-    "test_assigned": "Parece una prueba técnica",
+    "test_assigned": "Parece una prueba o un ejercicio",
     "offer_received": "Parece una oferta de trabajo",
     "rejected": "Parece un rechazo",
     "reply_received": "Parece una respuesta de la empresa",

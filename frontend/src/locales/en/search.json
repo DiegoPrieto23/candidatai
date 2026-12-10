@@ -38,7 +38,18 @@
     "modes": "Work mode",
     "levels": "Level",
     "changed": "Changed “{{item}}”: saved to your profile.",
-    "issues": "Your profile has errors to fix: see them in <to>My profile</to>."
+    "issues": "Your profile has errors to fix: see them in <to>My profile</to>.",
+    "rolePlaceholderBySector": {
+      "technology": "For example, BI Engineer",
+      "health": "For example, Clinical Psychologist",
+      "engineering": "For example, Project Architect",
+      "education": "For example, School Counsellor",
+      "business": "For example, Payroll Specialist",
+      "sales": "For example, Key Account Manager",
+      "creative": "For example, UX/UI Designer",
+      "industry": "For example, Maintenance Technician",
+      "hospitality": "For example, Head Chef"
+    }
   },
   "go": {
     "login": "Sign in to {{names}}",
@@ -168,7 +179,26 @@
     "saved": "Saved to your profile.",
     "undo": "Undo",
     "undone": "Undone: your settings are back as they were.",
-    "unsavedConfirm": "You have unsaved changes in “More settings”. Leave without saving them?"
+    "unsavedConfirm": "You have unsaved changes in “More settings”. Leave without saving them?",
+    "consultancyKept": "“Exclude consultancies” is still on, although this sector does not show it.",
+    "consultancyRemove": "Turn it off",
+    "requireCredentials": "Jobs that require a professional registration or a licence that is not in the profile",
+    "requireCredentialsHint": "Jobs are discarded if they require a professional registration, an authorisation to practise or a licence that is not listed under “Certifications, registrations and licences” in the profile. Degrees do not discard a job: they only lower the fit.",
+    "requireCredentialsHintLabel": "What this filter does",
+    "suggestionsLabel": "Suggestions",
+    "suggestionAdd": "Add “{{word}}”",
+    "discardSuggestions": {
+      "technology": "internship, trainee, SAP, mainframe",
+      "health": "locum, internship, sales",
+      "engineering": "drafter, internship, sales",
+      "education": "cover, after-school, sales",
+      "business": "internship, sales, call centre",
+      "sales": "door-to-door, commission only, self-employed",
+      "creative": "internship, freelance, sales",
+      "industry": "night shift, temp agency, internship",
+      "hospitality": "seasonal, on call, internship",
+      "none": "internship, trainee, sales"
+    }
   },
   "run": {
     "seen_one": "{{count}} seen",

@@ -18,7 +18,16 @@ Sigue `docs/POLICIES.md` §1, §2 y §6.
 4. Redacta un `FitAssessment` (esquema: `cai schema fit-assessment --json`):
    - `verdict`: `strong` solo si cubre la mayoría de `must_have_skills` con nivel F o C+
      (`breakdown.must_have.covered[].level`) y pasa los filtros duros (`hard_filters.passed`);
-     `weak` si faltan requisitos centrales (`breakdown.must_have.missing`); si no, `possible`;
+     `weak` si faltan requisitos centrales (`breakdown.must_have.missing`); si no, `possible`.
+     Una oferta con pocas skills o ninguna (habitual fuera de tecnología) se valora con el puesto
+     (`breakdown.preferences.role_match` y el componente `role_fit` de `breakdown.components`),
+     sus requisitos y la experiencia que pide, no por la falta de skills;
+   - **requisitos habilitantes** (`breakdown.credentials`, de `required_credentials`: titulación,
+     colegiación, carné, idioma certificado): una colegiación, habilitación o carné **imprescindible**
+     que el perfil no tiene (`missing` con `mandatory: true`) es motivo de `weak` y va en `risks`
+     («Pide colegiación en el COP y el perfil no la tiene»); lo deseable, solo en `risks`. Si el
+     perfil tiene algo parecido que el cruce no reconoce (otro colegio, otro país), va en
+     `questions_for_user`;
    - `rationale`: 2-3 frases que citen datos concretos del desglose y del perfil, sin adjetivos
      vacíos. El score lo calcula el código: explícalo, no lo corrijas, y no escribas su número
      (la UI ya lo muestra y cambia si se recalcula);
@@ -27,7 +36,7 @@ Sigue `docs/POLICIES.md` §1, §2 y §6.
      («criterios.md: «Guardias de fin de semana fijas» — la oferta pide guardias rotativas»). Solo
      con lo que diga la extracción: no lo supongas;
    - un **deal-breaker** de `criterios.md` que la extracción confirma claramente es motivo de
-     `weak` aunque el encaje técnico sea bueno; dilo en el `rationale`. Una preferencia (no un
+     `weak` aunque el encaje con lo que pide la oferta sea bueno; dilo en el `rationale`. Una preferencia (no un
      deal-breaker) solo va en `risks`. Lo dudoso va en `questions_for_user`;
    - **puntos a revisar** (señales de oferta dudosa; `get_match` → `signals`: `salary_range_wide`,
      `employer_hidden`, `fixed_term`, `stale_repost`, `ai_screening`): cada una va en `risks`

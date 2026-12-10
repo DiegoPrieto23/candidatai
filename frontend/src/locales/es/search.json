@@ -38,7 +38,18 @@
     "modes": "Modalidad",
     "levels": "Nivel",
     "changed": "Cambiado «{{item}}»: guardado en el perfil.",
-    "issues": "El perfil tiene errores que hay que arreglar: están en <to>Mi perfil</to>."
+    "issues": "El perfil tiene errores que hay que arreglar: están en <to>Mi perfil</to>.",
+    "rolePlaceholderBySector": {
+      "technology": "Por ejemplo, BI Engineer",
+      "health": "Por ejemplo, Psicóloga sanitaria",
+      "engineering": "Por ejemplo, Arquitecta técnica",
+      "education": "Por ejemplo, Orientadora educativa",
+      "business": "Por ejemplo, Técnico de nóminas",
+      "sales": "Por ejemplo, Key Account Manager",
+      "creative": "Por ejemplo, Diseñadora UX/UI",
+      "industry": "Por ejemplo, Técnico de mantenimiento",
+      "hospitality": "Por ejemplo, Jefe de cocina"
+    }
   },
   "go": {
     "login": "Iniciar sesión en {{names}}",
@@ -168,7 +179,26 @@
     "saved": "Guardado en el perfil.",
     "undo": "Deshacer",
     "undone": "Deshecho: los ajustes vuelven a estar como antes.",
-    "unsavedConfirm": "Hay cambios sin guardar en «Más ajustes». ¿Salir sin guardarlos?"
+    "unsavedConfirm": "Hay cambios sin guardar en «Más ajustes». ¿Salir sin guardarlos?",
+    "consultancyKept": "«Excluir consultoras» sigue activo, aunque en este sector no se enseña.",
+    "consultancyRemove": "Quitarlo",
+    "requireCredentials": "Ofertas que piden como imprescindible una colegiación o un carné que no está en el perfil",
+    "requireCredentialsHint": "Se descartan si piden, como imprescindible, una colegiación, una habilitación o un carné que no figura en «Certificaciones, colegiación y carnés» del perfil. Las titulaciones no descartan: solo bajan el encaje.",
+    "requireCredentialsHintLabel": "Qué hace este filtro",
+    "suggestionsLabel": "Sugerencias",
+    "suggestionAdd": "Añadir «{{word}}»",
+    "discardSuggestions": {
+      "technology": "prácticas, becario, SAP, mainframe",
+      "health": "sustitución, prácticas, comercial",
+      "engineering": "delineante, prácticas, comercial",
+      "education": "sustitución, extraescolares, comercial",
+      "business": "prácticas, comercial, teleoperador",
+      "sales": "puerta fría, autónomo, comisiones",
+      "creative": "prácticas, freelance, comercial",
+      "industry": "turnos de noche, ETT, prácticas",
+      "hospitality": "fijo discontinuo, extra, prácticas",
+      "none": "prácticas, becario, comercial"
+    }
   },
   "run": {
     "seen_one": "{{count}} vista",

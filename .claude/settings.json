@@ -41,6 +41,7 @@
       "mcp__candidatai__decline_cv_correction",
       "mcp__candidatai__list_cv_templates",
       "mcp__candidatai__list_sources",
+      "mcp__candidatai__get_portal_suggestions",
       "mcp__candidatai__list_mail_sources",
       "mcp__candidatai__list_followups_due",
       "mcp__candidatai__list_upcoming",

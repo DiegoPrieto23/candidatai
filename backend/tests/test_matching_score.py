@@ -187,6 +187,8 @@ def test_demo_job_01_with_embeddings() -> None:
         "semantic_similarity": 0.3,
         "preferences_fit": 0.15,
         "nice_to_have_coverage": 0.1,
+        "credentials_coverage": 0.0,  # la oferta no pide titulación ni colegiación: no cuenta
+        "role_fit": 0.0,  # pide skills de sobra: el puesto no se lleva su peso
     }
     expected = 100 * (0.45 * 0.8 + 0.3 * semantic.value + 0.15 * 0.95 + 0.10 * 0.5)
     assert result.score == round(expected)
@@ -215,7 +217,12 @@ def test_demo_job_02_scores_lower_than_01() -> None:
 def test_job_without_skills_redistributes_weights() -> None:
     ext = demo_extraction(must_have_skills=[], nice_to_have_skills=[])
     result = scorer.score(TITLE, ext, demo_profile(), SCORING, None)
-    assert result.score == round(100 * 0.95)  # solo cuentan las preferencias
+    # Cuentan las preferencias (0,95) y, con el peso de las obligatorias, el puesto (1,0).
+    weights = SCORING.weights
+    expected = (weights.preferences_fit * 0.95 + weights.must_have_coverage * 1.0) / (
+        weights.preferences_fit + weights.must_have_coverage
+    )
+    assert result.score == round(100 * expected)
     assert len(result.breakdown.notes) == 3
 
 
@@ -278,7 +285,8 @@ def test_role_priority_floor() -> None:
         ("Analytics Engineer", "Analytics Engineer", "Analytics Engineer", pytest.approx(0.85)),
         ("Senior Data Scientist", "Senior Data Scientist", None, 0.0),
         # En español (config/title_aliases.yaml), aunque la extracción no lo traduzca.
-        ("Ingeniero de Datos Snowflake", "Ingeniero de Datos Snowflake", "Data Engineer", 0.7222),
+        # Con palabras de más, como mucho un 75 % (fase 55.5).
+        ("Ingeniero de Datos Snowflake", "Ingeniero de Datos Snowflake", "Data Engineer", 0.75),
         ("Analista de datos", "Analista de datos", "Data Analyst", 0.7),
         ("Ingeniero de software", "Ingeniero de software", None, 0.0),
     ],

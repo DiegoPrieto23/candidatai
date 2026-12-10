@@ -6,6 +6,10 @@ Una guía para cualquier persona, sepa de informática o no: lo que hace falta, 
 CandidatAI, un primer vistazo con la demo, el perfil y la primera búsqueda. Para todo lo demás, la
 [guía de uso](GUIA.md).
 
+Sirve para **cualquier profesión**: una psicóloga, un jefe de obra, una docente, un comercial o un
+cocinero la usan igual que quien busca trabajo en tecnología. Al empezar se elige el sector, y la app
+enseña los ajustes, los ejemplos y los portales que sirven en él.
+
 ## Índice
 
 1. [Lo que hace falta](#1-lo-que-hace-falta)
@@ -189,6 +193,11 @@ El **perfil** es la única fuente de verdad: en un CV no entra nada que no esté
 rellenarlo a mano: el agente lo crea a partir del CV. Sin CV o sin agente, también se puede empezar a
 mano.
 
+Lo primero, en **Primeros pasos** de **Inicio**, es elegir el **sector** (salud y psicología,
+educación, hostelería, tecnología…) con una tarjeta. Es opcional y se cambia en **Mi perfil**, pero
+con él la app enseña solo lo que sirve en ese sector: los ajustes de la búsqueda, los ejemplos y los
+portales sugeridos. Si no se elige, el agente lo propone al crear el perfil.
+
 Lo más fácil es desde la app. En **Mi perfil**, mientras no hay perfil, se propone empezar por el
 CV: **Subir el CV** (PDF o Word) y luego **Crear el perfil desde un CV**. Con Claude Code, el agente
 trabaja en el panel de abajo a la derecha del portal, sin abrir ninguna ventana (con otros agentes,
@@ -217,7 +226,8 @@ También se puede hacer desde el agente:
 2. Pedirle *«Crea mi perfil a partir de mi CV»* e indicarle dónde está el CV (Word o PDF). Usa el
    skill `update-profile`: lee el CV, pregunta lo que falta y lo guarda, sin inventarse nada.
 3. Después, revisarlo bloque a bloque en **Mi perfil**: experiencia y logros (con cifras si las
-   hay), skills e idiomas; y en **Buscar ofertas**, lo que se busca: puestos, ubicaciones y modalidad
+   hay), skills e idiomas, los enlaces (portfolio, web, el colegio profesional…) y, si los hay, la
+   colegiación o los carnés con su número; y en **Buscar ofertas**, lo que se busca: puestos, ubicaciones y modalidad
    arriba, y en «Más ajustes» el mínimo salarial, los años de experiencia y el contrato. Cada cambio
    se puede deshacer.
 
@@ -231,6 +241,9 @@ pero **el agente nunca ve la cifra**.
 Las ofertas pueden entrar de varias formas; conviene empezar con una o dos:
 
 - **Pegar una oferta** ya vista: **Nueva oferta**, con su enlace o su texto.
+- **Portales de empleo**: en **Primeros pasos** y en **Dónde buscar → Portales de empleo**, la app
+  sugiere los del sector (en España y en los países de las ubicaciones del perfil), y el agente los
+  recorre con el navegador. Los que no lo permiten salen aparte, con la forma de usarlos.
 - **Empresas de interés**: en **Buscar ofertas**, sección **Dónde buscar → Empresas con portal
   propio**. Si usan Greenhouse, Lever, Ashby y similares, sus ofertas nuevas llegan solas cada día.
 - **Alertas de empleo por correo** (LinkedIn, InfoJobs, Indeed…): **Dónde buscar → Alertas por

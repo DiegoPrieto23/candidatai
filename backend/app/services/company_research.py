@@ -1,7 +1,7 @@
 """Dosier de empresa con fuentes (fase 18, skill `research-company`).
 
-El agente investiga la empresa en la web pública (producto, noticias recientes, cultura de
-ingeniería, stack) y lo guarda con `save_company_research`; aquí solo se valida y se guarda. Hay
+El agente investiga la empresa en la web pública (producto, noticias recientes, cómo trabajan y
+con qué herramientas) y lo guarda con `save_company_research`; aquí solo se valida y se guarda. Hay
 uno por empresa: lo comparten todas sus ofertas, y guardar otro lo sustituye. El código escribe
 además una copia en Markdown en `data/documentos/empresas/<Empresa>_<id>.md`, que se copia como
 `empresa.md` en la carpeta archivada de cada candidatura enviada.
@@ -42,7 +42,7 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     ("summary", "Resumen"),
     ("product", "Producto"),
     ("news", "Noticias recientes"),
-    ("engineering_culture", "Cultura de ingeniería"),
+    ("engineering_culture", "Cómo trabajan"),
     ("notes", "Para el candidato"),
 )
 
@@ -114,12 +114,12 @@ class CompanyResearchContent(_Input):
     engineering_culture: str | None = Field(
         default=None,
         max_length=MAX_SECTION,
-        description="Cultura de ingeniería: equipos, forma de trabajar, blog técnico, con [n].",
+        description="Cómo trabajan: equipos, forma de trabajar, blog del equipo, con [n].",
     )
     stack: list[str] = Field(
         default_factory=list,
         max_length=40,
-        description="Tecnologías que usa según fuentes públicas (nombres cortos).",
+        description="Herramientas y tecnologías que usa según fuentes públicas (nombres cortos).",
     )
     notes: str | None = Field(
         default=None,
@@ -247,7 +247,7 @@ def render_markdown(
         if text:
             lines += ["", f"## {label}", "", text]
     if content.stack:
-        lines += ["", "## Stack", "", ", ".join(content.stack)]
+        lines += ["", "## Herramientas y tecnologías", "", ", ".join(content.stack)]
     if content.red_flags:
         lines += ["", "## Banderas rojas", ""]
         lines += [

@@ -56,14 +56,13 @@ def test_seed_has_eighty_balanced_cases() -> None:
 
 def test_seed_results_with_demo_profile() -> None:
     report = evaluation.run(use_embeddings=False)
-    assert len(report.cases) == 80
+    assert len(report.cases) == 140  # la semilla de datos y, desde la fase 55.5, tres sectores
     assert report.embeddings_model is None
-    assert report.sources == [
-        Source(path="evals/matching/seed.jsonl", profile="perfil de demo", cases=80)
-    ]
-    m = report.metrics
+    seed = "evals/matching/seed.jsonl"
+    assert Source(path=seed, profile="perfil de demo", cases=80) in report.sources
+    m = next(s.metrics for s in report.by_source if s.path == seed)
     assert (m.tp, m.fp, m.fn, m.tn) == (38, 5, 2, 35)  # las cifras de evals/REPORT.md
-    wrong = [c.id for c in report.cases if c.label != c.predicted]
+    wrong = [c.id for c in report.cases if c.source == seed and c.label != c.predicted]
     assert wrong == SEED_ERRORS
     assert report.notes == ["Evaluación sin similitud semántica (--no-embeddings)."]
 
@@ -158,7 +157,7 @@ def test_user_cases_use_own_profile(tmp_path: Path) -> None:
 def test_user_cases_without_profile_are_skipped() -> None:
     write_user_cases(case_line("mia-1"))
     report = evaluation.run(use_embeddings=False)
-    assert len(report.cases) == 80
+    assert len(report.cases) == 140  # solo los del repositorio
     assert report.notes[0].startswith("Hay casos en data/evals/ pero no existe")
 
 
@@ -195,9 +194,10 @@ def test_case_model_is_strict() -> None:
 def test_report_is_saved_as_json_and_markdown(tmp_path: Path) -> None:
     report = evaluation.run(use_embeddings=False)
     json_path, md_path = evaluation.save_report(report, tmp_path / "reports")
-    assert json.loads(json_path.read_text(encoding="utf-8"))["metrics"]["recall"] == 0.95
+    assert json.loads(json_path.read_text(encoding="utf-8"))["metrics"]["recall"] == 0.9571
     markdown = md_path.read_text(encoding="utf-8")
-    assert "| 55 | 0.88 | 0.95 | 0.92 |" in markdown
+    assert "| 55 | 0.92 | 0.96 | 0.94 |" in markdown
+    assert "| `evals/matching/seed.jsonl` | 0.88 | 0.95 | 0.92 |" in markdown
     assert "`sales-engineer-data`" in markdown
     assert "Modelo semántico: sin embeddings" in markdown
 
@@ -211,8 +211,9 @@ def test_markdown_without_errors() -> None:
 def test_cli_eval_matching_text() -> None:
     result = runner.invoke(cli.app, ["eval", "matching", "--no-embeddings"])
     assert result.exit_code == 0, result.output
-    assert "Matching · 80 casos · umbral 55 · sin embeddings" in result.stdout
-    assert "    55       0.88    0.95   0.92  <- actual" in result.stdout
+    assert "Matching · 140 casos · umbral 55 · sin embeddings" in result.stdout
+    assert "    55       0.92    0.96   0.94  <- actual" in result.stdout
+    assert "evals/matching/seed.jsonl: Precision  0.88   Recall  0.95   F1  0.92" in result.stdout
     assert "sales-engineer-data: etiqueta no_encaja, predice encaja" in result.stdout
     reports = list((get_settings().evals_dir / "reports").glob("matching-*"))
     assert sorted(p.suffix for p in reports) == [".json", ".md"]
@@ -221,7 +222,9 @@ def test_cli_eval_matching_text() -> None:
 def test_cli_eval_matching_json() -> None:
     result = runner.invoke(cli.app, ["eval", "matching", "--json", "--no-embeddings"])
     out = json.loads(result.stdout)
-    assert out["metrics"]["f1"] == 0.9157
+    assert out["metrics"]["f1"] == 0.9371
+    seed = next(s for s in out["by_source"] if s["path"] == "evals/matching/seed.jsonl")
+    assert seed["metrics"]["f1"] == 0.9157
     assert len(out["report_paths"]) == 2
 
 

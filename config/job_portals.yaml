@@ -1,0 +1,241 @@
+# Portales de empleo que la app sugiere según el sector y los países del perfil (fase 55.6).
+#
+# Cada portal:
+#   name        nombre que se enseña
+#   domains     dominios (también sus subdominios) de sus páginas
+#   countries   códigos de país (los de `countries.yaml`) donde sirve; `all` = cualquiera
+#   sectors     claves de sector (las de `preferences.sector`) o `all` (generalista)
+#   agent       true si el agente puede recorrerlo con el navegador del usuario: su robots.txt no
+#               cierra las páginas de búsqueda a los agentes y sus condiciones de uso no prohíben
+#               el acceso con robots o herramientas automáticas. false: no se sugiere para el
+#               agente, solo con `use`.
+#   use         con `agent: false`, cómo se usa sin agente: `alerts` (alertas por correo),
+#               `capture` (botón «Enviar a CandidatAI») o `api` (conector con clave)
+#   why         una línea para el agente: para quién es
+#   sites       opcional, el dominio de cada país (`{site}` en las búsquedas); `default`, el resto
+#   search      búsqueda de un puesto sin lugar; `search_place`, en un lugar. Huecos: `{role}` y
+#               `{place}` (codificados para la URL), `{role_slug}` y `{place_slug}` (minúsculas,
+#               sin tildes, con guiones) y `{site}`. Sin `search`, `listing` es la página con todas
+#               las ofertas: el agente lee esa y filtra por el perfil.
+#   checked     cuándo se comprobó por última vez
+#
+# Al añadir uno, compruébalo igual: que responde con ofertas sin cuenta ni captcha, su robots.txt
+# (también las reglas para `Claude` y los agentes de IA) y sus condiciones de uso.
+
+portals:
+  # --- Generalistas que el agente puede recorrer ----------------------------------------------
+  infoempleo:
+    name: Infoempleo
+    domains: [infoempleo.com]
+    countries: [ES]
+    sectors: all
+    agent: true
+    why: Generalista español, con un área por sector y búsqueda por puesto y provincia.
+    search: "https://www.infoempleo.com/trabajo/{role_slug}/"
+    search_place: "https://www.infoempleo.com/trabajo/{role_slug}/en_{place_slug}/"
+    checked: 2026-12-10
+  trabajos:
+    name: Trabajos.com
+    domains: [trabajos.com]
+    countries: [ES]
+    sectors: all
+    agent: true
+    why: Generalista español, con búsqueda por puesto.
+    search: "https://www.trabajos.com/ofertas-empleo/{role_slug}/"
+    checked: 2026-12-10
+  talent:
+    name: Talent.com
+    domains: [talent.com]
+    countries: all
+    sectors: all
+    agent: true
+    why: Agregador de ofertas de muchas webs, con un sitio por país.
+    sites:
+      default: www.talent.com
+      ES: es.talent.com
+      PT: pt.talent.com
+      FR: fr.talent.com
+      DE: de.talent.com
+      IT: it.talent.com
+      GB: uk.talent.com
+      IE: ie.talent.com
+      NL: nl.talent.com
+      BE: be.talent.com
+      LU: lu.talent.com
+      CH: ch.talent.com
+      AT: at.talent.com
+      DK: dk.talent.com
+      SE: se.talent.com
+      "NO": no.talent.com
+      FI: fi.talent.com
+      PL: pl.talent.com
+      CA: ca.talent.com
+      MX: mx.talent.com
+      AR: ar.talent.com
+    search: "https://{site}/jobs?k={role}"
+    search_place: "https://{site}/jobs?k={role}&l={place}"
+    checked: 2026-12-10
+
+  # --- Por sector, que el agente puede recorrer ---------------------------------------------
+  manfred:
+    name: Manfred
+    domains: [getmanfred.com]
+    countries: [ES]
+    sectors: [technology]
+    agent: true
+    why: Ofertas de tecnología con el salario a la vista.
+    listing: "https://www.getmanfred.com/ofertas-empleo"
+    checked: 2026-12-10
+  portalesmedicos:
+    name: PortalesMedicos
+    domains: [portalesmedicos.com]
+    countries: [ES]
+    sectors: [health]
+    agent: true
+    why: Bolsa de medicina, enfermería, psicología y otras profesiones sanitarias.
+    listing: "https://www.portalesmedicos.com/empleo_formacion_medicina_salud/adverts.php"
+    checked: 2026-12-10
+  colejobs:
+    name: Colejobs
+    domains: [colejobs.es]
+    countries: [ES]
+    sectors: [education]
+    agent: true
+    why: Bolsa de colegios concertados y privados, por provincia.
+    listing: "https://www.colejobs.es/ofertas-de-empleo/"
+    listing_place: "https://www.colejobs.es/ofertas-de-empleo/{place_slug}/"
+    checked: 2026-12-10
+  edutalent:
+    name: Edutalent
+    domains: [edutalent.es]
+    countries: [ES]
+    sectors: [education]
+    agent: true
+    why: Ofertas de docentes y personal de centros educativos, de infantil a FP.
+    listing: "https://edutalent.es/empleo/"
+    checked: 2026-12-10
+  turijobs:
+    name: Turijobs
+    domains: [turijobs.com]
+    countries: [ES, PT, MX]
+    sectors: [hospitality]
+    agent: true
+    why: Hoteles, restauración y turismo; también en Portugal y México.
+    sites:
+      default: www.turijobs.com/es-es/ofertas-trabajo
+      PT: www.turijobs.com/pt-pt/anuncios-emprego
+      MX: www.turijobs.com/es-mx/ofertas-trabajo
+    search: "https://{site}/{role_slug}"
+    search_place: "https://{site}/{role_slug}/{place_slug}"
+    checked: 2026-12-10
+  hosteleo:
+    name: Hosteleo
+    domains: [hosteleo.com]
+    countries: [ES]
+    sectors: [hospitality]
+    agent: true
+    why: Cocina, sala, pisos y recepción, por puesto y ciudad.
+    search: "https://hosteleo.com/es/{role_slug}"
+    search_place: "https://hosteleo.com/es/{role_slug}/{place_slug}"
+    checked: 2026-12-10
+
+  # --- Sin agente: prohíben el acceso automático, o no dejan entrar a los agentes de IA -------
+  infojobs:
+    name: InfoJobs
+    domains: [infojobs.net]
+    countries: [ES]
+    sectors: all
+    agent: false
+    use: [api, alerts]
+    why: El generalista con más ofertas en España; sus condiciones prohíben los robots.
+    checked: 2026-12-10
+  indeed:
+    name: Indeed
+    domains: [indeed.com]
+    countries: all
+    sectors: all
+    agent: false
+    use: [alerts]
+    why: Generalista en casi todos los países; sus condiciones prohíben los robots.
+    checked: 2026-12-10
+  linkedin:
+    name: LinkedIn
+    domains: [linkedin.com]
+    countries: all
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Red profesional; sus condiciones prohíben los robots.
+    checked: 2026-12-10
+  tecnoempleo:
+    name: Tecnoempleo
+    domains: [tecnoempleo.com]
+    countries: [ES]
+    sectors: [technology]
+    agent: false
+    use: [alerts]
+    why: Ofertas de tecnología; su robots.txt cierra la web a los agentes de IA.
+    checked: 2026-12-10
+  jobfluent:
+    name: JobFluent
+    domains: [jobfluent.com]
+    countries: [ES]
+    sectors: [technology]
+    agent: false
+    use: [capture]
+    why: Ofertas de startups; su robots.txt cierra la web a los agentes de IA.
+    checked: 2026-12-10
+  domestika:
+    name: Domestika
+    domains: [domestika.org]
+    countries: [ES]
+    sectors: [creative]
+    agent: false
+    use: [capture]
+    why: Ofertas de diseño y creatividad; sus condiciones prohíben los robots.
+    checked: 2026-12-10
+  dribbble:
+    name: Dribbble
+    domains: [dribbble.com]
+    countries: all
+    sectors: [creative]
+    agent: false
+    use: [capture]
+    why: Ofertas de diseño, muchas en remoto; sus condiciones prohíben los robots.
+    checked: 2026-12-10
+  hosco:
+    name: Hosco
+    domains: [hosco.com]
+    countries: all
+    sectors: [hospitality]
+    agent: false
+    use: [capture]
+    why: Hostelería internacional; sus condiciones prohíben la extracción de datos.
+    checked: 2026-12-10
+  colegios:
+    name: Colegios.es
+    domains: [colegios.es]
+    countries: [ES]
+    sectors: [education]
+    agent: false
+    use: [capture]
+    why: Ofertas de profesorado; su aviso legal prohíbe copiar con robots o scraping.
+    checked: 2026-12-10
+  tdrjobs:
+    name: TDRJOBS
+    domains: [tdrjobs.com]
+    countries: [ES]
+    sectors: [industry]
+    agent: false
+    use: [capture]
+    why: Conductores y transporte; sus condiciones prohíben los robots.
+    checked: 2026-12-10
+  jobtoday:
+    name: JOB TODAY
+    domains: [jobtoday.com]
+    countries: [ES, GB]
+    sectors: [hospitality, industry]
+    agent: false
+    use: [capture]
+    why: Empleo rápido en hostelería, comercio y logística; sus condiciones prohíben los robots.
+    checked: 2026-12-10

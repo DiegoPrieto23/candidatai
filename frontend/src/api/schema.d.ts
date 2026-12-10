@@ -1018,6 +1018,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sources/platforms/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Portal Suggestions
+         * @description Portales sugeridos para el sector y los países del perfil (fase 55.6): los que el agente
+         *     puede recorrer, con las búsquedas del perfil, y los que se usan sin agente.
+         */
+        get: operations["get_portal_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sources/linkedin-public": {
         parameters: {
             query?: never;
@@ -3363,6 +3384,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/pending-sector": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pending Sector
+         * @description El sector elegido en Primeros pasos antes de tener perfil (fase 55.3). Con perfil, el
+         *     sector está en `preferences.sector`.
+         */
+        get: operations["get_pending_sector"];
+        /**
+         * Set Pending Sector
+         * @description Guarda el sector elegido sin perfil; pasa al perfil al crearlo. `sector: null` lo borra.
+         */
+        put: operations["set_pending_sector"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/profile/sections/{section}": {
         parameters: {
             query?: never;
@@ -5643,12 +5689,12 @@ export interface components {
             news?: string | null;
             /**
              * Engineering Culture
-             * @description Cultura de ingeniería: equipos, forma de trabajar, blog técnico, con [n].
+             * @description Cómo trabajan: equipos, forma de trabajar, blog del equipo, con [n].
              */
             engineering_culture?: string | null;
             /**
              * Stack
-             * @description Tecnologías que usa según fuentes públicas (nombres cortos).
+             * @description Herramientas y tecnologías que usa según fuentes públicas (nombres cortos).
              */
             stack?: string[];
             /**
@@ -6120,6 +6166,20 @@ export interface components {
             /** Gap */
             gap: number;
         };
+        /** CoveredCredential */
+        CoveredCredential: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "degree" | "registration" | "license" | "language_certificate";
+            /** Name */
+            name: string;
+            /** Mandatory */
+            mandatory: boolean;
+            /** Profile Item */
+            profile_item: string;
+        };
         /** CoveredSkill */
         CoveredSkill: {
             /** Skill */
@@ -6140,6 +6200,34 @@ export interface components {
             file_hash: string;
             /** Profile Version Id */
             profile_version_id: number;
+        };
+        /**
+         * CredentialCoverage
+         * @description `ratio`: obligatorios cubiertos / obligatorios; `None` si no pide ninguno (no cuenta).
+         */
+        CredentialCoverage: {
+            /** Ratio */
+            ratio: number | null;
+            /** Covered */
+            covered: components["schemas"]["CoveredCredential"][];
+            /** Missing */
+            missing: components["schemas"]["CredentialRequirement"][];
+        };
+        /**
+         * CredentialRequirement
+         * @description Un requisito habilitante que no es una skill (fase 55.5): una titulación, una colegiación o
+         *     habilitación profesional, un carné o un idioma certificado.
+         */
+        CredentialRequirement: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "degree" | "registration" | "license" | "language_certificate";
+            /** Name */
+            name: string;
+            /** Mandatory */
+            mandatory: boolean;
         };
         /** CvBriefInput */
         CvBriefInput: {
@@ -6263,7 +6351,7 @@ export interface components {
              * Where
              * @default []
              */
-            where: ("summary" | "experience" | "projects" | "skills")[];
+            where: ("summary" | "experience" | "projects" | "skills" | "education" | "certifications")[];
         };
         /** CvEditInput */
         CvEditInput: {
@@ -6922,7 +7010,7 @@ export interface components {
              * Filter
              * @enum {string}
              */
-            filter: "seniority" | "years" | "remote_mode" | "location" | "language" | "title_keyword" | "signal" | "salary" | "contract" | "employer_kind";
+            filter: "seniority" | "years" | "remote_mode" | "location" | "language" | "title_keyword" | "signal" | "salary" | "contract" | "employer_kind" | "credential";
             /** Reason */
             reason: string;
         };
@@ -7467,6 +7555,8 @@ export interface components {
             employer_kind?: ("direct" | "consultancy" | "agency" | "unknown") | null;
             /** Requirements */
             requirements?: components["schemas"]["Requirement"][] | null;
+            /** Required Credentials */
+            required_credentials?: components["schemas"]["CredentialRequirement"][] | null;
         };
         /** JobNetwork */
         JobNetwork: {
@@ -8670,9 +8760,19 @@ export interface components {
             role: string;
             /**
              * Seniority
-             * @description Los niveles que aceptas.
+             * @description Los niveles que aceptas; vacía, no filtra por nivel.
              */
-            seniority: ("intern" | "junior" | "mid" | "senior" | "lead")[];
+            seniority?: ("intern" | "junior" | "mid" | "senior" | "lead")[];
+            /**
+             * Sector
+             * @description El sector en el que buscas.
+             */
+            sector?: ("technology" | "health" | "engineering" | "education" | "business" | "sales" | "creative" | "industry" | "hospitality" | "other") | null;
+            /**
+             * Sector Other
+             * @description Con `sector: other`, cuál.
+             */
+            sector_other?: string | null;
             /** Summary */
             summary?: string | null;
             /**
@@ -8935,6 +9035,16 @@ export interface components {
             /** Prompts */
             prompts: components["schemas"]["PromptView"][];
         };
+        /**
+         * PendingSector
+         * @description El sector elegido sin perfil. `None`: aún no se ha elegido.
+         */
+        PendingSector: {
+            /** Sector */
+            sector?: ("technology" | "health" | "engineering" | "education" | "business" | "sales" | "creative" | "industry" | "hospitality" | "other") | null;
+            /** Sector Other */
+            sector_other?: string | null;
+        };
         /** PendingSuggestions */
         PendingSuggestions: {
             /** Suggestions */
@@ -9032,6 +9142,72 @@ export interface components {
              * @description Si hay llavero del sistema adonde moverlos.
              */
             keyring: boolean;
+        };
+        /** PortalSuggestion */
+        PortalSuggestion: {
+            /**
+             * Id
+             * @description Id corto, el de `platform` al guardarlo con `save_source`.
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Home
+             * @description Su página de inicio.
+             */
+            home: string;
+            /**
+             * Why
+             * @description Para quién es, en una línea.
+             */
+            why: string;
+            /**
+             * General
+             * @description Generalista (`true`) o del sector (`false`).
+             */
+            general: boolean;
+            /**
+             * Agent
+             * @description `true`: el agente puede recorrerlo (guárdalo con `save_source`). `false`: sus condiciones o su robots.txt no lo permiten; se usa como dice `use`.
+             */
+            agent: boolean;
+            /**
+             * Use
+             * @description Sin agente: `alerts` (alertas por correo), `capture` (botón de captura) o `api`.
+             */
+            use: ("alerts" | "capture" | "api")[];
+            /**
+             * Search Urls
+             * @description Con `agent`, las búsquedas sacadas de los puestos y las ubicaciones del perfil (o la página con todas sus ofertas); vacía sin agente.
+             */
+            search_urls: string[];
+            /**
+             * Added
+             * @description Ya está entre las plataformas del usuario.
+             */
+            added: boolean;
+            /**
+             * Checked
+             * Format: date
+             * @description Cuándo se comprobó por última vez.
+             */
+            checked: string;
+        };
+        /** PortalSuggestions */
+        PortalSuggestions: {
+            /**
+             * Sector
+             * @description El del perfil (o el elegido sin perfil).
+             */
+            sector: ("technology" | "health" | "engineering" | "education" | "business" | "sales" | "creative" | "industry" | "hospitality" | "other") | null;
+            /**
+             * Countries
+             * @description España y los países de las ubicaciones del perfil.
+             */
+            countries: string[];
+            /** Suggestions */
+            suggestions: components["schemas"]["PortalSuggestion"][];
         };
         /** Preferences */
         Preferences: {
@@ -10438,6 +10614,7 @@ export interface components {
             components: components["schemas"]["ScoreComponent"][];
             must_have: components["schemas"]["SkillCoverage"];
             nice_to_have: components["schemas"]["SkillCoverage"];
+            credentials?: components["schemas"]["CredentialCoverage"];
             semantic: components["schemas"]["SemanticResult"] | null;
             preferences: components["schemas"]["PreferencesFit"];
             /** Notes */
@@ -10449,7 +10626,7 @@ export interface components {
              * Name
              * @enum {string}
              */
-            name: "must_have_coverage" | "semantic_similarity" | "preferences_fit" | "nice_to_have_coverage";
+            name: "must_have_coverage" | "semantic_similarity" | "preferences_fit" | "nice_to_have_coverage" | "credentials_coverage" | "role_fit";
             /** Value */
             value: number | null;
             /** Weight */
@@ -16689,6 +16866,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaveSourceResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_portal_suggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalSuggestions"];
                 };
             };
             /** @description Unauthorized */
@@ -28613,6 +28882,194 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CreateResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_pending_sector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingSector"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_pending_sector: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PendingSector"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingSector"];
                 };
             };
             /** @description Unauthorized */

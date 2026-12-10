@@ -189,9 +189,10 @@ ATS_SIMPLE_META: dict[str, Any] = {
     "letter": {"file": "letter.docx"},
 }
 
+# Con los enlaces del perfil marcados para el CV (portfolio, web, Behance…) al final.
 CONTACT_LINE = (
-    "{{ [contact.city, contact.phone, contact.email, contact.linkedin, contact.github]"
-    "|select|join('  ·  ') }}"
+    "{{ ([contact.city, contact.phone, contact.email, contact.linkedin, contact.github]"
+    " + (contact.links|default([])|map(attribute='text')|list))|select|join('  ·  ') }}"
 )
 
 

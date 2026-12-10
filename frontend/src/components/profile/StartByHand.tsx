@@ -28,7 +28,7 @@ export function StartByHand() {
   const [summary, setSummary] = useState('')
   const [tried, setTried] = useState(false)
   const required = (value: string) => (tried && !value.trim() ? t('noProfile.byHand.required') : undefined)
-  const ready = Boolean(name.trim() && headline.trim() && role.trim() && seniority.length)
+  const ready = Boolean(name.trim() && headline.trim() && role.trim())
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -87,7 +87,7 @@ export function StartByHand() {
             value={seniority}
             options={SENIORITIES.map((s) => ({ value: s, label: t(`seniority.${s}`) }))}
             onChange={setSeniority}
-            error={tried && !seniority.length ? t('noProfile.byHand.pickOne') : undefined}
+            hint={t('noProfile.byHand.seniorityHint')}
           />
           <TextField
             label={t('noProfile.byHand.summary')}

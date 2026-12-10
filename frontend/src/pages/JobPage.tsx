@@ -197,6 +197,7 @@ function SkillList({ skills, strong }: { skills: string[]; strong?: boolean }) {
 /** `showSkills`: con el encaje calculado, las skills ya salen allí con lo que tienes y lo que no. */
 function ExtractionPanel({ extraction, showSkills }: { extraction: Schemas['ExtractionView']; showSkills: boolean }) {
   const { t } = useTranslation('job', { keyPrefix: 'extraction' })
+  const { t: tm } = useTranslation('match')
   const data = extraction.data
   const salary = formatSalary(data.salary)
   const languages = data.languages_required
@@ -236,6 +237,28 @@ function ExtractionPanel({ extraction, showSkills }: { extraction: Schemas['Extr
             <h3 className="text-sm font-semibold">{t('niceToHave')}</h3>
             <SkillList skills={data.nice_to_have_skills} />
           </div>
+        </div>
+      )}
+
+      {showSkills && (data.required_credentials ?? []).length > 0 && (
+        <div className="space-y-2.5">
+          <h3 className="text-sm font-semibold">{t('credentials')}</h3>
+          <ul className="flex flex-wrap gap-1.5">
+            {(data.required_credentials ?? []).map((c) => (
+              <li
+                key={`${c.kind}-${c.name}`}
+                title={`${tm(`credentialKind.${c.kind}`)} · ${c.mandatory ? tm('credentialMandatory') : tm('credentialPreferred')}`}
+                className={cn(
+                  'rounded-md px-2 py-1 text-[0.8rem] leading-none',
+                  c.mandatory
+                    ? 'bg-accent font-medium text-accent-foreground ring-1 ring-primary/15 ring-inset'
+                    : 'text-foreground/80 ring-1 ring-input ring-inset',
+                )}
+              >
+                {c.name}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

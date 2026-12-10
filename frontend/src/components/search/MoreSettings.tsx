@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { errorMessage } from '@/lib/errors'
 import { activeGroups, clearedMore, readMore, type MoreDraft } from '@/lib/moreSettings'
+import { effectiveSector, freshSuggestions, showsConsultancy, showsRequireCredentials } from '@/lib/sectors'
 import { cn } from '@/lib/utils'
 import { ChipChoices } from './ChipChoices'
 
@@ -154,6 +155,13 @@ export function MoreSettings({
   const policyWords = state.policy_discard_title_keywords ?? []
   const signals = view.exclude_signals
   const employer = [...view.excluded_employer_kinds, ...(signals.includes('employer_hidden') ? (['employer_hidden'] as const) : [])]
+  // Fase 55.3: lo que no sirve en el sector no se enseña; si ya estaba puesto, sigue y se avisa.
+  const consultancy = showsConsultancy(prefs.sector)
+  const kinds = consultancy ? [...EMPLOYER_KINDS] : EMPLOYER_KINDS.filter((k) => k !== 'consultancy')
+  const keptConsultancy = !consultancy && view.excluded_employer_kinds.includes('consultancy')
+  // Fase 55.5: también se enseña si ya estaba puesto, para poder quitarlo.
+  const credentialsShown = showsRequireCredentials(prefs.sector) || server.require_credentials
+  const suggestions = freshSuggestions(t(`discardSuggestions.${effectiveSector(prefs.sector) ?? 'none'}`), view.discard_title_keywords)
 
   return (
     <div id={id} hidden={hidden} role="region" aria-label={t('label')} className="col-span-full rounded-b-xl border-t bg-muted/45 px-5 pt-5 pb-3.5">
@@ -280,8 +288,24 @@ export function MoreSettings({
             error={err('discard_title_keywords')}
             onChange={(v) => set({ discard_title_keywords: v })}
           />
+          {suggestions.length > 0 && (
+            <div className="-mt-1.5 flex flex-wrap items-center gap-1.5" role="group" aria-label={t('suggestionsLabel')}>
+              {suggestions.map((word) => (
+                <button
+                  key={word}
+                  type="button"
+                  disabled={busy}
+                  aria-label={t('suggestionAdd', { word })}
+                  onClick={() => set({ discard_title_keywords: [...view.discard_title_keywords, word] })}
+                  className="rounded-full border border-dashed px-2 py-0.5 text-xs text-muted-foreground outline-none transition-colors hover:border-ring hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                >
+                  + {word}
+                </button>
+              ))}
+            </div>
+          )}
           <div role="group" aria-label={t('employerLabel')} className="grid gap-1.5">
-            {[...EMPLOYER_KINDS, 'employer_hidden' as const].map((kind) => (
+            {[...kinds, 'employer_hidden' as const].map((kind) => (
               <label key={kind} className="flex items-start gap-2 text-sm">
                 <input
                   type="checkbox"
@@ -301,7 +325,35 @@ export function MoreSettings({
                 {t(`employer.${kind}`)}
               </label>
             ))}
-            <FieldError id={`${ids}-employer-error`} error={err('excluded_employer_kinds') ?? err('exclude_signals')} />
+            {keptConsultancy && (
+              <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                {t('consultancyKept')}
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="text-primary underline-offset-4 hover:underline disabled:opacity-50"
+                  onClick={() => set({ excluded_employer_kinds: view.excluded_employer_kinds.filter((k) => k !== 'consultancy') })}
+                >
+                  {t('consultancyRemove')}
+                </button>
+              </p>
+            )}
+            {credentialsShown && (
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 accent-primary"
+                  disabled={busy}
+                  checked={view.require_credentials}
+                  onChange={(e) => set({ require_credentials: e.target.checked })}
+                />
+                <span className="flex items-center gap-1">
+                  {t('requireCredentials')}
+                  <Hint text={t('requireCredentialsHint')} label={t('requireCredentialsHintLabel')} />
+                </span>
+              </label>
+            )}
+            <FieldError id={`${ids}-employer-error`} error={err('excluded_employer_kinds') ?? err('exclude_signals') ?? err('require_credentials')} />
           </div>
         </SettingsGroup>
       </div>

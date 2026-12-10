@@ -1,0 +1,109 @@
+# Alias del sector «Arquitectura, ingeniería y construcción» (fase 55.5). Se suman a los generales de
+# `config/title_aliases.yaml` y `config/skill_aliases.yaml` cuando el perfil es de este sector
+# y con «Otro». Mismo formato que los generales: `titles` (puesto en inglés -> otras formas
+# en español, sin tildes) y `skills` (canónico -> sinónimos). Amplíalo si ves que no casan.
+
+titles:
+  architect:
+    - arquitecto
+    - arquitecta
+    - arquitecto a
+  technical architect:
+    - arquitecto tecnico
+    - arquitecta tecnico
+    - arquitecto a tecnico
+    - arquitecta tecnica
+    - aparejador
+    - aparejadora
+  civil engineer:
+    - ingeniero civil
+    - ingeniera civil
+    - ingeniero a civil
+    - ingeniero de caminos
+    - ingeniera de caminos
+    - ingeniero a de caminos
+    - ingeniero de caminos canales y puertos
+    - ingeniera de caminos canales y puertos
+    - ingeniero a de caminos canales y puertos
+  structural engineer:
+    - ingeniero de estructuras
+    - ingeniera de estructuras
+    - ingeniero a de estructuras
+    - calculista
+  site manager:
+    - jefe de obra
+    - jefa de obra
+    - jefe a de obra
+    - encargado de obra
+    - encargada de obra
+    - encargado a de obra
+  construction project manager:
+    - director de obra
+    - directora de obra
+    - director a de obra
+    - director ora de obra
+    - director de ejecucion
+    - directora de ejecucion
+    - director a de ejecucion
+    - director ora de ejecucion
+  draftsman:
+    - delineante
+    - delineante proyectista
+  quantity surveyor:
+    - tecnico de mediciones
+    - tecnica de mediciones
+    - tecnico a de mediciones
+    - tecnico de presupuestos
+    - tecnica de presupuestos
+    - tecnico a de presupuestos
+  health and safety officer:
+    - tecnico de prl
+    - tecnica de prl
+    - tecnico a de prl
+    - tecnico de prevencion de riesgos laborales
+    - tecnica de prevencion de riesgos laborales
+    - tecnico a de prevencion de riesgos laborales
+    - coordinador de seguridad y salud
+    - coordinadora de seguridad y salud
+    - coordinador a de seguridad y salud
+    - coordinador ora de seguridad y salud
+  bim modeler:
+    - modelador bim
+    - modeladora bim
+    - modelador a bim
+    - modelador ora bim
+    - tecnico bim
+    - tecnica bim
+    - tecnico a bim
+  bim manager:
+    - coordinador bim
+    - coordinadora bim
+    - coordinador a bim
+    - coordinador ora bim
+    - responsable bim
+  urban planner:
+    - urbanista
+  industrial engineer:
+    - ingeniero industrial
+    - ingeniera industrial
+    - ingeniero a industrial
+  mechanical engineer:
+    - ingeniero mecanico
+    - ingeniera mecanico
+    - ingeniero a mecanico
+    - ingeniera mecanica
+  electrical engineer:
+    - ingeniero electrico
+    - ingeniera electrico
+    - ingeniero a electrico
+    - ingeniera electrica
+
+skills:
+  "AutoCAD": ["autodesk autocad", "autocad 2d", "autocad 3d"]
+  "Revit": ["autodesk revit", "revit architecture"]
+  "BIM": ["building information modeling", "metodologia bim", "modelado bim"]
+  "Presto": ["presto mediciones"]
+  "CYPE": ["cypecad", "cype ingenieros"]
+  "SketchUp": ["sketch up"]
+  "Archicad": ["archi cad"]
+  "Prevención de riesgos laborales": ["prl", "prevencion de riesgos laborales", "occupational health and safety"]

@@ -205,6 +205,7 @@ export function matchView(changes: Partial<MatchView> = {}): MatchView {
         { name: 'semantic_similarity', value: null, weight: 0.3, effective_weight: 0, points: 0 },
         { name: 'preferences_fit', value: 0.95, weight: 0.15, effective_weight: 0.2143, points: 20.36 },
         { name: 'nice_to_have_coverage', value: 0.5, weight: 0.1, effective_weight: 0.1429, points: 7.14 },
+        { name: 'credentials_coverage', value: null, weight: 0.2, effective_weight: 0, points: 0 },
       ],
       must_have: {
         ratio: 0.8,
@@ -215,6 +216,7 @@ export function matchView(changes: Partial<MatchView> = {}): MatchView {
         missing: ['Kafka'],
       },
       nice_to_have: { ratio: null, covered: [], missing: [] },
+      credentials: { ratio: null, covered: [], missing: [] },
       semantic: null,
       preferences: { value: 0.95, role: 1, role_match: 'Data Engineer', remote_mode: 0.85, location: 1 },
       notes: ['Similitud semántica desactivada (CAI_EMBEDDINGS=off).'],

@@ -1,7 +1,8 @@
 """Filtros duros: lo que descarta una oferta sin mirar el encaje técnico.
 
 Parámetros en `data/profile.yaml` → `preferences` (niveles aceptados, años, modalidad, ubicaciones,
-idiomas, palabras de descarte, contrato, jornada y tipo de empresa), → `private.salary_floor_eur`
+idiomas, palabras de descarte, contrato, jornada, tipo de empresa y, si se pide, colegiación y
+carnés), → `private.salary_floor_eur`
 (sueldo mínimo) y en `config/policies.yaml` → `hard_filters` (tolerancias y más palabras de
 descarte). Lo que la oferta no dice (`unknown`, `null`, listas vacías) no descarta, salvo la
 modalidad si la política lo pide. Funciones puras: sin BD ni red.
@@ -18,6 +19,7 @@ from pydantic import BaseModel
 from app.core.policies import HardFilterPolicy
 from app.schemas.llm_io import JobExtraction, Salary
 from app.schemas.profile import SALARY_FLOOR_KEY, CandidateProfile
+from app.services.matching.credentials import credential_coverage
 from app.services.normalize import fold, phrase_in_title
 
 FilterName = Literal[
@@ -31,6 +33,7 @@ FilterName = Literal[
     "salary",
     "contract",
     "employer_kind",
+    "credential",
 ]
 
 SENIORITY_ORDER = ("intern", "junior", "mid", "senior", "lead")
@@ -39,7 +42,7 @@ SENIORITY_LABEL = {
     "junior": "junior",
     "mid": "intermedio",
     "senior": "senior",
-    "lead": "lead",
+    "lead": "responsable o dirección",
 }
 REMOTE_LABEL = {"onsite": "presencial", "hybrid": "híbrido", "remote": "remoto"}
 CONTRACT_LABEL = {"permanent": "indefinido", "fixed_term": "temporal", "freelance": "autónomo"}
@@ -119,10 +122,11 @@ def _seniority(ext: JobExtraction, profile: CandidateProfile) -> str | None:
     """Pasan solo los niveles que el candidato acepta (`seniority_target`), en las dos direcciones:
     quien busca un puesto intermedio puede no querer junior, y quien empieza, no querer senior."""
     accepted = profile.preferences.seniority_target
-    if ext.seniority == "unknown" or ext.seniority in accepted:
+    # Sin niveles elegidos (fase 55.3), el nivel no descarta.
+    if not accepted or ext.seniority == "unknown" or ext.seniority in accepted:
         return None
     labels = ", ".join(SENIORITY_LABEL[s] for s in SENIORITY_ORDER if s in accepted)
-    return f"Pide seniority {SENIORITY_LABEL[ext.seniority]}; solo se aceptan: {labels}."
+    return f"Pide nivel {SENIORITY_LABEL[ext.seniority]}; solo se aceptan: {labels}."
 
 
 def _years(ext: JobExtraction, profile: CandidateProfile, policy: HardFilterPolicy) -> str | None:
@@ -214,6 +218,23 @@ def _employer_kind(ext: JobExtraction, profile: CandidateProfile) -> str | None:
     if kind in EMPLOYER_LABEL and kind in profile.preferences.excluded_employer_kinds:
         return f"La publica {EMPLOYER_LABEL[kind]} y las excluyes."
     return None
+
+
+# Los que habilitan para el puesto: sin ellos no se puede ejercer. Las titulaciones no, porque
+# casan peor por nombre («Grado en…», «Licenciatura en…»): esas solo bajan el score.
+ENABLING_KINDS = ("registration", "license")
+CREDENTIAL_LABEL = {"registration": "colegiación o habilitación", "license": "carné"}
+
+
+def _credentials(ext: JobExtraction, profile: CandidateProfile) -> str | None:
+    if not profile.preferences.require_credentials or not ext.required_credentials:
+        return None
+    wanted = [c for c in ext.required_credentials if c.mandatory and c.kind in ENABLING_KINDS]
+    missing = credential_coverage(wanted, profile).missing
+    if not missing:
+        return None
+    shown = "; ".join(f"{CREDENTIAL_LABEL[c.kind]} «{c.name}»" for c in missing)
+    return f"Pide como imprescindible y no está en el perfil: {shown}."
 
 
 def _remote_mode(
@@ -343,6 +364,7 @@ def evaluate(
         ("salary", _salary(ext, profile)),
         ("contract", _contract(ext, profile)),
         ("employer_kind", _employer_kind(ext, profile)),
+        ("credential", _credentials(ext, profile)),
     ]
     failures = [FilterFailure(filter=name, reason=reason) for name, reason in checks if reason]
     return HardFilterResult(passed=not failures, failures=failures)

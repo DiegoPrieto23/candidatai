@@ -1,0 +1,69 @@
+# Perfil ficticio para evals/matching/psicologia.jsonl (fase 55.5): una psicóloga general sanitaria.
+schema_version: 1
+personal:
+  name: Nerea Castro Pena
+  email: nerea.castro@example.com
+  city: Vigo
+  profile_location: Galicia, España
+headline: Psicóloga general sanitaria · Terapia cognitivo-conductual
+summary:
+  es: >
+    Psicóloga general sanitaria con cuatro años de consulta con adultos y adolescentes, sobre todo
+    con terapia cognitivo-conductual, y experiencia en intervención en crisis.
+experience:
+  - id: exp-centro
+    company: Centro Ondas (ficticio)
+    city: Vigo
+    role: Psicóloga general sanitaria
+    start: 2022-01
+    end: present
+    achievements:
+      - id: a1
+        text: Atiendo una media de 25 pacientes por semana, adultos y adolescentes.
+        skills: [Terapia cognitivo-conductual, Evaluación psicológica, Psicología infantojuvenil]
+      - id: a2
+        text: Formé parte del equipo de intervención en crisis del ayuntamiento durante dos años.
+        skills: [Intervención en crisis]
+education:
+  - id: edu-grado
+    title: {es: Grado en Psicología, en: BSc in Psychology}
+    center: Universidad ficticia de Galicia
+    end: 2020-06
+  - id: edu-mpgs
+    title:
+      es: Máster en Psicología General Sanitaria
+      en: MSc in General Health Psychology
+    center: Universidad ficticia de Galicia
+    end: 2021-12
+certifications:
+  - id: cert-copg
+    name: Colegiada en el Colexio Oficial de Psicoloxía de Galicia
+    issuer: COPG
+    kind: registration
+    number: G-1234
+    country: ES
+languages:
+  - {language: Español, level: Nativo}
+  - {language: Gallego, level: Nativo}
+  - {language: Inglés, level: B2}
+skills:
+  - {name: Terapia cognitivo-conductual, level: F, category: Intervención}
+  - {name: Evaluación psicológica, level: F, category: Evaluación}
+  - {name: Intervención en crisis, level: C+, category: Intervención}
+  - {name: Psicología infantojuvenil, level: C+, category: Población}
+  - {name: Terapia de aceptación y compromiso, level: C, category: Intervención}
+  - {name: Mindfulness, level: C, category: Intervención}
+preferences:
+  sector: health
+  roles: [Psicóloga sanitaria, Psicoterapeuta, Psicóloga]
+  seniority_target: [junior, mid]
+  max_years_required: 5
+  remote_modes: [onsite, hybrid, remote]
+  locations:
+    preferred: [Vigo, Pontevedra]
+    allowed: [Santiago de Compostela]
+  languages_for_work: [es, gl, en]
+  require_credentials: true
+  cv:
+    default_template: ats-simple
+    photo_policy: {default: false}

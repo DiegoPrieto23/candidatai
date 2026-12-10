@@ -214,7 +214,7 @@ lines.
      or the two changelogs do not match.
   5. If the release brings a new tour video, upload it and its subtitles (generated outside git, see
      `scripts/readme_media/README.md`): `gh release upload vX.Y.Z candidatai-tour-en.mp4 …`. The
-     READMEs and the website link to the `v1.0.0` video until a newer one replaces those links.
+     READMEs and the website link to the `v1.6.0` video until a newer one replaces those links.
   To try the notes without publishing, run the `Release` workflow by hand ("Run workflow") on the
   branch you want with a version: it uses that branch's changelogs (the tag only picks the section
   and doesn't need to exist) and only writes the notes to the run summary.

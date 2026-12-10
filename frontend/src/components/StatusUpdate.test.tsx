@@ -84,7 +84,7 @@ describe('«¿Qué ha pasado?» en la ficha', () => {
     })
     renderApp('/jobs/1')
     const region = await screen.findByRole('region', { name: '¿Qué ha pasado?' })
-    for (const name of ['Respuesta de la empresa', 'Entrevista concertada', 'Entrevista hecha', 'Prueba técnica']) {
+    for (const name of ['Respuesta de la empresa', 'Entrevista concertada', 'Entrevista hecha', 'Prueba o ejercicio']) {
       expect(await within(region).findByRole('button', { name })).toBeInTheDocument()
     }
     // Sin oferta registrada no se puede aceptar: primero, la oferta.

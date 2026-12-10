@@ -27,5 +27,8 @@
     {"text": "Experiencia con Snowflake y dbt", "kind": "basic", "keywords": ["Snowflake", "dbt"]},
     {"text": "Se valorará experiencia con revisiones de código", "kind": "preferred",
      "keywords": ["code reviews", "revisiones de código"]}
+  ],
+  "required_credentials": [
+    {"kind": "degree", "name": "Grado en Ingeniería Informática o similar", "mandatory": false}
   ]
 }

@@ -339,10 +339,55 @@ def test_extra_sections_validation(tmp_path: Path) -> None:
         d["extra_sections"][1]["title"] = {"es": "Premios"}
 
     issues = _issues(tmp_path, fixed)
-    assert set(issues) == {"extra_sections[0].items[1].id", "extra_sections[1].id"}
+    assert set(issues) == {"extra_sections[0].items[2].id", "extra_sections[1].id"}
 
 
 def test_story_can_cite_an_extra_item(tmp_path: Path) -> None:
     data = copy.deepcopy(EXAMPLE)
     data["stories"][1]["evidence"] = ["voluntariado/v1"]
     assert load_from_yaml(_write(tmp_path, data)).stories[1].evidence == ["voluntariado/v1"]
+
+
+# --- Sector (fase 55.3) -------------------------------------------------------------------------
+
+
+def test_profile_without_sector_dumps_as_before(tmp_path: Path) -> None:
+    # Sin sector, ni `sector` ni `sector_other` se vuelcan: el hash de un perfil antiguo no cambia.
+    data = copy.deepcopy(EXAMPLE)
+    data["preferences"].pop("sector", None)
+    prefs = load_from_yaml(_write(tmp_path, data)).preferences
+    assert prefs.sector is None
+    dumped = prefs.model_dump(mode="json")
+    assert "sector" not in dumped and "sector_other" not in dumped
+
+
+def test_example_profile_is_in_technology() -> None:
+    assert load_from_yaml(EXAMPLE_PATH).preferences.sector == "technology"
+
+
+@pytest.mark.parametrize("sector", ["health", "hospitality", "other"])
+def test_sector_values(tmp_path: Path, sector: str) -> None:
+    data = copy.deepcopy(EXAMPLE)
+    data["preferences"]["sector"] = sector
+    assert load_from_yaml(_write(tmp_path, data)).preferences.sector == sector
+
+
+def test_unknown_sector_is_rejected(tmp_path: Path) -> None:
+    issues = _issues(tmp_path, lambda d: d["preferences"].update(sector="astrology"))
+    assert set(issues) == {"preferences.sector"}
+
+
+def test_sector_other_text_only_with_other(tmp_path: Path) -> None:
+    data = copy.deepcopy(EXAMPLE)
+    data["preferences"].update(sector="other", sector_other="Investigación agraria")
+    prefs = load_from_yaml(_write(tmp_path, data)).preferences
+    assert prefs.sector_other == "Investigación agraria"
+
+    issues = _issues(tmp_path, lambda d: d["preferences"].update(sector_other="Investigación"))
+    assert set(issues) == {"preferences"}
+
+
+def test_seniority_target_is_optional(tmp_path: Path) -> None:
+    data = copy.deepcopy(EXAMPLE)
+    del data["preferences"]["seniority_target"]
+    assert load_from_yaml(_write(tmp_path, data)).preferences.seniority_target == []

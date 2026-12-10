@@ -1,0 +1,116 @@
+# Alias del sector «Hostelería, turismo y atención al público» (fase 55.5). Se suman a los generales de
+# `config/title_aliases.yaml` y `config/skill_aliases.yaml` cuando el perfil es de este sector
+# y con «Otro». Mismo formato que los generales: `titles` (puesto en inglés -> otras formas
+# en español, sin tildes) y `skills` (canónico -> sinónimos). Amplíalo si ves que no casan.
+
+titles:
+  cook:
+    - cocinero
+    - cocinera
+    - cocinero a
+  kitchen assistant:
+    - ayudante de cocina
+    - auxiliar de cocina
+    - pinche de cocina
+  chef:
+    - jefe de cocina
+    - jefa de cocina
+    - chef
+  sous chef:
+    - segundo de cocina
+    - segunda de cocina
+    - segundo a de cocina
+    - segundo jefe de cocina
+    - segunda jefe de cocina
+    - segundo a jefe de cocina
+  waiter:
+    - camarero
+    - camarera
+    - camarero a
+    - camarero de sala
+    - camarera de sala
+    - camarero a de sala
+    - ayudante de camarero
+  bartender:
+    - barman
+    - camarero de barra
+    - camarera de barra
+    - camarero a de barra
+    - coctelero
+    - coctelera
+    - coctelero a
+  receptionist:
+    - recepcionista
+    - recepcionista de hotel
+  housekeeper:
+    - camarero de pisos
+    - camarera de pisos
+    - camarero a de pisos
+    - gobernante
+    - gobernanta
+  hotel manager:
+    - director de hotel
+    - directora de hotel
+    - director a de hotel
+    - director ora de hotel
+    - jefe de recepcion
+    - jefa de recepcion
+  restaurant manager:
+    - encargado de restaurante
+    - encargada de restaurante
+    - encargado a de restaurante
+    - jefe de sala
+    - jefa de sala
+    - maitre
+  tour guide:
+    - guia turistico
+    - guia turistica
+    - guia oficial de turismo
+  travel agent:
+    - agente de viajes
+  shop assistant:
+    - dependiente
+    - dependienta
+    - vendedor de tienda
+    - vendedora de tienda
+    - vendedor a de tienda
+    - vendedor ora de tienda
+    - auxiliar de tienda
+  cashier:
+    - cajero
+    - cajera
+    - cajero a
+    - cajero reponedor
+    - cajera reponedor
+    - cajero a reponedor
+    - reponedor
+    - reponedora
+    - reponedor a
+    - reponedor ora
+  store manager:
+    - encargado de tienda
+    - encargada de tienda
+    - encargado a de tienda
+    - responsable de tienda
+    - jefe de tienda
+    - jefa de tienda
+  call center agent:
+    - teleoperador
+    - teleoperadora
+    - teleoperador a
+    - teleoperador ora
+    - agente de call center
+  customer service representative:
+    - agente de atencion al cliente
+    - gestor de atencion al cliente
+    - gestora de atencion al cliente
+    - gestor a de atencion al cliente
+    - gestor ora de atencion al cliente
+
+skills:
+  "Manipulador de alimentos": ["manipulador de alimentos", "carne de manipulador de alimentos", "carnet de manipulador de alimentos", "food handler certificate", "food handling", "manipulacion de alimentos"]
+  "APPCC": ["haccp", "analisis de peligros y puntos de control critico"]
+  "Coctelería": ["cocteleria", "mixology", "cocktails"]
+  "Opera PMS": ["opera", "oracle opera"]
+  "Atención al cliente": ["customer service", "atencion al cliente", "servicio al cliente"]
+  "TPV": ["terminal punto de venta", "pos", "point of sale"]

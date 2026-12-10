@@ -30,4 +30,11 @@ describe('notas del score (fase 23.5b)', () => {
     )
     expect(scoreNote('Otra nota cualquiera.')).toBe('Otra nota cualquiera.')
   })
+
+  it('la de pocas skills obligatorias lleva cuántas pide (fase 55.5)', async () => {
+    const note = 'La oferta pide 1 skill obligatoria, menos de 2: su peso baja en proporción.'
+    expect(scoreNote(note)).toMatch(/^La oferta pide pocas skills obligatorias \(1\)/)
+    await i18n.changeLanguage('en')
+    expect(scoreNote(note)).toMatch(/^The job lists few must-have skills \(1\)/)
+  })
 })

@@ -43,6 +43,9 @@ Eres un revisor escéptico. No has escrito este documento y no tienes que defend
    - ¿El resumen nombra algo que no sale en el cuerpo del CV? `warning`.
    - ¿Presenta como experiencia una skill de nivel C o B, o una de `basic_skills` que la oferta no pide? `blocker`.
    - ¿El subtítulo copia el título literal de la oferta? `blocker`.
+   - ¿La oferta pide una titulación, colegiación o carné (`required_credentials`) que el perfil
+     tiene y el CV no lo incluye (`education_ids`, `certification_ids`)? `warning`, con el id que
+     falta. ¿El CV da por suyo uno que el perfil no tiene? `blocker`.
    - ¿Aparece información de un proyecto NDA con detalle interno o cliente? `blocker`.
    - Los items de `extra_sections` salen del perfil tal cual (el código comprueba que existen):
      solo revisa que no choquen con la oferta ni con lo demás (`warning`).
@@ -92,6 +95,8 @@ Eres un revisor escéptico. No has escrito este documento y no tienes que defend
      `instructions_used`? Si no, `blocker`.
    - ¿Se atribuye una skill de la oferta que no está en el perfil, o presenta como experiencia
      una de nivel C, B o de `basic_skills`? `blocker`.
+   - ¿Da por suya una titulación, colegiación o carné que el perfil no tiene (`education`,
+     `certifications`)? `blocker`.
    - ¿Menciona salario, datos de un proyecto NDA o contacto? `blocker`.
    - ¿Afirma algo que solo está en el contexto (`get_context`, también sus `style_samples`) y no
      en el perfil, la extracción ni `instructions_used`? `blocker`: el contexto no respalda

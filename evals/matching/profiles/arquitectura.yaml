@@ -1,0 +1,71 @@
+# Perfil ficticio para evals/matching/arquitectura.jsonl (fase 55.5): una arquitecta colegiada.
+schema_version: 1
+personal:
+  name: Marta Iglesias Rey
+  email: marta.iglesias@example.com
+  city: A Coruña
+  profile_location: Galicia, España
+headline: Arquitecta · Rehabilitación · AutoCAD · Revit
+summary:
+  es: >
+    Arquitecta colegiada con cinco años en estudios de rehabilitación de vivienda en A Coruña, del
+    proyecto básico a la dirección de obra, con AutoCAD y Revit.
+experience:
+  - id: exp-estudio
+    company: Estudio Ría (ficticio)
+    city: A Coruña
+    role: Arquitecta
+    start: 2021-09
+    end: present
+    achievements:
+      - id: a1
+        text: Redacté 14 proyectos de rehabilitación de vivienda, del básico al de ejecución.
+        skills: [AutoCAD, Revit, Normativa CTE]
+      - id: a2
+        text: Dirigí la obra de rehabilitación de un edificio de 12 viviendas.
+        skills: [Dirección de obra, Presto]
+education:
+  - id: edu-grado
+    title: {es: Grado en Fundamentos de la Arquitectura, en: BSc in Architecture}
+    center: Universidad ficticia de Galicia
+    end: 2020-06
+  - id: edu-master
+    title: {es: Máster Universitario en Arquitectura (habilitante), en: Master in Architecture}
+    center: Universidad ficticia de Galicia
+    end: 2021-06
+certifications:
+  - id: cert-coag
+    name: {es: Colegiada en el COAG, en: Registered architect (COAG)}
+    issuer: Colegio Oficial de Arquitectos de Galicia (COAG)
+    kind: registration
+    number: "4567"
+    country: ES
+  - id: cert-carne
+    name: Carné de conducir B
+    kind: license
+languages:
+  - {language: Español, level: Nativo}
+  - {language: Gallego, level: Nativo}
+  - {language: Inglés, level: B2}
+skills:
+  - {name: AutoCAD, level: F, category: Software}
+  - {name: Revit, level: C+, category: Software}
+  - {name: BIM, level: C+, category: Metodología}
+  - {name: SketchUp, level: C, category: Software}
+  - {name: Presto, level: C, category: Software}
+  - {name: Normativa CTE, level: F, category: Normativa}
+  - {name: Dirección de obra, level: C+, category: Obra}
+  - {name: Rehabilitación de edificios, level: F, category: Proyecto}
+preferences:
+  sector: engineering
+  roles: [Arquitecta, Coordinadora BIM, Jefa de obra]
+  seniority_target: [junior, mid]
+  max_years_required: 6
+  remote_modes: [onsite, hybrid]
+  locations:
+    preferred: [A Coruña, Santiago de Compostela, Ferrol]
+  languages_for_work: [es, gl, en]
+  require_credentials: true
+  cv:
+    default_template: ats-simple
+    photo_policy: {default: false}

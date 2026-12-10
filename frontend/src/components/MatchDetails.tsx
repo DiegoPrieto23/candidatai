@@ -103,12 +103,16 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
+/** Partes del encaje que solo cuentan en algunas ofertas: sin valor, no se enseñan. */
+const OPTIONAL_COMPONENTS: ReadonlySet<string> = new Set(['credentials_coverage', 'role_fit'])
+
 /** Cada parte del encaje, con qué mide y cuántos puntos suma de los que puede dar. */
 function Components({ components }: { components: Schemas['ScoreComponent'][] }) {
   const { t } = useTranslation('match')
   return (
     <dl className="space-y-2">
-      {components.map((c) => (
+      {/* Los requisitos habilitantes y el puesto solo salen si cuentan (fase 55.5). */}
+      {components.filter((c) => c.value != null || !OPTIONAL_COMPONENTS.has(c.name)).map((c) => (
         <div key={c.name} className="grid grid-cols-[8.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 text-sm">
           <dt className={cn('flex items-center gap-1.5', c.value == null && 'text-muted-foreground')}>
             {COMPONENT_LABEL[c.name]}
@@ -138,6 +142,42 @@ function Components({ components }: { components: Schemas['ScoreComponent'][] })
         </div>
       ))}
     </dl>
+  )
+}
+
+/** Titulación, colegiación, carné o idioma certificado que pide la oferta, y si el perfil los tiene. */
+function CredentialCoverage({ coverage }: { coverage: Schemas['CredentialCoverage'] }) {
+  const { t } = useTranslation('match')
+  const kindAndNeed = (kind: Schemas['CredentialRequirement']['kind'], mandatory: boolean) =>
+    `${t(`credentialKind.${kind}`)} · ${mandatory ? t('credentialMandatory') : t('credentialPreferred')}`
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {coverage.covered.map((c) => (
+        <li key={`${c.kind}-${c.name}`}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-accent px-2 py-1 text-[0.8rem] leading-none font-medium text-accent-foreground ring-1 ring-primary/15 ring-inset">
+                <CheckIcon className="size-3" weight="bold" />
+                {c.name}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {kindAndNeed(c.kind, c.mandatory)}. {t('credentialCoveredBy', { item: c.profile_item })}
+            </TooltipContent>
+          </Tooltip>
+        </li>
+      ))}
+      {coverage.missing.map((c) => (
+        <li
+          key={`${c.kind}-${c.name}`}
+          className="rounded-md border border-dashed border-input px-2 py-[3px] text-[0.8rem] leading-none text-muted-foreground"
+          title={`${kindAndNeed(c.kind, c.mandatory)}. ${t('notInProfile')}`}
+        >
+          <span className="sr-only">{t('missing')}</span>
+          {c.name}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -418,6 +458,11 @@ export function MatchDetails({ match, assessMinScore }: { match: MatchView; asse
       <Section title={t('sections.niceToHave')}>
         <SkillCoverage coverage={b.nice_to_have} />
       </Section>
+      {b.credentials && (b.credentials.covered.length > 0 || b.credentials.missing.length > 0) && (
+        <Section title={t('sections.credentials')}>
+          <CredentialCoverage coverage={b.credentials} />
+        </Section>
+      )}
       <LevelLegend breakdown={b} />
       {/* «Sin instalar» ya sale arriba, junto al score (`SemanticScoreHint`). */}
       {b.notes.some((note) => !isSemanticNotInstalled(note)) && (

@@ -29,7 +29,10 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
    - **Dudas.** Como mucho 3, sacadas del cruce y del perfil, cada una con lo que la origina: una
      skill de un logro que su texto no menciona («`exp-x/a3` lleva Azure Data Factory, pero el texto
      habla de Power BI: ¿se usó ADF en ese proyecto?»), un cargo que no coincide con el de la
-     asignación de su `context`, un logro relevante para la oferta sin métrica.
+     asignación de su `context`, un logro relevante para la oferta sin métrica, o una
+     colegiación, habilitación o carné imprescindibles que el perfil no tiene (`get_match` →
+     `breakdown.credentials.missing` con `mandatory: true`: quizá lo tiene y falta en el perfil;
+     si dice que sí, propón añadirlo con `propose_profile_change`).
 
    Con algo que preguntar, llama a `ask_skills(job_id, skills, doubts)`: le sale un aviso en la app
    con «Sí» / «Por encima» / «No» por skill (con «Sí», también su nivel, su categoría y, si quiere,
@@ -79,7 +82,8 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
    con `template`, no redactes otra vez: díselo al usuario para que pruebe otra plantilla en la UI
    (o con `render_cv`).
 7. Resume por oferta: plantilla y foto usadas, ruta del PDF, páginas, keywords cubiertas y
-   ausentes, requisitos cubiertos («cubre 9 de 11») y los huecos de la matriz `coverage`, lo que
+   ausentes, requisitos cubiertos («cubre 9 de 11»), los requisitos habilitantes que incluye y los
+   que faltan y los huecos de la matriz `coverage`, lo que
    se quedó sin preguntar o sin respuesta en el paso 2, avisos del render (p. ej.
    `not_ats_friendly`) y resultado de la verificación.
 8. Recuerda que cambiar de plantilla, quitar o poner la foto o cambiar el color se hace desde la

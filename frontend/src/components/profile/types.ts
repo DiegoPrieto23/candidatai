@@ -9,12 +9,24 @@ export type SkillLevel = 'F' | 'C+' | 'C' | 'B'
 export type Seniority = 'intern' | 'junior' | 'mid' | 'senior' | 'lead'
 export type RemoteMode = 'onsite' | 'hybrid' | 'remote'
 
+export const LINK_KINDS = ['portfolio', 'website', 'behance', 'dribbble', 'scholar', 'orcid', 'kaggle', 'professional_body', 'other'] as const
+export type LinkKind = (typeof LINK_KINDS)[number]
+
+/** Un enlace más allá de LinkedIn y GitHub (fase 55.4); con `hide_in_cv`, no sale en el contacto del CV. */
+export interface ProfileLink {
+  kind: LinkKind
+  url: string
+  label?: string | null
+  hide_in_cv?: boolean
+}
+
 export interface Personal {
   name: string
   email?: string | null
   phone?: string | null
   linkedin?: string | null
   github?: string | null
+  links?: ProfileLink[]
   city?: string | null
   profile_location?: string | null
   availability?: string | null
@@ -90,12 +102,19 @@ export interface Education {
   [key: string]: unknown
 }
 
+// Fase 55.4: también colegiación o habilitación profesional y carnés.
+export const CREDENTIAL_KINDS = ['certification', 'registration', 'license'] as const
+export type CredentialKind = (typeof CREDENTIAL_KINDS)[number]
+
 export interface Certification {
   id?: string
   name: LocalizedText
   issuer?: string | null
   date?: string | null
   source?: string | null
+  kind?: CredentialKind | null
+  number?: string | null
+  country?: string | null
   [key: string]: unknown
 }
 
@@ -168,9 +187,15 @@ export const EMPLOYER_KINDS = ['consultancy', 'agency'] as const
 export type EmployerKind = (typeof EMPLOYER_KINDS)[number]
 export type ExcludeSignal = 'employer_hidden' | 'fixed_term'
 
+export const SECTORS = ['technology', 'health', 'engineering', 'education', 'business', 'sales', 'creative', 'industry', 'hospitality', 'other'] as const
+export type Sector = (typeof SECTORS)[number]
+
 export interface Preferences {
   roles: string[]
+  // Fase 55.3: vacía = no filtra por nivel.
   seniority_target: Seniority[]
+  sector?: Sector | null
+  sector_other?: string | null
   max_years_required?: number | null
   remote_modes: RemoteMode[]
   locations?: { preferred?: string[]; allowed?: string[]; excluded?: string[]; [key: string]: unknown }
@@ -182,6 +207,8 @@ export interface Preferences {
   employment_types?: EmploymentType[]
   excluded_employer_kinds?: EmployerKind[]
   exclude_signals?: ExcludeSignal[]
+  // Fase 55.5: descartar si falta una colegiación o un carné imprescindibles.
+  require_credentials?: boolean
   cv: CvPreferences
   cover_letter?: CoverLetterPreferences | null
   [key: string]: unknown

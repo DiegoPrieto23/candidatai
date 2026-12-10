@@ -3,7 +3,7 @@
   "sections": {
     "product": "Product",
     "news": "Recent news",
-    "engineering_culture": "Engineering culture",
+    "engineering_culture": "How they work",
     "notes": "For you"
   },
   "dossier": "Company brief from {{date}}",
@@ -16,7 +16,7 @@
   "loadFailed": "Could not load the company brief: {{error}}",
   "risk": "The brief contains phrases aimed at an AI (they came from some website). Review it before using it.",
   "old": "It is {{count}} days old: it may be out of date.",
-  "stack": "Technologies",
+  "stack": "Tools and technologies",
   "sources": "Sources",
   "openFolder": "Open company briefs folder",
   "letterHint": "The letter does not use it: if you want it to mention something, copy it into its instructions.",

@@ -24,6 +24,7 @@ def test_all_documented_fields_and_nothing_else() -> None:
         "mentions_ai_screening",
         "employer_kind",
         "requirements",
+        "required_credentials",  # fase 55.5
     ]
     assert list(JobExtraction.model_fields) == [*EXTRACTION, *optional]
     assert all(not JobExtraction.model_fields[name].is_required() for name in optional)

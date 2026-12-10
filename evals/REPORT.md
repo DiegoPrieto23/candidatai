@@ -76,6 +76,46 @@ cobertura de skills los deja por debajo de 55 o los cortan los filtros.
 - Casos reales: los tuyos van en `data/evals/*.jsonl` (no se versionan) y se evalúan contra tu
   perfil.
 
+## Matching en otros sectores (fase 55.5)
+
+**Pregunta:** ¿la app separa igual de bien las ofertas en profesiones que no son de tecnología, con
+pocas skills y requisitos como la titulación, la colegiación o un carné?
+
+- **Casos:** 60 nuevos, inventados y etiquetados antes de ejecutar el eval: 20 de arquitectura, 20
+  de psicología y 20 de hostelería, cada uno con 10 `encaja` y 10 `no_encaja` y con su perfil
+  ficticio en `evals/matching/profiles/`. Trampas: «arquitecto de software», delineante,
+  repartidor con el carné que pide, ayudante de cocina, psicología clínica con PIR, títulos con
+  palabras de más y ofertas sin skills.
+- **Configuración:** `config/policies.yaml` por defecto y sin embeddings, como la semilla.
+- **Fecha:** 2026-12-10.
+
+| Fichero | Precision | Recall | F1 |
+|---|---|---|---|
+| `seed.jsonl` (datos, perfil de demo) | 0.88 | 0.95 | 0.92 |
+| `arquitectura.jsonl` | 1.00 | 0.90 | 0.95 |
+| `psicologia.jsonl` | 0.91 | 1.00 | 0.95 |
+| `hosteleria.jsonl` | 1.00 | 1.00 | 1.00 |
+| Todo (140 casos) | 0.92 | 0.96 | 0.94 |
+
+La semilla de datos da lo mismo que antes de la fase 55.5: los cambios no la tocan.
+
+Qué hizo falta para llegar ahí (la primera pasada daba 0.90, 0.91 y 0.95 de F1, con tres falsos
+positivos de otro oficio con pocas skills):
+
+- **El peso de las skills, según cuántas pide la oferta.** Con menos de `full_weight_skills` (2)
+  obligatorias, su peso baja en proporción y lo que pierde pasa al puesto (`role_fit`). Con 3, la
+  semilla perdía un caso; con 2, no cambia.
+- **Títulos con palabras de más.** «Arquitecta para despacho» o «Cocinero/a con experiencia» no
+  llegaban al parecido mínimo con el puesto buscado; ahora cuentan, como mucho, un 75 %.
+- **Carné de conducir en los alias generales**, no solo en los de industria.
+
+Errores que quedan:
+
+| Caso | Por qué falla |
+|---|---|
+| `psi-clinico-pir` (FP, 71) | Le falta la especialidad PIR, pero las titulaciones no descartan: solo bajan el score |
+| `arq-tecnico-proyectos` (FN, 53) | El título no es el puesto buscado; con una sola skill, decide el puesto |
+
 ## CV (fase 12.2)
 
 **Pregunta:** ¿los CVs que deja el agente con `generate-cv` son veraces, caben en una página y

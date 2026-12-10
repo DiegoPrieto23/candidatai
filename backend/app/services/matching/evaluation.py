@@ -2,7 +2,10 @@
 
 Casos en JSONL, uno por línea: `{"id", "job_fixture": {"title", "extraction"}, "label", "note"?}`
 con `label` ∈ {`encaja`, `no_encaja`}. La semilla (`evals/matching/*.jsonl`, casos inventados) se
-evalúa contra el perfil de `demo/`; los casos propios (`data/evals/*.jsonl`) contra tu perfil.
+evalúa contra el perfil de `demo/` o, si existe, contra el suyo,
+`evals/matching/profiles/<nombre del fichero>.yaml` (fase 55.5: perfiles ficticios de otros
+sectores); los casos propios
+(`data/evals/*.jsonl`) contra tu perfil. Cada perfil se puntúa con los alias de su sector.
 La app predice «encaja» si la oferta pasa los filtros duros y su score llega al umbral de score.
 """
 
@@ -14,7 +17,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.config import REPO_ROOT
-from app.core.policies import Policies
+from app.core.policies import Policies, alias_sector
 from app.core.validation import describe_error
 from app.models.base import utcnow
 from app.schemas.llm_io import JobExtraction
@@ -23,6 +26,7 @@ from app.services.matching import hard_filters, scorer
 from app.services.matching.embeddings import Embedder
 
 SEED_DIR = REPO_ROOT / "evals" / "matching"
+SEED_PROFILES_DIR = SEED_DIR / "profiles"
 CURVE_STEP = 5
 
 Label = Literal["encaja", "no_encaja"]
@@ -79,12 +83,18 @@ class Source(BaseModel):
     cases: int
 
 
+class SourceMetrics(BaseModel):
+    path: str
+    metrics: Metrics
+
+
 class EvalReport(BaseModel):
     created_at: datetime
     threshold: int
     embeddings_model: str | None  # None: score sin similitud semántica
     sources: list[Source]
     metrics: Metrics
+    by_source: list[SourceMetrics] = []  # fase 55.5: para comparar sectores
     curve: list[CurvePoint]
     cases: list[CaseResult]
     notes: list[str]
@@ -157,12 +167,13 @@ def evaluate(
             fixture = case.job_fixture
             # Sin `company`: los casos del eval no tienen empresa, así que `exclude_signals` solo
             # mira la extracción (no los patrones del nombre).
-            filters = hard_filters.evaluate(
-                fixture.title, fixture.extraction, profile, policies.hard_filters
-            )
-            result = scorer.score(
-                fixture.title, fixture.extraction, profile, policies.scoring, embedder
-            )
+            with alias_sector(profile.preferences.sector):
+                filters = hard_filters.evaluate(
+                    fixture.title, fixture.extraction, profile, policies.hard_filters
+                )
+                result = scorer.score(
+                    fixture.title, fixture.extraction, profile, policies.scoring, embedder
+                )
             for note in result.breakdown.notes:
                 if semantic_notes and "semántica" in note and note not in notes:
                     notes.append(note)
@@ -190,6 +201,13 @@ def evaluate(
         embeddings_model=embedder.model_name if embedder else None,
         sources=[source for source, _, _ in batches],
         metrics=metrics([(r.label, r.predicted) for r in results]),
+        by_source=[
+            SourceMetrics(
+                path=path,
+                metrics=metrics([(r.label, r.predicted) for r in results if r.source == path]),
+            )
+            for path in dict.fromkeys(source.path for source, _, _ in batches)
+        ],
         curve=curve,
         cases=results,
         notes=notes,
@@ -198,6 +216,24 @@ def evaluate(
 
 def _fmt(value: float | None) -> str:
     return "—" if value is None else f"{value:.2f}"
+
+
+def _by_source_lines(report: EvalReport) -> list[str]:
+    if len(report.by_source) < 2:
+        return []
+    return [
+        "## Por fichero",
+        "",
+        "| Fichero | Precision | Recall | F1 | VP | FP | FN | VN |",
+        "|---|---|---|---|---|---|---|---|",
+        *(
+            f"| `{s.path}` | {_fmt(s.metrics.precision)} | {_fmt(s.metrics.recall)} "
+            f"| {_fmt(s.metrics.f1)} | {s.metrics.tp} | {s.metrics.fp} | {s.metrics.fn} "
+            f"| {s.metrics.tn} |"
+            for s in report.by_source
+        ),
+        "",
+    ]
 
 
 def to_markdown(report: EvalReport) -> str:
@@ -218,6 +254,7 @@ def to_markdown(report: EvalReport) -> str:
         f"| {_fmt(m.precision)} | {_fmt(m.recall)} | {_fmt(m.f1)} | {m.tp} | {m.fp} | {m.fn} "
         f"| {m.tn} |",
         "",
+        *_by_source_lines(report),
         "## Curva por umbral",
         "",
         "| Umbral | Precision | Recall | F1 |",
@@ -277,12 +314,13 @@ def run(
         demo = profiles.load_from_yaml(profiles.EXAMPLE_PATH)
         for path in sorted(SEED_DIR.glob("*.jsonl")):
             cases = load_cases(path)
+            own_path = SEED_PROFILES_DIR / f"{path.stem}.yaml"
+            if own_path.is_file():
+                profile, name = profiles.load_from_yaml(own_path), _relative(own_path)
+            else:
+                profile, name = demo, "perfil de demo"
             batches.append(
-                (
-                    Source(path=_relative(path), profile="perfil de demo", cases=len(cases)),
-                    demo,
-                    cases,
-                )
+                (Source(path=_relative(path), profile=name, cases=len(cases)), profile, cases)
             )
     user_files = sorted(get_settings().evals_dir.glob("*.jsonl"))
     if user_files:

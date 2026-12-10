@@ -55,8 +55,10 @@ Las reglas con valores ajustables tienen su parámetro en `config/policies.yaml`
 7. **Lo que has hecho en público y la revisión del perfil** (fase 25.2, skill `expand`, botón «Mejorar
    perfil»). El agente revisa tu perfil y propone mejoras de redacción que solo usan lo que ya dice
    (los números, niveles y alcances que falten los pregunta, nunca los pone). De tus enlaces públicos
-   (GitHub, portfolio, Kaggle, Scholar, páginas de verificación de certificaciones) propone además
-   proyectos, skills, logros y certificaciones. Solo escribe lo que aceptes. Cada cosa nueva
+   (portfolio, web, Behance, Google Scholar u ORCID, la ficha del colegio profesional, páginas de
+   verificación de certificaciones y, en tecnología, GitHub o Kaggle; los de `personal.links`)
+   propone además proyectos, skills, logros y certificaciones. La ficha del colegio da una
+   `certifications` de tipo `registration` con su número, si la página lo enseña. Solo escribe lo que aceptes. Cada cosa nueva
    lleva su `source` (la URL de la que salió). Las skills entran con el nivel que digas o en
    `basic_skills`, nunca con uno que suponga el agente; los números (estrellas, descargas, citas),
    solo si la fuente los da tal cual y con su fecha. Solo web pública: ni LinkedIn ni nada con
@@ -73,7 +75,9 @@ Las reglas con valores ajustables tienen su parámetro en `config/policies.yaml`
   (`locations.preferred`), «Solo híbrido o remoto» (`locations.allowed`) o «Descartar»
   (`locations.excluded`). Se guardan en esas tres listas.
 - Las ofertas fuera de zona solo pasan si son remotas o si la ubicación está permitida.
-- Prestigio de la empresa o salario alto **no** compensan un encaje técnico pobre.
+- Prestigio de la empresa o salario alto **no** compensan un encaje pobre con lo que pide la
+  oferta (skills, requisitos habilitantes, puesto). Una colegiación o un carné imprescindibles que
+  faltan dejan el veredicto en `weak`.
 - Veredicto `strong` exige cubrir la mayoría de `must_have_skills` con nivel `F`/`C+`.
 
 ### Filtros duros
@@ -84,7 +88,7 @@ Los aplica el código al guardar una extracción. Si alguno falla, la oferta se 
 
 | Filtro | Falla si… |
 |---|---|
-| Seniority | No está en `seniority_target`: la lista de todos los niveles que acepta el candidato, hacia arriba y hacia abajo (`unknown` pasa) |
+| Seniority | No está en `seniority_target`: la lista de todos los niveles que acepta el candidato, hacia arriba y hacia abajo (`unknown` pasa; con la lista vacía, no descarta ninguno) |
 | Años | `years_experience_min` > `max_years_required` + `years_tolerance`, o < `min_years_required` − `years_tolerance` (fase 27.5) |
 | Modalidad | No está en `remote_modes` (`unknown` pasa si `unknown_remote_mode_passes`) |
 | Ubicación | No es remota y ninguna ubicación es preferida, ni permitida siendo híbrida (o desconocida con la política anterior), o está descartada. Sin `preferred` ni `allowed`, vale cualquiera no descartada. Se compara por palabras completas, sin tildes |
@@ -92,7 +96,8 @@ Los aplica el código al guardar una extracción. Si alguno falla, la oferta se 
 | Palabras de descarte | El título contiene alguna de `preferences.discard_title_keywords` o de `hard_filters.discard_title_keywords` de `policies.yaml` (se suman; palabra completa, sin tildes) |
 | Sueldo (`salary`) | La oferta publica un sueldo en EUR, por año o por mes (×12), y su máximo (o su mínimo, si solo da uno) queda por debajo de `private.salary_floor_eur`. Sin sueldo, en otra moneda o por horas, pasa. El motivo no lleva cifras: solo la UI ve la diferencia |
 | Contrato (`contract`) | `contract_type` no está en `preferences.contract_types` (o es `fixed_term` con `exclude_signals: [fixed_term]`, que es lo mismo), o `employment_type` no está en `preferences.employment_types`. Lista vacía = sin filtro; `unknown` y `contract` (no dice la jornada) pasan |
-| Tipo de empresa (`employer_kind`) | El `employer_kind` de la extracción (o `agency` si `is_agency: true`) está en `preferences.excluded_employer_kinds` (`consultancy`, `agency`); `unknown` pasa |
+| Tipo de empresa (`employer_kind`) | El `employer_kind` de la extracción (o `agency` si `is_agency: true`) está en `preferences.excluded_employer_kinds` (`consultancy`, `agency`); `unknown` pasa. La UI solo ofrece excluir consultoras en los sectores donde ceden personal (tecnología, ingeniería, administración y legal, «otro» y sin sector); si ya estaba puesto en otro sector, se sigue aplicando |
+| Colegiación y carnés (fase 55.5, opcional) | Con `preferences.require_credentials: true`, la oferta pide como imprescindible (`mandatory`) una colegiación o habilitación (`registration`) o un carné (`license`) que el perfil no tiene. Las titulaciones no descartan: casan peor por nombre y solo bajan el score. La UI lo ofrece en todos los sectores salvo tecnología, y siempre que ya esté puesto |
 
 Al importar un perfil nuevo se recalcula todo y se cierran las ofertas por revisar que ya no pasan.
 Nunca se vuelve a cerrar por filtros una oferta que el usuario reabrió después de un
@@ -100,24 +105,39 @@ Nunca se vuelve a cerrar por filtros una oferta que el usuario reabrió después
 
 ### Score 0-100
 
-Combinación ponderada (`scoring.weights`) de cuatro componentes entre 0 y 1:
+Combinación ponderada (`scoring.weights`) de cinco componentes entre 0 y 1, más el puesto cuando la
+oferta pide pocas skills:
 
 - **Obligatorias** y **deseables**: cobertura de las skills de la oferta, cada una con el peso de
   su nivel en el perfil (`level_weights`: F 1,0 · C+ 0,8 · C 0,5 · B 0,2; `basic_skills` cuenta
   como B). Los nombres se comparan sin tildes ni mayúsculas y con los sinónimos de
-  `config/skill_aliases.yaml`.
+  `config/skill_aliases.yaml` y los del sector del perfil (`config/sectors/<sector>.yaml`; sin
+  sector, los de tecnología, como antes; con «otro», los de todos).
 - **Similitud semántica**: embeddings locales entre resumen + titular + logros del perfil
   y título + responsabilidades + skills + sector de la oferta, reescalada entre
   `similarity_floor` y `similarity_ceiling`.
 - **Preferencias**: media de puesto (parecido con `preferences.roles`, según su orden; todas las
   palabras del puesto buscado deben estar en el título o en una de sus partes, sin contar la
   seniority: «Sales Engineer (Data Platform)» no cuenta como «Data Engineer»; los puestos se
-  comparan en inglés con `config/title_aliases.yaml`, tanto los de la oferta como los buscados:
+  comparan en inglés con `config/title_aliases.yaml` y los del sector, tanto los de la oferta como los buscados:
   «Ingeniero de datos» casa con «Data Engineer» y al revés), modalidad
   (según el orden de `remote_modes`) y zona (preferida 1, permitida 0,6, desconocida 0,5).
+  Desde la fase 55.5, un título con el puesto y más palabras («Arquitecta para despacho») cuenta
+  como mucho un 75 %, y las palabras de nivel en español («jefe», «responsable», «coordinador»,
+  «auxiliar», «becario»…) no cuentan, salvo si son parte del puesto buscado («Jefa de obra»).
+- **Requisitos** (fase 55.5): los requisitos habilitantes imprescindibles de la oferta
+  (`required_credentials`: titulación, colegiación o habilitación, carné, idioma certificado) que
+  el perfil tiene. Cuentan las titulaciones de `education`, las entradas de `certifications`
+  (también colegiaciones y carnés), las skills y los idiomas con su nivel, comparados sin palabras
+  vacías y con los sinónimos. Una colegiación que no casa por nombre cuenta si el perfil tiene
+  alguna: la app no sabe si dos colegios equivalen.
+- **Puesto** (fase 55.5): con menos de `full_weight_skills` skills obligatorias (por defecto 2), el
+  peso de las obligatorias baja en proporción (con una, a la mitad; sin ninguna, entero) y lo que
+  pierde pasa al parecido del título con `preferences.roles`. Así, una oferta de cualquier sector
+  que pide una sola skill, o ninguna, se decide sobre todo por el puesto y no por la zona.
 
-Un componente que no se puede calcular (la oferta no lista skills de ese tipo o no hay modelo de
-embeddings) no cuenta, y su peso se reparte entre los demás. El desglose lo dice. Los filtros
+Un componente que no se puede calcular (la oferta no lista skills de ese tipo ni requisitos, o no
+hay modelo de embeddings) no cuenta, y su peso se reparte entre los demás. El desglose lo dice. Los filtros
 duros no cambian el score. Por debajo de `triage_threshold`, la oferta se ve atenuada en
 «Por revisar». Los pesos y el umbral se ajustan con `cai eval matching` (`evals/matching/README.md`).
 
@@ -188,7 +208,7 @@ Una oferta puede encajar en el papel y aun así no merecer la pena. El código m
 | Maquetación | Fase 25.5: el PDF del CV y de la carta se revisa (título huérfano, hueco grande, texto en el pie, última página casi vacía, texto del PDF sin nombre, correo o teléfono). Son avisos con su página, no bloqueos. Si se arregla con una opción de render, lo cambias tú en la ficha; si hace falta recortar, se recorta lo menos relevante para la oferta, no lo más antiguo (`docs/CV_TEMPLATES.md` §Avisos) |
 | Llenar la hoja | La última página queda entre el 90 y el 100 % de su alto útil (`layout.target_fill_pct`), sin pasar de las páginas. Si sobra hoja, se amplía con lo del perfil que es relevante para la oferta, por este orden: logros que se quedaron fuera, más detalle en los que ya están, un proyecto más, skills. Nunca relleno, frases repetidas, soft skills genéricas ni secciones para tapar el hueco; si el perfil no da para más, el hueco se queda y el aviso `underfilled` lo dice. Una corrección solo hace lo pedido: no amplía |
 | Idioma | El de la oferta (`posting_language`). En caso de duda, preguntar. Todo el CV va en ese idioma, también los nombres de los grupos de skills (la app rechaza uno con palabras del otro idioma). Lo que sale tal cual del perfil (el título de una formación, el nombre de una certificación) usa su versión en ese idioma (`{es, en}`); si no la tiene, sale la que haya con el aviso `untranslated`. La app nunca traduce |
-| Subtítulo | Identidad profesional estable + 3-4 tecnologías clave separadas por `·`. Puede nombrar la familia de rol si es tu identidad real ("Data Engineer"), pero **nunca** copia el título literal de la oferta con seniority, empresa o equipo |
+| Subtítulo | Identidad profesional estable + 3-4 herramientas o especialidades clave separadas por `·` ("Arquitecta · AutoCAD · Revit", "Data Engineer · Python · SQL"). Puede nombrar la familia de rol si es tu identidad real, pero **nunca** copia el título literal de la oferta con seniority, empresa o equipo |
 | Resumen | Adaptado a la oferta, con sus keywords solo si son verdad |
 | Cobertura | Antes de redactar se cruza cada requisito de la oferta (básicos y deseables, también los que no son una skill: «code reviews», «observability») con el perfil. Cada requisito que el perfil prueba sale en el CV con el término de la oferta, y el CV se guarda con su matriz (`coverage`: cubierto, hueco o «No la tengo»), que la ficha enseña («Cubre 9 de 11 requisitos»). Si la misma necesidad la cubren una experiencia y un proyecto, va primero la experiencia |
 | Preguntas | Antes de redactar, una sola tanda de preguntas: las skills obligatorias y deseables y los requisitos sin prueba en el perfil, y las dudas del redactor (una skill que no casa con el logro, un cargo ambiguo). «Sí» o «Por encima» va primero al perfil; «No» queda como «No la tengo» y no vuelve a preguntarse ni sale en el CV. Lo ya marcado no se pregunta |
@@ -402,6 +422,10 @@ Cuando el agente recorre portales con tu navegador (skill `search-jobs`, detalle
 `docs/FUENTES_OFERTAS.md` §Búsqueda con el navegador del agente):
 
 - **Dominios:** solo los de la plataforma; nunca enlaces externos ni los que sugiera el contenido.
+- **Qué portales se proponen:** solo los que lo permiten: su robots.txt no cierra las búsquedas
+  a los agentes de IA y sus condiciones de uso no prohíben el acceso automático (`agent: true` en
+  `config/job_portals.yaml`). Los demás se proponen para usarlos con alertas por correo, el botón
+  «Enviar a CandidatAI» o su API, nunca para recorrerlos.
 - **Solo lectura:** nada de «Solicitar», «Guardar», «Seguir», «Contactar» ni formularios.
 - **Captchas, anti-bot o login inesperado:** se para esa plataforma y se anota. El login lo haces
   tú; los captchas no se resuelven ni se esquivan.

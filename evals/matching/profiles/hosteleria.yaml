@@ -1,0 +1,59 @@
+# Perfil ficticio para evals/matching/hosteleria.jsonl (fase 55.5): un cocinero, sin niveles ni
+# filtro de carnés (solo bajan o suben el score).
+schema_version: 1
+personal:
+  name: Iago Lorenzo Vidal
+  email: iago.lorenzo@example.com
+  city: Santiago de Compostela
+  profile_location: Galicia, España
+headline: Cocinero · Cocina gallega y de mercado
+summary:
+  es: >
+    Cocinero con seis años en restaurantes de Santiago, de cocina gallega y de mercado, con
+    experiencia como segundo de cocina y en pedidos a proveedores.
+experience:
+  - id: exp-restaurante
+    company: Casa do Pazo (ficticio)
+    city: Santiago de Compostela
+    role: Cocinero y segundo de cocina
+    start: 2020-03
+    end: present
+    achievements:
+      - id: a1
+        text: Llevo la partida de calientes en un restaurante de 80 cubiertos.
+        skills: [Cocina gallega, Cocina de mercado]
+      - id: a2
+        text: Hago los pedidos semanales a proveedores y el control APPCC de la cocina.
+        skills: [Gestión de pedidos, APPCC]
+education:
+  - id: edu-fp
+    title: Técnico en Cocina y Gastronomía
+    center: CIFP ficticio de Santiago
+    end: 2019-06
+certifications:
+  - id: cert-manipulador
+    name: Manipulador de alimentos
+    kind: license
+  - id: cert-carne
+    name: Carné de conducir B
+    kind: license
+languages:
+  - {language: Español, level: Nativo}
+  - {language: Gallego, level: Nativo}
+skills:
+  - {name: Cocina gallega, level: F, category: Cocina}
+  - {name: Cocina de mercado, level: C+, category: Cocina}
+  - {name: APPCC, level: C+, category: Higiene}
+  - {name: Repostería, level: C, category: Cocina}
+  - {name: Gestión de pedidos, level: C, category: Gestión}
+preferences:
+  sector: hospitality
+  roles: [Cocinero, Segundo de cocina]
+  max_years_required: 8
+  remote_modes: [onsite]
+  locations:
+    preferred: [Santiago de Compostela, A Coruña]
+  languages_for_work: [es, gl]
+  cv:
+    default_template: ats-simple
+    photo_policy: {default: false}

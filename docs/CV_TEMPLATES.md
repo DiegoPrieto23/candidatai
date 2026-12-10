@@ -106,11 +106,12 @@ Lo que recibe cualquier plantilla, en los dos motores:
 |---|---|
 | `name`, `subtitle`, `summary` | Texto |
 | `contact.email`, `contact.phone`, `contact.city`, `contact.linkedin`, `contact.github` | Texto; vacíos si no aplican |
+| `contact.links[]` | Desde la 55.4: los enlaces del perfil marcados para el CV (portfolio, web, Behance, la ficha del colegio…), cada uno con `kind`, `text` (sin `https://` ni `www.`) y `url`. Vacía si no hay. Las plantillas anteriores no la pintan: siguen valiendo |
 | `photo` | Imagen ya recortada con la forma de `photo.shape`, o vacío si esta vez no lleva foto |
 | `experience[]` | `role`, `company`, `city`, `start`, `end`, `bullets[]` |
 | `projects[]` | `name`, `date`, `url` (enlace del proyecto, vacío si no tiene), `bullets[]` |
 | `education[]` | `title` (en el idioma del CV, desde la 49.5), `center`, `start`, `end`, `detail` |
-| `certifications[]` | `name` (en el idioma del CV, desde la 49.5), `issuer`, `date` |
+| `certifications[]` | `name` (en el idioma del CV, desde la 49.5), `issuer`, `date`. Desde la 55.4 también colegiaciones y carnés: su número va en `issuer` («COAG · nº 4567») y, si hay alguno, `labels.certifications` dice «Habilitaciones y certificaciones» / «Licences and certifications» |
 | `skills[]` | `group`, `items[]` (objetos, no diccionarios: `{{ s.items }}` funciona) |
 | `extra_sections[]` | `title` (en el idioma del CV), `items[]` con `text` y `date` (desde la 08.3) |
 | `languages[]` | `language`, `level` |
@@ -122,7 +123,7 @@ Las fechas llegan ya formateadas en el idioma del CV: `start` = «mar. 2024» / 
 `end` = «actualidad» / «Present» si sigue. El contacto lo pone el código desde el perfil (el
 agente no lo ve). `education[].detail` va vacío de momento: el perfil no tiene ese campo.
 
-**Enlaces:** `contact.linkedin`, `contact.github` y `projects[].url` se pintan como
+**Enlaces:** `contact.linkedin`, `contact.github`, `contact.links[].text` y `projects[].url` se pintan como
 texto; al renderizar, el código los convierte en enlaces que se pueden pulsar en el PDF, con el
 formato que les dé la plantilla. La plantilla no pone `href` externos (en html los quita el
 saneado); en html conviene `a { color: inherit; text-decoration: none; }` para que no cambie

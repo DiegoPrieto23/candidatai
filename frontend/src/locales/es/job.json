@@ -31,6 +31,7 @@
     "deadline": "Plazo",
     "mustHave": "Obligatorias",
     "niceToHave": "Deseables",
+    "credentials": "Requisitos habilitantes",
     "responsibilities": "Responsabilidades",
     "redFlags": "A tener en cuenta",
     "extractedAt": "Leída el {{date}}"

@@ -88,7 +88,9 @@ class CvLanguageItem(_Strict):
 
 
 CoverageStatus = Literal["covered", "gap", "declined"]
-CoverageWhere = Literal["summary", "experience", "projects", "skills"]
+CoverageWhere = Literal[
+    "summary", "experience", "projects", "skills", "education", "certifications"
+]
 MAX_COVERAGE = 40
 
 

@@ -36,8 +36,9 @@ from app.services import profile as profiles
 FileState = Literal["missing", "example", "invalid", "not_imported", "ok"]
 
 # Los datos personales del ejemplo (`personal.*`) cuentan aunque sean cortos; del resto, solo
-# textos largos (un logro, el resumen): «Python» o «Data Engineer» pueden ser de cualquiera.
-_ALWAYS = {"name", "email", "phone", "linkedin", "github", "website"}
+# textos largos (un logro, el resumen): «Python» o «Data Engineer» pueden ser de cualquiera. `url`,
+# por los de `personal.links`.
+_ALWAYS = {"name", "email", "phone", "linkedin", "github", "website", "url"}
 _MIN_LENGTH = 25
 
 

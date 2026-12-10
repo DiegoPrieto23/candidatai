@@ -12,7 +12,8 @@
     subtitle: Data Engineer · Python · SQL · Snowflake
     summary: >-
       Data Engineer with over three years building ETL pipelines and, since 2024, analytical models
-      on Snowflake for retail and banking clients, between engineering and the business.
+      on Snowflake for retail and banking clients. Comfortable between engineering (Python, SQL,
+      orchestration) and business (Power BI, KPI design), and applying LLMs to data problems.
     experience:
       - experience_id: exp-northgate
         bullets:
@@ -20,23 +21,42 @@
             evidence: [exp-northgate/a1]
           - text: Designed the sales and stock dimensional model used by 3 business teams.
             evidence: [exp-northgate/a2]
+          - text: Introduced SQL data-quality tests on Snowflake (-60% incidents in business reports).
+            evidence: [exp-northgate/a4]
+          - text: Defined the sales KPIs with the business and published them in a Power BI dashboard.
+            evidence: [exp-northgate/a5]
+          - text: Automated in Python the onboarding of new data sources (from 2 days to 2 hours each).
+            evidence: [exp-northgate/a6]
+          - text: Built an internal LangChain assistant to search technical documentation.
+            evidence: [exp-northgate/a3]
       - experience_id: exp-datawest
         bullets:
           - text: Automated weekly Power BI reports (6 h/week saved for operations).
             evidence: [exp-datawest/a1]
           - text: Helped build sensor-data ingestion pipelines in Python.
             evidence: [exp-datawest/a2]
+          - text: Documented the data warehouse table catalogue for the operations team.
+            evidence: [exp-datawest/a3]
+          - text: Built SQL alerts that flag failures in the sensor-data loads.
+            evidence: [exp-datawest/a4]
     projects:
       - project_id: prj-fyp
         bullets:
           - text: Anomaly detection on energy-consumption time series from 500 homes.
             evidence: [prj-fyp]
+      - project_id: prj-sales
+        bullets:
+          - text: Python and SQL pipeline for daily sales and a forecasting dashboard in Power BI.
+            evidence: [prj-sales]
     skills:
       - {group: Languages, items: [Python, SQL]}
       - {group: Data, items: [Snowflake, ETL, Dimensional modeling, dbt]}
       - {group: BI and tools, items: [Power BI, Docker]}
+      - {group: AI and ML, items: [LangChain, LLMs, scikit-learn]}
     education_ids: [edu-bsc]
     certification_ids: [cert-aws-ccp]
+    extra_sections:
+      - {section_id: volunteering, item_ids: [v1, v2]}
     languages:
       - {language: English, level: Native}
       - {language: Spanish, level: B2}

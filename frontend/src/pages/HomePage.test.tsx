@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jobRow, mockApi, renderApp, status } from '@/test/utils'
@@ -291,6 +291,45 @@ describe('Primeros pasos (app recién instalada)', () => {
       renderApp('/')
       await gone()
     })
+  })
+
+  it('sin perfil, el sector se elige con las tarjetas y se guarda aparte', async () => {
+    let pending: { sector: string | null; sector_other: string | null } = { sector: null, sector_other: null }
+    const calls = mockApi({
+      ...base,
+      'GET /profile/editable': noProfile,
+      'GET /sources': { sources: [], agent_browse: limits },
+      'GET /context/documents/cv': [],
+      'GET /profile/pending-sector': () => pending,
+      'PUT /profile/pending-sector': (request: Request) =>
+        request
+          .clone()
+          .json()
+          .then((body: typeof pending) => {
+            pending = body
+            return body
+          }),
+    })
+    renderApp('/')
+    const steps = await screen.findByRole('region', { name: 'Primeros pasos' })
+    const cards = await within(steps).findByRole('group', { name: '¿En qué sector se busca trabajo?' })
+    expect(within(cards).getAllByRole('button')).toHaveLength(10)
+    await userEvent.click(within(cards).getByRole('button', { name: /Salud y psicología/ }))
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'PUT' && c.path === '/profile/pending-sector')?.body).toEqual({ sector: 'health', sector_other: null }),
+    )
+    // Elegido, el paso queda hecho con el nombre y se puede cambiar.
+    expect(await within(steps).findByText('Sector: Salud y psicología')).toBeInTheDocument()
+    await userEvent.click(within(steps).getByRole('button', { name: 'Cambiar' }))
+    expect(within(steps).getByRole('button', { name: /Salud y psicología/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('con perfil y sin sector, el paso lleva a elegirlo en Mi perfil', async () => {
+    mockApi({ ...base, 'GET /profile/editable': withProfile, 'GET /sources': { sources: [], agent_browse: limits } })
+    renderApp('/')
+    const steps = await screen.findByRole('region', { name: 'Primeros pasos' })
+    expect(within(steps).getByRole('link', { name: 'Elegirlo en «Mi perfil»' })).toHaveAttribute('href', '/perfil')
+    expect(within(steps).queryByRole('group', { name: '¿En qué sector se busca trabajo?' })).not.toBeInTheDocument()
   })
 
   it('con el perfil hecho, ese paso queda marcado; con los dos, desaparece', async () => {

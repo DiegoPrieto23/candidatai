@@ -116,12 +116,12 @@ class Prefilter:
             return verdict
         level = title_seniority(title)
         accepted = self.preferences.seniority_target
-        if level is None or level in accepted:
+        if level is None or not accepted or level in accepted:
             return PASS
         labels = ", ".join(SENIORITY_LABEL[s] for s in SENIORITY_ORDER if s in accepted)
         return Verdict(
             False,
-            f"El título indica seniority {SENIORITY_LABEL[level]}; solo se aceptan: {labels}.",
+            f"El título indica nivel {SENIORITY_LABEL[level]}; solo se aceptan: {labels}.",
         )
 
     def _title(self, title: str) -> Verdict:

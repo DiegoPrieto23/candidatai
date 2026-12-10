@@ -57,7 +57,7 @@
   },
   "firstSteps": {
     "title": "Getting started",
-    "intro": "Two steps to get started:",
+    "intro": "To get started:",
     "howItWorks": "The whole journey, step by step, in “How it works”",
     "profile": {
       "title": "Create your profile from your CV",
@@ -71,7 +71,14 @@
       "manual": "or add a job board yourself",
       "done": "Job boards set up: see them in “Where to search”"
     },
-    "whatItDoes": "CandidatAI stores the jobs you are interested in, tells you which ones fit you and prepares a CV for each one. The parts that need AI are done by your agent, the AI program on your computer (Claude Code, Codex…). <agent>What it is and how to install it, in “Agent”</agent>."
+    "whatItDoes": "CandidatAI stores the jobs you are interested in, tells you which ones fit you and prepares a CV for each one. The parts that need AI are done by your agent, the AI program on your computer (Claude Code, Codex…). <agent>What it is and how to install it, in “Agent”</agent>.",
+    "sector": {
+      "title": "Which sector is the job search in?",
+      "body": "The app then shows only the filters, examples and help that apply. It is optional and can be changed in “My profile”.",
+      "doneLink": "Change it in “My profile”",
+      "pickInProfile": "Choose it in “My profile”",
+      "saveError": "The sector could not be saved: {{error}}"
+    }
   },
   "update": {
     "label": "New version",

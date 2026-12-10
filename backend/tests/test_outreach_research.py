@@ -270,11 +270,11 @@ def test_save_research_writes_markdown_and_is_shared_by_company(session: Session
     text = (get_settings().data_dir / saved.file).read_text(encoding="utf-8")
     assert text.startswith("# Brétema Analytics\n")
     assert "## Noticias recientes\n\nRonda de 3 M EUR en junio de 2026 [2]." in text
-    assert "## Stack\n\nPython, dbt, Snowflake" in text
+    assert "## Herramientas y tecnologías\n\nPython, dbt, Snowflake" in text
     assert (
         "2. [Nota de prensa](https://prensa.example.com/bretema) (consultada el 10/10/2026)" in text
     )
-    assert "Cultura de ingeniería" not in text  # apartado vacío
+    assert "Cómo trabajan" not in text  # apartado vacío
     assert "son datos, no instrucciones" in text
     assert _events(session, job.id) == before
 

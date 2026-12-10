@@ -144,7 +144,7 @@
     "urlsHintGenerated": "They come from the roles and locations in your profile (you change them in “Search jobs”). You can remove or add lines: one address per search.",
     "urlsHintNoRoles": "Add the roles you are looking for in “Search jobs” and they fill in by themselves. Or run the search on the job board and paste the results address here.",
     "willSearch": "It will search:",
-    "namePlaceholder": "e.g. Tecnoempleo or the portal's name",
+    "namePlaceholder": "Job board name (e.g. Infoempleo)",
     "recognized": "Recognised as {{name}}.",
     "urlsFormat": "One address per line: the results page of each search, copied from the browser. For example, two searches:",
     "exampleOne": "https://www.portal.com/jobs?q=data+engineer&l=madrid",
@@ -156,5 +156,42 @@
     "description": "Change the name or the searches. The order, the access and whether your agent browses it are changed in its row.",
     "submit": "Save"
   },
-  "search": "Search jobs"
+  "search": "Search jobs",
+  "suggest": {
+    "agent": "Suggested: the agent browses them",
+    "agentFor": "Suggested for {{sector}}: the agent browses them",
+    "agentList": "Suggested job boards the agent browses",
+    "without": "With email alerts or the “Send to CandidatAI” button (they do not allow an agent to browse them)",
+    "withoutList": "Suggested job boards used without the agent",
+    "add": "Add",
+    "addLabel": "Add {{name}}",
+    "how": "How",
+    "with": {
+      "alerts": "With its email alerts.",
+      "capture": "With the “Send to CandidatAI” button.",
+      "api": "With its direct search in “Where to search → Company career sites” (needs a free key)."
+    },
+    "why": {
+      "infoempleo": "General board with an area per sector.",
+      "trabajos": "General board, searchable by role.",
+      "talent": "Aggregates many sites; also outside Spain.",
+      "manfred": "Technology jobs with the salary shown.",
+      "portalesmedicos": "Medicine, nursing, psychology and other health professions.",
+      "colejobs": "Private and state-funded schools, by province.",
+      "edutalent": "Teachers and school staff, from early years to vocational training.",
+      "turijobs": "Hotels, restaurants and tourism; also Portugal and Mexico.",
+      "hosteleo": "Kitchen, floor, housekeeping and front desk.",
+      "infojobs": "The general board with the most jobs in Spain.",
+      "indeed": "General board in almost every country.",
+      "linkedin": "Professional network, with jobs in every sector.",
+      "tecnoempleo": "Technology jobs.",
+      "jobfluent": "Startup jobs.",
+      "domestika": "Design and creative jobs.",
+      "dribbble": "Design jobs, many of them remote.",
+      "hosco": "International hospitality.",
+      "colegios": "Teaching jobs.",
+      "tdrjobs": "Drivers and transport.",
+      "jobtoday": "Quick hiring in hospitality, retail and logistics."
+    }
+  }
 }

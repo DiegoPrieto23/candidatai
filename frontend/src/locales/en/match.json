@@ -19,10 +19,20 @@
   "questions": "Questions for you",
   "failsFilters": "Fails the filters",
   "failsHardFilters": "Fails the hard filters",
+  "credentialKind": {
+      "degree": "Degree",
+      "registration": "Registration or authorisation",
+      "license": "Licence",
+      "language_certificate": "Language certificate"
+  },
+  "credentialMandatory": "Required",
+  "credentialPreferred": "Preferred",
+  "credentialCoveredBy": "In the profile: {{item}}",
   "sections": {
     "breakdown": "Where the number comes from",
     "mustHave": "Must-have skills",
     "niceToHave": "Nice-to-have skills",
+    "credentials": "Required credentials",
     "assessment": "Agent's assessment"
   },
   "notes": {
@@ -30,8 +40,9 @@
     "notInstalled": "Meaning-based comparison is not on: it is optional and the guide explains how to turn it on.",
     "unavailable": "Right now the app only recognises your skills when they are named as in the job: it misses synonyms and similar phrases.",
     "failed": "Could not compare synonyms ({{error}}): the app only recognises your skills when they are named as in the job.",
-    "noMust": "The job does not say which skills are required, so that part does not count in the fit.",
-    "noNice": "The job does not say which skills are nice-to-have, so that part does not count in the fit."
+    "noMust": "The job does not say which skills are required, so that part does not count in the fit and its weight goes to the role.",
+    "noNice": "The job does not say which skills are nice-to-have, so that part does not count in the fit.",
+    "fewMust": "The job lists few must-have skills ({{count}}), so they weigh less in the fit and the role counts more."
   },
   "belowAssessThreshold": "Your agent does not assess it in the background: its fit ({{score}}) is below the minimum ({{threshold}}). Change it on the “Agent” page or assess it “In a terminal”.",
   "salaryGap": "{{amount}} below your minimum (only you see this).",
@@ -120,7 +131,9 @@
     "must_have_coverage": "How many of the job's required skills are in your profile, and at what level. It weighs the most.",
     "semantic_similarity": "How close what your profile says is to what the job asks for, even in different words.",
     "preferences_fit": "Whether the kind of role, work mode and area match your preferences.",
-    "nice_to_have_coverage": "How many of the job's nice-to-have skills you have."
+    "nice_to_have_coverage": "How many of the job's nice-to-have skills you have.",
+    "credentials_coverage": "How many of the required credentials that are not skills (degree, professional registration, licence, language certificate) are in the profile. It only counts if the job asks for them.",
+    "role_fit": "How close the job title is to the roles in the search. It only counts if the job lists few must-have skills or none: it takes the weight they lose."
   },
   "componentPoints": "Here it adds {{points}} of the {{max}} points it can give.",
   "componentOff": "It does not count: it needs meaning-based comparison. Its points are spread across the other parts.",

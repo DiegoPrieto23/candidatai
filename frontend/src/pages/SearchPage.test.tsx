@@ -767,3 +767,113 @@ describe('Buscar ofertas: «Más ajustes»', () => {
     expect(puts()[0].body.content).toMatchObject({ languages_for_work: ['es', 'fr'] })
   })
 })
+
+describe('Buscar ofertas: lo que cambia con el sector', () => {
+  const base = {
+    roles: ['Psicóloga sanitaria'],
+    seniority_target: [],
+    remote_modes: [],
+    languages_for_work: ['es'],
+    cv: { photo_policy: { default: true } },
+  }
+  function withPrefs(prefs: Record<string, unknown>) {
+    let current: Record<string, unknown> = { ...base, ...prefs }
+    const editable = () => ({
+      exists: true,
+      file_hash: 'h1',
+      profile: { personal: { name: 'Demo' }, preferences: current },
+      issues: [],
+      profile_version_id: 3,
+      undo_available: 0,
+      policy_discard_title_keywords: [],
+      policy_years_tolerance: 1,
+    })
+    const calls = mockApi(
+      routes([platform(1, 'InfoJobs')], {
+        'GET /profile/editable': () => editable(),
+        'GET /profile/role-suggestions': [],
+        'GET /profile/salary-floor': { salary_floor_eur: null, file_hash: 'h1' },
+        'PUT /profile/sections/preferences': (request: Request) =>
+          request
+            .clone()
+            .json()
+            .then((body: { content: Record<string, unknown> }) => {
+              current = body.content
+              return { section: 'preferences', dry_run: false, changed: true, diff: '', file_hash: 'h2', profile_version_id: 4, version_created: true, rescore_queued: true, generated_ids: [], warnings: [] }
+            }),
+      }),
+    )
+    return () => calls.filter((c) => c.method === 'PUT') as unknown as { body: { content: Record<string, unknown> } }[]
+  }
+  const openMore = async () => {
+    const button = await within(await findStrip()).findByRole('button', { name: /Más ajustes/ })
+    await userEvent.click(button)
+    return document.getElementById(button.getAttribute('aria-controls')!)!
+  }
+
+  it('en salud no enseña «consultoras» y sugiere palabras del sector', async () => {
+    withPrefs({ sector: 'health' })
+    renderApp('/buscar')
+    const panel = await openMore()
+    const employer = within(panel).getByRole('group', { name: 'Empresas que no interesan' })
+    expect(within(employer).queryByLabelText(/Consultoras/)).not.toBeInTheDocument()
+    expect(within(employer).getByLabelText('ETT y agencias de selección')).toBeInTheDocument()
+    const suggestions = within(panel).getByRole('group', { name: 'Sugerencias' })
+    expect(within(suggestions).getByRole('button', { name: 'Añadir «sustitución»' })).toBeInTheDocument()
+    // El ejemplo del buscador de puestos, del sector.
+    await userEvent.click(within(strip()).getByRole('button', { name: 'Añadir puesto' }))
+    expect(within(strip()).getByPlaceholderText('Por ejemplo, Psicóloga sanitaria')).toBeInTheDocument()
+  })
+
+  it('sin sector, como siempre: con «consultoras»', async () => {
+    withPrefs({})
+    renderApp('/buscar')
+    const panel = await openMore()
+    expect(within(panel).getByLabelText('Consultoras que asignan a su personal a un cliente')).toBeInTheDocument()
+    await userEvent.click(within(strip()).getByRole('button', { name: 'Añadir puesto' }))
+    expect(within(strip()).getByPlaceholderText('Por ejemplo, BI Engineer')).toBeInTheDocument()
+  })
+
+  it('si «consultoras» ya estaba puesto en un sector que no lo usa, se avisa y se puede quitar', async () => {
+    const puts = withPrefs({ sector: 'hospitality', excluded_employer_kinds: ['consultancy', 'agency'] })
+    renderApp('/buscar')
+    const panel = await openMore()
+    expect(within(panel).getByText(/«Excluir consultoras» sigue activo/)).toBeInTheDocument()
+    await userEvent.click(within(panel).getByRole('button', { name: 'Quitarlo' }))
+    await userEvent.click(within(panel).getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(puts().at(-1)?.body.content.excluded_employer_kinds).toEqual(['agency']))
+  })
+
+  it('en salud se puede descartar lo que pide una colegiación o un carné que falta (fase 55.5)', async () => {
+    const puts = withPrefs({ sector: 'health' })
+    renderApp('/buscar')
+    const panel = await openMore()
+    await userEvent.click(within(panel).getByLabelText(/piden como imprescindible una colegiación o un carné/))
+    await userEvent.click(within(panel).getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(puts().at(-1)?.body.content.require_credentials).toBe(true))
+  })
+
+  it('en tecnología no enseña el filtro de colegiación, salvo si ya estaba puesto', async () => {
+    withPrefs({ sector: 'technology' })
+    const { unmount } = renderApp('/buscar')
+    let panel = await openMore()
+    expect(within(panel).queryByLabelText(/una colegiación o un carné/)).not.toBeInTheDocument()
+    unmount()
+    withPrefs({ sector: 'technology', require_credentials: true })
+    renderApp('/buscar')
+    panel = await openMore()
+    expect(within(panel).getByLabelText(/una colegiación o un carné/)).toBeChecked()
+  })
+
+  it('una sugerencia se añade a las palabras que descartan', async () => {
+    const puts = withPrefs({ sector: 'hospitality', discard_title_keywords: ['extra'] })
+    renderApp('/buscar')
+    const panel = await openMore()
+    const suggestions = within(panel).getByRole('group', { name: 'Sugerencias' })
+    // La que ya está no se sugiere.
+    expect(within(suggestions).queryByRole('button', { name: 'Añadir «extra»' })).not.toBeInTheDocument()
+    await userEvent.click(within(suggestions).getByRole('button', { name: 'Añadir «fijo discontinuo»' }))
+    await userEvent.click(within(panel).getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(puts().at(-1)?.body.content.discard_title_keywords).toEqual(['extra', 'fijo discontinuo']))
+  })
+})

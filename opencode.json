@@ -42,6 +42,7 @@
     "candidatai_decline_cv_correction": "allow",
     "candidatai_list_cv_templates": "allow",
     "candidatai_list_sources": "allow",
+    "candidatai_get_portal_suggestions": "allow",
     "candidatai_list_mail_sources": "allow",
     "candidatai_list_followups_due": "allow",
     "candidatai_list_upcoming": "allow",

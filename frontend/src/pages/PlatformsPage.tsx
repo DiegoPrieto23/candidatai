@@ -13,6 +13,7 @@ import { AddPlatformButton, EditPlatformButton } from '@/components/AddPlatformD
 import { AgentButton } from '@/components/AgentButton'
 import { Hint } from '@/components/Hint'
 import { Reveal } from '@/components/Reveal'
+import { PortalSuggestions } from '@/components/PortalSuggestions'
 import { SiteIcon } from '@/components/SiteIcon'
 import { Switch } from '@/components/Switch'
 import { EmptyState, ErrorState, InlineCode } from '@/components/States'
@@ -686,20 +687,26 @@ export function PlatformsPage() {
     body = <ErrorState error={platforms.error} onRetry={() => platforms.refetch()} />
   } else if (platforms.data.sources.length === 0) {
     body = (
-      <EmptyState
-        icon={<CompassIcon className="size-6" weight="duotone" />}
-        title={t('empty.title')}
-        action={
-          <div className="flex flex-wrap justify-center gap-2">
-            <AgentButton action="configure-platforms" primary>
-              {tAgent('actions.configure-platforms')}
-            </AgentButton>
-            <AddPlatformButton />
-          </div>
-        }
-      >
-        <InlineCode text={t('empty.body')} />
-      </EmptyState>
+      <>
+        <EmptyState
+          icon={<CompassIcon className="size-6" weight="duotone" />}
+          title={t('empty.title')}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <AgentButton action="configure-platforms" primary>
+                {tAgent('actions.configure-platforms')}
+              </AgentButton>
+              <AddPlatformButton />
+            </div>
+          }
+        >
+          <InlineCode text={t('empty.body')} />
+        </EmptyState>
+        {/* Fase 55.6: los portales sugeridos para el sector, debajo. */}
+        <div className="mx-auto -mt-6 max-w-2xl pb-8">
+          <PortalSuggestions />
+        </div>
+      </>
     )
   } else {
     const sorted = [...platforms.data.sources].sort(byPriority)

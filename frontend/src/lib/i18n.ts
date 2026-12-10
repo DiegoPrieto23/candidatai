@@ -127,13 +127,18 @@ export function intlLocale(): string {
   return INTL_LOCALE[currentLanguage()] ?? currentLanguage()
 }
 
+/** La UI está en el idioma de los mensajes del servidor (español). */
+export function inSourceLanguage(): boolean {
+  return currentLanguage() === SOURCE_LANGUAGE
+}
+
 /**
  * Un texto que genera el servidor (en español) con un código estable que la UI sí traduce: en
  * español, el texto tal cual; en otro idioma, la etiqueta traducida del código y el texto del
  * servidor como detalle.
  */
 export function serverText(label: string | null | undefined, message: string): string {
-  if (currentLanguage() === SOURCE_LANGUAGE || !label) return message
+  if (inSourceLanguage() || !label) return message
   return `${label}: ${message}`
 }
 

@@ -43,8 +43,8 @@ Analyst» (le falta «data»), y «Data Engineer» sí cubre «Senior Big Data E
   hay que proponer.
 - **Títulos cercanos**: variantes del mismo trabajo que aún no busca (sinónimos del sector, la
   versión en inglés o en español, especialidades vecinas que comparten las skills de sus
-  aprobadas: p. ej. de «Data Engineer» a «Data Platform Engineer», «Analytics Engineer» o «BI
-  Engineer»). Que sean títulos que se usan de verdad en ofertas, no inventos.
+  aprobadas: p. ej. de «Data Engineer» a «Data Platform Engineer» o «Analytics Engineer», o de
+  «Psicóloga sanitaria» a «Psicóloga clínica» o «Psicóloga infanto-juvenil»). Que sean títulos que se usan de verdad en ofertas, no inventos.
 - **Lo que evitar**: si los negativos se repiten en un tipo de puesto o con un motivo
   (`seniority`, `skills`), no propongas títulos que caerían ahí.
 - **Comprueba antes de proponer**: vuelve a llamar a `get_search_titles(days, candidates=[…])`
