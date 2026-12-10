@@ -911,6 +911,21 @@ def test_coverage_accepts_requirements_of_the_extraction() -> None:
     checks.validate_content(content, demo_profile(), demo_extraction())
 
 
+def test_coverage_can_point_to_education_and_certifications() -> None:
+    """Un requisito habilitante (titulación, colegiación, carné) sale en formación o en
+    certificaciones, con el id de lo que lo prueba (fase 55.7)."""
+    content = demo_content(
+        coverage=[
+            {
+                **COVERED,
+                "evidence": ["edu-grado", "cert-aws-ccp"],
+                "where": ["education", "certifications"],
+            }
+        ]
+    )
+    checks.validate_content(content, demo_profile(), demo_extraction())
+
+
 @pytest.mark.parametrize(
     ("item", "message"),
     [

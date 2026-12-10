@@ -1,6 +1,6 @@
 ---
 name: expand
-description: Mejora data/profile.yaml de CandidatAI. Revisa el perfil entero (logros vagos o sin cifra, textos de relleno, huecos, incoherencias) y propone cambios y, con los enlaces públicos del candidato (repositorios de GitHub, portfolio, Kaggle, Google Scholar, certificaciones verificables), proyectos, skills, logros y certificaciones, cada uno con su fuente. Solo escribe en el perfil con su OK y sin inventar nada. Úsalo justo después de crear el perfil o cuando se pida mejorarlo, revisarlo o ampliarlo (desde sus enlaces, su GitHub o su portfolio).
+description: Mejora data/profile.yaml de CandidatAI. Revisa el perfil entero (logros vagos o sin cifra, textos de relleno, huecos, incoherencias) y propone cambios y, con los enlaces públicos del candidato (portfolio, web, Behance, publicaciones, la ficha del colegio profesional, GitHub, Kaggle, Google Scholar, certificaciones verificables), proyectos, skills, logros y certificaciones, cada uno con su fuente. Solo escribe en el perfil con su OK y sin inventar nada. Úsalo justo después de crear el perfil o cuando se pida mejorarlo, revisarlo o ampliarlo (desde sus enlaces, su GitHub o su portfolio).
 argument-hint: '[nada para revisar el perfil y leer sus enlaces, «sin enlaces» para solo revisarlo, o URLs públicas: GitHub, portfolio, Kaggle, Scholar]'
 allowed-tools: Read WebSearch WebFetch Bash(uv run --directory backend cai profile *)
 ---
@@ -12,8 +12,9 @@ del skill `update-profile`. Los comandos se ejecutan desde la raíz del repo. Le
 hace falta para los enlaces (pasos 2 y 3): si tu agente no puede, dilo y haz solo la revisión del
 perfil (paso 1) y su escritura (paso 5).
 
-Argumentos: nada para revisar el perfil y leer sus enlaces; una o varias URLs públicas (GitHub,
-portfolio, Kaggle, Scholar, una insignia de certificación) para leer además esas; o «sin enlaces»
+Argumentos: nada para revisar el perfil y leer sus enlaces; una o varias URLs públicas (portfolio,
+web, Behance, Scholar, la ficha del colegio, GitHub, una insignia de certificación) para leer además
+esas; o «sin enlaces»
 para solo revisar el perfil.
 
 **Sin ventana (en el portal).** Si la orden dice que estás sin ventana, el usuario te sigue en el panel de la app y no tienes terminal ni puedes leer `data/`:
@@ -35,6 +36,9 @@ para solo revisar el perfil.
   - textos largos, con relleno o repetidos (titular, resumen, descripciones);
   - experiencias sin logros, proyectos sin `skills` ni `url`, secciones vacías (idiomas,
     formación, certificaciones);
+  - lo que su profesión suele pedir y falta (según `preferences.sector` y su puesto): la
+    colegiación o habilitación (`certifications` de tipo `registration` o `license`, con número),
+    un carné, una titulación oficial o el enlace a su portfolio. Pregúntalo; nunca lo supongas;
   - formaciones y certificaciones sin la versión de un idioma de `preferences.languages_for_work`
     (un `title` o un `name` que es solo un texto en otro idioma, o un `{es, en}` al que le falta
     uno): pregunta por la versión que falta, nunca la traduzcas tú. Lo que se escribe igual en los
@@ -54,6 +58,10 @@ para solo revisar el perfil.
 - Enlaces del perfil: `personal.github`, `personal.links` (portfolio, web, Behance, Scholar,
   ORCID, Kaggle, la ficha del colegio…), los `url` de `projects` y lo que haya en el texto del
   perfil que sea uno de ellos. Suma los de los argumentos.
+- Qué enlaces aportan depende del oficio (`preferences.sector`): GitHub y Kaggle, en tecnología;
+  Scholar, ORCID y las publicaciones, en investigación, salud y docencia; Behance, Dribbble y el
+  portfolio, en diseño, arquitectura y creatividad; la ficha pública del colegio o del registro
+  oficial, en las profesiones colegiadas o reguladas. Sin sector, los que tenga.
 - Enséñale la lista y pregunta cuáles leer. Ninguno de LinkedIn (POLICIES §8) ni nada que pida
   iniciar sesión: solo web pública. Si un enlace pide login, sáltalo y díselo.
 
@@ -70,8 +78,16 @@ para solo revisar el perfil.
     las plantillas sin cambios y los de solo configuración (dotfiles), salvo que te diga que sí.
   - Comprueba que el repositorio es suyo o que ha contribuido de verdad: un repo de su empresa
     cuenta solo si aparece como autor de commits.
-- **Portfolio, Kaggle, Scholar**: proyectos, notebooks o competiciones con su enlace, publicaciones
-  con sus coautores y su revista o congreso, medallas o puestos tal como los da la página.
+- **Portfolio, web, Behance o Dribbble**: proyectos u obras con su enlace, cliente o encargo,
+  fecha, premios o publicaciones tal como los da la página (no describas lo que ves en una imagen
+  como si fuera un dato).
+- **Scholar, ORCID o publicaciones**: artículos, capítulos, ponencias o pósteres con sus coautores,
+  su revista o congreso y su año.
+- **Kaggle**: notebooks o competiciones con su enlace, medallas o puestos tal como los da la página.
+- **Colegio profesional o registro oficial**: solo su ficha pública (el buscador de colegiados o
+  el registro de la administración). Sirve para proponer una `certifications` de tipo
+  `registration` o `license` con el colegio en `issuer` y el `number` y el país que diga la página;
+  si la ficha no lo muestra, pregúntaselo.
 - **Certificaciones**: solo con una página de verificación pública (Credly, Coursera, el emisor…)
   que diga su nombre, el emisor y la fecha.
 - Apunta la URL y la fecha de consulta de cada cosa que vayas a proponer.
@@ -81,20 +97,24 @@ Compara con lo que ya hay en el perfil (mismo proyecto con otro nombre, skill co
 en `basic_skills`) y no dupliques. Enséñale la lista agrupada y numerada, cada propuesta con su
 fuente (URL y fecha de consulta):
 - **Proyectos**: `name`, una línea de qué es (`text`, sin adornos y solo con lo que dice la fuente),
-  `date` (AAAA-MM del último commit o de la publicación, si se sabe), `url`, `skills` del stack.
+  `date` (AAAA-MM del último commit, de la obra o de la publicación, si se sabe), `url`, `skills`
+  (las herramientas, técnicas o tecnologías que usa, según la fuente).
 - **Skills** que aparecen en esos proyectos y no están en el perfil, **con el nivel en blanco**:
   pregúntale el nivel de cada una (F/C+/C/B). Nunca lo pongas tú, ni lo deduzcas de cuántos
-  repositorios la usan. Sin nivel, va a `basic_skills` (solo sale si la oferta la pide, como
+  proyectos la usan. Sin nivel, va a `basic_skills` (solo sale si la oferta la pide, como
   «conocimientos de X») o no se añade: lo que diga.
 - **Logros** con números **solo si la fuente los da tal cual** (estrellas, descargas, citas, puesto
-  en una competición), con la fecha porque cambian («320 estrellas en GitHub, oct. 2026»). No
+  en una competición, un premio de un concurso), con la fecha porque cambian («320 estrellas en
+  GitHub, oct. 2026», «45 citas en Scholar, oct. 2026»). No
   redondees, no sumes, no calcules nada. Dónde va cada uno:
   - de un proyecto personal: en el `text` de su proyecto;
   - publicaciones, premios o competiciones: en `extra_sections` (p. ej. `publicaciones`), un item
     por cada una;
   - como logro (`achievements`) de una experiencia, solo si es de ese trabajo (el repositorio de
     su empresa) y él lo confirma.
-- **Certificaciones**: `name`, `issuer`, `date` y el enlace de verificación en `source`.
+- **Certificaciones, colegiación y carnés**: `name`, `kind` (`certification`, `registration` o
+  `license`), `issuer`, `date`, `number` y `country` si los da la fuente, y el enlace de verificación
+  en `source`.
 
 Lo que interpretes («liderazgo», «experto en X») no se propone: si te parece que hay algo, pregunta.
 Si una fuente no deja claro algo (fecha, autoría, emisor), dilo y déjalo fuera o pregúntalo.

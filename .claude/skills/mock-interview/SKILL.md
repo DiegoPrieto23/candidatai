@@ -1,6 +1,6 @@
 ---
 name: mock-interview
-description: Simulacro de entrevista para un proceso de CandidatAI, con una pregunta cada vez (RR. HH., técnica o caso), feedback concreto tras cada respuesta, una versión mejor basada solo en el perfil y un resumen final de puntos fuertes y flojos. Úsalo cuando se pida practicar, ensayar o simular una entrevista. Antes se llamaba simular-entrevista.
+description: Simulacro de entrevista para un proceso de CandidatAI, con una pregunta cada vez (RR. HH., de conocimientos del puesto o caso, en cualquier profesión), feedback concreto tras cada respuesta, una versión mejor basada solo en el perfil y un resumen final de puntos fuertes y flojos. Úsalo cuando se pida practicar, ensayar o simular una entrevista. Antes se llamaba simular-entrevista.
 argument-hint: '[job_id] [milestone_id] [rrhh|tecnica|caso|final]'
 allowed-tools: Read mcp__candidatai__get_interviews mcp__candidatai__get_interview_guide mcp__candidatai__get_extraction mcp__candidatai__get_profile mcp__candidatai__get_context
 ---
@@ -11,7 +11,7 @@ Sigue `docs/POLICIES.md` §1 y §6. **No escribes en el perfil ni en la app**, s
 final si el usuario la pide: solo conversas.
 
 Argumentos: `job_id` y, opcionales, la entrevista (`milestone_id`) y el tipo (`rrhh`, `tecnica`,
-`caso`, `final`).
+`caso`, `final`). `tecnica` es la de conocimientos del puesto, en cualquier profesión.
 
 **Sin ventana (en el portal).** Si la orden dice que estás sin ventana, el usuario te sigue en el panel de la app y no tienes terminal ni puedes leer `data/`:
 - **cada pregunta del simulacro**, con `ask_user` (una sola `question`, sin opciones, y
@@ -48,11 +48,26 @@ Argumentos: `job_id` y, opcionales, la entrevista (`milestone_id`) y el tipo (`r
 ## 2. Preguntas
 - **RR. HH.**: «háblame de ti», motivación, por qué se va, por qué esta empresa, expectativas,
   disponibilidad, y una o dos de comportamiento.
-- **Técnica**: sobre lo que pide la oferta (`must_have` primero), al nivel del puesto. Insiste más
-  en las skills que el perfil tiene con nivel C/B. Alguna de «cuéntame un proyecto en el que
-  usaste X».
-- **Caso**: un problema corto y realista del dominio de la empresa (diseñar un pipeline, estimar,
-  priorizar…). Deja que pregunte para aclarar antes de responder.
+- **De conocimientos del puesto** (`tecnica`): sobre lo que pide la oferta (`must_have` primero),
+  al nivel del puesto. Insiste más en las skills que el perfil tiene con nivel C/B. Alguna de
+  «cuéntame un caso o un proyecto en el que usaste X».
+- **Caso**: un problema corto y realista del oficio y del dominio de la empresa. Deja que pregunte
+  para aclarar antes de responder.
+
+Las preguntas y el caso salen del oficio (el puesto, su `domain` y `preferences.sector` del
+perfil), no de la informática:
+- salud y psicología: un caso clínico breve (evaluación, intervención, derivación), ética y
+  confidencialidad;
+- educación: plantear una sesión o una clase de prueba, adaptar a un alumno, gestionar el aula;
+- arquitectura, diseño y creatividad: presentar un proyecto del portfolio, defender una decisión
+  ante un cliente, un encargo con plazo y presupuesto;
+- comercial y marketing: un role-play de venta o de una objeción, un plan de cuenta o de campaña;
+- hostelería y turismo: una incidencia con un cliente, organizar un servicio o un turno;
+- industria, logística e ingeniería: un problema de proceso, de seguridad o de calidad, priorizar;
+- administración, finanzas y legal: un caso práctico con un plazo o una norma;
+- software y datos: diseñar un sistema o un pipeline, estimar, depurar.
+
+Fuera de los puestos de software o datos, nada de código ni de jerga informática.
 - **Final**: encaje, visión, preguntas difíciles («¿qué harías los primeros 90 días?») y sus
   preguntas para la empresa.
 

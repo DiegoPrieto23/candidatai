@@ -72,6 +72,16 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   cuánto se parece el puesto a los buscados («Puesto» en el desglose). Un título con el puesto y
   más palabras («Arquitecta para despacho») también cuenta, y «jefe», «responsable» o «becario» se
   leen como nivel salvo que sean parte del puesto buscado. Los encajes se recalculan solos.
+- El agente se adapta a la profesión del perfil:
+  - la guía y el simulacro de una entrevista preparan la ronda que toca en cada oficio (un caso
+    clínico, una clase de prueba, una revisión de portfolio, un role-play de venta, una prueba
+    práctica…) y solo ponen código en puestos de software o datos;
+  - la investigación de una empresa busca en las fuentes de su sector (cartera de servicios,
+    proyectos publicados, certificaciones…);
+  - «Mejorar el contenido del perfil» lee el portfolio, las publicaciones o la ficha del colegio profesional;
+  - la valoración tiene en cuenta la colegiación o el carné que pide la oferta;
+  - el CV incluye siempre la titulación, la colegiación o el carné que pide la oferta si el perfil
+    los tiene, y la matriz de cobertura puede apuntar a «Formación» y «Certificaciones».
 
 ## [1.5.0] - 2026-12-08
 

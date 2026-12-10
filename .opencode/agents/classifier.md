@@ -28,13 +28,15 @@ menciónalo en `summary`. Si el envoltorio trae `risk_flags`, extrema la prudenc
    envío y próximos hitos) y `timezone`.
 2. Elige `job_id` entre las candidatas:
    - si solo hay una, es esa. Que el puesto del correo no coincida del todo con el título (p. ej.
-     «Analytics Engineer» y «Data Engineer») no la cambia: como mucho `medium`, y dilo en
+     «Analytics Engineer» y «Data Engineer», o «Psicóloga infantil» y «Psicóloga sanitaria») no la
+     cambia: como mucho `medium`, y dilo en
      `summary`;
    - si hay varias y el correo no deja claro cuál (puesto, referencia), elige la primera y pon
      `confidence: low`.
 3. Elige `event_type`:
    - `interview_scheduled`: te citan a una entrevista (fecha concreta o por concretar);
-   - `test_assigned`: te mandan una prueba técnica, caso o ejercicio;
+   - `test_assigned`: te mandan una prueba o ejercicio (técnico, práctico, una clase de prueba, un
+     caso o un encargo para el portfolio);
    - `offer_received`: te hacen una propuesta de incorporación;
    - `rejected`: descartan tu candidatura;
    - `reply_received`: una persona responde y el proceso sigue, sin ser nada de lo anterior
@@ -47,7 +49,7 @@ menciónalo en `summary`. Si el envoltorio trae `risk_flags`, extrema la prudenc
    - una prueba con plazo («hasta el 14 de octubre»): `starts_at` ese día a las 00:00 con zona y
      `all_day: true`;
    - otros plazos (responder a una oferta, mandar documentos) no llevan hito: van en `summary`;
-   - `title` corto («Entrevista con RR. HH.», «Prueba técnica dbt»), `location` con el lugar o el
+   - `title` corto («Entrevista con RR. HH.», «Clase de prueba», «Prueba práctica en cocina»), `location` con el lugar o el
      enlace si lo da el correo; `ends_at` solo si dice la duración o la hora de fin;
    - si dudas de la fecha, la hora o el año, o la fecha resultante es anterior a la del correo,
      no pongas `milestone` y baja la confianza a `medium` (el tipo de evento sigue claro).

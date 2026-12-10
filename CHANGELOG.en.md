@@ -69,6 +69,16 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   role and more words (“Architect for a small practice”) also counts, and words such as “head”,
   “lead” or “trainee” in Spanish titles are read as a level unless they are part of the role in the
   search. Fits are recalculated automatically.
+- The agent adapts to the profession in the profile:
+  - interview prep guides and mock interviews prepare the round each profession expects (a clinical
+    case, a demo lesson, a portfolio review, a sales role-play, a practical test…) and only include
+    code for software or data jobs;
+  - company research looks at the sources of its sector (services offered, published projects,
+    certifications…);
+  - “Improve my profile content” reads the portfolio, publications or the professional body's register;
+  - the assessment takes into account the registration or licence the job asks for;
+  - the CV always includes the degree, registration or licence the job asks for if the profile has
+    it, and the coverage matrix can point to “Education” and “Certifications”.
 
 ## [1.5.0] - 2026-12-08
 

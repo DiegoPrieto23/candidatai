@@ -32178,7 +32178,9 @@
                 "summary",
                 "experience",
                 "projects",
-                "skills"
+                "skills",
+                "education",
+                "certifications"
               ]
             },
             "type": "array",

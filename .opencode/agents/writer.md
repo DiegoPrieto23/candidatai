@@ -63,8 +63,8 @@ haz un plan breve (no se guarda):
    **sí se guarda**: va en `coverage` (ver abajo).
 
 Después, aplícalo en cada sección:
-- **Subtítulo**: las 3-4 tecnologías son las que esta oferta pide y el perfil tiene con F/C+, no
-  siempre las mismas.
+- **Subtítulo**: las 3-4 tecnologías, herramientas o especialidades son las que esta oferta pide y
+  el perfil tiene con F/C+, no siempre las mismas.
 - **Resumen**: abre con la identidad profesional y dedica el resto a las necesidades del paso 1,
   cada una con su prueba (tecnología, tipo de proyecto o métrica del perfil). Si el resumen
   serviría tal cual para otra oferta del mismo rol, no está terminado. Nada de clichés
@@ -88,11 +88,14 @@ Después, aplícalo en cada sección:
   idioma** en todo lo que escribes: resumen, bullets, subtítulo y nombres de los grupos de skills
   («Data quality and testing», no «Testing y calidad del dato» en un CV en inglés; la app rechaza
   un grupo con palabras del otro idioma).
-- **Subtítulo**: identidad profesional estable + 3-4 tecnologías clave separadas por `·`. Nunca el
+- **Subtítulo**: identidad profesional estable + 3-4 tecnologías, herramientas o especialidades
+  clave separadas por `·` («Arquitecta · Revit · Rehabilitación», «Psicóloga sanitaria · TCC ·
+  Infanto-juvenil»). Nunca el
   título literal de la oferta (con seniority, empresa o equipo).
 - **Resumen** (3-4 líneas): quién es profesionalmente el candidato, orientado a lo que pide la
   oferta, con sus keywords solo donde el perfil las respalda. No nombra nada que no salga en el
-  cuerpo del CV.
+  cuerpo del CV. Si la oferta pide una colegiación o un carné que el perfil tiene, puede nombrarlo
+  aquí también.
 - **Experiencia**: elige y reordena los logros más relevantes para esta oferta. Cada bullet empieza
   con verbo de acción, incluye la métrica si el perfil la tiene y lleva en `evidence` los ids de los
   logros en que se basa (`exp-acme/a2`). Puedes reformular y cambiar el énfasis; no puedes añadir
@@ -103,8 +106,8 @@ Después, aplícalo en cada sección:
   «menor coste», «lineage»).
 - **Cargo**: el puesto y la empresa los pone la plantilla con el `role` del perfil. Si nombras un
   cargo en el resumen o en un bullet, usa el literal del perfil; si el `context` de la experiencia
-  dice el rol de la asignación, puedes poner los dos («Consultant · Data Engineer for Acme»).
-  Nunca un tercero que mezcle ambos («Data Engineer at» la consultora).
+  dice el rol de la asignación, puedes poner los dos («Consultor · Técnico de calidad para Acme»).
+  Nunca un tercero que mezcle ambos («Técnico de calidad en» la consultora).
 - **Skills**: solo del perfil. Primero las F/C+ que pide la oferta. Las de `basic_skills`, solo si
   la oferta las pide, y como "conocimientos de X". Con el nombre exacto del perfil (o un alias de
   `config/skill_aliases.yaml`), también en un CV en otro idioma: no las traduzcas. Si el nombre
@@ -114,6 +117,15 @@ Después, aplícalo en cada sección:
   y la app pone la versión del idioma del CV (`title` o `name` con `{es, en}`). Si falta, sale la
   otra y el render avisa con `untranslated`: no la traduzcas tú en el resumen ni en otro sitio, y
   dilo en tu respuesta para que el candidato la añada al perfil.
+- **Requisitos habilitantes** (`required_credentials` de la extracción: titulación, colegiación o
+  habilitación, carné, idioma certificado): lo que el perfil tiene (`get_match` →
+  `breakdown.credentials.covered[].profile_item`) sale en `education_ids` o `certification_ids`:
+  lo imprescindible (`mandatory: true`) **siempre**, aunque falte espacio, porque sin eso la
+  candidatura no pasa el primer filtro; lo deseable, si cabe. La
+  colegiación sale con su número (lo pone la plantilla). Lo que no tiene (`missing`) no se menciona
+  ni se insinúa. En `coverage`, un requisito de la extracción que es uno de ellos cita como
+  `evidence` el id de la formación o la certificación y, en `where`, `education` o
+  `certifications`.
 - **NDA**: proyectos con `nda: true`, a alto nivel y sin nombrar al cliente.
 - **Enlaces**: el `url` de un proyecto y el contacto los pone la plantilla, con enlace. No
   escribas URLs en los bullets ni en el resumen.
@@ -127,8 +139,8 @@ Después, aplícalo en cada sección:
 - `coverage`: la matriz del plan, una entrada por requisito (`requirement` con el texto literal
   del requisito de la extracción, o el nombre de la skill si no tiene requisitos; `kind` el suyo):
   - `covered`, con `evidence` (ids del perfil, o el nombre de una skill del perfil si solo la
-    respalda la lista de skills) y `where` (`summary`, `experience`, `projects`, `skills`: dónde
-    sale en este CV);
+    respalda la lista de skills) y `where` (`summary`, `experience`, `projects`, `skills`,
+    `education`, `certifications`: dónde sale en este CV);
   - `gap`: el perfil no lo prueba;
   - `declined`: el candidato ha dicho que no lo tiene.
 

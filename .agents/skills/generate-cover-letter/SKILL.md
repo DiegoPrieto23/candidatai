@@ -55,6 +55,9 @@ Argumentos: `job_id` y, opcionalmente, indicaciones para esta carta («máximo 1
    - una skill de la oferta que no está en el perfil solo puede nombrarse en un párrafo que cite
      `extraction`, hablando del puesto y nunca como experiencia tuya. Una skill básica (nivel B
      o `basic_skills`), solo si la oferta la pide;
+   - si la oferta pide una colegiación, una habilitación o un carné (`required_credentials`) y el
+     perfil la tiene, menciónala en una frase con su id de `certifications` en `evidence`
+     («Colegiada en el COP desde 2019»); lo que no tiene no se nombra como suyo;
    - de la empresa, solo lo que dice la oferta o el usuario; nada buscado ni supuesto. El dosier
      de `research-company` tampoco: solo lo que el usuario haya copiado a sus indicaciones;
    - sin clichés (§7), sin salario y dentro del límite de palabras;

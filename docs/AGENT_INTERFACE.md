@@ -982,7 +982,7 @@ coverage: [{                           # matriz de cobertura (fase 49), máx. 40
   kind: basic|preferred,               # el del requisito (sin requisitos: obligatoria = basic, deseable = preferred)
   status: covered|gap|declined,        # covered: el CV lo prueba; gap: el perfil no; declined: el candidato dijo «No la tengo»
   evidence: [str],                     # covered: ids del perfil, o el nombre de una skill del perfil; vacío en gap y declined
-  where: [summary|experience|projects|skills]   # covered: dónde sale en el CV; vacío en gap y declined
+  where: [summary|experience|projects|skills|education|certifications]   # covered: dónde sale en el CV; vacío en gap y declined
 }]
 ```
 `experience` necesita al menos una entrada y cada bullet al menos una evidencia; el resto de

@@ -20,7 +20,8 @@ inicia sesión, ni edita nada allí. Propone; el usuario aplica.
    `preferences.roles` del perfil y dilo en el informe.
 
 ## 2. Comparar sección por sección
-- **Titular**: identidad profesional estable y tecnologías clave, coherente con `headline`.
+- **Titular**: identidad profesional estable y tecnologías, herramientas o especialidades clave
+  (y la colegiación, si su profesión la pide), coherente con `headline`.
   Nunca el título de una oferta concreta.
 - **Acerca de**: versión para LinkedIn de `summary`, en primera persona, con las keywords más
   demandadas **que el perfil respalda**, un logro con métrica real y una línea final de qué busca.
@@ -41,7 +42,7 @@ titular unos 220 caracteres y «Acerca de» unos 2.600.
 
 ## 3. Entregar el informe
 Escribe `data/documentos/linkedin/informe-<AAAA-MM-DD>.md` con:
-1. **Resumen**: los 3 cambios de mayor impacto y por qué, con datos (p. ej. «Snowflake aparece en
+1. **Resumen**: los 3 cambios de mayor impacto y por qué, con datos (p. ej. «Revit aparece en
    14 de 20 ofertas aprobadas y no está en tus aptitudes»).
 2. **Cambios por sección**, ordenados por impacto. Para cada uno: texto actual, texto propuesto
    **listo para copiar** y motivo en una línea.

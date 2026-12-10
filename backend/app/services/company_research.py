@@ -1,7 +1,7 @@
 """Dosier de empresa con fuentes (fase 18, skill `research-company`).
 
-El agente investiga la empresa en la web pública (producto, noticias recientes, cultura de
-ingeniería, stack) y lo guarda con `save_company_research`; aquí solo se valida y se guarda. Hay
+El agente investiga la empresa en la web pública (producto, noticias recientes, cómo trabajan y
+con qué herramientas) y lo guarda con `save_company_research`; aquí solo se valida y se guarda. Hay
 uno por empresa: lo comparten todas sus ofertas, y guardar otro lo sustituye. El código escribe
 además una copia en Markdown en `data/documentos/empresas/<Empresa>_<id>.md`, que se copia como
 `empresa.md` en la carpeta archivada de cada candidatura enviada.

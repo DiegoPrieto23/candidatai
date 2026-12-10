@@ -6351,7 +6351,7 @@ export interface components {
              * Where
              * @default []
              */
-            where: ("summary" | "experience" | "projects" | "skills")[];
+            where: ("summary" | "experience" | "projects" | "skills" | "education" | "certifications")[];
         };
         /** CvEditInput */
         CvEditInput: {
