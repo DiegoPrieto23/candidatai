@@ -58,7 +58,7 @@ from app.core.config import get_settings
 from app.models import Document, Job, ProfileEdit, ProfileVersion
 from app.schemas.profile import SALARY_FLOOR_KEY, CandidateProfile
 from app.services import profile as profiles
-from app.services import profile_actions, profile_history, profile_state
+from app.services import profile_actions, profile_history, profile_state, sectors
 from app.services.profile import ProfileIssue, ProfileSection, ProfileValidationError
 
 # Leer, cambiar y escribir el fichero es una sección crítica: dos guardados seguidos (rutas
@@ -753,6 +753,7 @@ def create_profile(
     """«Empezar a mano»: crea tu perfil mínimo (el mismo servicio que `cai profile init`) e importa
     su versión. `conflict` si ya hay un fichero: no se sobrescribe."""
     path = path or profiles.default_path()
+    minimal = sectors.with_pending(session, minimal)
     with _LOCK:
         try:
             profiles.init_profile(path, minimal)
@@ -766,6 +767,7 @@ def create_profile(
             raise
         after = file_hash(path.read_bytes())
     record_edit(session, "profile", None, "create", None, after)
+    sectors.clear_pending(session)  # ya está en el perfil
     return CreateResult(file_hash=after, profile_version_id=imported.profile_version_id)
 
 

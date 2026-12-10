@@ -705,7 +705,8 @@ class ReadSourceDocumentInput(_Input):
 
 class ProposeProfileCreateInput(_Input):
     profile: MinimalProfile = Field(
-        description="Lo mínimo para crear el perfil: nombre, titular, puesto, niveles, resumen."
+        description="Lo mínimo para crear el perfil: nombre, titular, puesto, niveles, sector "
+        "(con `other`, `sector_other`: cuál) y resumen."
     )
     reason: str = _REASON
     timeout_seconds: int = _PROPOSAL_TIMEOUT

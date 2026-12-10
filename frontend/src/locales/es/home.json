@@ -71,7 +71,14 @@
       "manual": "o añadir un portal a mano",
       "done": "Portales configurados: se ven en «Dónde buscar»"
     },
-    "whatItDoes": "CandidatAI guarda las ofertas, indica cuáles encajan con el perfil y prepara un CV para cada una. Lo que necesita IA lo hace el agente, el programa de IA del equipo (Claude Code, Codex…). <agent>Qué es y cómo se instala, en «Agente»</agent>."
+    "whatItDoes": "CandidatAI guarda las ofertas, indica cuáles encajan con el perfil y prepara un CV para cada una. Lo que necesita IA lo hace el agente, el programa de IA del equipo (Claude Code, Codex…). <agent>Qué es y cómo se instala, en «Agente»</agent>.",
+    "sector": {
+      "title": "¿En qué sector se busca trabajo?",
+      "body": "Así la app enseña solo los filtros, ejemplos y ayudas que sirven. Es opcional y se puede cambiar en «Mi perfil».",
+      "doneLink": "Cambiar en «Mi perfil»",
+      "pickInProfile": "Elegirlo en «Mi perfil»",
+      "saveError": "No se pudo guardar el sector: {{error}}"
+    }
   },
   "update": {
     "label": "Versión nueva",

@@ -7,6 +7,7 @@ import { useEditableProfile, useRoleSuggestions, useSalaryFloor, useSaveProfileS
 import { REMOTE_MODES, SENIORITIES, type Preferences } from '@/components/profile/types'
 import { errorMessage } from '@/lib/errors'
 import { countMore } from '@/lib/moreSettings'
+import { effectiveSector } from '@/lib/sectors'
 import { addPlace, hasItem, PLACE_MODES, placesOf, removePlace, setPlaceMode, type PlaceMode } from '@/lib/searchStrip'
 import { cn } from '@/lib/utils'
 import { ChipChoices, StripRow } from './ChipChoices'
@@ -149,6 +150,7 @@ export function SearchStrip({
       },
     )
   }
+  const sector = effectiveSector(view.sector)
   const placeModes = PLACE_MODES.map((mode) => ({ value: mode, label: tProfile(`fields.locations.${mode}`) }))
   const issues = state.issues.length > 0
 
@@ -160,7 +162,7 @@ export function SearchStrip({
         tags={view.roles.map((value) => ({ value }))}
         empty={t('noRoles')}
         addLabel={t('addRole')}
-        placeholder={t('rolePlaceholder')}
+        placeholder={sector ? t(`rolePlaceholderBySector.${sector}`) : t('rolePlaceholder')}
         suggestions={suggestions.data ?? []}
         suggestionsTitle={t('suggestions')}
         busy={busy}

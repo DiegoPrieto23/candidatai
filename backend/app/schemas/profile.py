@@ -32,6 +32,32 @@ RemoteMode = Literal["onsite", "hybrid", "remote"]
 ContractType = Literal["permanent", "fixed_term", "freelance"]
 EmploymentType = Literal["full_time", "part_time", "internship"]
 EmployerKind = Literal["consultancy", "agency"]
+# Fase 55.3: el sector en el que se busca trabajo. Decide qué filtros, ejemplos y ayudas enseña la
+# UI; sin sector (o con `other`), todo como antes.
+Sector = Literal[
+    "technology",
+    "health",
+    "engineering",
+    "education",
+    "business",
+    "sales",
+    "creative",
+    "industry",
+    "hospitality",
+    "other",
+]
+SECTORS: tuple[Sector, ...] = (
+    "technology",
+    "health",
+    "engineering",
+    "education",
+    "business",
+    "sales",
+    "creative",
+    "industry",
+    "hospitality",
+    "other",
+)
 SALARY_FLOOR_KEY = "salary_floor_eur"  # en `private`: bruto anual en euros
 
 _YEAR_MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
@@ -366,7 +392,14 @@ class CoverLetterPreferences(_Strict):
 class Preferences(_Strict):
     roles: list[str] = Field(min_length=1)
     # Todos los niveles a los que se presentaría, por arriba y por abajo: los demás se descartan.
-    seniority_target: list[Seniority] = Field(min_length=1)
+    # Vacía (fase 55.3), el nivel no descarta ninguna oferta.
+    seniority_target: list[Seniority] = Field(default_factory=list)
+    # Fase 55.3: el sector principal y, con `other`, cuál. Vacíos no se vuelcan, así que no
+    # cambian el hash de los perfiles que no los usan.
+    sector: Sector | None = Field(default=None, exclude_if=lambda value: value is None)
+    sector_other: Annotated[str, Field(min_length=1, max_length=80)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     max_years_required: int | None = Field(default=None, ge=0, le=40)
     remote_modes: list[RemoteMode] = Field(min_length=1)
     locations: Locations = Locations()
@@ -397,6 +430,12 @@ class Preferences(_Strict):
     excluded_employer_kinds: list[EmployerKind] = Field(
         default_factory=list, exclude_if=lambda value: not value
     )
+
+    @model_validator(mode="after")
+    def _sector_other_only_with_other(self) -> Self:
+        if self.sector_other is not None and self.sector != "other":
+            raise ValueError("`sector_other` solo va con `sector: other`.")
+        return self
 
 
 class ConsistencyIssue(BaseModel):

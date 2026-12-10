@@ -84,7 +84,7 @@ Los aplica el código al guardar una extracción. Si alguno falla, la oferta se 
 
 | Filtro | Falla si… |
 |---|---|
-| Seniority | No está en `seniority_target`: la lista de todos los niveles que acepta el candidato, hacia arriba y hacia abajo (`unknown` pasa) |
+| Seniority | No está en `seniority_target`: la lista de todos los niveles que acepta el candidato, hacia arriba y hacia abajo (`unknown` pasa; con la lista vacía, no descarta ninguno) |
 | Años | `years_experience_min` > `max_years_required` + `years_tolerance`, o < `min_years_required` − `years_tolerance` (fase 27.5) |
 | Modalidad | No está en `remote_modes` (`unknown` pasa si `unknown_remote_mode_passes`) |
 | Ubicación | No es remota y ninguna ubicación es preferida, ni permitida siendo híbrida (o desconocida con la política anterior), o está descartada. Sin `preferred` ni `allowed`, vale cualquiera no descartada. Se compara por palabras completas, sin tildes |
@@ -92,7 +92,7 @@ Los aplica el código al guardar una extracción. Si alguno falla, la oferta se 
 | Palabras de descarte | El título contiene alguna de `preferences.discard_title_keywords` o de `hard_filters.discard_title_keywords` de `policies.yaml` (se suman; palabra completa, sin tildes) |
 | Sueldo (`salary`) | La oferta publica un sueldo en EUR, por año o por mes (×12), y su máximo (o su mínimo, si solo da uno) queda por debajo de `private.salary_floor_eur`. Sin sueldo, en otra moneda o por horas, pasa. El motivo no lleva cifras: solo la UI ve la diferencia |
 | Contrato (`contract`) | `contract_type` no está en `preferences.contract_types` (o es `fixed_term` con `exclude_signals: [fixed_term]`, que es lo mismo), o `employment_type` no está en `preferences.employment_types`. Lista vacía = sin filtro; `unknown` y `contract` (no dice la jornada) pasan |
-| Tipo de empresa (`employer_kind`) | El `employer_kind` de la extracción (o `agency` si `is_agency: true`) está en `preferences.excluded_employer_kinds` (`consultancy`, `agency`); `unknown` pasa |
+| Tipo de empresa (`employer_kind`) | El `employer_kind` de la extracción (o `agency` si `is_agency: true`) está en `preferences.excluded_employer_kinds` (`consultancy`, `agency`); `unknown` pasa. La UI solo ofrece excluir consultoras en los sectores donde ceden personal (tecnología, ingeniería, administración y legal, «otro» y sin sector); si ya estaba puesto en otro sector, se sigue aplicando |
 
 Al importar un perfil nuevo se recalcula todo y se cierran las ofertas por revisar que ya no pasan.
 Nunca se vuelve a cerrar por filtros una oferta que el usuario reabrió después de un

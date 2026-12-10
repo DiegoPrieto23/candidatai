@@ -17,7 +17,7 @@ from app.agent_interface.errors import ToolError
 from app.api.deps import EmptyBody, SessionDep, require_ui, require_ui_read
 from app.core.config import get_settings
 from app.services import profile as profiles
-from app.services import profile_editor, profile_history, profile_reset, search_titles
+from app.services import profile_editor, profile_history, profile_reset, search_titles, sectors
 from app.services import profile_suggestions as suggestions
 from app.services.documents import photo
 from app.services.profile import ProfileSection
@@ -64,6 +64,27 @@ def create_profile(
 ) -> profile_editor.CreateResult:
     """«Empezar a mano»: crea tu perfil mínimo sin agente. `conflict` si ya existe el fichero."""
     return profile_editor.create_profile(session, body)
+
+
+@router.get(
+    "/profile/pending-sector",
+    operation_id="get_pending_sector",
+    dependencies=[Depends(require_ui_read)],
+)
+def get_pending_sector(session: SessionDep) -> sectors.PendingSector:
+    """El sector elegido en Primeros pasos antes de tener perfil (fase 55.3). Con perfil, el
+    sector está en `preferences.sector`."""
+    return sectors.pending(session)
+
+
+@router.put(
+    "/profile/pending-sector",
+    operation_id="set_pending_sector",
+    dependencies=[Depends(require_ui)],
+)
+def set_pending_sector(session: SessionDep, body: sectors.PendingSector) -> sectors.PendingSector:
+    """Guarda el sector elegido sin perfil; pasa al perfil al crearlo. `sector: null` lo borra."""
+    return sectors.save_pending(session, body)
 
 
 @router.put(

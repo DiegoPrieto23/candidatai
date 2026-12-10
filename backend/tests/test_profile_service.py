@@ -270,12 +270,18 @@ def test_init_with_a_minimal_profile_writes_only_what_you_gave(isolated_env: Pat
 
 @pytest.mark.parametrize(
     "change",
-    [{"name": " "}, {"headline": ""}, {"role": ""}, {"seniority": []}, {"language": "fr"}],
+    [{"name": " "}, {"headline": ""}, {"role": ""}, {"language": "fr"}, {"sector": "astrology"}],
 )
 def test_a_minimal_profile_needs_its_fields(change: dict[str, Any]) -> None:
     base = {"name": "Demo", "headline": "Analista", "role": "Data Analyst", "seniority": ["mid"]}
     with pytest.raises(ValueError):
         profile.MinimalProfile.model_validate({**base, **change})
+
+
+def test_a_minimal_profile_without_levels_does_not_filter_by_level() -> None:
+    # Fase 55.3: los niveles son opcionales; sin ellos, el nivel no descarta.
+    minimal = profile.MinimalProfile(name="Demo", headline="Analista", role="Data Analyst")
+    assert minimal.to_data()["preferences"]["seniority_target"] == []
 
 
 # --- resolve_evidence ---------------------------------------------------------------------------

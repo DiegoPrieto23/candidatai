@@ -29,6 +29,7 @@ from app.schemas.profile import (
     CandidateProfile,
     ProfileConsistencyError,
     RemoteMode,
+    Sector,
     Seniority,
 )
 from app.services import tasks
@@ -365,7 +366,13 @@ class MinimalProfile(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     headline: str = Field(min_length=1, max_length=200)
     role: str = Field(min_length=1, max_length=120, description="El puesto que buscas.")
-    seniority: list[Seniority] = Field(min_length=1, description="Los niveles que aceptas.")
+    seniority: list[Seniority] = Field(
+        default_factory=list, description="Los niveles que aceptas; vacía, no filtra por nivel."
+    )
+    sector: Sector | None = Field(default=None, description="El sector en el que buscas.")
+    sector_other: str | None = Field(
+        default=None, min_length=1, max_length=80, description="Con `sector: other`, cuál."
+    )
     summary: str | None = Field(default=None, max_length=2000)
     language: Literal["es", "en"] = Field(
         default="es", description="El idioma del resumen y el de trabajo."
@@ -379,6 +386,12 @@ class MinimalProfile(BaseModel):
             "headline": self.headline,
             "summary": {self.language: self.summary or self.headline},
             "preferences": {
+                **({"sector": self.sector} if self.sector else {}),
+                **(
+                    {"sector_other": self.sector_other}
+                    if self.sector == "other" and self.sector_other
+                    else {}
+                ),
                 "roles": [self.role],
                 "seniority_target": list(dict.fromkeys(self.seniority)),
                 "remote_modes": remote_modes,

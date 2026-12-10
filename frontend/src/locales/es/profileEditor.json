@@ -35,7 +35,7 @@
       "summaryHint": "Dos o tres frases de presentación. Vacío, se usa el titular.",
       "defaults": "Lo demás, como la modalidad o la foto en el CV, empieza abierto a todo y se cambia en «Buscar ofertas» y en «Documentos». La experiencia y las skills, en «Experiencia y formación».",
       "required": "Hace falta para crear el perfil.",
-      "pickOne": "Hace falta al menos uno.",
+      "seniorityHint": "Opcional: sin marcar ninguno, el nivel no descarta ofertas.",
       "create": "Crear el perfil",
       "creating": "Creando…",
       "cancel": "Cancelar",
@@ -195,6 +195,10 @@
         "saving": "Guardando…",
         "failed": "No se ha podido recortar la foto. Conviene probar con otra imagen."
       }
+    },
+    "sector": {
+      "title": "Sector",
+      "hint": "El sector en el que se busca trabajo. Decide qué filtros, ejemplos y ayudas se enseñan; no sale en ningún CV."
     }
   },
   "fields": {
@@ -368,9 +372,9 @@
   "seniority": {
     "intern": "Prácticas",
     "junior": "Junior",
-    "mid": "Mid",
+    "mid": "Intermedio",
     "senior": "Senior",
-    "lead": "Lead"
+    "lead": "Responsable o dirección"
   },
   "remote": {
     "remote": "Remoto",
@@ -565,5 +569,41 @@
     "discard": "Descartar",
     "saveFirst": "El agente traduce el resumen guardado. Antes hay que guardar los cambios del resumen en español.",
     "saveFirstLabel": "Por qué está desactivado"
+  },
+  "sector": {
+    "title": "Sector",
+    "hint": "El sector en el que se busca trabajo. Decide qué filtros, ejemplos y ayudas se enseñan; no sale en ningún CV.",
+    "none": "Sin elegir: se enseña todo, como en tecnología.",
+    "change": "Cambiar",
+    "cancelChange": "No cambiarlo",
+    "choose": "Elegir el sector",
+    "otherLabel": "¿Cuál?",
+    "otherPlaceholder": "P. ej. investigación agraria",
+    "current": "Sector: {{name}}",
+    "names": {
+      "technology": "Tecnología y datos",
+      "health": "Salud y psicología",
+      "engineering": "Arquitectura, ingeniería y construcción",
+      "education": "Educación y servicios sociales",
+      "business": "Administración, finanzas y legal",
+      "sales": "Comercial, marketing y comunicación",
+      "creative": "Diseño y creatividad",
+      "industry": "Industria, logística y oficios",
+      "hospitality": "Hostelería, turismo y atención al público",
+      "other": "Otro"
+    },
+    "examples": {
+      "technology": "desarrollo, datos, sistemas",
+      "health": "psicóloga, enfermera, fisioterapeuta",
+      "engineering": "arquitecta, jefe de obra, delineante",
+      "education": "docente, orientadora, educadora social",
+      "business": "contable, abogado, RR. HH.",
+      "sales": "comercial, marketing, prensa",
+      "creative": "diseño gráfico, UX, audiovisual",
+      "industry": "mantenimiento, almacén, conductor",
+      "hospitality": "cocina, recepción, tienda",
+      "other": "se indica cuál"
+    },
+    "saveOther": "Guardar"
   }
 }

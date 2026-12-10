@@ -10,8 +10,22 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Added
+
+- The sector of the job search (technology and data, health and psychology, architecture and
+  engineering, education, administration and legal, sales and marketing, design, industry and
+  trades, hospitality and customer service, or other). It is chosen with cards in “Getting started”,
+  before the profile is created, or in “My profile”, and the agent suggests it when it creates the
+  profile from the CV. Without a sector, everything works as before.
+- With a sector, “More settings” in “Search jobs” shows only what applies: “Exclude consultancies
+  that place their staff with a client” appears in technology, engineering and administration (if it
+  was on in another sector, it still applies and can be turned off), and there are suggested words
+  that discard a job. The example in the job title field also follows the sector.
+
 ### Changed
 
+- The levels are now called “Internship”, “Junior”, “Mid-level”, “Senior” and “Lead or manager”.
+  Choosing them is optional: with none, a job's level does not discard it.
 - “How are my applications going?”, on Home and in Results, has a new drawing: a centred flow that
   narrows step by step, with the conversion above each band, what stopped at each step leaving from
   underneath (what is still open, striped) and an axis with each step's name and figure. A sentence

@@ -69,16 +69,23 @@ def test_seniority_only_accepted_levels(seniority: str, passes: bool) -> None:
         (
             ["senior", "mid"],
             "junior",
-            "Pide seniority junior; solo se aceptan: intermedio, senior.",
+            "Pide nivel junior; solo se aceptan: intermedio, senior.",
         ),
         # Primer empleo: no quiere puestos de más nivel.
         (
             ["intern", "junior"],
             "mid",
-            "Pide seniority intermedio; solo se aceptan: prácticas, junior.",
+            "Pide nivel intermedio; solo se aceptan: prácticas, junior.",
         ),
         (["intern", "junior"], "junior", None),
-        (["mid", "lead"], "senior", "Pide seniority senior; solo se aceptan: intermedio, lead."),
+        # Sin niveles elegidos, el nivel no descarta.
+        ([], "lead", None),
+        ([], "intern", None),
+        (
+            ["mid", "lead"],
+            "senior",
+            "Pide nivel senior; solo se aceptan: intermedio, responsable o dirección.",
+        ),
     ],
 )
 def test_seniority_follows_the_profile_in_both_directions(

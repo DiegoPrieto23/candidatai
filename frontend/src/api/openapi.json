@@ -20751,6 +20751,218 @@
         }
       }
     },
+    "/profile/pending-sector": {
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Get Pending Sector",
+        "description": "El sector elegido en Primeros pasos antes de tener perfil (fase 55.3). Con perfil, el\nsector está en `preferences.sector`.",
+        "operationId": "get_pending_sector",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingSector"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Set Pending Sector",
+        "description": "Guarda el sector elegido sin perfil; pasa al perfil al crearlo. `sector: null` lo borra.",
+        "operationId": "set_pending_sector",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PendingSector"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingSector"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/profile/sections/{section}": {
       "put": {
         "tags": [
@@ -39084,9 +39296,46 @@
               ]
             },
             "type": "array",
-            "minItems": 1,
             "title": "Seniority",
-            "description": "Los niveles que aceptas."
+            "description": "Los niveles que aceptas; vacía, no filtra por nivel."
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "technology",
+                  "health",
+                  "engineering",
+                  "education",
+                  "business",
+                  "sales",
+                  "creative",
+                  "industry",
+                  "hospitality",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector",
+            "description": "El sector en el que buscas."
+          },
+          "sector_other": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector Other",
+            "description": "Con `sector: other`, cuál."
           },
           "summary": {
             "anyOf": [
@@ -39116,8 +39365,7 @@
         "required": [
           "name",
           "headline",
-          "role",
-          "seniority"
+          "role"
         ],
         "title": "MinimalProfile",
         "description": "Lo justo para empezar sin agente («Empezar a mano» en «Mi perfil»).\n\nLo que dice de ti lo escribes tú; las preferencias de búsqueda (modalidad, foto) arrancan con\nvalores amplios que cambias después en el editor. Nada se inventa: sin resumen, el resumen es tu\ntitular."
@@ -39908,6 +40156,49 @@
           "prompts"
         ],
         "title": "PendingPrompts"
+      },
+      "PendingSector": {
+        "properties": {
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "technology",
+                  "health",
+                  "engineering",
+                  "education",
+                  "business",
+                  "sales",
+                  "creative",
+                  "industry",
+                  "hospitality",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "sector_other": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector Other"
+          }
+        },
+        "type": "object",
+        "title": "PendingSector",
+        "description": "El sector elegido sin perfil. `None`: aún no se ha elegido."
       },
       "PendingSuggestions": {
         "properties": {

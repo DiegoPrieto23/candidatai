@@ -11,8 +11,22 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- El sector en el que se busca trabajo (tecnología y datos, salud y psicología, arquitectura e
+  ingeniería, educación, administración y legal, comercial y marketing, diseño, industria y oficios,
+  hostelería y atención al público, u otro). Se elige con unas tarjetas en Primeros pasos, antes de
+  crear el perfil, o en «Mi perfil», y el agente lo propone al crear el perfil desde el CV. Sin
+  sector, todo sigue como antes.
+- Con el sector, «Más ajustes» de «Buscar ofertas» enseña solo lo que sirve: «Excluir consultoras
+  que asignan a su personal» sale en tecnología, ingeniería y administración (si estaba puesto en
+  otro sector, se sigue aplicando y se puede quitar), y hay sugerencias de palabras que descartan
+  una oferta. El ejemplo del campo de puestos también es del sector.
+
 ### Cambiado
 
+- Los niveles se llaman «Prácticas», «Junior», «Intermedio», «Senior» y «Responsable o dirección».
+  Elegirlos es opcional: sin ninguno, el nivel de la oferta no la descarta.
 - «¿Cómo van las candidaturas?», en Inicio y en Resultados, tiene un dibujo nuevo: un flujo centrado
   que se estrecha fase a fase, con la conversión encima de cada franja, lo que se quedó en cada fase
   saliendo por debajo (lo que sigue abierto, a rayas) y un eje con el nombre y la cifra de cada fase.

@@ -1259,3 +1259,41 @@ describe('Formación y certificaciones por idioma (fase 49.5)', () => {
     expect(body.content[0].name).toEqual({ es: 'Certificado AWS' })
   })
 })
+
+describe('Mi perfil: sector', () => {
+  it('sin sector, enseña las tarjetas; elegir una y guardar escribe `preferences.sector`', async () => {
+    const calls = mockApi({ ...BASE, 'PUT /profile/sections/preferences': saved('preferences') })
+    renderApp('/perfil')
+    const block = await screen.findByRole('region', { name: 'Sector' })
+    expect(within(block).getByText(/Sin elegir/)).toBeInTheDocument()
+    await userEvent.click(within(block).getByRole('button', { name: 'Salud y psicología' }))
+    await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      const body = calls.find((c) => c.method === 'PUT' && c.path === '/profile/sections/preferences')?.body as { content: Record<string, unknown> }
+      expect(body.content.sector).toBe('health')
+      expect(body.content).not.toHaveProperty('sector_other')
+      // Lo demás de las preferencias, tal cual.
+      expect(body.content.roles).toEqual(['Data Engineer'])
+    })
+  })
+
+  it('con «Otro», guarda también cuál', async () => {
+    const calls = mockApi({
+      ...BASE,
+      'GET /profile/editable': { ...EDITABLE, profile: { ...PROFILE, preferences: { ...PROFILE.preferences, sector: 'technology' } } },
+      'PUT /profile/sections/preferences': saved('preferences'),
+    })
+    renderApp('/perfil')
+    const block = await screen.findByRole('region', { name: 'Sector' })
+    expect(within(block).getByText('Tecnología y datos')).toBeInTheDocument()
+    expect(within(block).queryByRole('button', { name: 'Otro' })).not.toBeInTheDocument()
+    await userEvent.click(within(block).getByRole('button', { name: 'Cambiar' }))
+    await userEvent.click(within(block).getByRole('button', { name: 'Otro' }))
+    await userEvent.type(within(block).getByLabelText('¿Cuál?'), 'Investigación agraria')
+    await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      const body = calls.find((c) => c.method === 'PUT' && c.path === '/profile/sections/preferences')?.body as { content: Record<string, unknown> }
+      expect(body.content).toMatchObject({ sector: 'other', sector_other: 'Investigación agraria' })
+    })
+  })
+})

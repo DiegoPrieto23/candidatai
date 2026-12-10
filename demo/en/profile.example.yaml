@@ -127,6 +127,7 @@ stories:                     # STAR stories for interviews; they cite achievemen
     evidence: [exp-datawest/a1]
 
 preferences:
+  sector: technology   # technology, health, engineering, education, business, sales, creative, industry, hospitality or other
   roles: [Data Engineer, Analytics Engineer, Data Analyst]   # by priority
   seniority_target: [junior, mid]
   min_years_required: 1             # optional; discards postings that ask for fewer years

@@ -168,9 +168,15 @@ export const EMPLOYER_KINDS = ['consultancy', 'agency'] as const
 export type EmployerKind = (typeof EMPLOYER_KINDS)[number]
 export type ExcludeSignal = 'employer_hidden' | 'fixed_term'
 
+export const SECTORS = ['technology', 'health', 'engineering', 'education', 'business', 'sales', 'creative', 'industry', 'hospitality', 'other'] as const
+export type Sector = (typeof SECTORS)[number]
+
 export interface Preferences {
   roles: string[]
+  // Fase 55.3: vacía = no filtra por nivel.
   seniority_target: Seniority[]
+  sector?: Sector | null
+  sector_other?: string | null
   max_years_required?: number | null
   remote_modes: RemoteMode[]
   locations?: { preferred?: string[]; allowed?: string[]; excluded?: string[]; [key: string]: unknown }

@@ -109,8 +109,15 @@ def test_summary_check_adds_title_seniority() -> None:
     assert prefilter.check_summary("Data Engineer", "Vigo").passed
     verdict = prefilter.check_summary("Senior Data Engineer", "Vigo")
     assert not verdict.passed
-    assert "seniority senior" in (verdict.reason or "")
+    assert "nivel senior" in (verdict.reason or "")
     assert not prefilter.check_summary("Office Manager", "Vigo").passed
+
+
+def test_summary_check_without_levels_ignores_title_seniority() -> None:
+    # Sin niveles elegidos (fase 55.3), el nivel del título no descarta.
+    prefilter = _prefilter(seniority_target=[])
+    assert prefilter.check_summary("Senior Data Engineer", "Vigo").passed
+    assert prefilter.check_summary("Data Engineering Lead", "Vigo").passed
 
 
 def test_summary_check_without_profile_passes() -> None:

@@ -44,6 +44,7 @@ from app.services import (
     profile_proposal_changes,
     profile_reset,
     profile_state,
+    sectors,
     source_documents,
     style_samples,
     untrusted,
@@ -306,6 +307,11 @@ def propose_create(
             "Ya hay perfil: propón cada cambio con `propose_profile_change` (lee antes el perfil "
             "con `get_profile`)."
         )
+    # El sector elegido en Primeros pasos manda sobre el que deduzca el agente del CV; si lo
+    # cambia, el motivo de la propuesta lo dice.
+    if sectors.overrides(session, minimal):
+        reason = f"{reason} (Sector: el elegido en Primeros pasos.)"
+    minimal = sectors.with_pending(session, minimal)
     data = minimal.to_data()
     CandidateProfile.model_validate(data)
     text = yaml.safe_dump(data, allow_unicode=True, sort_keys=False, width=100)

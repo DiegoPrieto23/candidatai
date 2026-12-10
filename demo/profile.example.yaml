@@ -137,6 +137,7 @@ stories:                     # historias STAR para entrevistas; cita logros como
     evidence: [exp-datagal/a1]
 
 preferences:
+  sector: technology   # technology, health, engineering, education, business, sales, creative, industry, hospitality u other
   roles: [Data Engineer, Analytics Engineer, Data Analyst]   # por prioridad
   seniority_target: [junior, mid]   # todos los niveles que aceptas; los demás se descartan
   min_years_required: 1             # opcional; descarta si piden menos años (demasiado junior)

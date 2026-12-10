@@ -39,7 +39,7 @@ SENIORITY_LABEL = {
     "junior": "junior",
     "mid": "intermedio",
     "senior": "senior",
-    "lead": "lead",
+    "lead": "responsable o dirección",
 }
 REMOTE_LABEL = {"onsite": "presencial", "hybrid": "híbrido", "remote": "remoto"}
 CONTRACT_LABEL = {"permanent": "indefinido", "fixed_term": "temporal", "freelance": "autónomo"}
@@ -119,10 +119,11 @@ def _seniority(ext: JobExtraction, profile: CandidateProfile) -> str | None:
     """Pasan solo los niveles que el candidato acepta (`seniority_target`), en las dos direcciones:
     quien busca un puesto intermedio puede no querer junior, y quien empieza, no querer senior."""
     accepted = profile.preferences.seniority_target
-    if ext.seniority == "unknown" or ext.seniority in accepted:
+    # Sin niveles elegidos (fase 55.3), el nivel no descarta.
+    if not accepted or ext.seniority == "unknown" or ext.seniority in accepted:
         return None
     labels = ", ".join(SENIORITY_LABEL[s] for s in SENIORITY_ORDER if s in accepted)
-    return f"Pide seniority {SENIORITY_LABEL[ext.seniority]}; solo se aceptan: {labels}."
+    return f"Pide nivel {SENIORITY_LABEL[ext.seniority]}; solo se aceptan: {labels}."
 
 
 def _years(ext: JobExtraction, profile: CandidateProfile, policy: HardFilterPolicy) -> str | None:
