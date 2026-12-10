@@ -68,8 +68,8 @@
     "plan_other": "Preparation plan · {{count}} blocks, {{minutes}} min",
     "stale": "The interview has moved before some blocks: click “Prepare” to redo the plan.",
     "minutes": "{{count}} min",
-    "dossier": "Dossier:",
-    "openDossiers": "Open dossiers folder",
+    "dossier": "Prep guide:",
+    "openDossiers": "Open prep guides folder",
     "debriefLabel": "Interview debrief",
     "debriefTitle": "Debrief",
     "nextSteps": "Next steps"

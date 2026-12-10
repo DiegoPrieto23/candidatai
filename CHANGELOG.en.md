@@ -10,6 +10,17 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Changed
+
+- “How are my applications going?”, on Home and in Results, has a new drawing: a centred flow that
+  narrows step by step, with the conversion above each band, what stopped at each step leaving from
+  underneath (what is still open, striped) and an axis with each step's name and figure. A sentence
+  on top sums up what was sent, what got a reply and the interviews. “Show the numbers” is now “View
+  as a table”.
+- The company research is now called a “company brief” in the English app and guides, and the
+  interview prep file a “prep guide”.
+- The README and the project website have a new structure and look.
+
 ## [1.5.0] - 2026-12-08
 
 ### Added

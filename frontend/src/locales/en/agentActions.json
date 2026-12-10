@@ -22,7 +22,7 @@
   "offer-questions": "Goes over the offer you received and lists what to clarify with the company before accepting, such as the terms or the team.",
   "prepare-negotiation": "Prepares arguments from your profile, questions and a script for negotiating. If you paste the contract, it reviews it clause by clause. It never suggests a figure and is not legal advice.",
   "draft-message": "Drafts a LinkedIn message or an email for someone at the company (recruiter, hiring manager or a peer) and leaves it on the job page for you to copy. It is never sent.",
-  "research-company": "Searches the public web for what the company does, its product, news and engineering culture, and saves a dossier with sources on the job page.",
+  "research-company": "Searches the public web for what the company does, its product, news and engineering culture, and saves a company brief with sources on the job page.",
   "handle-requests": "Shows you the tasks you left with «Leave for my next session», does the ones you choose and closes each one when done.",
   "review-search": "Retrospective: checks whether the fit is right and which sources, templates and habits work, and suggests what to change. Weights and filters are yours to change.",
   "create-profile": "Reads the CV you uploaded and fills in your profile section by section. It asks about what the CV does not say and shows you each change before saving it.",

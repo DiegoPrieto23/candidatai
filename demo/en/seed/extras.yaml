@@ -78,7 +78,7 @@ followup_draft:
     Hello, a few days ago I applied for the {title} role at {company} and wanted to check whether
     the process is still open. I am still very interested; let me know if you need anything else.
 
-# Company dossier for the first job (no red flags) and the second one (with one).
+# Company brief for the first job (no red flags) and the second one (with one).
 company_research:
   - summary: >-
       Fogline Analytics builds demand-forecasting software for grocery distributors in Ireland
@@ -110,7 +110,7 @@ company_research:
 
 # Prep plan for the first scheduled interview: one block a day, from today to the date.
 interview_plan:
-  - {minutes: 45, topic: Review the company and the job, detail: Read the job page and the dossier.}
+  - {minutes: 45, topic: Review the company and the job, detail: Read the job page and the company brief.}
   - {minutes: 60, topic: Dimensional modelling, detail: STAR story st-migration.}
   - {minutes: 30, topic: Questions for the team, detail: How they split the data work.}
 
