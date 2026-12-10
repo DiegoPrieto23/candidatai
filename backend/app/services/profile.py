@@ -60,6 +60,7 @@ PUBLIC_PERSONAL_FIELDS = (
     "name",
     "linkedin",
     "github",
+    "links",
     "city",
     "profile_location",
     "availability",
@@ -309,7 +310,10 @@ def public_view(
     for section in wanted:
         view[section] = data[section]
     if "personal" in view:
-        view["personal"] = {k: data["personal"][k] for k in PUBLIC_PERSONAL_FIELDS}
+        # `links` vacía no se vuelca: solo los campos que hay.
+        view["personal"] = {
+            k: data["personal"][k] for k in PUBLIC_PERSONAL_FIELDS if k in data["personal"]
+        }
     return view
 
 

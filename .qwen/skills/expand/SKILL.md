@@ -49,8 +49,9 @@ para solo revisar el perfil.
 ## 2. Enlaces (opcional)
 - Si no hay enlaces, no te han pasado ninguno o te ha pedido «sin enlaces», sáltate este paso y el
   siguiente y sigue en el 5 con lo de la revisión.
-- Enlaces del perfil: `personal.github`, los `url` de `projects` y lo que haya en el texto del
-  perfil que sea un portfolio, Kaggle o Scholar. Suma los de los argumentos.
+- Enlaces del perfil: `personal.github`, `personal.links` (portfolio, web, Behance, Scholar,
+  ORCID, Kaggle, la ficha del colegio…), los `url` de `projects` y lo que haya en el texto del
+  perfil que sea uno de ellos. Suma los de los argumentos.
 - Enséñale la lista y pregunta cuáles leer. Ninguno de LinkedIn (POLICIES §8) ni nada que pida
   iniciar sesión: solo web pública. Si un enlace pide login, sáltalo y díselo.
 

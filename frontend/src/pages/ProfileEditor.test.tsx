@@ -679,7 +679,7 @@ describe('Mi perfil editable', () => {
     await userEvent.clear(within(dialog).getByRole('textbox', { name: 'Nombre' }))
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Nombre' }), 'Kafka')
     expect(add).toBeDisabled() // falta el nivel
-    await userEvent.click(within(dialog).getByRole('button', { name: 'C+ · usada en proyectos' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'C+ · con soltura en el trabajo' }))
     await userEvent.type(within(dialog).getByRole('combobox', { name: 'Categoría (opcional)' }), 'Streaming')
     await userEvent.click(add)
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT' && c.path === '/profile/sections/skills')).toBe(true))
@@ -977,7 +977,7 @@ describe('Mi perfil editable', () => {
       'Idiomas1',
       'Proyectos1',
       'Formación0',
-      'Certificaciones0',
+      'Certificaciones, colegiación y carnés0',
       'Otras secciones0',
       'Historias STAR0',
     ])
@@ -1239,7 +1239,7 @@ describe('Formación y certificaciones por idioma (fase 49.5)', () => {
     mockApi(WITH_EDUCATION)
     renderApp('/perfil')
     await openTab('Experiencia y formación')
-    const block = await screen.findByRole('region', { name: 'Certificaciones' })
+    const block = await screen.findByRole('region', { name: 'Certificaciones, colegiación y carnés' })
     expect(within(block).getAllByText('Certificado AWS / AWS Certificate').length).toBeGreaterThan(0)
     await userEvent.click(within(block).getByRole('button', { name: 'Desplegar todo' }))
     expect(within(block).getByLabelText('Certificación (español)')).toHaveValue('Certificado AWS')
@@ -1250,7 +1250,7 @@ describe('Formación y certificaciones por idioma (fase 49.5)', () => {
     const calls = mockApi({ ...WITH_EDUCATION, 'PUT /profile/sections/certifications': saved('certifications') })
     renderApp('/perfil')
     await openTab('Experiencia y formación')
-    const block = await screen.findByRole('region', { name: 'Certificaciones' })
+    const block = await screen.findByRole('region', { name: 'Certificaciones, colegiación y carnés' })
     await userEvent.click(within(block).getByRole('button', { name: 'Desplegar todo' }))
     await userEvent.clear(within(block).getByLabelText('Certificación (inglés)'))
     await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
@@ -1295,5 +1295,71 @@ describe('Mi perfil: sector', () => {
       const body = calls.find((c) => c.method === 'PUT' && c.path === '/profile/sections/preferences')?.body as { content: Record<string, unknown> }
       expect(body.content).toMatchObject({ sector: 'other', sector_other: 'Investigación agraria' })
     })
+  })
+})
+
+describe('Mi perfil para cualquier profesión (fase 55.4)', () => {
+  const withProfile = (changes: Record<string, unknown>) => ({
+    ...BASE,
+    'GET /profile/editable': { ...EDITABLE, profile: { ...PROFILE, ...changes } },
+  })
+
+  it('añade un portfolio, que va al CV salvo que se desmarque', async () => {
+    const calls = mockApi({ ...BASE, 'PUT /profile/sections/personal': saved('personal') })
+    renderApp('/perfil')
+    const block = await screen.findByRole('region', { name: 'Datos y resumen' })
+    await userEvent.click(within(block).getByRole('button', { name: 'Añadir enlace' }))
+    const link = within(block).getByRole('group', { name: 'Enlace 1' })
+    expect(within(link).getByLabelText('Tipo')).toHaveTextContent('Portfolio')
+    expect(within(link).getByRole('checkbox', { name: 'En el CV' })).toBeChecked()
+    await userEvent.type(within(link).getByLabelText('Dirección'), 'https://www.behance.net/demo')
+    await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(calls.some((c) => c.path === '/profile/sections/personal')).toBe(true))
+    const body = calls.find((c) => c.method === 'PUT' && c.path === '/profile/sections/personal')?.body as { content: { links: unknown } }
+    expect(body.content.links).toEqual([{ kind: 'portfolio', url: 'https://www.behance.net/demo' }])
+  })
+
+  it('GitHub solo se ve en tecnología, sin sector o si ya está escrito', async () => {
+    mockApi(withProfile({ preferences: { sector: 'health' } }))
+    const { unmount } = renderApp('/perfil')
+    const block = await screen.findByRole('region', { name: 'Datos y resumen' })
+    expect(within(block).queryByLabelText('GitHub')).not.toBeInTheDocument()
+    expect(within(block).getByLabelText('LinkedIn')).toBeInTheDocument()
+    unmount()
+
+    mockApi(withProfile({ preferences: { sector: 'health' }, personal: { ...PROFILE.personal, github: 'https://github.com/demo' } }))
+    renderApp('/perfil')
+    const again = await screen.findByRole('region', { name: 'Datos y resumen' })
+    expect(within(again).getByLabelText('GitHub')).toHaveValue('https://github.com/demo')
+  })
+
+  it('una colegiación lleva número y país', async () => {
+    const calls = mockApi({
+      ...withProfile({ certifications: [{ id: 'cert-coag', name: 'Colegiada en el COAG' }] }),
+      'PUT /profile/sections/certifications': saved('certifications'),
+    })
+    renderApp('/perfil')
+    await openTab('Experiencia y formación')
+    const block = await screen.findByRole('region', { name: 'Certificaciones, colegiación y carnés' })
+    await userEvent.click(within(block).getByRole('button', { name: 'Desplegar todo' }))
+    expect(within(block).queryByLabelText('Número')).not.toBeInTheDocument()
+    await choose(within(block).getByLabelText('Tipo'), 'registration')
+    await userEvent.type(within(block).getByLabelText('Número'), '4567')
+    await choose(within(block).getByLabelText('País'), 'ES')
+    await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true))
+    const body = calls.find((c) => c.method === 'PUT')?.body as { content: Record<string, unknown>[] }
+    expect(body.content[0]).toMatchObject({ kind: 'registration', number: '4567', country: 'ES' })
+  }, 20_000) // el desplegable de países tiene unas 250 opciones: con la suite entera va lento
+
+  it('con un sector, «Añadir skill» sugiere sus categorías típicas', async () => {
+    mockApi(withProfile({ preferences: { sector: 'engineering' }, skills: [] }))
+    renderApp('/perfil')
+    await openTab('Experiencia y formación')
+    const block = await screen.findByRole('region', { name: 'Skills' })
+    await userEvent.click(within(block).getByRole('button', { name: 'Añadir skill' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByRole('combobox', { name: /Categoría/ }), 'cad')
+    expect(await screen.findByRole('option', { name: 'Diseño y CAD' })).toBeInTheDocument()
   })
 })

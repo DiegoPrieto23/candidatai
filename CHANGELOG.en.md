@@ -21,6 +21,13 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   that place their staff with a client” appears in technology, engineering and administration (if it
   was on in another sector, it still applies and can be turned off), and there are suggested words
   that discard a job. The example in the job title field also follows the sector.
+- “Other links” in “My profile”: portfolio, website, Behance, Dribbble, Google Scholar, ORCID,
+  Kaggle, your professional body profile or other. They go in the CV contact details, as links,
+  unless “On the CV” is unticked.
+- Certifications can also be a professional registration or a licence or permit, with its number
+  (shown on the CV next to the issuer, e.g. “COAG · No. 4567”) and, for a registration, the country.
+  With any of them, the CV section is called “Licences and certifications”.
+- When adding a skill, the usual categories of the sector are suggested.
 
 ### Changed
 
@@ -34,6 +41,12 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - The company research is now called a “company brief” in the English app and guides, and the
   interview prep file a “prep guide”.
 - The README and the project website have a new structure and look.
+- Wording that only fitted technology now fits any profession: “Test or exercise” instead of
+  “Technical test”, the “Technical or practical” interview, the “Missing what they ask for” discard
+  reason, and “How they work” and “Tools and technologies” in a company brief. Skill levels are
+  described as “expert”, “fluent at work”, “known” and “basic”.
+- The GitHub field in “My profile” only shows for technology, another sector or no sector, or when
+  it already has something in it.
 
 ## [1.5.0] - 2026-12-08
 

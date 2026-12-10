@@ -1,8 +1,10 @@
 import { LockIcon } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
+import { effectiveSector } from '@/lib/sectors'
 import { Block, BlockActions, TextField } from './fields'
 import { useBlockEditor, useProfileState } from './editor'
-import type { Localized, Personal, ProfileData } from './types'
+import { LinksField } from './LinksField'
+import type { Localized, Personal, ProfileData, ProfileLink, Sector } from './types'
 import { SummarySuggestion } from './SummarySuggestion'
 
 interface Draft {
@@ -25,6 +27,12 @@ const write = (d: Draft, p: ProfileData) => ({
 
 const PUBLIC_FIELDS = ['linkedin', 'github', 'city', 'profile_location', 'availability', 'mobility'] as const
 
+/** GitHub, solo donde se usa (tecnología, otro o sin sector) o si ya está escrito (fase 55.4). */
+function showsGithub(sector: Sector | null | undefined, github: string | null | undefined): boolean {
+  const effective = effectiveSector(sector)
+  return effective === null || effective === 'technology' || Boolean(github)
+}
+
 /** Nombre, contacto (privado), enlaces, ciudad, disponibilidad, titular y resumen. */
 export function PersonalBlock() {
   const { t } = useTranslation('profileEditor')
@@ -33,6 +41,9 @@ export function PersonalBlock() {
   const { personal, headline, summary } = block.draft
   const err = (path: string) => block.errors.get(path)
   const setPersonal = (key: string, value: string) => block.update((d) => ({ ...d, personal: { ...d.personal, [key]: value } }))
+  const setLinks = (links: ProfileLink[]) => block.update((d) => ({ ...d, personal: { ...d.personal, links } }))
+  const sector = profile?.preferences?.sector
+  const publicFields = PUBLIC_FIELDS.filter((key) => key !== 'github' || showsGithub(sector, personal.github))
   return (
     <Block id="personal" title={t('blocks.personal.title')} hint={t('blocks.personal.hint')}>
       {/* Fase 53.5: con sitio (el de la página, no el de la ventana: ver `lib/layout.ts`), los datos a la izquierda y los dos resúmenes a la derecha. */}
@@ -56,7 +67,7 @@ export function PersonalBlock() {
             <TextField label={t('fields.phone')} value={personal.phone} error={err('personal.phone')} onChange={(v) => setPersonal('phone', v)} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            {PUBLIC_FIELDS.map((key) => (
+            {publicFields.map((key) => (
               <TextField
                 key={key}
                 label={t(`fields.${key}`)}
@@ -66,6 +77,7 @@ export function PersonalBlock() {
               />
             ))}
           </div>
+          <LinksField value={personal.links ?? []} onChange={setLinks} error={err} />
         </div>
         <div className="grid content-start gap-4 sm:grid-cols-2">
           {(['es', 'en'] as const).map((lang) => {

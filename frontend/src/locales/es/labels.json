@@ -35,7 +35,7 @@
     "reply_received": "Respuesta recibida",
     "interview_scheduled": "Entrevista programada",
     "interview_done": "Entrevista hecha",
-    "test_assigned": "Prueba técnica",
+    "test_assigned": "Prueba o ejercicio",
     "followup_sent": "Seguimiento enviado",
     "offer_received": "Oferta recibida",
     "rejected": "Rechazada",
@@ -82,7 +82,7 @@
     "hour": "hora"
   },
   "discardReason": {
-    "skills": "No encaja el stack",
+    "skills": "No tiene lo que piden",
     "seniority": "Nivel o años",
     "location": "Ubicación o modalidad",
     "salary": "Salario o condiciones",
@@ -132,20 +132,20 @@
   },
   "milestoneKind": {
     "interview": "Entrevista",
-    "test": "Prueba técnica",
+    "test": "Prueba o ejercicio",
     "deadline": "Plazo",
     "other": "Otro hito"
   },
   "interviewType": {
     "hr": "RR. HH. o encaje cultural",
-    "technical": "Técnica",
+    "technical": "Técnica o práctica",
     "case": "Caso práctico",
     "final": "Final",
     "other": "Otra"
   },
   "upcomingKind": {
     "interview": "Entrevista",
-    "test": "Prueba técnica",
+    "test": "Prueba o ejercicio",
     "deadline": "Plazo",
     "other": "Otro hito",
     "application_deadline": "Plazo de la oferta"
@@ -176,7 +176,7 @@
     "reply_received": "La empresa ha contestado.",
     "interview_scheduled": "Hay una entrevista: se crea su hito con fecha y hora.",
     "interview_done": "Entrevista ya hecha que no estaba anotada.",
-    "test_assigned": "Ha llegado una prueba: se crea su hito con la fecha de entrega.",
+    "test_assigned": "Ha llegado una prueba o un ejercicio: se crea su hito con la fecha de entrega.",
     "offer_received": "Ha llegado una oferta.",
     "discarded": "Se deja antes de enviarla.",
     "rejected": "La empresa ha descartado la candidatura.",

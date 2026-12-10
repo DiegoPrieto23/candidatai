@@ -107,7 +107,7 @@ def _public_url(value: str) -> str:
         or parts.username is not None  # un enlace con usuario o contraseña no va en el perfil
     ):
         raise ValueError(
-            "Debe ser una URL pública con http:// o https:// (p. ej. https://github.com/usuario)."
+            "Debe ser una URL pública con http:// o https:// (p. ej. https://www.ejemplo.com)."
         )
     return value
 
@@ -137,12 +137,53 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+LinkKind = Literal[
+    "portfolio",
+    "website",
+    "behance",
+    "dribbble",
+    "scholar",
+    "orcid",
+    "kaggle",
+    "professional_body",
+    "other",
+]
+LINK_KINDS: tuple[LinkKind, ...] = (
+    "portfolio",
+    "website",
+    "behance",
+    "dribbble",
+    "scholar",
+    "orcid",
+    "kaggle",
+    "professional_body",
+    "other",
+)
+
+
+class ProfileLink(_Strict):
+    """Un enlace público más allá de LinkedIn y GitHub (fase 55.4): portfolio, web, Behance, la
+    ficha del colegio profesional… `label` dice qué es con `other`. Sale en el contacto de los CVs
+    salvo con `hide_in_cv` (así lo que no se escribe es lo de por defecto)."""
+
+    kind: LinkKind
+    url: Annotated[str, AfterValidator(_public_url)]
+    label: Annotated[str, Field(min_length=1, max_length=40)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    hide_in_cv: bool = Field(default=False, exclude_if=lambda value: not value)
+
+
 class Personal(_Strict):
     name: Text
     email: str | None = None  # nunca sale por `get_profile`
     phone: str | None = None  # nunca sale por `get_profile`; solo en el CV entregado
     linkedin: str | None = None
     github: str | None = None
+    # Fase 55.4. Vacía no se vuelca: el hash de los perfiles que no la usan no cambia.
+    links: list[ProfileLink] = Field(
+        default_factory=list, max_length=8, exclude_if=lambda value: not value
+    )
     city: str | None = None
     profile_location: str | None = None
     availability: str | None = None
@@ -259,12 +300,24 @@ class Education(_Strict):
         return self
 
 
+CredentialKind = Literal["certification", "registration", "license"]
+
+
 class Certification(_Strict):
+    """Una certificación y, desde la fase 55.4, también una colegiación o habilitación profesional
+    (`registration`, con su número) o un carné o certificado de oficio (`license`). Los campos
+    nuevos vacíos no se vuelcan."""
+
     id: Id
     name: LocalizedText
-    issuer: str | None = None
+    issuer: str | None = None  # quien la expide: el colegio, la DGT, la academia…
     date: YearMonth | None = None
     source: Source = _source_field()  # enlace de verificación
+    kind: CredentialKind | None = Field(default=None, exclude_if=lambda value: value is None)
+    number: Annotated[str, Field(min_length=1, max_length=40)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )  # nº de colegiado, de carné…; sale en el CV
+    country: CountryCode | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class ExtraItem(_Strict):

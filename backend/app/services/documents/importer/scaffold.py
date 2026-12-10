@@ -248,6 +248,7 @@ _CONTACT = """
   {% if contact.city %}<li>{{ contact.city }}</li>{% endif %}
   {% if contact.linkedin %}<li>{{ contact.linkedin }}</li>{% endif %}
   {% if contact.github %}<li>{{ contact.github }}</li>{% endif %}
+  {% for link in contact.links|default([]) %}<li>{{ link.text }}</li>{% endfor %}
 </ul>"""
 
 _CONTACT_SECTION = (

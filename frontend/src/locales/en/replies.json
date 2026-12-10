@@ -1,7 +1,7 @@
 {
   "event": {
     "interview_scheduled": "Interview",
-    "test_assigned": "Technical test",
+    "test_assigned": "Test or exercise",
     "offer_received": "Job offer",
     "rejected": "Rejection",
     "reply_received": "Reply (the process continues)",
@@ -20,7 +20,7 @@
   },
   "likely": {
     "interview_scheduled": "Looks like an interview invitation",
-    "test_assigned": "Looks like a technical test",
+    "test_assigned": "Looks like a test or exercise",
     "offer_received": "Looks like a job offer",
     "rejected": "Looks like a rejection",
     "reply_received": "Looks like a reply from the company",

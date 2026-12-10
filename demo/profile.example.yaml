@@ -8,6 +8,11 @@ personal:
   phone: "+34 600 000 000"                 # get_profile no lo devuelve; solo va en el CV entregado
   linkedin: linkedin.com/in/lucia-varela-demo
   github: github.com/lucia-varela-demo
+  # Otros enlaces públicos (portfolio, website, behance, dribbble, scholar, orcid, kaggle,
+  # professional_body u other con `label`). Salen en el contacto del CV salvo con `hide_in_cv: true`.
+  # links:
+  #   - kind: portfolio
+  #     url: https://www.ejemplo.com/portfolio
   city: Santiago de Compostela
   profile_location: Galicia, España
   availability: 15 días
@@ -88,6 +93,14 @@ certifications:
     issuer: Amazon Web Services
     date: 2024-05
     source: https://www.credly.com/badges/00000000-demo   # opcional: enlace de verificación
+  # También colegiaciones y carnés, con `kind` (certification, registration o license), su
+  # número (sale en el CV junto a quien lo expide) y, en una colegiación, el país:
+  # - id: cert-colegio
+  #   name: Colegiada en el Colegio Oficial de Arquitectos
+  #   issuer: COA
+  #   kind: registration
+  #   number: "0000"
+  #   country: ES
 
 # Secciones que no encajan en las anteriores (voluntariado, premios, publicaciones…). Salen en el
 # CV tal cual; se citan como evidencia con `<sección>/<item>`.

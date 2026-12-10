@@ -22,6 +22,7 @@
         {% if contact.city %}<li><span class="ico">&#9673;</span>{{ contact.city }}</li>{% endif %}
         {% if contact.linkedin %}<li><span class="ico">in</span>{{ contact.linkedin }}</li>{% endif %}
         {% if contact.github %}<li><span class="ico">&lt;/&gt;</span>{{ contact.github }}</li>{% endif %}
+        {% for link in contact.links|default([]) %}<li><span class="ico">&#8599;</span>{{ link.text }}</li>{% endfor %}
       </ul>
     </section>
   </aside>

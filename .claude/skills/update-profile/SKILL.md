@@ -123,6 +123,13 @@ tú: una traducción también es un dato, y sin ella el CV de ese idioma sale co
 lo avisa (`untranslated`). Si se escribe igual en los dos (un nombre propio como «AWS Certified
 Cloud Practitioner»), basta un texto. El centro (`center`) va siempre como texto.
 
+**Colegiación, carnés y enlaces**: en `certifications` caben también una colegiación o habilitación
+profesional (`kind: registration`, con `number` y `country` si los da) y un carné o licencia
+(`kind: license`, con `number` si lo tiene); el número sale en el CV junto a `issuer`. Los enlaces
+públicos que no son LinkedIn ni GitHub (portfolio, web, Behance, Dribbble, Scholar, ORCID, Kaggle,
+la ficha del colegio, u `other` con `label`) van en `personal.links` como `{kind, url}`; salen en
+el contacto del CV salvo que pida lo contrario (`hide_in_cv: true`). GitHub, solo si lo tiene.
+
 **Secciones que no encajan en las demás** (voluntariado, premios, publicaciones, cursos…): van en
 `extra_sections`, con `id`, `title` en es y en, e `items` (`id`, `text` y `date` opcional). Salen
 en el CV tal cual, así que escribe cada item como debe leerse. Si vienes de `import-cv-template`

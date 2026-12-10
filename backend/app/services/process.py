@@ -55,7 +55,7 @@ MAX_PREP_INSTRUCTIONS = 4000
 
 DEFAULT_TITLES: dict[str, str] = {
     "interview": "Entrevista",
-    "test": "Prueba técnica",
+    "test": "Prueba o ejercicio",
     "deadline": "Plazo",
     "other": "Hito",
 }

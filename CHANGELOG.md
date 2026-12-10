@@ -22,6 +22,14 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   que asignan a su personal» sale en tecnología, ingeniería y administración (si estaba puesto en
   otro sector, se sigue aplicando y se puede quitar), y hay sugerencias de palabras que descartan
   una oferta. El ejemplo del campo de puestos también es del sector.
+- «Otros enlaces» en «Mi perfil»: portfolio, web, Behance, Dribbble, Google Scholar, ORCID, Kaggle,
+  la ficha del colegio profesional u otro. Salen en el contacto del CV, con su enlace, salvo que se
+  desmarque «En el CV».
+- Las certificaciones admiten también una colegiación o habilitación profesional y un carné o
+  licencia, con su número (que sale en el CV junto a quien lo expide, p. ej. «COAG · nº 4567») y, en
+  una colegiación, el país. Con alguno de ellos, la sección del CV se llama «Habilitaciones y
+  certificaciones».
+- Al añadir una skill, se sugieren las categorías típicas del sector.
 
 ### Cambiado
 
@@ -35,6 +43,13 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - En la app y las guías en inglés, el dosier de una empresa se llama «company brief» y el de una
   entrevista, «prep guide»; en español no cambia.
 - El README y la web del proyecto tienen una estructura y un aspecto nuevos.
+- Textos que solo servían para tecnología, ahora para cualquier profesión: «Prueba o ejercicio» en
+  lugar de «Prueba técnica», la entrevista «Técnica o práctica», el motivo de descarte «No tiene lo
+  que piden», y en el dosier de una empresa «Cómo trabajan» y «Herramientas y tecnologías». Los
+  niveles de una skill se describen como «dominio alto», «con soltura en el trabajo», «conocida» y
+  «básica».
+- El campo de GitHub de «Mi perfil» solo se ve en tecnología, con otro sector o sin sector, o si ya
+  tiene algo escrito.
 
 ## [1.5.0] - 2026-12-08
 

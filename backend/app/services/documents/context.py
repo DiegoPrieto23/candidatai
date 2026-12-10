@@ -12,7 +12,7 @@ from typing import Any
 
 from app.schemas.cover_letter import CoverLetterContent
 from app.schemas.cv import SECTIONS, CvContent, CvLanguage, SectionName
-from app.schemas.profile import PRESENT, CandidateProfile, ExtraSection, localized
+from app.schemas.profile import PRESENT, CandidateProfile, Certification, ExtraSection, localized
 from app.services.normalize import fold
 
 _MONTHS: dict[CvLanguage, tuple[str, ...]] = {
@@ -40,6 +40,8 @@ LABELS: dict[CvLanguage, dict[str, str]] = {
         "projects": "Proyectos",
         "education": "Formación",
         "certifications": "Certificaciones",
+        "credentials": "Habilitaciones y certificaciones",
+        "number": "nº",
         "skills": "Habilidades",
         "languages": "Idiomas",
         "contact": "Contacto",
@@ -51,6 +53,8 @@ LABELS: dict[CvLanguage, dict[str, str]] = {
         "projects": "Projects",
         "education": "Education",
         "certifications": "Certifications",
+        "credentials": "Licences and certifications",
+        "number": "No.",
         "skills": "Skills",
         "languages": "Languages",
         "contact": "Contact",
@@ -209,7 +213,7 @@ def build_context(
         "certifications": [
             {
                 "name": localized(certifications[i].name, lang)[0],
-                "issuer": certifications[i].issuer or "",
+                "issuer": _issuer(certifications[i], lang),
                 "date": format_month(certifications[i].date, lang),
             }
             for i in content.certification_ids
@@ -220,7 +224,7 @@ def build_context(
         ],
         "skills": [SkillGroup(group=g.group, items=list(g.items)) for g in content.skills],
         "languages": languages,
-        "labels": dict(LABELS[lang]),
+        "labels": _labels(lang, [certifications[i] for i in content.certification_ids]),
         "accent_color": accent_color or "",
     }
     # Una sección se muestra si no está oculta y tiene algo que mostrar (sin títulos huérfanos).
@@ -230,7 +234,28 @@ def build_context(
     return context
 
 
-def _contact(profile: CandidateProfile) -> dict[str, str]:
+def _issuer(cert: Certification, lang: CvLanguage) -> str:
+    """Quien la expide y, si lo hay, el número (de colegiado, de carné…): «COAG · nº 4567»."""
+    number = f"{LABELS[lang]['number']} {cert.number}" if cert.number else ""
+    return " · ".join(part for part in (cert.issuer or "", number) if part)
+
+
+def _labels(lang: CvLanguage, certifications: list[Certification]) -> dict[str, str]:
+    """Los títulos del CV. Con una colegiación o un carné entre las certificaciones, su sección se
+    llama «Habilitaciones y certificaciones»."""
+    labels = dict(LABELS[lang])
+    if any(c.kind in ("registration", "license") for c in certifications):
+        labels["certifications"] = labels["credentials"]
+    return labels
+
+
+def link_text(url: str) -> str:
+    """Cómo se escribe un enlace en el CV: sin `https://`, sin `www.` ni barra final."""
+    text = re.sub(r"^https?://", "", url.strip(), flags=re.IGNORECASE)
+    return re.sub(r"^www\.", "", text, flags=re.IGNORECASE).rstrip("/")
+
+
+def _contact(profile: CandidateProfile) -> dict[str, Any]:
     personal = profile.personal
     return {
         "email": personal.email or "",
@@ -238,6 +263,12 @@ def _contact(profile: CandidateProfile) -> dict[str, str]:
         "city": personal.city or "",
         "linkedin": personal.linkedin or "",
         "github": personal.github or "",
+        # Fase 55.4: los enlaces del perfil marcados para el CV (portfolio, web, Behance…).
+        "links": [
+            {"kind": link.kind, "text": link_text(link.url), "url": link.url}
+            for link in personal.links
+            if not link.hide_in_cv
+        ],
     }
 
 
@@ -249,13 +280,15 @@ def href(text: str) -> str:
 def links(context: dict[str, Any]) -> dict[str, str]:
     """Textos del documento que se convierten en enlace → su URL.
 
-    Solo los enlaces del perfil (LinkedIn, GitHub y el de cada proyecto): los pone el código al
-    renderizar, nunca la plantilla, que puede venir de un CV ajeno.
+    Solo los enlaces del perfil (LinkedIn, GitHub, los de `personal.links` y el de cada proyecto):
+    los pone el código al renderizar, nunca la plantilla, que puede venir de un CV ajeno.
     """
     contact = context.get("contact", {})
     texts = [contact.get("linkedin", ""), contact.get("github", "")]
     texts += [p.get("url", "") for p in context.get("projects", [])]
-    return {text: href(text) for text in texts if text}
+    targets = {text: href(text) for text in texts if text}
+    targets.update({link["text"]: link["url"] for link in contact.get("links", []) if link["text"]})
+    return targets
 
 
 def split_links(text: str, targets: dict[str, str]) -> list[tuple[str, str | None]]:

@@ -207,7 +207,7 @@ describe('Entrevistas en la ficha (fase 17)', () => {
     const boxes = await within(section).findAllByLabelText('Indicaciones para preparar y ensayar (opcional)')
     expect(boxes).toHaveLength(2)
     expect(boxes[0]).toHaveValue('Repasar dbt.')
-    expect(within(section).getByText('Técnica')).toBeInTheDocument()
+    expect(within(section).getByText('Técnica o práctica')).toBeInTheDocument()
 
     // Sin guardar a mano: salir de la caja (p. ej. al pulsar «Preparar») ya la guarda.
     await userEvent.type(boxes[1], 'Más peso a SQL.')

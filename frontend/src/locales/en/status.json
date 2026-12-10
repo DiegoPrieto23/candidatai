@@ -3,7 +3,7 @@
     "reply_received": "Reply received",
     "interview_scheduled": "Interview scheduled",
     "interview_done": "Interview done",
-    "test_assigned": "Technical test",
+    "test_assigned": "Test or exercise",
     "offer_received": "Offer received",
     "accepted": "Accept the offer",
     "rejected": "Rejected by the company",
@@ -18,7 +18,7 @@
   "interview": {
     "instructions": {
       "label": "Instructions for prep and practice (optional)",
-      "placeholder": "E.g.: more weight on SQL and data modelling; they said there will be a business case; tougher feedback in the mock interview.",
+      "placeholder": "E.g.: more weight on what the job asks for; they said there will be a case study; tougher feedback in the mock interview.",
       "hint": "Prepare and Mock interview take them into account for this interview. They stay saved.",
       "save": "Save instructions",
       "saving": "Saving…",
@@ -30,7 +30,7 @@
     "correction": {
       "open": "Ask for changes to the guide",
       "label": "What you want to change",
-      "placeholder": "E.g.: remove the code section and add more questions on leadership.",
+      "placeholder": "E.g.: remove a section and add more questions on leadership.",
       "hint": "Your agent touches only this and adds nothing that is not in your profile. The previous version is kept.",
       "pending": "Changes requested, not applied yet:",
       "cancel": "Cancel",

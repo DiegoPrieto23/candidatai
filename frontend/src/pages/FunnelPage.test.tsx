@@ -168,7 +168,7 @@ describe('Resultados', () => {
     expect(within(referrals).getByRole('rowheader', { name: 'Sin referencia' })).toBeInTheDocument()
 
     const discards = screen.getByRole('table', { name: 'Descartes por motivo' })
-    expect(within(discards).getByRole('rowheader', { name: 'No encaja el stack' })).toBeInTheDocument()
+    expect(within(discards).getByRole('rowheader', { name: 'No tiene lo que piden' })).toBeInTheDocument()
     expect(within(discards).getByRole('rowheader', { name: 'Sin motivo' })).toBeInTheDocument()
     const filters = screen.getByRole('table', { name: 'Cierres por filtro duro' })
     expect(within(filters).getByRole('rowheader', { name: 'Ubicación' })).toBeInTheDocument()

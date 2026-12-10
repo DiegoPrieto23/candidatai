@@ -9,12 +9,24 @@ export type SkillLevel = 'F' | 'C+' | 'C' | 'B'
 export type Seniority = 'intern' | 'junior' | 'mid' | 'senior' | 'lead'
 export type RemoteMode = 'onsite' | 'hybrid' | 'remote'
 
+export const LINK_KINDS = ['portfolio', 'website', 'behance', 'dribbble', 'scholar', 'orcid', 'kaggle', 'professional_body', 'other'] as const
+export type LinkKind = (typeof LINK_KINDS)[number]
+
+/** Un enlace más allá de LinkedIn y GitHub (fase 55.4); con `hide_in_cv`, no sale en el contacto del CV. */
+export interface ProfileLink {
+  kind: LinkKind
+  url: string
+  label?: string | null
+  hide_in_cv?: boolean
+}
+
 export interface Personal {
   name: string
   email?: string | null
   phone?: string | null
   linkedin?: string | null
   github?: string | null
+  links?: ProfileLink[]
   city?: string | null
   profile_location?: string | null
   availability?: string | null
@@ -90,12 +102,19 @@ export interface Education {
   [key: string]: unknown
 }
 
+// Fase 55.4: también colegiación o habilitación profesional y carnés.
+export const CREDENTIAL_KINDS = ['certification', 'registration', 'license'] as const
+export type CredentialKind = (typeof CREDENTIAL_KINDS)[number]
+
 export interface Certification {
   id?: string
   name: LocalizedText
   issuer?: string | null
   date?: string | null
   source?: string | null
+  kind?: CredentialKind | null
+  number?: string | null
+  country?: string | null
   [key: string]: unknown
 }
 

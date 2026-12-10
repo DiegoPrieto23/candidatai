@@ -35,7 +35,7 @@
     "reply_received": "Reply received",
     "interview_scheduled": "Interview scheduled",
     "interview_done": "Interview done",
-    "test_assigned": "Technical test",
+    "test_assigned": "Test or exercise",
     "followup_sent": "Follow-up sent",
     "offer_received": "Offer received",
     "rejected": "Rejected",
@@ -82,7 +82,7 @@
     "hour": "hour"
   },
   "discardReason": {
-    "skills": "Stack does not fit",
+    "skills": "Missing what they ask for",
     "seniority": "Level or years",
     "location": "Location or work mode",
     "salary": "Salary or conditions",
@@ -132,20 +132,20 @@
   },
   "milestoneKind": {
     "interview": "Interview",
-    "test": "Technical test",
+    "test": "Test or exercise",
     "deadline": "Deadline",
     "other": "Other milestone"
   },
   "interviewType": {
     "hr": "HR or culture fit",
-    "technical": "Technical",
+    "technical": "Technical or practical",
     "case": "Case study",
     "final": "Final",
     "other": "Other"
   },
   "upcomingKind": {
     "interview": "Interview",
-    "test": "Technical test",
+    "test": "Test or exercise",
     "deadline": "Deadline",
     "other": "Other milestone",
     "application_deadline": "Posting deadline"
@@ -176,7 +176,7 @@
     "reply_received": "They have replied.",
     "interview_scheduled": "You have an interview: a milestone is created with its date and time.",
     "interview_done": "You had an interview you had not logged.",
-    "test_assigned": "They have sent you a test: a milestone is created with its due date.",
+    "test_assigned": "They have sent you a test or exercise: a milestone is created with its due date.",
     "offer_received": "They have made you an offer.",
     "discarded": "You drop it before sending it.",
     "rejected": "The company has turned you down.",

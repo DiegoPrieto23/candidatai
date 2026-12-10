@@ -5668,12 +5668,12 @@ export interface components {
             news?: string | null;
             /**
              * Engineering Culture
-             * @description Cultura de ingeniería: equipos, forma de trabajar, blog técnico, con [n].
+             * @description Cómo trabajan: equipos, forma de trabajar, blog del equipo, con [n].
              */
             engineering_culture?: string | null;
             /**
              * Stack
-             * @description Tecnologías que usa según fuentes públicas (nombres cortos).
+             * @description Herramientas y tecnologías que usa según fuentes públicas (nombres cortos).
              */
             stack?: string[];
             /**

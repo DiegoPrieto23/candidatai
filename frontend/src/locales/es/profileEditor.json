@@ -28,7 +28,7 @@
       "title": "Empezar a mano",
       "intro": "Sin CV o sin agente: lo básico aquí y el resto bloque a bloque, en esta misma página.",
       "open": "Empezar a mano",
-      "headlineHint": "Lo que iría bajo el nombre en un CV, p. ej. «Analista de datos · SQL · Power BI».",
+      "headlineHint": "Lo que iría bajo el nombre en un CV, p. ej. «Enfermera · Urgencias y UCI» o «Analista de datos · SQL · Power BI».",
       "role": "Puesto buscado",
       "roleHint": "Uno para empezar; luego se añaden más en «Buscar ofertas».",
       "summary": "Resumen (opcional)",
@@ -102,7 +102,7 @@
     },
     "projects": {
       "title": "Proyectos",
-      "hint": "Personales, académicos o de trabajo. Con el enlace al repositorio o a la demo si lo hay.",
+      "hint": "Personales, académicos o de trabajo. Con su enlace si lo hay (portfolio, publicación, repositorio o demo).",
       "add": "Añadir proyecto",
       "untitled": "Proyecto nuevo"
     },
@@ -112,9 +112,9 @@
       "untitled": "Formación nueva"
     },
     "certifications": {
-      "title": "Certificaciones",
-      "add": "Añadir certificación",
-      "untitled": "Certificación nueva"
+      "title": "Certificaciones, colegiación y carnés",
+      "add": "Añadir",
+      "untitled": "Nueva"
     },
     "extra": {
       "title": "Otras secciones",
@@ -131,7 +131,7 @@
     "skills": {
       "title": "Skills",
       "hint": "Los niveles son privados: deciden qué puede afirmar un CV, pero nunca salen en él. Al guardar se recalcula el encaje de las ofertas.",
-      "levels": "F: fuerte, de uso diario · C+: usada en proyectos reales · C: conocida · B: básica, solo como «conocimientos de».",
+      "levels": "F: dominio alto, de uso diario · C+: usada con soltura en el trabajo · C: conocida · B: básica, solo como «conocimientos de».",
       "addSkill": "Añadir skill",
       "filterLabel": "Filtrar skills por nivel",
       "categoryFilterLabel": "Filtrar skills por categoría",
@@ -204,7 +204,7 @@
   "fields": {
     "name": "Nombre",
     "headline": "Titular",
-    "headlineHint": "Una línea bajo el nombre, p. ej. «Data Engineer · Python · SQL».",
+    "headlineHint": "Una línea bajo el nombre, p. ej. «Arquitecta · AutoCAD · Revit» o «Data Engineer · Python · SQL».",
     "privateContact": "Información que solo aparece en el CV que se entrega. El agente no lee esta información.",
     "email": "Correo",
     "phone": "Teléfono",
@@ -343,7 +343,13 @@
     "addLanguage": "Escribir un idioma",
     "addCountry": "Escribir un país",
     "unknownLanguage": "«{{text}}» no es un idioma de la lista.",
-    "unknownCountry": "«{{text}}» no es un país de la lista."
+    "unknownCountry": "«{{text}}» no es un país de la lista.",
+    "credentialKind": "Tipo",
+    "issuerRegistrationHint": "El colegio o el organismo, p. ej. «COAG» o «Colegio de Enfermería de Madrid».",
+    "credentialNumber": "Número",
+    "credentialNumberHint": "Sale en el CV junto a quien lo expide.",
+    "credentialCountry": "País",
+    "noCountry": "Sin indicar"
   },
   "star": {
     "situation": {
@@ -364,9 +370,9 @@
     }
   },
   "levels": {
-    "F": "F · fuerte",
-    "C+": "C+ · usada en proyectos",
-    "C": "C · la conozco",
+    "F": "F · dominio alto",
+    "C+": "C+ · con soltura en el trabajo",
+    "C": "C · conocida",
     "B": "B · básica"
   },
   "seniority": {
@@ -605,5 +611,44 @@
       "other": "se indica cuál"
     },
     "saveOther": "Guardar"
+  },
+  "credentialKinds": {
+    "certification": "Certificación",
+    "registration": "Colegiación o habilitación profesional",
+    "license": "Carné o licencia"
+  },
+  "links": {
+    "title": "Otros enlaces",
+    "hint": "Portfolio, web, Behance, la ficha del colegio profesional… Salen en el contacto del CV si está marcado «En el CV».",
+    "item": "Enlace {{n}}",
+    "kind": "Tipo",
+    "url": "Dirección",
+    "label": "Qué es",
+    "inCv": "En el CV",
+    "remove": "Quitar",
+    "add": "Añadir enlace",
+    "kinds": {
+      "portfolio": "Portfolio",
+      "website": "Web personal",
+      "behance": "Behance",
+      "dribbble": "Dribbble",
+      "scholar": "Google Scholar",
+      "orcid": "ORCID",
+      "kaggle": "Kaggle",
+      "professional_body": "Colegio o asociación profesional",
+      "other": "Otro"
+    }
+  },
+  "skillCategories": {
+    "none": "Herramientas, Idiomas, Gestión, Comunicación",
+    "technology": "Lenguajes, Datos, Cloud, Herramientas",
+    "health": "Técnicas clínicas, Atención al paciente, Sistemas clínicos, Normativa",
+    "engineering": "Diseño y CAD, Cálculo, Normativa, Gestión de obra",
+    "education": "Didáctica, Materias, Herramientas digitales, Atención a la diversidad",
+    "business": "Finanzas, Gestión, Herramientas, Normativa",
+    "sales": "Venta, Negociación, CRM, Atención al cliente",
+    "creative": "Diseño, Software creativo, Producción, Comunicación",
+    "industry": "Producción, Mantenimiento, Calidad, Seguridad",
+    "hospitality": "Atención al cliente, Cocina, Gestión, Idiomas"
   }
 }

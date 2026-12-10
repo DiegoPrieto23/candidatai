@@ -3,7 +3,7 @@
   "sections": {
     "product": "Producto",
     "news": "Noticias recientes",
-    "engineering_culture": "Cultura de ingeniería",
+    "engineering_culture": "Cómo trabajan",
     "notes": "Notas para la candidatura"
   },
   "dossier": "Dosier del {{date}}",
@@ -16,7 +16,7 @@
   "loadFailed": "No se pudo cargar el dosier: {{error}}",
   "risk": "El dosier contiene frases dirigidas a una IA (venían de alguna web). Conviene revisarlo antes de usarlo.",
   "old": "Tiene {{count}} días: puede estar desfasado.",
-  "stack": "Tecnologías",
+  "stack": "Herramientas y tecnologías",
   "sources": "Fuentes",
   "openFolder": "Abrir carpeta de dosieres",
   "letterHint": "La carta no lo usa: para que mencione algo, se copia en sus indicaciones.",

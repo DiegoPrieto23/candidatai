@@ -128,7 +128,7 @@ describe('Procesos (kanban)', () => {
     const dialog = await screen.findByRole('dialog')
     await userEvent.click(within(dialog).getByRole('radio', { name: /Descartada/ }))
     expect(within(dialog).getByRole('button', { name: 'Registrar' })).toBeDisabled()
-    await userEvent.click(within(dialog).getByRole('radio', { name: 'No encaja el stack' }))
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'No tiene lo que piden' }))
     expect(within(dialog).getByRole('button', { name: 'Registrar' })).toBeEnabled()
   })
 
