@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Trans, useTranslation } from 'react-i18next'
 import { CheckCircleIcon } from '@phosphor-icons/react'
+import { PortalSuggestions } from '@/components/PortalSuggestions'
 import { useEditableProfile, usePendingSector, usePlatforms, useSavePendingSector, useSourceDocuments } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
 import { SectorPicker } from '@/components/profile/SectorPicker'
@@ -161,6 +162,7 @@ export function FirstSteps() {
           ) : (
             <>
               <p className="text-muted-foreground">{t('search.body')}</p>
+              <PortalSuggestions />
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <AgentButton action="configure-platforms" primary={hasProfile}>
                   {tAgent('actions.configure-platforms')}

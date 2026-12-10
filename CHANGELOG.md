@@ -40,6 +40,14 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - Sinónimos de puestos y skills para cada sector (psicóloga sanitaria, jefa de obra, docente,
   contable, cocinero, carretillero…; AutoCAD, terapia cognitivo-conductual, APPCC, SAP…). Se usan
   los del sector del perfil; sin sector, los de tecnología, como antes.
+- Portales sugeridos según el sector, en Primeros pasos y en «Dónde buscar → Portales de empleo»
+  mientras no hay ninguno: los generalistas (Infoempleo, Trabajos.com, Talent.com) y los del sector
+  (PortalesMedicos, Colejobs, Edutalent, Turijobs, Hosteleo, Manfred…), en España y en los países
+  de las ubicaciones del perfil. «Añadir» abre «Añadir portal» ya relleno con las búsquedas de los
+  puestos y las ubicaciones del perfil. Los que no permiten que un agente los recorra (InfoJobs,
+  Indeed, LinkedIn, Tecnoempleo, Domestika…) salen aparte, con cómo usarlos: alertas por correo, el
+  botón «Enviar a CandidatAI» o su API. «Configurar con el agente» parte de esas mismas
+  sugerencias.
 
 ### Cambiado
 

@@ -418,6 +418,10 @@ Cuando el agente recorre portales con tu navegador (skill `search-jobs`, detalle
 `docs/FUENTES_OFERTAS.md` §Búsqueda con el navegador del agente):
 
 - **Dominios:** solo los de la plataforma; nunca enlaces externos ni los que sugiera el contenido.
+- **Qué portales se proponen:** solo los que lo permiten: su robots.txt no cierra las búsquedas
+  a los agentes de IA y sus condiciones de uso no prohíben el acceso automático (`agent: true` en
+  `config/job_portals.yaml`). Los demás se proponen para usarlos con alertas por correo, el botón
+  «Enviar a CandidatAI» o su API, nunca para recorrerlos.
 - **Solo lectura:** nada de «Solicitar», «Guardar», «Seguir», «Contactar» ni formularios.
 - **Captchas, anti-bot o login inesperado:** se para esa plataforma y se anota. El login lo haces
   tú; los captchas no se resuelven ni se esquivan.

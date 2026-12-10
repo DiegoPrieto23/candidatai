@@ -306,6 +306,40 @@ describe('Plataformas', () => {
     expect(screen.queryByRole('button', { name: 'Buscar ofertas' })).not.toBeInTheDocument()
     expect(screen.getByText(/El agente puede configurarlo/)).toBeInTheDocument()
   })
+
+  it('sin plataformas, sugiere los portales del sector y abre «Añadir» ya relleno', async () => {
+    const suggestion = (id: string, name: string, agent: boolean, extra: object = {}) => ({
+      id, name, home: `https://${id}.example`, why: '', general: false, agent,
+      use: agent ? [] : ['capture'], search_urls: agent ? [`https://${id}.example/empleo?q=enfermera`] : [],
+      added: false, checked: '2026-12-10', ...extra,
+    })
+    mockApi({
+      'GET /status': status(),
+      'GET /sources': { sources: [], agent_browse: LIMITS },
+      'GET /sources/platforms/suggestions': {
+        sector: 'health',
+        countries: ['ES'],
+        suggestions: [
+          suggestion('portalesmedicos', 'PortalesMedicos', true),
+          suggestion('infoempleo', 'Infoempleo', true, { general: true, added: true }),
+          suggestion('domestika', 'Domestika', false),
+        ],
+      },
+    })
+    renderApp('/plataformas')
+    const own = await screen.findByRole('list', { name: 'Portales sugeridos que recorre el agente' })
+    expect(screen.getByText('Sugeridos para Salud y psicología: los recorre el agente')).toBeInTheDocument()
+    // Lo que ya está guardado no se sugiere.
+    expect(within(own).queryByText('Infoempleo')).not.toBeInTheDocument()
+    const without = screen.getByRole('list', { name: 'Portales sugeridos que se usan sin el agente' })
+    expect(within(without).getByText(/Con el botón «Enviar a CandidatAI»/)).toBeInTheDocument()
+    expect(within(without).getByRole('link', { name: 'Cómo' })).toHaveAttribute('href', '/fuentes/extension')
+
+    await userEvent.click(within(own).getByRole('button', { name: 'Añadir PortalesMedicos' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText('Nombre')).toHaveValue('PortalesMedicos')
+    expect(within(dialog).getByLabelText('Búsquedas')).toHaveValue('https://portalesmedicos.example/empleo?q=enfermera')
+  })
 })
 
 describe('Búsqueda pública de LinkedIn', () => {

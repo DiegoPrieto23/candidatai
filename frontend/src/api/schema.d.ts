@@ -1018,6 +1018,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sources/platforms/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Portal Suggestions
+         * @description Portales sugeridos para el sector y los países del perfil (fase 55.6): los que el agente
+         *     puede recorrer, con las búsquedas del perfil, y los que se usan sin agente.
+         */
+        get: operations["get_portal_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sources/linkedin-public": {
         parameters: {
             query?: never;
@@ -9122,6 +9143,72 @@ export interface components {
              */
             keyring: boolean;
         };
+        /** PortalSuggestion */
+        PortalSuggestion: {
+            /**
+             * Id
+             * @description Id corto, el de `platform` al guardarlo con `save_source`.
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Home
+             * @description Su página de inicio.
+             */
+            home: string;
+            /**
+             * Why
+             * @description Para quién es, en una línea.
+             */
+            why: string;
+            /**
+             * General
+             * @description Generalista (`true`) o del sector (`false`).
+             */
+            general: boolean;
+            /**
+             * Agent
+             * @description `true`: el agente puede recorrerlo (guárdalo con `save_source`). `false`: sus condiciones o su robots.txt no lo permiten; se usa como dice `use`.
+             */
+            agent: boolean;
+            /**
+             * Use
+             * @description Sin agente: `alerts` (alertas por correo), `capture` (botón de captura) o `api`.
+             */
+            use: ("alerts" | "capture" | "api")[];
+            /**
+             * Search Urls
+             * @description Con `agent`, las búsquedas sacadas de los puestos y las ubicaciones del perfil (o la página con todas sus ofertas); vacía sin agente.
+             */
+            search_urls: string[];
+            /**
+             * Added
+             * @description Ya está entre las plataformas del usuario.
+             */
+            added: boolean;
+            /**
+             * Checked
+             * Format: date
+             * @description Cuándo se comprobó por última vez.
+             */
+            checked: string;
+        };
+        /** PortalSuggestions */
+        PortalSuggestions: {
+            /**
+             * Sector
+             * @description El del perfil (o el elegido sin perfil).
+             */
+            sector: ("technology" | "health" | "engineering" | "education" | "business" | "sales" | "creative" | "industry" | "hospitality" | "other") | null;
+            /**
+             * Countries
+             * @description España y los países de las ubicaciones del perfil.
+             */
+            countries: string[];
+            /** Suggestions */
+            suggestions: components["schemas"]["PortalSuggestion"][];
+        };
         /** Preferences */
         Preferences: {
             /** Default Agent */
@@ -16779,6 +16866,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaveSourceResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_portal_suggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalSuggestions"];
                 };
             };
             /** @description Unauthorized */

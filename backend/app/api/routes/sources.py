@@ -15,7 +15,7 @@ from app.schemas.sources import (
     SourceView,
     Website,
 )
-from app.services import site_icons
+from app.services import portal_catalog, site_icons
 from app.services.ingestion import browse, linkedin_public
 from app.services.ingestion import service as sources
 
@@ -59,6 +59,13 @@ def add_platform(session: SessionDep, body: AgentBrowseSource) -> browse.SaveSou
     """«Añadir plataforma»: una web donde el agente busca ofertas con tu navegador. LinkedIn se
     crea siempre con la búsqueda desactivada (se activa después, aceptando el riesgo)."""
     return browse.add_platform(session, body)
+
+
+@router.get("/platforms/suggestions", operation_id="get_portal_suggestions")
+def get_portal_suggestions(session: SessionDep) -> portal_catalog.PortalSuggestions:
+    """Portales sugeridos para el sector y los países del perfil (fase 55.6): los que el agente
+    puede recorrer, con las búsquedas del perfil, y los que se usan sin agente."""
+    return portal_catalog.suggest(session)
 
 
 # --- Búsqueda pública de LinkedIn (fase 22). Antes de las rutas `/{source_id}`. ---------

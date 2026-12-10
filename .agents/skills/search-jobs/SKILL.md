@@ -22,18 +22,26 @@ No hace falta el navegador del usuario. Sin ventana (la orden lo dice), la conve
 panel del portal: cada pregunta, con `ask_user` (con opciones cuando las haya, y siempre otra
 respuesta posible), y cada portal se **propone** con `propose_source` en vez de guardarlo (ver el
 paso 4): lo guarda el usuario con «Guardar» en su tarjeta.
-1. `get_profile()` y `list_sources(kind="agent_browse")`.
+1. `get_profile()`, `list_sources(kind="agent_browse")` y `get_portal_suggestions()`: los portales
+   del sector del perfil y los generalistas, en España y en los países de sus ubicaciones, ya
+   comprobados, con las búsquedas hechas desde sus puestos y ubicaciones.
 2. Pregunta primero: en qué portales busca, en cuáles tiene cuenta y cuáles no quiere usar.
 3. Recomienda de 3 a 6 plataformas nuevas, cada una con un motivo de una línea ligado a su perfil
-   (zona, idioma, tipo de puesto, remoto…). Comprueba que siguen activas y tienen ofertas de su
-   perfil (con la búsqueda web; sin ventana, cada página que abras se pregunta antes); si no
-   puedes comprobarlo, dilo. Avisa si alguna es de pago. Pregunta cuáles quiere antes de
-   preparar sus búsquedas.
+   (sector, zona, idioma, tipo de puesto, remoto…). Empieza por las sugerencias con `agent: true`
+   que no tiene (`added: false`), las de su sector primero. Las de `agent: false` no se recorren
+   con el navegador: sus condiciones de uso o su robots.txt no lo permiten. Recomiéndalas solo
+   para usarlas como dice `use` (alertas por correo, el botón «Enviar a CandidatAI» o su API) y no
+   las guardes para buscar. Si propones una que no está entre las sugerencias, comprueba antes que
+   sigue activa, que tiene ofertas de su perfil, que su robots.txt no cierra las búsquedas a los
+   agentes y que sus condiciones no prohíben el acceso automático (con la búsqueda web; sin
+   ventana, cada página que abras se pregunta antes). Si no puedes comprobarlo, dilo y no la
+   propongas para buscar. Avisa si alguna es de pago. Pregunta cuáles quiere antes de preparar
+   sus búsquedas.
 4. Para cada plataforma aprobada, construye con él las `search_urls` (búsquedas ya filtradas por
-   puesto y ubicación) y guárdala con `save_source`: `name`, `platform` (id corto: `infojobs`,
-   `tecnoempleo`…), `search_urls`, `priority` (puesto en el orden, sin empates: 1 = primera; sin
-   ella, una nueva va al final y una existente conserva el suyo; un puesto ocupado intercambia
-   las dos o, en una nueva, la inserta ahí y baja las siguientes), `access` (`free`, `login` o
+   puesto y ubicación) y guárdala con `save_source`: `name`, `platform` (id corto: el `id` de la
+   sugerencia, como `infoempleo`), `search_urls` (en una sugerencia, parte de las suyas),
+   `priority` (puesto en el orden, sin empates: 1 = primera; sin ella, una nueva va al final y
+   una existente conserva el suyo; un puesto ocupado intercambia las dos o, en una nueva, la inserta ahí y baja las siguientes), `access` (`free`, `login` o
    `blocked`), `max_offers` (si no lo das, se conserva el que tenga, que el usuario puede cambiar
    en la UI; en una nueva, el `default_max_offers` que devuelve `list_sources`, que puede ser el que
    eligió el usuario para todos sus portales) y `notes`. Las `search_urls`

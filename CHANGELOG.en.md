@@ -37,6 +37,14 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - Job title and skill synonyms for each sector (health psychologist, site manager, teacher,
   accountant, cook, forklift operator…; AutoCAD, cognitive behavioural therapy, HACCP, SAP…). The
   ones of the profile's sector are used; without a sector, the technology ones, as before.
+- Job boards suggested for the sector, in “Getting started” and in “Where to search → Job boards”
+  while there are none: general ones (Infoempleo, Trabajos.com, Talent.com) and those of the sector
+  (PortalesMedicos, Colejobs, Edutalent, Turijobs, Hosteleo, Manfred…), in Spain and in the
+  countries of the profile locations. “Add” opens “Add job board” already filled in with searches
+  for the roles and locations in the profile. Those that do not allow an agent to browse them
+  (InfoJobs, Indeed, LinkedIn, Tecnoempleo, Domestika…) are listed apart, with how to use them:
+  email alerts, the “Send to CandidatAI” button or their API. “Set up with my agent” starts from
+  the same suggestions.
 
 ### Changed
 

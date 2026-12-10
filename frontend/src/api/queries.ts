@@ -662,6 +662,18 @@ export function usePlatforms() {
   })
 }
 
+/**
+ * Fase 55.6: portales sugeridos para el sector y los países del perfil. Bajo `sources`: añadir una
+ * plataforma los vuelve a pedir (cambia `added`).
+ */
+export function usePortalSuggestions(enabled = true) {
+  return useQuery({
+    queryKey: [...keys.sources, 'suggestions'] as const,
+    queryFn: () => unwrap(api.GET('/sources/platforms/suggestions')),
+    enabled,
+  })
+}
+
 /** Cambios del usuario en una plataforma. Activar LinkedIn exige `confirm_risk`. */
 export function useUpdateBrowseSettings() {
   const client = useQueryClient()

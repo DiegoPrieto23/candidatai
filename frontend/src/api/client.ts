@@ -43,6 +43,7 @@ export type SourceResolution = Schemas['SourceResolution']
 export type ConnectorKind = NonNullable<SourceInput['kind']>
 export type AgentBrowseSource = Schemas['AgentBrowseSource']
 export type BrowseAccess = AgentBrowseSource['access']
+export type PortalSuggestion = Schemas['PortalSuggestion']
 export type AgentBrowseLimits = Schemas['AgentBrowseLimits']
 export type LinkedInPublicView = Schemas['LinkedInPublicView']
 export type LinkedInPublicRunResult = Schemas['LinkedInPublicRunResult']

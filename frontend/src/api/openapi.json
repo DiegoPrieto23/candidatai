@@ -6329,6 +6329,108 @@
         }
       }
     },
+    "/sources/platforms/suggestions": {
+      "get": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Get Portal Suggestions",
+        "description": "Portales sugeridos para el sector y los países del perfil (fase 55.6): los que el agente\npuede recorrer, con las búsquedas del perfil, y los que se usan sin agente.",
+        "operationId": "get_portal_suggestions",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSuggestions"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sources/linkedin-public": {
       "get": {
         "tags": [
@@ -40561,6 +40663,135 @@
           "keyring"
         ],
         "title": "PlaintextSecrets"
+      },
+      "PortalSuggestion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id corto, el de `platform` al guardarlo con `save_source`."
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "home": {
+            "type": "string",
+            "title": "Home",
+            "description": "Su página de inicio."
+          },
+          "why": {
+            "type": "string",
+            "title": "Why",
+            "description": "Para quién es, en una línea."
+          },
+          "general": {
+            "type": "boolean",
+            "title": "General",
+            "description": "Generalista (`true`) o del sector (`false`)."
+          },
+          "agent": {
+            "type": "boolean",
+            "title": "Agent",
+            "description": "`true`: el agente puede recorrerlo (guárdalo con `save_source`). `false`: sus condiciones o su robots.txt no lo permiten; se usa como dice `use`."
+          },
+          "use": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "alerts",
+                "capture",
+                "api"
+              ]
+            },
+            "type": "array",
+            "title": "Use",
+            "description": "Sin agente: `alerts` (alertas por correo), `capture` (botón de captura) o `api`."
+          },
+          "search_urls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Search Urls",
+            "description": "Con `agent`, las búsquedas sacadas de los puestos y las ubicaciones del perfil (o la página con todas sus ofertas); vacía sin agente."
+          },
+          "added": {
+            "type": "boolean",
+            "title": "Added",
+            "description": "Ya está entre las plataformas del usuario."
+          },
+          "checked": {
+            "type": "string",
+            "format": "date",
+            "title": "Checked",
+            "description": "Cuándo se comprobó por última vez."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "home",
+          "why",
+          "general",
+          "agent",
+          "use",
+          "search_urls",
+          "added",
+          "checked"
+        ],
+        "title": "PortalSuggestion"
+      },
+      "PortalSuggestions": {
+        "properties": {
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "technology",
+                  "health",
+                  "engineering",
+                  "education",
+                  "business",
+                  "sales",
+                  "creative",
+                  "industry",
+                  "hospitality",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector",
+            "description": "El del perfil (o el elegido sin perfil)."
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Countries",
+            "description": "España y los países de las ubicaciones del perfil."
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/PortalSuggestion"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sector",
+          "countries",
+          "suggestions"
+        ],
+        "title": "PortalSuggestions"
       },
       "Preferences": {
         "properties": {

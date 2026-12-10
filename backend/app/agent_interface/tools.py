@@ -55,6 +55,7 @@ from app.services import (
     mail_sources,
     network,
     policies_text,
+    portal_catalog,
     profile,
     profile_proposals,
     profile_reset,
@@ -929,6 +930,12 @@ def _list_sources(session: Session, args: ListSourcesInput, _ctx: CallContext) -
     return sources.list_sources(session, args.kind)
 
 
+def _get_portal_suggestions(
+    session: Session, _args: NoInput, _ctx: CallContext
+) -> portal_catalog.PortalSuggestions:
+    return portal_catalog.suggest(session)
+
+
 def _save_source(
     session: Session, args: AgentBrowseSource, _ctx: CallContext
 ) -> browse.SaveSourceResult:
@@ -1780,6 +1787,22 @@ TOOLS: tuple[ToolSpec, ...] = (
         handler=_list_sources,
         cli=CliSpec(path=("sources", "list")),
         audit_fields=("kind",),
+    ),
+    ToolSpec(
+        name="get_portal_suggestions",
+        description=(
+            "Portales de empleo sugeridos para el sector del perfil y los generalistas, en España "
+            "y en los países de sus ubicaciones. `agent: true`: se pueden recorrer con el "
+            "navegador del usuario (su robots.txt y sus condiciones lo permiten) y traen "
+            "`search_urls` hechas con sus puestos y ubicaciones, listas para `save_source` o "
+            "`propose_source`. `agent: false`: no se recorren; se usan como dice `use` (alertas "
+            "por correo, el botón de captura o su API). `added`: ya está entre sus plataformas. "
+            "Solo lee."
+        ),
+        input_model=NoInput,
+        output_model=portal_catalog.PortalSuggestions,
+        handler=_get_portal_suggestions,
+        cli=CliSpec(path=("sources", "suggest")),
     ),
     ToolSpec(
         name="list_mail_sources",

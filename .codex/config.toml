@@ -77,6 +77,9 @@ approval_mode = "approve"
 [mcp_servers.candidatai.tools.list_sources]
 approval_mode = "approve"
 
+[mcp_servers.candidatai.tools.get_portal_suggestions]
+approval_mode = "approve"
+
 [mcp_servers.candidatai.tools.list_mail_sources]
 approval_mode = "approve"
 

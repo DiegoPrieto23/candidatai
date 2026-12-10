@@ -1652,6 +1652,23 @@ def _render_source_list(result: Any) -> None:
         _render_source(source)
 
 
+_USE_LABELS = {"alerts": "alertas por correo", "capture": "botón de captura", "api": "su API"}
+
+
+def _render_portal_suggestions(result: Any) -> None:
+    sector = result.sector or "sin sector"
+    typer.echo(f"Sector: {sector} · países: {', '.join(result.countries)}")
+    for item in result.suggestions:
+        mark = " (ya guardada)" if item.added else ""
+        if item.agent:
+            typer.echo(f"- {item.name} [{item.id}]{mark}: {item.why}")
+            for url in item.search_urls:
+                typer.echo(f"      {url}")
+        else:
+            how = ", ".join(_USE_LABELS[u] for u in item.use)
+            typer.echo(f"- {item.name} [{item.id}]{mark}: sin agente, con {how}. {item.why}")
+
+
 def _render_mail_sources(result: Any) -> None:
     if result.demo:
         typer.echo("Demo: no se lee ningún buzón IMAP.")
@@ -2728,6 +2745,7 @@ register_tools(
         "get_cv_content": _render_cv_view,
         "save_cv_verification": _render_cv_verification,
         "list_sources": _render_source_list,
+        "get_portal_suggestions": _render_portal_suggestions,
         "list_mail_sources": _render_mail_sources,
         "save_source": _render_message,
         "record_source_run": _render_recorded_run,

@@ -171,7 +171,10 @@ ${t('exampleTwo')}`}</pre>
   )
 }
 
-function AddPlatformForm({ onDone }: { onDone: () => void }) {
+/** Lo que trae una sugerencia (fase 55.6): el nombre del portal y sus búsquedas. */
+export type PlatformDraft = { name: string; urls: string[] }
+
+function AddPlatformForm({ onDone, initial }: { onDone: () => void; initial?: PlatformDraft }) {
   const { t } = useTranslation('platforms', { keyPrefix: 'add' })
   const add = useAddPlatform()
   // Fase 27.3: la prioridad es un puesto sin empates. Por defecto, la última; en otro puesto, se
@@ -181,9 +184,12 @@ function AddPlatformForm({ onDone }: { onDone: () => void }) {
     .flatMap((s) => (s.browse?.priority ? [{ name: s.name, priority: s.browse.priority }] : []))
     .sort((a, b) => a.priority - b.priority)
   const last = taken.length + 1
-  const [name, setName] = useState('')
+  // `initial` solo cuenta al montar: el formulario se monta cada vez que se abre el diálogo.
+  const [name, setName] = useState(initial?.name ?? '')
   // Lo que se escribe; sin tocarlo, en un portal conocido por su nombre, las búsquedas del perfil.
-  const [ownUrls, setUrls] = useState<string | null>(null)
+  const [ownUrls, setUrls] = useState<string | null>(
+    initial?.urls.length ? initial.urls.join('\n') : null,
+  )
   const [ownAccess, setAccess] = useState<BrowseAccess | null>(null)
   const [chosen, setChosen] = useState<number | null>(null) // sin elegir: la última
   const priority = chosen ?? last
@@ -357,9 +363,12 @@ export function EditPlatformButton({ source }: { source: SourceView }) {
 export function AddPlatformButton({
   primary = false,
   render,
+  initial,
 }: {
   primary?: boolean
   render?: (open: () => void, label: string) => ReactNode
+  /** Fase 55.6: el diálogo, ya relleno con un portal sugerido. */
+  initial?: PlatformDraft
 }) {
   const { t } = useTranslation('platforms', { keyPrefix: 'add' })
   const [open, setOpen] = useState(false)
@@ -375,7 +384,7 @@ export function AddPlatformButton({
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          {open && <AddPlatformForm onDone={() => setOpen(false)} />}
+          {open && <AddPlatformForm onDone={() => setOpen(false)} initial={initial} />}
         </DialogContent>
       </Dialog>
     </>
