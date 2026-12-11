@@ -322,7 +322,7 @@ describe('Sección CV de la ficha', () => {
     expect(screen.queryByRole('region', { name: 'Comparar diseños' })).not.toBeInTheDocument()
   })
 
-  it('muestra los problemas del verificador', async () => {
+  it('separa los errores del verificador de las sugerencias y del recuento de requisitos', async () => {
     mockApi({
       'GET /status': status(),
       'GET /jobs/1': approved,
@@ -330,7 +330,27 @@ describe('Sección CV de la ficha', () => {
         verification: {
           passed: false,
           issues: [
-            { severity: 'blocker', location: 'experience[0].bullets[1]', problem: 'Cifra que no está en el perfil.', suggestion: 'Quítala.' },
+            {
+              severity: 'blocker',
+              location: 'experience[0].bullets[1]',
+              problem: 'Cifra que no está en el perfil.',
+              suggestion: 'Quítala.',
+              area: 'content',
+            },
+            {
+              severity: 'warning',
+              location: 'subtitle',
+              problem: 'Podría destacar otra tecnología.',
+              suggestion: '',
+              area: 'content',
+            },
+            {
+              severity: 'warning',
+              location: 'coverage > «Inglés C1»',
+              problem: 'Sale como hueco.',
+              suggestion: 'Marcarlo como cubierto.',
+              area: 'coverage',
+            },
           ],
         },
       }),
@@ -338,9 +358,18 @@ describe('Sección CV de la ficha', () => {
     })
     renderApp('/jobs/1?tab=application')
     const section = await screen.findByRole('region', { name: 'CV' })
-    expect(await within(section).findByText('El verificador encontró problemas')).toBeInTheDocument()
-    expect(within(section).getByText('Bloqueante · experience[0].bullets[1]')).toBeInTheDocument()
+    expect(await within(section).findByText('Queda 1 error por corregir antes de enviar este CV')).toBeInTheDocument()
+    expect(within(section).getByText('Error · experience[0].bullets[1]')).toBeInTheDocument()
     expect(within(section).getByText('Cifra que no está en el perfil.')).toBeInTheDocument()
+    expect(within(section).getByRole('button', { name: /Corregir con el agente/ })).toBeInTheDocument()
+
+    // Las sugerencias y los ajustes del recuento salen plegados, no como errores.
+    expect(within(section).queryByText('Podría destacar otra tecnología.')).not.toBeInTheDocument()
+    expect(within(section).queryByText('Sale como hueco.')).not.toBeInTheDocument()
+    await userEvent.click(within(section).getByRole('button', { name: 'Ver 1 sugerencia del verificador' }))
+    expect(within(section).getByText('Sugerencia · subtitle')).toBeInTheDocument()
+    await userEvent.click(within(section).getByRole('button', { name: 'Ver 1 nota sobre la lista de requisitos' }))
+    expect(within(section).getByText('Lista de requisitos · coverage > «Inglés C1»')).toBeInTheDocument()
   })
   it('enseña la matriz de cobertura del CV: cubiertos, huecos y «No la tengo» (fase 49)', async () => {
     const base = jobCv([renderResult(1, { selected: true })]).cv!
@@ -353,19 +382,43 @@ describe('Sección CV de la ficha', () => {
         where: ['experience' as const, 'skills' as const],
       },
       { requirement: 'Kafka', kind: 'preferred' as const, status: 'gap' as const, evidence: [], where: [] },
+      { requirement: 'Inglés  C1', kind: 'basic' as const, status: 'gap' as const, evidence: [], where: [] },
       { requirement: 'Docker', kind: 'preferred' as const, status: 'declined' as const, evidence: [], where: [] },
     ]
     mockApi({
       'GET /status': status(),
       'GET /jobs/1': cvReady,
       'GET /jobs/1/cv': jobCv([renderResult(1, { selected: true })], { content: { ...base.content, coverage } }),
+      // El cruce de la app: el perfil sí respalda el inglés, aunque el CV lo dé como hueco.
+      'GET /jobs/1/requirements': {
+        job_id: 1,
+        extraction_id: 3,
+        needs_reextraction: false,
+        requirements: [
+          {
+            text: 'Inglés C1',
+            kind: 'basic',
+            keywords: ['Inglés'],
+            status: 'supported',
+            evidence: [{ kind: 'language', ref: 'Inglés (C1)', keyword: 'Inglés', via: 'text' }],
+            missing_keywords: [],
+            marks: [],
+            evidence_truncated: false,
+          },
+        ],
+        basic: { supported: 1, partial: 0, gap: 0 },
+        preferred: { supported: 0, partial: 0, gap: 0 },
+      },
       'GET /templates': templateList(),
     })
     renderApp('/jobs/1?tab=application')
     await userEvent.click(await screen.findByRole('tab', { name: 'Diseño' }))
     const matrix = await screen.findByLabelText('Requisitos de la oferta')
-    expect(within(matrix).getByText(/Cubre 1 de 3 requisitos/)).toBeInTheDocument()
+    expect(within(matrix).getByText(/Cubre 1 de 4 requisitos/)).toBeInTheDocument()
     expect(within(matrix).getByText('Sin prueba en el perfil: Kafka')).toBeInTheDocument()
+    expect(
+      await within(matrix).findByText('El perfil lo respalda, pero el CV no lo cuenta como cubierto: Inglés C1'),
+    ).toBeInTheDocument()
     expect(within(matrix).getByText('Marcados como «No la tengo»: Docker')).toBeInTheDocument()
     await userEvent.click(within(matrix).getByRole('button', { name: 'Ver los requisitos uno a uno' }))
     expect(within(matrix).getByText('Python y SQL avanzados')).toBeInTheDocument()

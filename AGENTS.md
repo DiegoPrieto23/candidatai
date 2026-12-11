@@ -173,7 +173,10 @@ Los skills de `.agents/skills/` siguen `docs/POLICIES.md` y usan estas convencio
 - **Tono**: lo que guardas en la app para que lo lea el usuario (valoraciones de encaje, respuestas
   del Asistente, preguntas de `ask_user`, notas, guías y planes) va en tono formal e impersonal: en
   español, sin «tú» ni «usted» («el perfil», «se recomienda preparar…»); en inglés, formal y sin
-  contracciones. Los CVs, las cartas y los mensajes a empresas siguen su propio estilo. La
-  conversación en tu ventana puede ser natural.
+  contracciones. Y en palabras de quien usa la app, sin referencias internas: ni secciones de las
+  políticas («§1.2»), ni campos o valores de la app (`where`, `covered`), ni ids del perfil, ni
+  nombres de skills o herramientas; se dice qué pasa y qué hacer («añadirlo antes al perfil»). Los
+  CVs, las cartas y los mensajes a empresas siguen su propio estilo. La conversación en tu ventana
+  puede ser natural.
 - **Invocación**: cada agente tiene su sintaxis (`/generate-cv 42` en Claude Code,
   `$generate-cv 42` en Codex); también basta con pedirlo en lenguaje natural.

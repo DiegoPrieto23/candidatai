@@ -1,21 +1,36 @@
 import { ListChecksIcon } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import type { CvView } from '@/api/client'
+import { useJobRequirements } from '@/api/queries'
 import { Reveal } from '@/components/Reveal'
 import { SECTION_LABEL } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 
 type CoverageItem = CvView['content']['coverage'][number]
 
+/** Como `fold_key` del servidor: sin mayúsculas ni espacios de más. */
+const requirementKey = (text: string) => text.toLocaleLowerCase().split(/\s+/).filter(Boolean).join(' ')
+
 /**
  * La matriz de cobertura del CV (fase 49): cuántos requisitos de la oferta cubre, cuáles quedan sin
  * prueba en el perfil y cuáles ha dicho el candidato que no tiene. Los CVs anteriores no la llevan.
+ *
+ * Un hueco que el perfil sí respalda (según el cruce de requisitos de la app) no se llama «sin prueba
+ * en el perfil»: es el CV el que no lo cuenta, y se arregla con una corrección.
  */
-export function CvCoverage({ coverage }: { coverage: CoverageItem[] }) {
+export function CvCoverage({ coverage, jobId }: { coverage: CoverageItem[]; jobId: number }) {
   const { t } = useTranslation('cv', { keyPrefix: 'coverage' })
+  const requirements = useJobRequirements(jobId, coverage.length > 0)
   if (coverage.length === 0) return null
+  const backed = new Set(
+    (requirements.data?.requirements ?? [])
+      .filter((r) => r.status === 'supported')
+      .map((r) => requirementKey(r.text)),
+  )
   const covered = coverage.filter((c) => c.status === 'covered').length
-  const gaps = coverage.filter((c) => c.status === 'gap').map((c) => c.requirement)
+  const allGaps = coverage.filter((c) => c.status === 'gap').map((c) => c.requirement)
+  const backedGaps = allGaps.filter((r) => backed.has(requirementKey(r)))
+  const gaps = allGaps.filter((r) => !backed.has(requirementKey(r)))
   const declined = coverage.filter((c) => c.status === 'declined').map((c) => c.requirement)
   return (
     <div className="space-y-2 text-sm" aria-label={t('aria')}>
@@ -23,6 +38,9 @@ export function CvCoverage({ coverage }: { coverage: CoverageItem[] }) {
         <ListChecksIcon className="size-[18px] text-primary" weight="duotone" />
         {t('summary', { covered, total: coverage.length })}
       </p>
+      {backedGaps.length > 0 && (
+        <p className="text-muted-foreground">{t('backedGaps', { list: backedGaps.join(' · ') })}</p>
+      )}
       {gaps.length > 0 && <p className="text-muted-foreground">{t('gaps', { list: gaps.join(' · ') })}</p>}
       {declined.length > 0 && (
         <p className="text-muted-foreground">{t('declined', { list: declined.join(' · ') })}</p>

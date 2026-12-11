@@ -26,7 +26,16 @@ import {
   type Stage,
   type TemplateInfo,
 } from '@/api/client'
-import { useAgentRuns, useJobCv, useJobRequirements, useRenderCv, useSelectRender, useTemplates } from '@/api/queries'
+import {
+  useAgentRuns,
+  useCvHistory,
+  useJobCv,
+  useJobRequirements,
+  useRenderCv,
+  useRequestCvCorrection,
+  useSelectRender,
+  useTemplates,
+} from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
 import { CvBrief } from '@/components/CvBrief'
 import { CvCorrection } from '@/components/CvCorrection'
@@ -81,6 +90,16 @@ function Chip({ children, tone = 'plain' }: { children: ReactNode; tone?: 'plain
 
 // --- Verificación --------------------------------------------------------------------------------
 
+type VerificationIssue = NonNullable<CvView['verification']>['issues'][number]
+
+/** Lo que cabe en «Qué corregir» (lo mismo que en `CvCorrection`). */
+const MAX_FIX_INSTRUCTION = 2000
+
+/**
+ * El veredicto, separado en tres: los errores (lo único que impide enviar el CV), las sugerencias
+ * de criterio (opcionales) y los ajustes de la matriz de requisitos, que no cambian el documento.
+ * Solo los errores salen abiertos y en rojo; los ajustes del recuento van con ellos a la corrección.
+ */
 function Verification({ cv, jobId, canVerify }: { cv: CvView; jobId: number; canVerify: boolean }) {
   const { t } = useTranslation('cv', { keyPrefix: 'verification' })
   const verification = cv.verification
@@ -102,6 +121,9 @@ function Verification({ cv, jobId, canVerify }: { cv: CvView; jobId: number; can
       </div>
     )
   }
+  const blockers = verification.issues.filter((i) => i.severity === 'blocker')
+  const suggestions = verification.issues.filter((i) => i.severity !== 'blocker' && i.area !== 'coverage')
+  const coverage = verification.issues.filter((i) => i.severity !== 'blocker' && i.area === 'coverage')
   return (
     <div className="space-y-2">
       <p className={cn('flex items-center gap-2 text-sm font-medium', !verification.passed && 'text-destructive')}>
@@ -110,30 +132,86 @@ function Verification({ cv, jobId, canVerify }: { cv: CvView; jobId: number; can
         ) : (
           <SealWarningIcon className="size-[18px]" weight="duotone" />
         )}
-        {verification.passed ? t('passed') : t('failed')}
+        {verification.passed ? t('passed') : t('failed', { count: Math.max(blockers.length, 1) })}
       </p>
-      {verification.issues.length > 0 &&
-        (verification.passed ? (
-          // Verificado: los avisos son retoques opcionales, plegados.
-          <Reveal label={t('showWarnings', { count: verification.issues.length })}>
-            <Issues issues={verification.issues} />
-          </Reveal>
-        ) : (
-          <Issues issues={verification.issues} />
-        ))}
-      {!verification.passed && verify}
+      {blockers.length > 0 && <Issues issues={blockers} />}
+      {!verification.passed && canVerify && (
+        <FixWithAgent jobId={jobId} issues={[...blockers, ...coverage]} label={t('fix')} extra={verify} />
+      )}
+      {suggestions.length > 0 && (
+        <Reveal label={t('showSuggestions', { count: suggestions.length })}>
+          <p className="mb-1.5 text-xs text-muted-foreground">{t('suggestionsHint')}</p>
+          <Issues issues={suggestions} />
+        </Reveal>
+      )}
+      {coverage.length > 0 && (
+        <Reveal label={t('showCoverage', { count: coverage.length })}>
+          <p className="mb-1.5 text-xs text-muted-foreground">{t('coverageHint')}</p>
+          <Issues issues={coverage} />
+          {/* Con errores, el botón de arriba ya las incluye. */}
+          {verification.passed && canVerify && (
+            <div className="mt-2">
+              <FixWithAgent jobId={jobId} issues={coverage} label={t('fixCoverage')} />
+            </div>
+          )}
+        </Reveal>
+      )}
     </div>
   )
 }
 
-function Issues({ issues }: { issues: NonNullable<CvView['verification']>['issues'] }) {
+/** Pide a `correct-cv` justo estos problemas, escritos en «Qué corregir» por la app. */
+function FixWithAgent({
+  jobId,
+  issues,
+  label,
+  extra,
+}: {
+  jobId: number
+  issues: VerificationIssue[]
+  label: string
+  extra?: ReactNode
+}) {
   const { t } = useTranslation('cv', { keyPrefix: 'verification' })
+  const history = useCvHistory(jobId)
+  const request = useRequestCvCorrection(jobId)
+  const pending = history.data?.correction?.status === 'pending'
+  const instruction = [t('fixPrompt'), ...issues.map((i) => `- ${i.location}: ${i.suggestion || i.problem}`)]
+    .join('\n')
+    .slice(0, MAX_FIX_INSTRUCTION)
+  return (
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap gap-2">
+        <AgentButton
+          action="correct-cv"
+          jobId={jobId}
+          prepare={() => request.mutateAsync(instruction)}
+          disabled={request.isPending || pending}
+        >
+          {label}
+        </AgentButton>
+        {extra}
+      </div>
+      <p className="text-xs text-muted-foreground">{pending ? t('fixPending') : t('fixHint')}</p>
+      {request.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage(request.error)}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function Issues({ issues }: { issues: VerificationIssue[] }) {
+  const { t } = useTranslation('cv', { keyPrefix: 'verification' })
+  const label = (issue: VerificationIssue) =>
+    issue.severity === 'blocker' ? t('blocker') : issue.area === 'coverage' ? t('coverageNote') : t('suggestion')
   return (
     <ul className="space-y-1.5 text-sm">
       {issues.map((issue, i) => (
         <li key={i} className="rounded-md bg-muted/70 px-3 py-2">
           <span className={cn('font-medium', issue.severity === 'blocker' && 'text-destructive')}>
-            {issue.severity === 'blocker' ? t('blocker') : t('warning')} · {issue.location}
+            {label(issue)} · {issue.location}
           </span>
           <span className="block text-foreground/85">{issue.problem}</span>
           {issue.suggestion && <span className="block text-muted-foreground">{issue.suggestion}</span>}
@@ -715,7 +793,7 @@ function CvWorkspace({
   const main = (
     <div className="min-w-0 space-y-4">
       <Verification cv={cv} jobId={jobId} canVerify={canEdit} />
-      <CvCoverage coverage={cv.content.coverage} />
+      <CvCoverage coverage={cv.content.coverage} jobId={jobId} />
       <ul>{card(shown, true)}</ul>
       <CvPreview key={shown.render_id} render={shown} />
     </div>

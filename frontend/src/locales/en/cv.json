@@ -4,12 +4,23 @@
   "verification": {
     "pending": "Not verified yet. Versions your agent writes or corrects are verified automatically; the ones you edit, with this button.",
     "passed": "Verified: nothing made up or exaggerated",
-    "failed": "The verifier found problems",
-    "blocker": "Blocker",
-    "warning": "Warning",
-    "showWarnings_one": "Show {{count}} verifier note",
-    "showWarnings_other": "Show {{count}} verifier notes",
-    "verify": "Verify this version"
+    "failed_one": "{{count}} error to fix before sending this CV",
+    "failed_other": "{{count}} errors to fix before sending this CV",
+    "blocker": "Error",
+    "suggestion": "Suggestion",
+    "coverageNote": "Requirement list",
+    "fix": "Fix with your agent",
+    "fixHint": "Your agent applies only these fixes, without rewriting the CV, and verifies the new version. The previous one is kept.",
+    "fixPending": "A correction is already waiting for your agent.",
+    "fixPrompt": "Fix what the verifier found:",
+    "showSuggestions_one": "Show {{count}} verifier suggestion",
+    "showSuggestions_other": "Show {{count}} verifier suggestions",
+    "suggestionsHint": "They are optional: they may improve the fit, but they are not errors. To apply one, ask for it in “Ask for changes”.",
+    "showCoverage_one": "Show {{count}} note about the requirement list",
+    "showCoverage_other": "Show {{count}} notes about the requirement list",
+    "coverageHint": "This page counts how many job requirements the CV covers (“Covers X of Y”). These notes say where that count does not match the CV. They do not change the PDF, only the count.",
+    "verify": "Verify this version",
+    "fixCoverage": "Fix the count with your agent"
   },
   "template": {
     "legend": "Template",
@@ -214,6 +225,7 @@
     "kind": {
       "basic": "basic",
       "preferred": "preferred"
-    }
+    },
+    "backedGaps": "Your profile backs it, but the CV does not count it as covered: {{list}}"
   }
 }

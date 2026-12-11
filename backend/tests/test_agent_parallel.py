@@ -3,6 +3,7 @@ ni dos lotes de la misma acción, con tope por agente y reintentos si SQLite est
 
 import threading
 import time
+from datetime import timedelta
 
 import pytest
 from sqlalchemy import select
@@ -111,7 +112,10 @@ def test_two_jobs_at_once_and_the_same_job_never_twice(monkeypatch: pytest.Monke
     ra, rb, rc = run_row(a), run_row(b), run_row(c)
     assert ra.started_at and ra.finished_at and rb.started_at and rb.finished_at and rc.started_at
     assert rb.started_at < ra.finished_at and ra.started_at < rb.finished_at  # a la vez
-    assert rc.started_at >= ra.finished_at  # la misma oferta, después
+    # La misma oferta, después. Con margen: el reloj de Windows puede ir unos milisegundos
+    # hacia atrás entre hilos, y a la vez sería solaparse los 3 s que dura cada una.
+    assert rc.started_at >= ra.finished_at - timedelta(milliseconds=500)
+    assert rc.started_at >= ra.started_at + timedelta(seconds=2)
 
 
 def _running(*run_ids: int) -> None:

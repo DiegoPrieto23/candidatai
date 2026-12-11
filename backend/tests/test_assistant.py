@@ -428,8 +428,10 @@ def test_api_conversations(client: TestClient, fake: Path) -> None:
     )
     path = f"/agent/assistant/conversations/{first['conversation_id']}"
     evil = {"Origin": "https://evil.example"}
-    assert client.delete(path, headers=evil).status_code == 403
-    assert client.delete(path, headers=JSON).status_code == 204
+    assert client.request("DELETE", path, json={}, headers=evil).status_code == 403
+    # Sin cuerpo JSON no vale: es lo que la UI no mandaba y hacía fallar el borrado.
+    assert client.delete(path).status_code == 403
+    assert client.request("DELETE", path, json={}, headers=JSON).status_code == 204
     assert client.get(path).status_code == 404
     assert client.get("/agent/assistant/conversations").json()["conversations"] == []
 

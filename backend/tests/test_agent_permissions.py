@@ -257,9 +257,14 @@ def test_api_lists_and_removes_always_rules(client: TestClient) -> None:
         session.add(AgentPermissionRule(tool="Read", detail="C:/x.txt"))
     rules = client.get("/agent/permission-rules").json()["rules"]
     assert [(r["tool"], r["detail"]) for r in rules] == [("Read", "C:/x.txt")]
-    removed = client.delete(f"/agent/permission-rules/{rules[0]['id']}", headers=JSON)
+    removed = client.request(
+        "DELETE", f"/agent/permission-rules/{rules[0]['id']}", json={}, headers=JSON
+    )
     assert removed.status_code == 200 and removed.json() == {"rules": []}
-    assert client.delete("/agent/permission-rules/999", headers=JSON).status_code == 404
+    assert (
+        client.request("DELETE", "/agent/permission-rules/999", json={}, headers=JSON).status_code
+        == 404
+    )
 
 
 def test_only_the_ui_answers_a_permission(client: TestClient, run_id: int) -> None:

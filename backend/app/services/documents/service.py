@@ -25,7 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.models import Document, DocumentRender, Job
+from app.models import Document, DocumentRender, Job, SkillGapMark
 from app.schemas.cv import CvContent, CvRenderOptions, CvVerification, PageSize, SectionName
 from app.schemas.llm_io import JobExtraction
 from app.schemas.profile import CandidateProfile
@@ -43,6 +43,7 @@ from app.services.documents import (
 )
 from app.services.documents.engines import render_files
 from app.services.documents.options import RenderWarning
+from app.services.matching.requirements import cover_requirements
 from app.services.pipeline import CV_STAGES, Actor, EventType, InvalidTransitionError, Stage
 
 CV_KIND = "cv"
@@ -92,6 +93,14 @@ class SaveContentResult(BaseModel):
     render: RenderResult
 
 
+class CoverageHint(BaseModel):
+    """Un requisito que el perfil respalda y la matriz da como hueco (o no recoge)."""
+
+    requirement: str
+    evidence: list[str]  # lo que lo respalda en el perfil, como en `get_requirements_coverage`
+    message: str
+
+
 class CvFitCheck(BaseModel):
     """Cómo quedaría un CV, sin guardar nada: para ajustarlo antes de que exista la versión."""
 
@@ -105,6 +114,9 @@ class CvFitCheck(BaseModel):
     # `None` si no se ha podido medir (maquetación apagada o PDF sin texto).
     last_page_fill_pct: int | None = None
     free_lines: int | None = None
+    # Requisitos que el perfil respalda del todo y la matriz deja como hueco o fuera: casi siempre
+    # un olvido. Se resuelven antes de guardar (cubrirlos, o dejarlos si la prueba no basta).
+    coverage_hints: list[CoverageHint] = []
 
 
 class CvTooLongError(ValueError):
@@ -688,9 +700,44 @@ def check_fit(
             warnings=warnings,
             last_page_fill_pct=files.fill.last_page_fill_pct if files.fill else None,
             free_lines=files.fill.free_lines if files.fill else None,
+            coverage_hints=coverage_hints(session, content, stored.profile, extraction),
         )
     finally:
         discard(files)
+
+
+def coverage_hints(
+    session: Session,
+    content: CvContent,
+    profile: CandidateProfile,
+    extraction: JobExtraction | None,
+) -> list[CoverageHint]:
+    """Los requisitos con todas sus keywords respaldadas por el perfil que la matriz da como
+    `gap` o no recoge. Los marcados «No la tengo» no cuentan: son `declined`."""
+    if extraction is None or not extraction.requirements:
+        return []
+    marks = {m.skill_key: m.status for m in session.scalars(select(SkillGapMark))}
+    matrix = {checks.fold_key(c.requirement): c.status for c in content.coverage}
+    hints: list[CoverageHint] = []
+    for req in cover_requirements(extraction.requirements, profile, marks):
+        status = matrix.get(checks.fold_key(req.text))
+        if req.status != "supported" or status not in (None, "gap"):
+            continue
+        if any(m.mark == "gap" for m in req.marks):
+            continue
+        refs = list(dict.fromkeys(e.ref for e in req.evidence))
+        where = "sale como `gap`" if status == "gap" else "no está en `coverage`"
+        hints.append(
+            CoverageHint(
+                requirement=req.text,
+                evidence=refs,
+                message=f"«{req.text}» {where}, pero el perfil lo respalda ("
+                + ", ".join(refs)
+                + "). Si el CV lo cuenta, márcalo `covered` con esa evidencia; si la prueba no "
+                "basta (p. ej., un nivel de idioma menor que el pedido), déjalo como está.",
+            )
+        )
+    return hints
 
 
 def save_content(

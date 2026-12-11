@@ -898,7 +898,7 @@ export function useDeletePermissionRule() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (ruleId: number) =>
-      unwrap(api.DELETE('/agent/permission-rules/{rule_id}', { params: { path: { rule_id: ruleId } } })),
+      unwrap(api.DELETE('/agent/permission-rules/{rule_id}', { params: { path: { rule_id: ruleId } }, body: {} })),
     onSuccess: (data) => client.setQueryData(keys.permissionRules, data),
   })
 }
@@ -1855,7 +1855,10 @@ export function useDeleteAssistantConversation() {
     mutationFn: (id: number) =>
       unwrap(
         api
-          .DELETE('/agent/assistant/conversations/{conversation_id}', { params: { path: { conversation_id: id } } })
+          .DELETE('/agent/assistant/conversations/{conversation_id}', {
+            params: { path: { conversation_id: id } },
+            body: {},
+          })
           .then(withNoContent),
       ),
     onSuccess: (_, id) => {

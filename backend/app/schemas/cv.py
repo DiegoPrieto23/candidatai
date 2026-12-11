@@ -89,7 +89,7 @@ class CvLanguageItem(_Strict):
 
 CoverageStatus = Literal["covered", "gap", "declined"]
 CoverageWhere = Literal[
-    "summary", "experience", "projects", "skills", "education", "certifications"
+    "summary", "experience", "projects", "skills", "education", "certifications", "languages"
 ]
 MAX_COVERAGE = 40
 
@@ -108,7 +108,11 @@ class CvCoverageItem(_Strict):
     )
     kind: Literal["basic", "preferred"]
     status: CoverageStatus
-    evidence: list[Text] = Field(default=[], description="Ids del perfil que lo prueban.")
+    evidence: list[Text] = Field(
+        default=[],
+        description="Ids del perfil que lo prueban, el nombre de una skill del perfil o un idioma "
+        "del perfil («Inglés», o «Inglés (C1)» como lo da `get_requirements_coverage`).",
+    )
     where: list[CoverageWhere] = []
 
     @model_validator(mode="after")
@@ -189,6 +193,19 @@ class VerificationIssue(_Strict):
     location: str = Field(min_length=1, max_length=200)
     problem: str = Field(min_length=1, max_length=1000)
     suggestion: str = Field(default="", max_length=1000)
+    # `coverage`: la matriz de requisitos (el «cubre X de Y» de la ficha), que no cambia el
+    # documento; `content`, todo lo demás. Las verificaciones anteriores no lo traen: se deduce de
+    # `location`.
+    area: Literal["content", "coverage"] = Field(
+        default="content",
+        description="`coverage` si el problema es de la matriz `coverage` y no del texto.",
+    )
+
+    @model_validator(mode="after")
+    def _coverage_area(self) -> Self:
+        if self.location.strip().casefold().startswith("coverage"):
+            self.area = "coverage"
+        return self
 
 
 class CvVerification(_Strict):
@@ -200,6 +217,33 @@ class CvVerification(_Strict):
         if self.passed and any(i.severity == "blocker" for i in self.issues):
             raise ValueError("`passed` no puede ser true si hay algún problema `blocker`.")
         return self
+
+
+# Lo que delata un texto escrito para el agente y no para quien lee la ficha: una sección de las
+# políticas («§1.2») o un nombre técnico entre comillas invertidas (`where`, `covered`, un id).
+_INTERNAL_MARKS = ("§", "`")
+
+
+def require_plain_issues(verification: CvVerification) -> CvVerification:
+    """`problem` y `suggestion` los lee el usuario en la ficha: en palabras suyas, sin referencias
+    internas. Se comprueba al guardar, no al leer, para que las verificaciones antiguas se sigan
+    viendo."""
+    bad = [
+        f"issues[{n}].{field}"
+        for n, issue in enumerate(verification.issues)
+        for field in ("problem", "suggestion")
+        if any(mark in getattr(issue, field) for mark in _INTERNAL_MARKS)
+    ]
+    if bad:
+        raise ValueError(
+            "Estos textos los lee el usuario en la ficha y llevan referencias internas (una "
+            "sección de las políticas con «§» o un nombre técnico entre comillas invertidas): "
+            + ", ".join(bad)
+            + ". Explica qué pasa y qué cambiar en palabras («Kafka es un conocimiento básico: "
+            "ponerlo como “Conocimientos de Kafka”», «marcarlo como cubierto en el resumen»), "
+            "sin «§», campos, ids ni nombres de herramientas."
+        )
+    return verification
 
 
 # --- Plantillas (`template.yaml`) -----------------------------------------------------------

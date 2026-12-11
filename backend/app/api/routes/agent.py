@@ -185,7 +185,9 @@ def list_permission_rules(session: SessionDep) -> agent_permissions.PermissionRu
     operation_id="delete_permission_rule",
     dependencies=[Depends(require_ui)],
 )
-def delete_permission_rule(session: SessionDep, rule_id: int) -> agent_permissions.PermissionRules:
+def delete_permission_rule(
+    session: SessionDep, rule_id: int, _body: EmptyBody
+) -> agent_permissions.PermissionRules:
     """Quita un «permitir siempre»: la próxima vez se vuelve a preguntar."""
     try:
         return agent_permissions.delete_rule(session, rule_id)
@@ -709,7 +711,9 @@ def get_assistant_conversation(
     status_code=status.HTTP_204_NO_CONTENT,
     dependencies=[Depends(require_ui)],
 )
-def delete_assistant_conversation(session: SessionDep, conversation_id: int) -> Response:
+def delete_assistant_conversation(
+    session: SessionDep, conversation_id: int, _body: EmptyBody
+) -> Response:
     """Borra la conversación (con confirmación en la UI), cancelando lo que siga en marcha."""
     try:
         assistant.delete_conversation(session, conversation_id)

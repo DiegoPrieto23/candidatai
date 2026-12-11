@@ -14683,6 +14683,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -18814,6 +18824,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
             "description": "Successful Response"
@@ -32168,7 +32188,7 @@
             },
             "type": "array",
             "title": "Evidence",
-            "description": "Ids del perfil que lo prueban.",
+            "description": "Ids del perfil que lo prueban, el nombre de una skill del perfil o un idioma del perfil («Inglés», o «Inglés (C1)» como lo da `get_requirements_coverage`).",
             "default": []
           },
           "where": {
@@ -32180,7 +32200,8 @@
                 "projects",
                 "skills",
                 "education",
-                "certifications"
+                "certifications",
+                "languages"
               ]
             },
             "type": "array",
@@ -48125,6 +48146,16 @@
             "maxLength": 1000,
             "title": "Suggestion",
             "default": ""
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "content",
+              "coverage"
+            ],
+            "title": "Area",
+            "description": "`coverage` si el problema es de la matriz `coverage` y no del texto.",
+            "default": "content"
           }
         },
         "additionalProperties": false,

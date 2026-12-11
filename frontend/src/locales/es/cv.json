@@ -4,12 +4,23 @@
   "verification": {
     "pending": "Sin verificar todavía. Las versiones que redacta o corrige el agente se verifican solas; las editadas a mano, con este botón.",
     "passed": "Verificado: nada inventado ni exagerado",
-    "failed": "El verificador encontró problemas",
-    "blocker": "Bloqueante",
-    "warning": "Aviso",
-    "showWarnings_one": "Ver {{count}} aviso del verificador",
-    "showWarnings_other": "Ver {{count}} avisos del verificador",
-    "verify": "Verificar esta versión"
+    "failed_one": "Queda {{count}} error por corregir antes de enviar este CV",
+    "failed_other": "Quedan {{count}} errores por corregir antes de enviar este CV",
+    "blocker": "Error",
+    "suggestion": "Sugerencia",
+    "coverageNote": "Lista de requisitos",
+    "fix": "Corregir con el agente",
+    "fixHint": "El agente aplica solo estas correcciones, sin rehacer el CV, y verifica la versión nueva. La anterior se conserva.",
+    "fixPending": "Ya hay una corrección esperando al agente.",
+    "fixPrompt": "Corregir lo que encontró el verificador:",
+    "showSuggestions_one": "Ver {{count}} sugerencia del verificador",
+    "showSuggestions_other": "Ver {{count}} sugerencias del verificador",
+    "suggestionsHint": "Son opcionales: pueden mejorar el encaje, pero no son errores. Para aplicar alguna, se pide en «Pedir cambios».",
+    "showCoverage_one": "Ver {{count}} nota sobre la lista de requisitos",
+    "showCoverage_other": "Ver {{count}} notas sobre la lista de requisitos",
+    "coverageHint": "La ficha cuenta cuántos requisitos de la oferta cubre el CV («Cubre X de Y»). Estas notas dicen dónde ese recuento no cuadra con el CV. No cambian el PDF, solo el recuento.",
+    "verify": "Verificar esta versión",
+    "fixCoverage": "Corregir el recuento con el agente"
   },
   "template": {
     "legend": "Plantilla",
@@ -214,6 +225,7 @@
     "kind": {
       "basic": "básico",
       "preferred": "deseable"
-    }
+    },
+    "backedGaps": "El perfil lo respalda, pero el CV no lo cuenta como cubierto: {{list}}"
   }
 }

@@ -6343,7 +6343,7 @@ export interface components {
             status: "covered" | "gap" | "declined";
             /**
              * Evidence
-             * @description Ids del perfil que lo prueban.
+             * @description Ids del perfil que lo prueban, el nombre de una skill del perfil o un idioma del perfil («Inglés», o «Inglés (C1)» como lo da `get_requirements_coverage`).
              * @default []
              */
             evidence: string[];
@@ -6351,7 +6351,7 @@ export interface components {
              * Where
              * @default []
              */
-            where: ("summary" | "experience" | "projects" | "skills" | "education" | "certifications")[];
+            where: ("summary" | "experience" | "projects" | "skills" | "education" | "certifications" | "languages")[];
         };
         /** CvEditInput */
         CvEditInput: {
@@ -11754,6 +11754,13 @@ export interface components {
              * @default
              */
             suggestion: string;
+            /**
+             * Area
+             * @description `coverage` si el problema es de la matriz `coverage` y no del texto.
+             * @default content
+             * @enum {string}
+             */
+            area: "content" | "coverage";
         };
         /** WeekFunnel */
         WeekFunnel: {
@@ -23823,7 +23830,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmptyBody"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -27253,7 +27264,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmptyBody"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

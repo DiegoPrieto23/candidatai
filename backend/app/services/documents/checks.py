@@ -36,6 +36,10 @@ _BASIC_PREFIXES = (
 )
 
 
+# La forma que se pide para una skill básica, según el idioma del CV.
+_BASIC_FORM = {"es": "Conocimientos de {}", "en": "Knowledge of {}"}
+
+
 class ContentIssue(BaseModel):
     field: str  # relativo al contenido; la interfaz para agentes le pone delante `root` y puntos
     received: str | None
@@ -221,9 +225,24 @@ def validate_content(
                         "pide: quítala del CV.",
                     )
                 )
+            elif is_basic(key) and _strip_basic_prefix(item) == item:
+                # Suelta en la lista se lee como experiencia; POLICIES §1.2 pide decir que son
+                # conocimientos.
+                issues.append(
+                    ContentIssue(
+                        field=field,
+                        received=item,
+                        reason="Es una skill básica (nivel B o `basic_skills`): solo puede salir "
+                        "como conocimientos, nunca como una skill más de la lista.",
+                        expected=_BASIC_FORM[content.language].format(item),
+                    )
+                )
 
+    issues += _subtitle_issues(content, levels, basics, index)
     issues += _group_language_issues(content)
-    issues += _coverage_issues(content, refs, set(levels) | basics, index, extraction)
+    languages = {language_key(item.language) for item in profile.languages}
+    issues += _coverage_issues(content, refs, set(levels) | basics, languages, index, extraction)
+    issues += _coverage_where_issues(content, refs, set(levels) | basics, languages, index)
 
     if issues:
         raise CvContentError(issues)
@@ -329,15 +348,22 @@ def requirement_names(extraction: JobExtraction | None) -> dict[str, tuple[str, 
     return names
 
 
+def language_key(name: str) -> str:
+    """«Inglés (C1)» o «inglés» -> «ingles»: un idioma del perfil, con su nivel o sin él."""
+    return fold(re.sub(r"\s*\([^)]*\)\s*$", "", name))
+
+
 def _coverage_issues(
     content: CvContent,
     refs: dict[str, str],
     skills: set[str],
+    languages: set[str],
     index: dict[str, str],
     extraction: JobExtraction | None,
 ) -> list[ContentIssue]:
-    """`coverage` cita requisitos de la extracción y pruebas del perfil: ids (`exp-x/a1`) o el
-    nombre de una skill del perfil, cuando solo la respalda la lista de skills."""
+    """`coverage` cita requisitos de la extracción y pruebas del perfil: ids (`exp-x/a1`), el
+    nombre de una skill del perfil, cuando solo la respalda la lista de skills, o un idioma del
+    perfil."""
     issues: list[ContentIssue] = []
     names = requirement_names(extraction)
     texts = [n for n, _ in names.values()]
@@ -366,14 +392,112 @@ def _coverage_issues(
                 )
             )
         for e, ref in enumerate(item.evidence):
-            if ref not in refs and canonical(ref, index) not in skills:
+            if (
+                ref not in refs
+                and canonical(ref, index) not in skills
+                and language_key(ref) not in languages
+            ):
                 issues.append(
                     ContentIssue(
                         field=f"{field}.evidence[{e}]",
                         received=ref,
-                        reason="La evidencia no existe en el perfil: un id (`exp-acme/a2`) o el "
-                        "nombre de una skill del perfil.",
+                        reason="La evidencia no existe en el perfil: un id (`exp-acme/a2`), el "
+                        "nombre de una skill del perfil o un idioma del perfil («Inglés»).",
                         hint=similar_hint(ref, refs, "Evidencias"),
+                    )
+                )
+    return issues
+
+
+def _subtitle_issues(
+    content: CvContent, levels: dict[str, str], basics: set[str], index: dict[str, str]
+) -> list[ContentIssue]:
+    """El subtítulo destaca solo skills F/C+: una C, una B o una básica va dentro de un logro."""
+    issues: list[ContentIssue] = []
+    for part in (p.strip() for p in content.subtitle.split("·")):
+        if not part:
+            continue
+        key = canonical(part, index)
+        level = levels.get(key, "basic" if key in basics else None)
+        if level in ("C", "B", "basic"):
+            issues.append(
+                ContentIssue(
+                    field="subtitle",
+                    received=part,
+                    reason="El subtítulo solo destaca skills de nivel F o C+: esta es de nivel "
+                    f"{'B' if level == 'basic' else level}. Cámbiala por una F o C+ que pida la "
+                    "oferta, o quítala; puede seguir en el logro que la respalda.",
+                )
+            )
+    return issues
+
+
+def _coverage_where_issues(
+    content: CvContent,
+    refs: dict[str, str],
+    skills: set[str],
+    languages: set[str],
+    index: dict[str, str],
+) -> list[ContentIssue]:
+    """Un requisito `covered` sale de verdad donde dice `where`.
+
+    Se comprueba lo que se puede sin IA: las skills citadas (en el resumen, en la lista o en un
+    bullet) y los ids (un bullet que cita esa evidencia, una formación o certificación incluida).
+    Si la prueba no se puede comprobar así (un id en el resumen), se da por buena.
+    """
+    summary = fold_text(content.summary)
+    listed = {skill_key(item, index) for group in content.skills for item in group.items}
+    sections = {
+        "experience": [(e.experience_id, e.bullets) for e in content.experience],
+        "projects": [(p.project_id, p.bullets) for p in content.projects],
+    }
+    included = {
+        "education": set(content.education_ids),
+        "certifications": set(content.certification_ids),
+    }
+    cv_languages = {language_key(item.language) for item in content.languages}
+    issues: list[ContentIssue] = []
+    for c, item in enumerate(content.coverage):
+        if item.status != "covered":
+            continue
+        ids = [e for e in item.evidence if e in refs]
+        named = [e for e in item.evidence if e not in refs and canonical(e, index) in skills]
+        spoken = [
+            language_key(e)
+            for e in item.evidence
+            if e not in refs and e not in named and language_key(e) in languages
+        ]
+        if not ids and not named and not spoken:
+            continue  # ninguna evidencia existe: ya lo dice `_coverage_issues`
+        for where in item.where:
+            found = True
+            if where == "summary":
+                found = (
+                    bool(ids)
+                    or any(skill_mentioned(summary, s, index) for s in named)
+                    or any(re.search(rf"\b{re.escape(lang)}\b", summary) for lang in spoken)
+                )
+            elif where == "languages":
+                found = any(lang in cv_languages for lang in spoken)
+            elif where == "skills":
+                found = not named or any(canonical(s, index) in listed for s in named)
+            elif where in sections:
+                entries = sections[where]
+                cited = {ev for _, bullets in entries for b in bullets for ev in b.evidence}
+                text = fold_text(" ".join(b.text for _, bullets in entries for b in bullets))
+                found = any(
+                    ref in cited or any(ref == entry_id for entry_id, _ in entries) for ref in ids
+                ) or any(skill_mentioned(text, s, index) for s in named)
+            elif where in included:
+                found = any(ref in included[where] for ref in ids)
+            if not found:
+                issues.append(
+                    ContentIssue(
+                        field=f"coverage[{c}].where",
+                        received=where,
+                        reason=f"El requisito «{item.requirement}» no sale en `{where}` con la "
+                        "evidencia citada: menciónalo ahí o quita esa sección de `where` (si no "
+                        "sale en ninguna, es `gap`).",
                     )
                 )
     return issues

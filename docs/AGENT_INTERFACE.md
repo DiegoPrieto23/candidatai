@@ -90,7 +90,7 @@ La app expone la misma interfaz de dos formas equivalentes, para que funcione co
 | `render_cv` | `cai cv render DOC [--file F] --json` | 08 | `document_id, options?: CvRenderOptions` (por defecto, todo `auto`); por CLI, `F` = las opciones | `RenderResult` (sus `warnings`, desde la 25.5, con los de maquetación: `page` y `fix`; con `fix: content` se recorta como con `too_long`, salvo `underfilled` (49.4), que pide ampliar; y desde la 49.5, `untranslated`, que se arregla en el perfil) | `cv_rendered` |
 | `get_cv_content` | `cai cv show (ID \| --document DOC) --json` | 08 | `job_id` (su versión vigente) o `document_id` | `CvContent`, `evidence` (texto de cada evidencia citada), `verification` y `renders` | — |
 | `get_cv_brief` | `cai cv brief ID --json` | 0.2.1 | `job_id` | `job_id`, `instructions` (las indicaciones del usuario para el CV de esa oferta, escritas en la ficha; vacías si no hay) y `updated_at` | — |
-| `check_cv_fit` | `cai cv check-fit ID --file F --json` | 39g | `job_id, content: CvContent, render_options?, correction_id?`; por CLI, `F` = el mismo fichero de `cai cv save` y **no se borra** para poder ajustarlo y repetir | `fits`, `pages`, `max_pages`, `template_id`, `warnings`, `last_page_fill_pct` y `free_lines` (cuánto ocupa la última página sobre su alto útil y las líneas que caben aún; `null` sin medida). Con la última por debajo de `layout.target_fill_pct`, aviso `underfilled` (`fix: content`: ampliar). Mide sin guardar nada | — |
+| `check_cv_fit` | `cai cv check-fit ID --file F --json` | 39g | `job_id, content: CvContent, render_options?, correction_id?`; por CLI, `F` = el mismo fichero de `cai cv save` y **no se borra** para poder ajustarlo y repetir | `fits`, `pages`, `max_pages`, `template_id`, `warnings`, `last_page_fill_pct` y `free_lines` (cuánto ocupa la última página sobre su alto útil y las líneas que caben aún; `null` sin medida). Con la última por debajo de `layout.target_fill_pct`, aviso `underfilled` (`fix: content`: ampliar). Y `coverage_hints` (`requirement`, `evidence`, `message`): requisitos que el perfil respalda del todo y la matriz `coverage` deja como `gap` o no recoge. Mide sin guardar nada | — |
 | `get_cv_correction` | `cai cv correction ID --json` | 39 | `job_id` | `job_id`, `document_id` (la versión vigente), `max_pages` (las páginas que pide su texto, si las pide), `current_pages` y `correction` (`id`, `instruction`, `status`, `note`, fechas), vacío si no hay nada pendiente. El texto es del usuario: se trata como dato y no respalda hechos. La orden de `correct-cv` nunca lo lleva | — |
 | `decline_cv_correction` | `cai cv correction-decline ID --reason R --json` | 39 | `correction_id`, `reason` (1-2000) | `ok`, `correction_id`, `job_id`, `status`. Cierra la corrección sin versión nueva cuando no se puede aplicar nada; el usuario ve el motivo. Ya cerrada: `not_allowed` | — |
 | `save_cv_verification` | `cai cv save-verification DOC --file F --json` | 08 | `document_id, verification: CvVerification` | `ok`, `passed`, `stage` y `note` (por qué no pasa a `cv_ready`, si no pasa) | `cv_verified` / `cv_rejected` |
@@ -981,14 +981,16 @@ coverage: [{                           # matriz de cobertura (fase 49), máx. 40
   requirement: str,                    # texto literal de un requisito de la extracción (sin requisitos: una skill obligatoria o deseable)
   kind: basic|preferred,               # el del requisito (sin requisitos: obligatoria = basic, deseable = preferred)
   status: covered|gap|declined,        # covered: el CV lo prueba; gap: el perfil no; declined: el candidato dijo «No la tengo»
-  evidence: [str],                     # covered: ids del perfil, o el nombre de una skill del perfil; vacío en gap y declined
-  where: [summary|experience|projects|skills|education|certifications]   # covered: dónde sale en el CV; vacío en gap y declined
+  evidence: [str],                     # covered: ids del perfil, el nombre de una skill del perfil o un idioma del perfil («Inglés», «Inglés (C1)»); vacío en gap y declined
+  where: [summary|experience|projects|skills|education|certifications|languages]   # covered: dónde sale en el CV; vacío en gap y declined
 }]
 ```
 `experience` necesita al menos una entrada y cada bullet al menos una evidencia; el resto de
 listas pueden ir vacías. `save_cv_content` rechaza el contenido si algún id o alguna evidencia
 no existen en el perfil, si aparece una skill que no está en el perfil, si una skill básica
-(nivel B o `basic_skills`) no la pide la oferta, si el nombre de un grupo de skills trae palabras
+(nivel B o `basic_skills`) no la pide la oferta o sale sin la forma «Conocimientos de X», si el
+subtítulo destaca una skill de nivel C, B o básica, si una fila `covered` de `coverage` no sale
+donde dice su `where` (una skill que el resumen no nombra, un idioma que el CV no lista), si el nombre de un grupo de skills trae palabras
 del otro idioma («Testing y calidad del dato» en un CV en inglés), o si una fila de `coverage`
 cita un requisito que no está en la extracción, con otro `kind` o con una evidencia que no existe.
 Un requisito no se repite en la matriz.
@@ -1008,9 +1010,14 @@ page_size: A4|Letter|null
 ### `CvVerification`
 ```
 passed: bool
-issues: [{severity: blocker|warning, location: str, problem: str, suggestion: str}]
+issues: [{severity: blocker|warning, location: str, problem: str, suggestion: str,
+          area: content|coverage}]
 ```
-`passed: true` con algún `blocker` es un `validation_error`. `suggestion` es opcional.
+`passed: true` con algún `blocker` es un `validation_error`. `suggestion` es opcional. `area`
+(por defecto `content`) separa los problemas de la matriz `coverage`, que no cambian el documento:
+la ficha los enseña aparte, plegados. Un `location` que empieza por `coverage` es siempre
+`coverage`. `problem` y `suggestion` los lee el usuario: al guardar, un texto con «§» o con comillas
+invertidas es un `validation_error` (referencias internas en vez de palabras suyas).
 
 ### `CoverLetterContent` (fase 08c)
 ```

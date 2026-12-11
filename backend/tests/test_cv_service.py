@@ -219,11 +219,21 @@ def test_rejects_basic_skill_not_requested() -> None:
     assert "básica" in exc.value.issues[0].reason
 
 
-@pytest.mark.parametrize("item", ["dbt", "conocimientos de dbt", "Conocimientos básicos de DBT"])
+@pytest.mark.parametrize("item", ["conocimientos de dbt", "Conocimientos básicos de DBT"])
 def test_basic_skill_allowed_when_requested(item: str) -> None:
     extraction = demo_extraction(must_have_skills=["Python"], nice_to_have_skills=["dbt"])
     content = demo_content(skills=[{"group": "Datos", "items": [item]}])
     checks.validate_content(content, demo_profile(), extraction)
+
+
+def test_requested_basic_skill_must_read_as_knowledge() -> None:
+    """Suelta en la lista se lee como experiencia: la app pide «Conocimientos de X»."""
+    extraction = demo_extraction(must_have_skills=["Python"], nice_to_have_skills=["dbt"])
+    content = demo_content(skills=[{"group": "Datos", "items": ["dbt"]}])
+    with pytest.raises(checks.CvContentError) as exc:
+        checks.validate_content(content, demo_profile(), extraction)
+    assert _issues(exc) == [("skills[0].items[0]", "dbt")]
+    assert exc.value.issues[0].expected == "Conocimientos de dbt"
 
 
 def test_level_b_skill_counts_as_basic() -> None:
@@ -232,10 +242,29 @@ def test_level_b_skill_counts_as_basic() -> None:
     from app.schemas.profile import CandidateProfile
 
     prof = CandidateProfile.model_validate(data)
-    content = demo_content(skills=[{"group": "Datos", "items": ["Kafka"]}])
+    content = demo_content(skills=[{"group": "Datos", "items": ["Conocimientos de Kafka"]}])
     with pytest.raises(checks.CvContentError):
         checks.validate_content(content, prof, demo_extraction(nice_to_have_skills=[]))
     checks.validate_content(content, prof, demo_extraction(nice_to_have_skills=["Kafka"]))
+    # Suelta, aunque la oferta la pida, no: se presentaría como experiencia.
+    bare = demo_content(skills=[{"group": "Datos", "items": ["Kafka"]}])
+    with pytest.raises(checks.CvContentError):
+        checks.validate_content(bare, prof, demo_extraction(nice_to_have_skills=["Kafka"]))
+
+
+def test_subtitle_only_highlights_strong_skills() -> None:
+    data = demo_profile().model_dump(mode="json")
+    data["skills"].append({"name": "PySpark", "level": "C", "category": "Datos"})
+    from app.schemas.profile import CandidateProfile
+
+    prof = CandidateProfile.model_validate(data)
+    content = demo_content(subtitle="Data Engineer · Python · PySpark")
+    with pytest.raises(checks.CvContentError) as exc:
+        checks.validate_content(content, prof, demo_extraction())
+    assert _issues(exc) == [("subtitle", "PySpark")]
+    checks.validate_content(
+        demo_content(subtitle="Data Engineer · Python"), prof, demo_extraction()
+    )
 
 
 def test_basic_skill_without_extraction_is_rejected() -> None:
@@ -894,6 +923,7 @@ def test_coverage_is_optional_and_old_cvs_still_validate() -> None:
 
 def test_coverage_accepts_requirements_of_the_extraction() -> None:
     content = demo_content(
+        skills=[{"group": "Datos", "items": ["Python", "SQL", "Power BI"]}],
         coverage=[
             COVERED,
             # Texto literal sin distinguir mayúsculas ni espacios de más.
@@ -906,7 +936,7 @@ def test_coverage_accepts_requirements_of_the_extraction() -> None:
             },
             {"requirement": "Docker", "kind": "preferred", "status": "declined"},
             {"requirement": "Experiencia en retail", "kind": "preferred", "status": "gap"},
-        ]
+        ],
     )
     checks.validate_content(content, demo_profile(), demo_extraction())
 
@@ -922,6 +952,53 @@ def test_coverage_can_point_to_education_and_certifications() -> None:
                 "where": ["education", "certifications"],
             }
         ]
+    )
+    checks.validate_content(content, demo_profile(), demo_extraction())
+
+
+@pytest.mark.parametrize(
+    ("item", "where"),
+    [
+        # Una skill «cubierta en el resumen» que el resumen no nombra.
+        ({**COVERED, "evidence": ["Power BI"], "where": ["summary"]}, "summary"),
+        # Una skill «en la lista de skills» que la lista no tiene.
+        ({**COVERED, "evidence": ["Power BI"], "where": ["skills"]}, "skills"),
+        # Un logro «en la experiencia» que ningún bullet cita.
+        ({**COVERED, "evidence": ["exp-norteconsulting/a9"], "where": ["experience"]}, None),
+        # Una titulación que el CV no incluye.
+        ({**COVERED, "evidence": ["exp-norteconsulting/a1"], "where": ["education"]}, "education"),
+    ],
+)
+def test_coverage_where_must_match_the_text(item: dict[str, object], where: str | None) -> None:
+    content = demo_content(
+        summary="Data Engineer con Python y SQL.",
+        skills=[{"group": "Datos", "items": ["Python", "SQL"]}],
+        education_ids=[],
+        coverage=[item],
+    )
+    with pytest.raises(checks.CvContentError) as exc:
+        checks.validate_content(content, demo_profile(), demo_extraction())
+    fields = [(i.field, i.received) for i in exc.value.issues if i.field.endswith(".where")]
+    if where is None:  # la evidencia ni existe: lo dice el otro aviso
+        assert any(i.field == "coverage[0].evidence[0]" for i in exc.value.issues)
+    else:
+        assert fields == [("coverage[0].where", where)]
+
+
+def test_coverage_where_accepts_what_the_text_says() -> None:
+    content = demo_content(
+        summary="Data Engineer con Python, SQL y Power BI.",
+        skills=[{"group": "Datos", "items": ["Python", "SQL", "Power BI"]}],
+        coverage=[
+            COVERED,
+            {
+                **COVERED,
+                "requirement": "Power BI",
+                "kind": "preferred",
+                "evidence": ["Power BI"],
+                "where": ["summary", "skills"],
+            },
+        ],
     )
     checks.validate_content(content, demo_profile(), demo_extraction())
 
@@ -1033,3 +1110,98 @@ def test_coverage_has_a_cap() -> None:
     ]
     with pytest.raises(ValidationError, match="coverage"):
         demo_content(coverage=rows)
+
+
+def test_verification_issue_area_comes_from_location_in_old_verifications() -> None:
+    """Las verificaciones anteriores no traen `area`: la matriz se reconoce por su `location`, para
+    que la ficha no la enseñe como un error del texto."""
+    old = CvVerification.model_validate(
+        {
+            "passed": True,
+            "issues": [
+                {"severity": "warning", "location": "coverage > «Inglés»", "problem": "Hueco."},
+                {"severity": "warning", "location": "subtitle", "problem": "Genérico."},
+            ],
+        }
+    )
+    assert [i.area for i in old.issues] == ["coverage", "content"]
+
+
+def test_verification_texts_are_plain_when_saved_but_old_ones_still_read() -> None:
+    """`problem` y `suggestion` los lee el usuario: sin «§» ni nombres técnicos entre comillas
+    invertidas. Se comprueba al guardar; una verificación antigua se sigue leyendo."""
+    from pydantic import ValidationError
+
+    from app.agent_interface.tools import SaveCoverLetterVerificationInput, SaveCvVerificationInput
+
+    internal = {
+        "passed": False,
+        "issues": [
+            {
+                "severity": "blocker",
+                "location": "skills > Kafka",
+                "problem": "Kafka es nivel B y la política §1.2 solo la admite como conocimientos.",
+                "suggestion": "Marcarla como `covered` en el resumen.",
+            }
+        ],
+    }
+    for model in (SaveCvVerificationInput, SaveCoverLetterVerificationInput):
+        with pytest.raises(ValidationError) as exc:
+            model.model_validate({"document_id": 1, "verification": internal})
+        assert "issues[0].problem" in str(exc.value) and "issues[0].suggestion" in str(exc.value)
+    assert CvVerification.model_validate(internal).issues[0].problem.startswith("Kafka")
+
+    plain = {
+        "passed": False,
+        "issues": [
+            {
+                "severity": "blocker",
+                "location": "skills > Kafka",
+                "problem": "Kafka figura como una skill más, pero es un conocimiento básico.",
+                "suggestion": "Ponerla como «Conocimientos de Kafka» o quitarla.",
+            }
+        ],
+    }
+    SaveCvVerificationInput.model_validate({"document_id": 1, "verification": plain})
+
+
+ENGLISH = "Inglés B2 para documentación y reuniones puntuales"
+
+
+@pytest.mark.parametrize("evidence", ["Inglés", "Inglés (B2)", "inglés"])
+def test_coverage_accepts_a_profile_language(evidence: str) -> None:
+    """Un requisito de idioma se prueba con el idioma del perfil y sale en «Idiomas» (antes no
+    había cómo y quedaba como hueco aunque el perfil lo tuviera)."""
+    item = {
+        "requirement": ENGLISH,
+        "kind": "basic",
+        "status": "covered",
+        "evidence": [evidence],
+        "where": ["languages"],
+    }
+    checks.validate_content(demo_content(coverage=[item]), demo_profile(), demo_extraction())
+
+
+def test_coverage_language_must_be_in_the_cv() -> None:
+    item = {
+        "requirement": ENGLISH,
+        "kind": "basic",
+        "status": "covered",
+        "evidence": ["Inglés"],
+        "where": ["languages", "summary"],
+    }
+    content = demo_content(
+        languages=[{"language": "Español", "level": "Nativo"}],
+        summary="Data Engineer con Python y SQL.",
+        coverage=[item],
+    )
+    with pytest.raises(checks.CvContentError) as exc:
+        checks.validate_content(content, demo_profile(), demo_extraction())
+    assert _issues(exc) == [("coverage[0].where", "languages"), ("coverage[0].where", "summary")]
+    with pytest.raises(checks.CvContentError) as exc:
+        checks.validate_content(
+            demo_content(coverage=[{**item, "evidence": ["Alemán"]}]),
+            demo_profile(),
+            demo_extraction(),
+        )
+    assert _issues(exc) == [("coverage[0].evidence[0]", "Alemán")]

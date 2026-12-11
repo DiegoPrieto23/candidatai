@@ -76,7 +76,11 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
 5. Cuando devuelva el `document_id`, delega en el rol `verifier` con ese id. Tiene que ser una
    ejecución distinta de la del redactor: la independencia es el sentido del paso.
 6. El `writer` mide con `check_cv_fit` antes de guardar. Si aun así la verificación falla o hay aviso
-   `too_long`, devuelve los problemas al `writer` para una nueva versión. Máximo 2 vueltas; después, para y enseña los problemas. Los avisos de
+   `too_long`, devuelve los problemas al `writer` para una nueva versión: los `blocker` y también
+   los avisos de la matriz (`area: "coverage"`), que son mecánicos. Los demás avisos son
+   sugerencias de criterio: van en el resumen, sin otra vuelta. Máximo 2 vueltas; si después
+   sigue habiendo un `blocker`, para y dilo claro en el resumen: qué queda, por qué no se ha podido
+   arreglar y que el CV no debe enviarse así. Los avisos de
    maquetación (fase 25.5: `orphan_heading`, `large_gap`, `footer_overlap`,
    `nearly_empty_last_page`, `text_layer`) traen la página y un `fix`: con `fix: content`
    (un título huérfano o una última página casi vacía), devuélvelo al `writer` como `too_long`.

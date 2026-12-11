@@ -112,7 +112,11 @@ describe('Lo primero de «Agente» (fase 31)', () => {
       'GET /agent': { ...launcher, no_agent_installed: false },
       'GET /agent/agents': { agents: [entry('claude', 'Claude Code', true)], launchable: ['claude'], preferences: {}, effective: [] },
       'GET /agent/permission-rules': { rules: [rule] },
-      'DELETE /agent/permission-rules/4': { rules: [] },
+      // Como el servidor: solo la UI, con cuerpo JSON.
+      'DELETE /agent/permission-rules/4': (input: Request) =>
+        input.headers.get('content-type')?.startsWith('application/json')
+          ? { rules: [] }
+          : { status: 403, body: { ok: false, error: { type: 'forbidden', message: 'Sin JSON', details: [] } } },
     })
     renderApp('/agente')
     const section = await screen.findByRole('region', { name: 'Permitido siempre' })

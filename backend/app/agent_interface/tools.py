@@ -26,7 +26,7 @@ from app.schemas.cover_letter import (
     CoverLetterContent,
     CoverLetterRenderOptions,
 )
-from app.schemas.cv import CvContent, CvRenderOptions, CvVerification
+from app.schemas.cv import CvContent, CvRenderOptions, CvVerification, require_plain_issues
 from app.schemas.interview_guide import InterviewGuideInput
 from app.schemas.interviews import InterviewPlanInput
 from app.schemas.llm_io import ApplicationAnswers, FitAssessment, JobExtraction
@@ -513,6 +513,11 @@ class SaveCvVerificationInput(_Input):
     document_id: int = Field(ge=1, description="Id del CV verificado.")
     verification: CvVerification
 
+    @field_validator("verification")
+    @classmethod
+    def _plain(cls, value: CvVerification) -> CvVerification:
+        return require_plain_issues(value)
+
 
 class SaveCoverLetterBriefInput(_Input):
     job_id: int = Field(ge=1, description="Id de la oferta.")
@@ -558,6 +563,11 @@ class GetCoverLetterInput(_Input):
 class SaveCoverLetterVerificationInput(_Input):
     document_id: int = Field(ge=1, description="Id de la carta verificada.")
     verification: CvVerification
+
+    @field_validator("verification")
+    @classmethod
+    def _plain(cls, value: CvVerification) -> CvVerification:
+        return require_plain_issues(value)
 
 
 class ListFollowupsInput(_Input):
