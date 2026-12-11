@@ -50,8 +50,8 @@
             evidence: [prj-sales]
     skills:
       - {group: Languages, items: [Python, SQL]}
-      - {group: Data, items: [Snowflake, ETL, Dimensional modeling, dbt]}
-      - {group: BI and tools, items: [Power BI, Docker]}
+      - {group: Data, items: [Snowflake, ETL, Dimensional modeling, Knowledge of dbt]}
+      - {group: BI and tools, items: [Power BI, Knowledge of Docker]}
       - {group: AI and ML, items: [LangChain, LLMs, scikit-learn]}
     education_ids: [edu-bsc]
     certification_ids: [cert-aws-ccp]

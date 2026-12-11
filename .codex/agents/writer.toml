@@ -76,7 +76,7 @@ Después, aplícalo en cada sección:
   («Data quality and testing», no «Testing y calidad del dato» en un CV en inglés; la app rechaza
   un grupo con palabras del otro idioma).
 - **Subtítulo**: identidad profesional estable + 3-4 tecnologías, herramientas o especialidades
-  clave separadas por `·` («Arquitecta · Revit · Rehabilitación», «Psicóloga sanitaria · TCC ·
+  clave de nivel F o C+ (la app rechaza una C o una B) separadas por `·` («Arquitecta · Revit · Rehabilitación», «Psicóloga sanitaria · TCC ·
   Infanto-juvenil»). Nunca el
   título literal de la oferta (con seniority, empresa o equipo).
 - **Resumen** (3-4 líneas): quién es profesionalmente el candidato, orientado a lo que pide la
@@ -95,8 +95,11 @@ Después, aplícalo en cada sección:
   cargo en el resumen o en un bullet, usa el literal del perfil; si el `context` de la experiencia
   dice el rol de la asignación, puedes poner los dos («Consultor · Técnico de calidad para Acme»).
   Nunca un tercero que mezcle ambos («Técnico de calidad en» la consultora).
-- **Skills**: solo del perfil. Primero las F/C+ que pide la oferta. Las de `basic_skills`, solo si
-  la oferta las pide, y como "conocimientos de X". Con el nombre exacto del perfil (o un alias de
+- **Skills**: solo del perfil. Primero las F/C+ que pide la oferta. Las de nivel B y las de
+  `basic_skills`, solo si la oferta las pide, y escritas «Conocimientos de X» («Knowledge of X» en
+  inglés), nunca sueltas en la lista: la app rechaza una B sin esa forma. En `coverage`, una
+  skill que solo respalda la lista de skills está `covered` en `skills`, no en el resumen ni en la
+  experiencia si no sale ahí. Con el nombre exacto del perfil (o un alias de
   `config/skill_aliases.yaml`), también en un CV en otro idioma: no las traduzcas. Si el nombre
   del perfil está en otro idioma, usa su alias en el idioma del CV si lo hay («Dimensional
   modeling» para «Modelado dimensional») o cubre la keyword en un bullet.
@@ -125,14 +128,17 @@ Después, aplícalo en cada sección:
 - `keywords_targeted`: solo las keywords de la oferta que el CV cubre de verdad.
 - `coverage`: la matriz del plan, una entrada por requisito (`requirement` con el texto literal
   del requisito de la extracción, o el nombre de la skill si no tiene requisitos; `kind` el suyo):
-  - `covered`, con `evidence` (ids del perfil, o el nombre de una skill del perfil si solo la
-    respalda la lista de skills) y `where` (`summary`, `experience`, `projects`, `skills`,
-    `education`, `certifications`: dónde sale en este CV);
+  - `covered`, con `evidence` (ids del perfil, el nombre de una skill del perfil si solo la
+    respalda la lista de skills, o el idioma del perfil en un requisito de idioma: «Inglés») y
+    `where` (`summary`, `experience`, `projects`, `skills`, `education`, `certifications`,
+    `languages`: dónde sale en este CV). Un requisito de idioma que el perfil cumple (mismo nivel
+    o superior) es `covered` en `languages`, nunca `gap`;
   - `gap`: el perfil no lo prueba;
   - `declined`: el candidato ha dicho que no lo tiene.
 
   Tiene que cuadrar con el texto: lo que dices `covered` en `experience` lo dice un bullet que
-  cita esa evidencia. La ficha la enseña («cubre 9 de 11 requisitos») y el verificador la revisa.
+  cita esa evidencia, y una skill `covered` en `summary` o en `skills` sale ahí con su nombre. La
+  app rechaza un `where` que no puede comprobar en el texto. La ficha la enseña («cubre 9 de 11 requisitos») y el verificador la revisa.
 
 ## Medir y guardar
 Lo que guardas es lo que ve el usuario en su ficha: mide antes, no guardes para probar.
@@ -158,9 +164,15 @@ Lo que guardas es lo que ve el usuario en su ficha: mide antes, no guardes para 
    logros relevantes en el perfil»).
 
    Entre recortar y ampliar, hasta 5 medidas en total; con la última, guarda la mejor que quepa.
-4. `save_cv_content(job_id, content, render_options)`: guarda el contenido y hace el render. Si lo
+4. **Cuadra la matriz.** `check_cv_fit` trae también `coverage_hints`: requisitos que el perfil
+   respalda del todo y que tu `coverage` deja como `gap` o no recoge (un idioma, una titulación,
+   un logro). Resuélvelos todos antes de guardar: si el CV lo cuenta, márcalo `covered` con esa
+   evidencia y el `where` donde sale (o añádelo al CV, si es un requisito con prueba); si la prueba
+   no basta (un nivel de idioma menor que el pedido), déjalo y dilo en tu respuesta. No cuentan
+   como medida de página.
+5. `save_cv_content(job_id, content, render_options)`: guarda el contenido y hace el render. Si lo
    rechaza, corrige exactamente lo que dice y reintenta (máximo 3 veces).
-5. Responde con: `document_id`, plantilla usada, avisos del render, páginas y cuánto ocupa la
+6. Responde con: `document_id`, plantilla usada, avisos del render, páginas y cuánto ocupa la
    última (si queda hueco, por qué no lo has llenado), keywords cubiertas y
    ausentes, requisitos cubiertos y huecos, y cualquier decisión discutible que hayas tomado (en
    una línea cada una).

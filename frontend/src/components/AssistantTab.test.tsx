@@ -394,7 +394,11 @@ describe('Asistente', () => {
     const { calls, panel } = await openAssistant({
       ...routes,
       'GET /agent/assistant/conversations': () => (deleted ? { conversations: [] } : routes['GET /agent/assistant/conversations']),
-      'DELETE /agent/assistant/conversations/1': () => {
+      // Como el servidor: solo la UI, con cuerpo JSON (sin él, «La petición tiene que ser JSON»).
+      'DELETE /agent/assistant/conversations/1': (input: Request) => {
+        if (!input.headers.get('content-type')?.startsWith('application/json')) {
+          return { status: 403, body: { ok: false, error: { type: 'forbidden', message: 'Sin JSON', details: [] } } }
+        }
         deleted = true
         return { status: 200, body: {} }
       },

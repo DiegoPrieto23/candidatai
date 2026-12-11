@@ -243,3 +243,23 @@ def test_the_saved_render_keeps_underfilled(
     with session_scope() as session:
         saved = service.save_content(session, job_id, demo_content())
     assert "underfilled" in {w.code for w in saved.render.warnings}
+
+
+def test_fit_check_flags_backed_requirements_left_as_gap(job_id: int) -> None:
+    """Un requisito que el perfil respalda y la matriz da como hueco sale en `coverage_hints`,
+    para que el redactor lo resuelva antes de guardar y no llegue como aviso al verificador."""
+    requirement = "Python y SQL avanzados"
+    gap = {"requirement": requirement, "kind": "basic", "status": "gap"}
+    covered = {
+        "requirement": requirement,
+        "kind": "basic",
+        "status": "covered",
+        "evidence": ["exp-norteconsulting/a1"],
+        "where": ["experience"],
+    }
+    with session_scope() as session:
+        flagged = service.check_fit(session, job_id, demo_content(coverage=[gap]))
+        hint = next(h for h in flagged.coverage_hints if h.requirement == requirement)
+        assert hint.evidence and "`gap`" in hint.message
+        fixed = service.check_fit(session, job_id, demo_content(coverage=[covered]))
+        assert requirement not in [h.requirement for h in fixed.coverage_hints]

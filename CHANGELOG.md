@@ -11,8 +11,35 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- La verificación del CV separa lo que hay que corregir de lo que no. Arriba, en rojo, solo los
+  errores que impiden enviarlo («Quedan 2 errores por corregir antes de enviar este CV»), con un
+  botón «Corregir con el agente» que le pasa justo esos errores. Las sugerencias de criterio y las
+  notas sobre el recuento «cubre X de Y» (que no cambian el CV) salen aparte y plegadas.
+- Los problemas del verificador (del CV y de la carta) se escriben en palabras de quien usa la
+  app: sin referencias internas como «la política §1.2», nombres de campos o ids del perfil.
+- Un requisito de idioma de la oferta («Inglés C1») cuenta como cubierto cuando el perfil tiene
+  ese idioma: antes no había cómo y salía como «Sin prueba en el perfil» aunque estuviera. Y si
+  un CV ya hecho lo deja fuera del recuento, la ficha dice «El perfil lo respalda, pero el CV no
+  lo cuenta como cubierto», no que falte en el perfil.
+- Las notas del verificador sobre el recuento de requisitos se llaman ahora «notas sobre la
+  lista de requisitos», explican qué son y traen su botón para corregirlas con el agente, también
+  cuando el CV ya ha pasado la verificación.
+- La app no guarda un CV que presenta una skill de nivel básico como una más de la lista (tiene
+  que decir «Conocimientos de X»), que destaca en el subtítulo una skill de nivel C o básico, o
+  cuyo recuento de requisitos dice que algo sale en una sección donde no sale. El agente lo
+  corrige antes de guardar, en vez de llegar como problema del verificador.
+- Antes de guardar, el agente ve los requisitos que el perfil respalda y el recuento deja como
+  hueco (un idioma, una titulación), y los resuelve. Si tras dos vueltas sigue habiendo un error,
+  lo dice claro y avisa de que el CV no debe enviarse así.
+
 ### Corregido
 
+- Borrar una conversación del Asistente o quitar un «permitir siempre» de los permisos del agente
+  fallaba siempre con «La petición tiene que ser JSON y venir de la UI». Ahora funciona.
+- El CV de ejemplo de la demo ponía dbt y Docker (conocimientos básicos) como skills de
+  experiencia. Ahora dicen «Conocimientos de dbt» y «Conocimientos de Docker».
 - En la demo, en macOS y Linux sin LibreOffice, el CV de ejemplo de la oferta de Data Engineer
   ocupaba dos páginas y la oferta no llegaba a «CV listo». Ahora cabe en una página.
 

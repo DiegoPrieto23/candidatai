@@ -10,8 +10,35 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Changed
+
+- CV verification now separates what must be fixed from what need not be. At the top, in red, only
+  the errors that stop it from being sent ("2 errors to fix before sending this CV"), with a "Fix
+  with your agent" button that passes exactly those errors on. Judgement suggestions and
+  notes about the "covers X of Y" count (which do not change the CV) appear separately, folded.
+- Verifier problems (for the CV and the cover letter) are written in plain words: no internal
+  references such as "policy §1.2", field names or profile ids.
+- A language requirement in a job ("English C1") counts as covered when your profile has that
+  language: before there was no way to say so and it showed as "No evidence in the profile" even
+  when it was there. And if an existing CV leaves it out of the count, the page says "Your profile
+  backs it, but the CV does not count it as covered", not that your profile lacks it.
+- The verifier's notes on the requirement count are now called "notes about the requirement
+  list", explain what they are and come with their own button to fix them with your agent, also
+  when the CV has already passed verification.
+- The app does not save a CV that lists a basic-level skill like any other (it must say "Knowledge
+  of X"), that highlights a level C or basic skill in the subtitle, or whose requirement count
+  says something appears in a section where it does not. Your agent fixes it before saving,
+  instead of it reaching you as a verifier problem.
+- Before saving, your agent sees the requirements your profile backs that the count leaves as a
+  gap (a language, a degree), and resolves them. If an error remains after two rounds, it says so
+  plainly and warns that the CV should not be sent as it is.
+
 ### Fixed
 
+- Deleting an Assistant conversation or removing an "always allow" from your agent's permissions
+  always failed with "La petición tiene que ser JSON y venir de la UI". It now works.
+- The demo's sample CV listed dbt and Docker (basic knowledge) as experience skills. They now read
+  "Knowledge of dbt" and "Knowledge of Docker".
 - In the demo, on macOS and Linux without LibreOffice, the sample CV for the Data Engineer job
   took two pages and the job never reached "CV ready". It now fits on one page.
 
