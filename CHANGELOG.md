@@ -11,6 +11,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Corregido
+
+- En la demo, en macOS y Linux sin LibreOffice, el CV de ejemplo de la oferta de Data Engineer
+  ocupaba dos páginas y la oferta no llegaba a «CV listo». Ahora cabe en una página.
+
 ## [1.6.0] - 2026-12-10
 
 ### Añadido

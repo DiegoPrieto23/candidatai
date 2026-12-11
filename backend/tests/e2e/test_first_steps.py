@@ -41,9 +41,13 @@ def test_first_steps_lead_where_they_say_and_tick_off(page: Page, empty_app: App
     page.goto("/")
     steps = _first_steps(page)
     expect(steps).to_be_visible()
-    # En su orden: primero tu perfil, luego dónde buscar.
+    # En su orden: el sector (opcional), tu perfil y dónde buscar.
     expect(steps.get_by_role("heading", level=3)).to_have_text(
-        [t("home.firstSteps.profile.title"), t("home.firstSteps.search.title")]
+        [
+            t("home.firstSteps.sector.title"),
+            t("home.firstSteps.profile.title"),
+            t("home.firstSteps.search.title"),
+        ]
     )
 
     # Paso 1: el CV se sube para tu agente; sin agente, el perfil se empieza a mano.

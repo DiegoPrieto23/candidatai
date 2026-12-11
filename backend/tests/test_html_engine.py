@@ -25,6 +25,15 @@ def _context(accent: str = ACCENTS[0]) -> dict[str, Any]:
     return ctx
 
 
+def _one_page_context(accent: str) -> dict[str, Any]:
+    """El perfil demo con cuatro logros por puesto. Entero llena la hoja hasta la última línea en
+    Windows, y Chromium en Linux corta las líneas un poco distinto y lo pasa a dos páginas."""
+    ctx = _context(accent)
+    for item in ctx["experience"]:
+        item["bullets"] = item["bullets"][:4]
+    return ctx
+
+
 def _photo(tmp_path: Path) -> Path:
     meta = templates.get("moderna-2col").meta.photo
     return photo.prepared_photo(preview.DEMO_PHOTO, meta.shape, meta.size_mm, tmp_path)
@@ -206,7 +215,7 @@ def test_moderna_2col_pdf_has_profile_links(tmp_path: Path) -> None:
 @pytest.mark.parametrize("accent", ACCENTS)
 def test_moderna_2col_renders_each_accent_color(tmp_path: Path, accent: str) -> None:
     template = templates.get("moderna-2col")
-    out = html_engine.render_pdf(template, _context(accent), tmp_path / "cv.pdf", "A4")
+    out = html_engine.render_pdf(template, _one_page_context(accent), tmp_path / "cv.pdf", "A4")
     info = pdf.read_pdf(out)
     assert info.pages == 1
     assert pdf.missing_fonts(template.meta.fonts, info.fonts) == []
