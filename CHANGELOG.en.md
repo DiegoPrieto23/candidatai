@@ -10,6 +10,8 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-11
+
 ### Changed
 
 - CV verification now separates what must be fixed from what need not be. At the top, in red, only
@@ -633,7 +635,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.5...v1.5.0
 [1.4.5]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.4...v1.4.5
