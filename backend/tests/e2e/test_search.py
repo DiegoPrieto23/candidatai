@@ -30,6 +30,8 @@ def test_the_agent_button_stays_put_when_it_shows_its_notice(
     page.goto("/buscar")
     locator = page.get_by_role("button", name=t("search.searchNow"), exact=False).first
     expect(locator).to_be_enabled()
+    # Con la página cargada del todo: en la CI, lo que llegaba tarde encima movía el botón.
+    page.wait_for_load_state("networkidle")
     # El mismo botón, aunque al lanzar cambie su texto (pasa a decir que está buscando).
     button = locator.element_handle()
     assert button is not None
