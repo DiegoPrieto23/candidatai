@@ -11,6 +11,18 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.8.0] - 2026-12-11
+
+### Cambiado
+
+- Las skills de nivel B y las básicas pueden salir en la lista de skills del CV como las demás
+  (si la oferta las pide), sin «Conocimientos de X» y sin que un logro o un proyecto las respalde.
+  El verificador ya no lo marca como error; sí, que el resumen o un logro las presenten como
+  experiencia.
+- El instalador enseña una rueda con lo que está haciendo y los segundos que lleva
+  («Descomprimiendo la app», «Instalando Python y las librerías de la app», «Descargando
+  Chromium»…) en los pasos 3 y 4, que antes se quedaban un rato sin decir nada.
+
 ## [1.7.0] - 2026-12-11
 
 ### Cambiado
@@ -630,7 +642,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.7.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.5...v1.5.0

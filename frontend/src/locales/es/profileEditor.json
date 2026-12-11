@@ -131,7 +131,7 @@
     "skills": {
       "title": "Skills",
       "hint": "Los niveles son privados: deciden qué puede afirmar un CV, pero nunca salen en él. Al guardar se recalcula el encaje de las ofertas.",
-      "levels": "F: dominio alto, de uso diario · C+: usada con soltura en el trabajo · C: conocida · B: básica, solo como «conocimientos de».",
+      "levels": "F: dominio alto, de uso diario · C+: usada con soltura en el trabajo · C: conocida · B: básica, solo si la oferta la pide y nunca como experiencia.",
       "addSkill": "Añadir skill",
       "filterLabel": "Filtrar skills por nivel",
       "categoryFilterLabel": "Filtrar skills por categoría",
@@ -263,7 +263,7 @@
     "skill": "Skill",
     "category": "Categoría",
     "basicSkills": "Skills básicas",
-    "basicSkillsHint": "Conocidas por encima: solo salen si la oferta las pide, como «conocimientos de».",
+    "basicSkillsHint": "Conocidas por encima: solo salen si la oferta las pide, y nunca como experiencia.",
     "storyTitle": "Título de la historia",
     "evidence": "Evidencias",
     "evidenceHint": "Los logros o proyectos del perfil que respaldan esta historia.",

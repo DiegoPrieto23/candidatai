@@ -131,7 +131,7 @@
     "skills": {
       "title": "Skills",
       "hint": "Levels are private: they decide what a CV may claim, but never appear in it. Saving recalculates the fit of your jobs.",
-      "levels": "F: expert, used daily · C+: used fluently at work · C: known · B: basic, only as \"knowledge of\".",
+      "levels": "F: expert, used daily · C+: used fluently at work · C: known · B: basic, only if the job asks for it and never as experience.",
       "addSkill": "Add skill",
       "filterLabel": "Filter skills by level",
       "categoryFilterLabel": "Filter skills by category",
@@ -263,7 +263,7 @@
     "skill": "Skill",
     "category": "Category",
     "basicSkills": "Basic skills",
-    "basicSkillsHint": "You know them a little: they only appear if the job asks for them, as \"knowledge of\".",
+    "basicSkillsHint": "You know them a little: they only appear if the job asks for them, and never as experience.",
     "storyTitle": "Story title",
     "evidence": "Evidence",
     "evidenceHint": "The achievements or projects in your profile that back this story.",

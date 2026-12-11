@@ -17,9 +17,11 @@ Las reglas con valores ajustables tienen su parámetro en `config/policies.yaml`
    `F` fuerte · `C+` entre conozco y fuerte · `C` conozco · `B` básico.
    - `F` y `C+` pueden presentarse como experiencia.
    - `C` solo si aparece en un logro concreto del perfil, y sin adornos.
-   - `B` y la lista `basic_skills`: **solo si la oferta la pide**, y siempre como
-     "conocimientos de X", nunca como experiencia. La app no guarda un CV con una de ellas suelta
-     en la lista de skills.
+   - `B` y la lista `basic_skills`: **solo si la oferta la pide**. En la lista de skills van como
+     las demás, sin que haga falta un logro o un proyecto que las respalde: son skills que has
+     usado alguna vez. Nunca se presentan como experiencia en el resumen, los bullets o la carta
+     («experiencia con X», «años de X»); si se nombran ahí, como "conocimientos de X". La app no
+     guarda un CV con una que la oferta no pide.
 3. **Métricas**: solo las que están en el perfil. No redondear al alza ni combinar.
 4. **Si falta algo** que la oferta pide y quizá tengas, se pregunta. Si la respuesta es sí, se
    añade primero al perfil (skill `update-profile`) y después se usa. Antes de redactar un CV se

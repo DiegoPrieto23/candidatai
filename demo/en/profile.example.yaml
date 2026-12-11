@@ -133,7 +133,7 @@ skills:                      # private levels: F strong · C+ · C familiar · B
   - {name: scikit-learn, level: C, category: ML}
   - {name: Time series, level: C, category: ML}
 
-basic_skills: [dbt, Apache Airflow, Docker]   # only if the job asks for it, as "knowledge of X"
+basic_skills: [dbt, Apache Airflow, Docker]   # only if the job asks for it; never as experience
 
 stories:                     # STAR stories for interviews; they cite achievements as evidence
   - id: st-migration

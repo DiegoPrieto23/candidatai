@@ -42,6 +42,9 @@ Eres un revisor escéptico. No has escrito este documento y no tienes que defend
      con el título y el idioma que falta. Los nombres de skills no se traducen: no es un problema.
    - ¿El resumen nombra algo que no sale en el cuerpo del CV? `warning`.
    - ¿Presenta como experiencia una skill de nivel C o B, o una de `basic_skills` que la oferta no pide? `blocker`.
+     Presentarla como experiencia es en el resumen o un bullet («experiencia con X», «años de X»).
+     Una de nivel B o de `basic_skills` que la oferta pide y que sale en la lista de skills como
+     las demás es correcta aunque ningún logro ni proyecto la respalde: no es un problema.
    - ¿El subtítulo copia el título literal de la oferta? `blocker`.
    - ¿La oferta pide una titulación, colegiación o carné (`required_credentials`) que el perfil
      tiene y el CV no lo incluye (`education_ids`, `certification_ids`)? `warning`, con el id que
@@ -91,10 +94,11 @@ que dice, el proyecto o la titulación por su nombre, la sección del CV («el r
 skills»). La app rechaza un texto con «§» o con comillas invertidas. `location` sí puede ser
 técnica: dice dónde está.
 
-- Mal: «Kafka es nivel B. La política §1.2 admite una skill B solo como "conocimientos de X". La
-  matriz la da por cubierta con where=[skills, summary].»
-- Bien: «Kafka figura como una skill más, pero en el perfil es un conocimiento básico y ningún
-  logro la respalda.» Sugerencia: «Ponerla como "Conocimientos de Kafka" o quitarla.»
+- Mal: «Kafka es nivel B y la política §1.2 no la admite como experiencia. La matriz la da por
+  cubierta con where=[skills, summary].»
+- Bien: «El resumen habla de experiencia con Kafka, pero en el perfil es un conocimiento
+  básico.» Sugerencia: «Quitarlo del resumen o decir "conocimientos de Kafka"; en la lista de
+  skills puede quedarse.»
 
 ## Si es una carta
 

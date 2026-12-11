@@ -45,8 +45,32 @@ step() { printf '\n» %s\n' "$*"; }
 quiet() {
   local out status=0
   out="$("$@" </dev/null 2>&1)" || status=$?
-  [ "$status" = 0 ] || printf '%s
-' "$out" | sed 's/^/    /'
+  [ "$status" = 0 ] || printf '%s\n' "$out" | sed 's/^/    /'
+  return "$status"
+}
+# Como quiet, pero lo largo (descomprimir, copiar, uv, Playwright) va en segundo plano mientras gira
+# una rueda con lo que se está haciendo y los segundos que lleva: si no, la terminal parece parada.
+# Sin terminal (la salida va a un fichero), solo se escribe la línea.
+working() { # working <texto> <orden> [argumentos…]
+  local label="$1" log pid status=0 i=0 start=$SECONDS frames='|/-\'
+  shift
+  log="$(mktemp "${TMPDIR:-/tmp}/candidatai-XXXXXX")"
+  "$@" </dev/null >"$log" 2>&1 &
+  pid=$!
+  if [ -t 1 ]; then
+    while kill -0 "$pid" 2>/dev/null; do
+      printf '\r  %s %s... %s s ' "${frames:i%4:1}" "$label" "$((SECONDS - start))"
+      i=$((i + 1))
+      sleep 0.2
+    done
+    printf '\r\033[K'
+  else
+    say "$label..."
+  fi
+  wait "$pid" || status=$?
+  say "$label · $((SECONDS - start)) s"
+  [ "$status" = 0 ] || sed 's/^/    /' "$log"
+  rm -f -- "$log"
   return "$status"
 }
 fail() {
@@ -416,6 +440,12 @@ unzip_to() { # unzip_to <zip> <carpeta>
   fi
 }
 
+copy_folder() { # copy_folder <repositorio> <carpeta>
+  (cd "$1" && tar --exclude='./data' --exclude='./data-demo*' --exclude='./.env' \
+    --exclude='.venv' --exclude='node_modules' --exclude='.git' --exclude='__pycache__' \
+    -cf - .) | (cd "$2" && tar -xf -)
+}
+
 STAGING=""
 UNZIPPED=""
 
@@ -500,12 +530,11 @@ step_copy() {
   if [ -n "$FOLDER" ]; then
     # Sin tus datos (las carpetas data* de la raíz), entornos, dependencias ni el historial de git.
     mkdir -p -- "$STAGING"
-    (cd "$FOLDER" && tar --exclude='./data' --exclude='./data-demo*' --exclude='./.env' \
-      --exclude='.venv' --exclude='node_modules' --exclude='.git' --exclude='__pycache__' \
-      -cf - .) | (cd "$STAGING" && tar -xf -)
+    working "Copiando la app" copy_folder "$FOLDER" "$STAGING" || fail "No se pudo copiar $FOLDER."
   else
     UNZIPPED="$(mktemp -d "${TMPDIR:-/tmp}/candidatai-XXXXXX")"
-    unzip_to "$ZIP" "$UNZIPPED"
+    working "Descomprimiendo la app" unzip_to "$ZIP" "$UNZIPPED" ||
+      fail "No se pudo descomprimir $ZIP."
     [ -d "$UNZIPPED/candidatai" ] ||
       fail "El zip no tiene la carpeta candidatai/: no parece una release de CandidatAI."
     mv -- "$UNZIPPED/candidatai" "$STAGING"
@@ -548,11 +577,12 @@ step_setup() {
   fi
   would "uv sync, Chromium de Playwright y base de datos en $backend" && return 0
   # Compilado al instalar: si no, Python lo compila al arrancar y la primera vez tarda el triple.
-  quiet "$UV" sync --directory "$backend" --compile-bytecode || fail "uv sync ha fallado."
-  quiet "$UV" run --directory "$backend" python -m compileall -q app ||
+  working "Instalando Python y las librerías de la app" \
+    "$UV" sync --directory "$backend" --compile-bytecode || fail "uv sync ha fallado."
+  working "Compilando la app" "$UV" run --directory "$backend" python -m compileall -q app ||
     fail "No se pudo compilar la app."
-  quiet "$UV" run --directory "$backend" playwright install chromium ||
-    fail "No se pudo instalar Chromium."
+  working "Descargando Chromium (para los PDF de los CVs)" \
+    "$UV" run --directory "$backend" playwright install chromium || fail "No se pudo instalar Chromium."
   if [ "$OS" = linux ] && ! "$UV" run --directory "$backend" python -c \
     'from playwright.sync_api import sync_playwright as s
 with s() as p: p.chromium.launch().close()' </dev/null >/dev/null 2>&1; then
@@ -561,7 +591,7 @@ with s() as p: p.chromium.launch().close()' </dev/null >/dev/null 2>&1; then
   # La base de datos que se prepara es la de tus datos (la del .env de la app), aunque en esta
   # terminal hayas abierto la demo con CAI_DATA_DIR (fase 28.1). Solo en el proceso del instalador.
   unset CAI_DATA_DIR JH_DATA_DIR CAI_DB_URL JH_DB_URL
-  quiet "$UV" run --directory "$backend" cai db upgrade ||
+  working "Preparando la base de datos" "$UV" run --directory "$backend" cai db upgrade ||
     fail "No se pudo preparar la base de datos."
 }
 

@@ -95,9 +95,15 @@ $texts = @{
     notCandidatai = "Lo descargado no parece CandidatAI (falta backend\pyproject.toml)."
     appOpen = "No se puede sustituir la app: ¿está CandidatAI abierta? Cierra su ventana y vuelve a ejecutar el instalador."
     dataTooNew = "Tus datos de {0} son de una versión de CandidatAI más nueva que la que se iba a instalar (base de datos en la versión {1}): esta no podría abrirlos. No se ha instalado nada y tus datos no se han tocado. Instala la versión más reciente o, para probar otra, usa una carpeta propia con -InstallDir."
+    workUnzip = "Descomprimiendo la app"
+    workCopy = "Copiando la app"
     installed = "App en {0}; datos en {1}"
     step4 = "4/5 · Preparar el entorno (puede tardar unos minutos la primera vez)"
     doPrepare = "uv sync, Chromium de Playwright y base de datos"
+    workSync = "Instalando Python y las librerías de la app"
+    workCompile = "Compilando la app"
+    workChromium = "Descargando Chromium (para los PDF de los CVs)"
+    workDb = "Preparando la base de datos"
     syncFailed = "uv sync ha fallado ({0})."
     compileFailed = "No se pudo compilar la app ({0})."
     chromiumFailed = "No se pudo instalar Chromium ({0})."
@@ -153,9 +159,15 @@ $texts = @{
     notCandidatai = "The download does not look like CandidatAI (backend\pyproject.toml is missing)."
     appOpen = "The app cannot be replaced: is CandidatAI open? Close its window and run the installer again."
     dataTooNew = "Your data in {0} comes from a newer version of CandidatAI than the one being installed (database at version {1}): this one could not open it. Nothing has been installed and your data has not been touched. Install the latest version or, to try another one, use a folder of its own with -InstallDir."
+    workUnzip = "Unpacking the app"
+    workCopy = "Copying the app"
     installed = "App in {0}; data in {1}"
     step4 = "4/5 · Prepare the environment (the first time it can take a few minutes)"
     doPrepare = "uv sync, Playwright Chromium and database"
+    workSync = "Installing Python and the app's libraries"
+    workCompile = "Compiling the app"
+    workChromium = "Downloading Chromium (for the CV PDFs)"
+    workDb = "Preparing the database"
     syncFailed = "uv sync failed ({0})."
     compileFailed = "Could not compile the app ({0})."
     chromiumFailed = "Could not install Chromium ({0})."
@@ -177,13 +189,58 @@ $t = $texts[$Lang]
 
 function Say([string]$Text) { Write-Host "  $Text" }
 function Step([string]$Text) { Write-Host ""; Write-Host "» $Text" -ForegroundColor Cyan }
-# Lo que escriben uv y Playwright (paquetes, descargas) no hace falta leerlo: solo se enseña si
-# falla. uv escribe su progreso en stderr y no es un error: lo que cuenta es el código de salida.
-function Invoke-Quiet([scriptblock]$Command) {
-  $saved = $ErrorActionPreference
-  $ErrorActionPreference = "Continue"
-  try { $output = & $Command 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $saved }
-  if ($LASTEXITCODE -ne 0) { $output | ForEach-Object { Write-Host "    $_" } }
+# Lo largo (descomprimir, copiar, uv, Playwright) se hace en otro hilo mientras aquí gira una rueda
+# con lo que se está haciendo y los segundos que lleva: si no, la consola parece parada. Sin una
+# consola de verdad (la salida va a un fichero o a otro programa), solo se escribe la línea.
+function Invoke-Working([string]$Label, [scriptblock]$Command, [object[]]$Arguments = @()) {
+  $ps = [powershell]::Create()
+  [void]$ps.AddScript($Command.ToString())
+  foreach ($argument in $Arguments) { [void]$ps.AddArgument($argument) }
+  $console = -not [Console]::IsOutputRedirected
+  $clock = [Diagnostics.Stopwatch]::StartNew()
+  if (-not $console) { Say "$Label..." }
+  $frames = "|", "/", "-", "\"
+  $i = 0
+  $handle = $ps.BeginInvoke()
+  try {
+    while (-not $handle.IsCompleted) {
+      if ($console) {
+        Write-Host -NoNewline ("`r  {0} {1}... {2} s " -f $frames[$i % 4], $Label, [int]$clock.Elapsed.TotalSeconds)
+        $i++
+      }
+      Start-Sleep -Milliseconds 150
+    }
+    $result = $ps.EndInvoke($handle)
+    # Un error que no corta (un cmdlet con -ErrorAction Stop dentro de otro hilo) también cuenta.
+    if ($ps.Streams.Error.Count -gt 0) { throw $ps.Streams.Error[0].Exception }
+  } catch {
+    # El error de dentro, no el envoltorio de EndInvoke.
+    $inner = $_.Exception
+    while ($inner.InnerException) { $inner = $inner.InnerException }
+    throw $inner
+  } finally {
+    if (-not $handle.IsCompleted) { $ps.Stop() }
+    $ps.Dispose()
+    if ($console) { Write-Host -NoNewline ("`r" + (" " * ([Console]::WindowWidth - 1)) + "`r") }
+  }
+  Say ("{0} · {1} s" -f $Label, [int]$clock.Elapsed.TotalSeconds)
+  $result
+}
+
+# Lo que escriben uv, Playwright o robocopy (paquetes, descargas) no hace falta leerlo: solo se
+# enseña si falla. uv escribe su progreso en stderr y no es un error: lo que cuenta es el código de
+# salida, que queda en $LASTEXITCODE como si se hubiera ejecutado aquí (robocopy acaba bien hasta 7).
+function Invoke-Quiet([string]$Label, [scriptblock]$Command, [object[]]$Arguments = @(), [int]$MaxOk = 0) {
+  $run = {
+    param($Code, $Arguments)
+    $output = & ([scriptblock]::Create($Code)) @Arguments 2>&1 | ForEach-Object { "$_" }
+    [pscustomobject]@{ Code = $LASTEXITCODE; Output = $output }
+  }
+  $result = Invoke-Working $Label $run @($Command.ToString(), $Arguments)
+  if (($null -eq $result.Code) -or ($result.Code -gt $MaxOk)) {
+    $result.Output | ForEach-Object { Write-Host "    $_" }
+  }
+  $global:LASTEXITCODE = $result.Code
 }
 
 # --- Rutas: nunca se borra nada fuera de una instalación de CandidatAI ---------------------------
@@ -404,11 +461,11 @@ if (($zip -or $folder) -and $PSCmdlet.ShouldProcess($AppDir, ($t.doInstall -f $D
       # Sin tus datos (las carpetas data* de la raíz), entornos, dependencias ni el historial de git.
       $skip = @(Get-ChildItem $folder -Directory | Where-Object { $_.Name -match '^data(-demo.*)?$' } |
         ForEach-Object { $_.FullName }) + @(".venv", "node_modules", ".git", "__pycache__")
-      & robocopy $folder $staging /E /NFL /NDL /NJH /NJS /NP /XD @skip /XF .env | Out-Null
+      Invoke-Quiet $t.workCopy { param($from, $to, $skip) robocopy $from $to /E /NFL /NDL /NJH /NJS /NP /XD @skip /XF .env } @($folder, $staging, $skip) -MaxOk 7
       if ($LASTEXITCODE -ge 8) { throw ($t.copyFailed -f $folder, $LASTEXITCODE) }
     } else {
       $unzipped = Join-Path $env:TEMP "candidatai-$([guid]::NewGuid().ToString('N'))"
-      Expand-Archive $zip -DestinationPath $unzipped
+      Invoke-Working $t.workUnzip { param($from, $to) Expand-Archive $from -DestinationPath $to -ErrorAction Stop } @($zip, $unzipped) | Out-Null
       $root = Join-Path $unzipped "candidatai"
       if (-not (Test-Path $root)) {
         throw $t.badZip
@@ -459,11 +516,11 @@ Step $t.step4
 $backend = Join-Path $AppDir "backend"
 if ($PSCmdlet.ShouldProcess($backend, $t.doPrepare)) {
   # Compilado al instalar: si no, Python lo compila al arrancar y la primera vez tarda el triple.
-  Invoke-Quiet { uv sync --directory $backend --compile-bytecode }
+  Invoke-Quiet $t.workSync { param($b) uv sync --directory $b --compile-bytecode } @($backend)
   if ($LASTEXITCODE -ne 0) { throw ($t.syncFailed -f $LASTEXITCODE) }
-  Invoke-Quiet { uv run --directory $backend python -m compileall -q app }
+  Invoke-Quiet $t.workCompile { param($b) uv run --directory $b python -m compileall -q app } @($backend)
   if ($LASTEXITCODE -ne 0) { throw ($t.compileFailed -f $LASTEXITCODE) }
-  Invoke-Quiet { uv run --directory $backend playwright install chromium }
+  Invoke-Quiet $t.workChromium { param($b) uv run --directory $b playwright install chromium } @($backend)
   if ($LASTEXITCODE -ne 0) { throw ($t.chromiumFailed -f $LASTEXITCODE) }
   # La base de datos que se prepara es la de tus datos (la del .env de la app), aunque en esta
   # terminal hayas abierto la demo con $env:CAI_DATA_DIR. Al terminar, tu terminal queda como
@@ -474,7 +531,7 @@ if ($PSCmdlet.ShouldProcess($backend, $t.doPrepare)) {
     [Environment]::SetEnvironmentVariable($name, $null, "Process")
   }
   try {
-    Invoke-Quiet { uv run --directory $backend cai db upgrade }
+    Invoke-Quiet $t.workDb { param($b) uv run --directory $b cai db upgrade } @($backend)
     if ($LASTEXITCODE -ne 0) { throw ($t.dbFailed -f $LASTEXITCODE) }
   } finally {
     foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name], "Process") }
