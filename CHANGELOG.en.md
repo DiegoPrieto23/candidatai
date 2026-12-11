@@ -10,6 +10,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Fixed
+
+- In the demo, on macOS and Linux without LibreOffice, the sample CV for the Data Engineer job
+  took two pages and the job never reached "CV ready". It now fits on one page.
+
 ## [1.6.0] - 2026-12-10
 
 ### Added

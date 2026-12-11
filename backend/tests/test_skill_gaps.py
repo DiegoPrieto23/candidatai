@@ -201,7 +201,10 @@ def test_add_alias_keeps_comments_and_order(aliases_file: Path) -> None:
         "Modelado de datos: [Modelado semántico]",
     ]
     assert new_lines[0].startswith("# Sinónimos")  # el comentario sigue
-    assert after.count("\r\n") == before.count("\r\n") + 2  # mismo fin de línea
+    # Mismo fin de línea que el fichero (CRLF en Windows con autocrlf, LF en Linux).
+    newline = "\r\n" if "\r\n" in before else "\n"
+    assert after.count(newline) == before.count(newline) + 2
+    assert ("\r\n" in after) == (newline == "\r\n")
 
     data = yaml.safe_load(after)
     assert list(data)[: len(yaml.safe_load(before))] == list(yaml.safe_load(before))

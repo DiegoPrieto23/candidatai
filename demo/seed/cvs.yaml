@@ -22,11 +22,11 @@
             evidence: [exp-norteconsulting/a1]
           - text: Diseñé el modelo dimensional de ventas y stock usado por 3 equipos de negocio.
             evidence: [exp-norteconsulting/a2]
-          - text: Implanté pruebas de calidad de datos en SQL sobre Snowflake (-60 % de incidencias en informes).
+          - text: Implanté pruebas de calidad en SQL sobre Snowflake (-60 % de incidencias en informes).
             evidence: [exp-norteconsulting/a4]
-          - text: Definí con negocio los KPIs de ventas y los publiqué en un cuadro de mando de Power BI.
+          - text: Definí con negocio los KPIs de ventas y su cuadro de mando en Power BI.
             evidence: [exp-norteconsulting/a5]
-          - text: Automaticé en Python el alta de nuevas fuentes de datos (de 2 días a 2 horas por fuente).
+          - text: Automaticé en Python el alta de fuentes de datos (de 2 días a 2 horas por fuente).
             evidence: [exp-norteconsulting/a6]
           - text: Construí un asistente interno con LangChain para consultar documentación técnica.
             evidence: [exp-norteconsulting/a3]
@@ -47,7 +47,7 @@
             evidence: [prj-tfg]
       - project_id: prj-ventas
         bullets:
-          - text: Pipeline en Python y SQL de las ventas diarias y cuadro de mando de previsión en Power BI.
+          - text: Pipeline en Python y SQL de ventas diarias y previsión en Power BI.
             evidence: [prj-ventas]
     skills:
       - {group: Lenguajes, items: [Python, SQL]}
