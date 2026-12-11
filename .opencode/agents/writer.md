@@ -109,8 +109,9 @@ Después, aplícalo en cada sección:
   dice el rol de la asignación, puedes poner los dos («Consultor · Técnico de calidad para Acme»).
   Nunca un tercero que mezcle ambos («Técnico de calidad en» la consultora).
 - **Skills**: solo del perfil. Primero las F/C+ que pide la oferta. Las de nivel B y las de
-  `basic_skills`, solo si la oferta las pide, y escritas «Conocimientos de X» («Knowledge of X» en
-  inglés), nunca sueltas en la lista: la app rechaza una B sin esa forma. En `coverage`, una
+  `basic_skills`, solo si la oferta las pide (la app rechaza las demás); en la lista de skills van
+  como las otras, sin que les haga falta un logro. En el resumen y los bullets nunca como
+  experiencia: si las nombras, «conocimientos de X» («knowledge of X» en inglés). En `coverage`, una
   skill que solo respalda la lista de skills está `covered` en `skills`, no en el resumen ni en la
   experiencia si no sale ahí. Con el nombre exacto del perfil (o un alias de
   `config/skill_aliases.yaml`), también en un CV en otro idioma: no las traduzcas. Si el nombre

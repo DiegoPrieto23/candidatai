@@ -524,7 +524,7 @@ class CandidateProfile(_Strict):
     extra_sections: list[ExtraSection] = []  # voluntariado, premios… (fase 08.3)
     languages: list[Language] = []
     skills: list[Skill] = []
-    basic_skills: list[str] = []  # solo si la oferta lo pide, como «conocimientos de X»
+    basic_skills: list[str] = []  # solo si la oferta lo pide; nunca como experiencia
     stories: list[Story] = []
     preferences: Preferences
     private: dict[str, Any] = {}  # nunca sale por la MCP ni en ningún documento

@@ -97,8 +97,8 @@ fuente (URL y fecha de consulta):
   (las herramientas, técnicas o tecnologías que usa, según la fuente).
 - **Skills** que aparecen en esos proyectos y no están en el perfil, **con el nivel en blanco**:
   pregúntale el nivel de cada una (F/C+/C/B). Nunca lo pongas tú, ni lo deduzcas de cuántos
-  proyectos la usan. Sin nivel, va a `basic_skills` (solo sale si la oferta la pide, como
-  «conocimientos de X») o no se añade: lo que diga.
+  proyectos la usan. Sin nivel, va a `basic_skills` (solo sale si la oferta la pide, y nunca
+  como experiencia) o no se añade: lo que diga.
 - **Logros** con números **solo si la fuente los da tal cual** (estrellas, descargas, citas, puesto
   en una competición, un premio de un concurso), con la fecha porque cambian («320 estrellas en
   GitHub, oct. 2026», «45 citas en Scholar, oct. 2026»). No

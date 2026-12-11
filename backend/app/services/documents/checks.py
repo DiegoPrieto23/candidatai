@@ -24,7 +24,8 @@ from app.services.normalize import fold
 
 _KEEP = "+#"  # C++, C#
 
-# Cómo presenta el redactor una skill básica (POLICIES §1): «conocimientos de dbt».
+# Cómo puede presentar el redactor una skill básica (POLICIES §1): «conocimientos de dbt». En la
+# lista de skills también puede ir suelta, como las demás; la forma solo se quita para compararla.
 _BASIC_PREFIXES = (
     "conocimientos basicos de",
     "conocimientos de",
@@ -34,10 +35,6 @@ _BASIC_PREFIXES = (
     "knowledge of",
     "familiarity with",
 )
-
-
-# La forma que se pide para una skill básica, según el idioma del CV.
-_BASIC_FORM = {"es": "Conocimientos de {}", "en": "Knowledge of {}"}
 
 
 class ContentIssue(BaseModel):
@@ -223,18 +220,6 @@ def validate_content(
                         received=item,
                         reason="Es una skill básica (nivel B o `basic_skills`) y la oferta no la "
                         "pide: quítala del CV.",
-                    )
-                )
-            elif is_basic(key) and _strip_basic_prefix(item) == item:
-                # Suelta en la lista se lee como experiencia; POLICIES §1.2 pide decir que son
-                # conocimientos.
-                issues.append(
-                    ContentIssue(
-                        field=field,
-                        received=item,
-                        reason="Es una skill básica (nivel B o `basic_skills`): solo puede salir "
-                        "como conocimientos, nunca como una skill más de la lista.",
-                        expected=_BASIC_FORM[content.language].format(item),
                     )
                 )
 

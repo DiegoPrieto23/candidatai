@@ -295,7 +295,8 @@ las más recientes primero.
   Antes de guardar comprueba lo que el código puede comprobar de `POLICIES.md` §1: ids de
   experiencia, proyecto, formación y certificación, evidencias que existen en el perfil, skills que
   están en el perfil (con los sinónimos de `config/skill_aliases.yaml`) y skills básicas (nivel B o
-  `basic_skills`) solo si la oferta las pide («conocimientos de dbt» cuenta como dbt). Si algo
+  `basic_skills`) solo si la oferta las pide, sueltas o como «conocimientos de dbt» (cuenta como
+  dbt). Si algo
   falla, `validation_error` con un `details` por problema y no se guarda nada.
 - El contacto (email, teléfono, ciudad, LinkedIn, GitHub) lo pone el código desde el perfil; el
   agente no lo ve ni lo escribe. Un idioma regional del perfil solo sale con
@@ -970,7 +971,7 @@ experience: [{
   bullets: [{text: str, evidence: [str]}]   # evidence: ids citables del perfil: "exp-acme/a2", "exp-acme", "prj-x", "edu-x", "cert-x"
 }]
 projects: [{project_id: str, bullets: [{text, evidence}]}]
-skills: [{group: str, items: [str]}]   # solo skills del perfil, con su nombre (o un alias de config/skill_aliases.yaml); básicas como "conocimientos de X" / "basic knowledge of X"
+skills: [{group: str, items: [str]}]   # solo skills del perfil, con su nombre (o un alias de config/skill_aliases.yaml); las básicas, sueltas o como "conocimientos de X" / "knowledge of X"
 education_ids: [str]                  # el título sale del perfil en el idioma del CV (aviso `untranslated` si falta, 49.5)
 certification_ids: [str]               # ídem con el nombre
 extra_sections: [{section_id: str, item_ids: [str]}]   # desde la 08.3; items del perfil tal cual
@@ -988,7 +989,7 @@ coverage: [{                           # matriz de cobertura (fase 49), máx. 40
 `experience` necesita al menos una entrada y cada bullet al menos una evidencia; el resto de
 listas pueden ir vacías. `save_cv_content` rechaza el contenido si algún id o alguna evidencia
 no existen en el perfil, si aparece una skill que no está en el perfil, si una skill básica
-(nivel B o `basic_skills`) no la pide la oferta o sale sin la forma «Conocimientos de X», si el
+(nivel B o `basic_skills`) no la pide la oferta, si el
 subtítulo destaca una skill de nivel C, B o básica, si una fila `covered` de `coverage` no sale
 donde dice su `where` (una skill que el resumen no nombra, un idioma que el CV no lista), si el nombre de un grupo de skills trae palabras
 del otro idioma («Testing y calidad del dato» en un CV en inglés), o si una fila de `coverage`

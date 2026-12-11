@@ -239,8 +239,9 @@ def require_plain_issues(verification: CvVerification) -> CvVerification:
             "Estos textos los lee el usuario en la ficha y llevan referencias internas (una "
             "sección de las políticas con «§» o un nombre técnico entre comillas invertidas): "
             + ", ".join(bad)
-            + ". Explica qué pasa y qué cambiar en palabras («Kafka es un conocimiento básico: "
-            "ponerlo como “Conocimientos de Kafka”», «marcarlo como cubierto en el resumen»), "
+            + ". Explica qué pasa y qué cambiar en palabras («el resumen dice “experiencia con "
+            "Kafka” y en el perfil es un conocimiento básico», «marcarlo como cubierto en el "
+            "resumen»), "
             "sin «§», campos, ids ni nombres de herramientas."
         )
     return verification

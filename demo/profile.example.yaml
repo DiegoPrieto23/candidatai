@@ -156,7 +156,7 @@ skills:                      # niveles privados: F fuerte · C+ · C conozco · 
   - {name: scikit-learn, level: C, category: ML}
   - {name: Series temporales, level: C, category: ML}
 
-basic_skills: [dbt, Apache Airflow, Docker]   # solo si la oferta lo pide, como "conocimientos de X"
+basic_skills: [dbt, Apache Airflow, Docker]   # solo si la oferta lo pide; nunca como experiencia
 
 stories:                     # historias STAR para entrevistas; cita logros como evidencia
   - id: st-migracion

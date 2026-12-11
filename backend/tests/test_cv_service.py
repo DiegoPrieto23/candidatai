@@ -226,14 +226,12 @@ def test_basic_skill_allowed_when_requested(item: str) -> None:
     checks.validate_content(content, demo_profile(), extraction)
 
 
-def test_requested_basic_skill_must_read_as_knowledge() -> None:
-    """Suelta en la lista se lee como experiencia: la app pide «Conocimientos de X»."""
+def test_requested_basic_skill_can_go_bare_in_the_list() -> None:
+    """En la lista de skills, una básica que la oferta pide va como las demás: no hace falta
+    «Conocimientos de X» ni un logro que la respalde."""
     extraction = demo_extraction(must_have_skills=["Python"], nice_to_have_skills=["dbt"])
     content = demo_content(skills=[{"group": "Datos", "items": ["dbt"]}])
-    with pytest.raises(checks.CvContentError) as exc:
-        checks.validate_content(content, demo_profile(), extraction)
-    assert _issues(exc) == [("skills[0].items[0]", "dbt")]
-    assert exc.value.issues[0].expected == "Conocimientos de dbt"
+    checks.validate_content(content, demo_profile(), extraction)
 
 
 def test_level_b_skill_counts_as_basic() -> None:
@@ -246,10 +244,11 @@ def test_level_b_skill_counts_as_basic() -> None:
     with pytest.raises(checks.CvContentError):
         checks.validate_content(content, prof, demo_extraction(nice_to_have_skills=[]))
     checks.validate_content(content, prof, demo_extraction(nice_to_have_skills=["Kafka"]))
-    # Suelta, aunque la oferta la pida, no: se presentaría como experiencia.
+    # Suelta en la lista también vale si la oferta la pide; si no la pide, tampoco.
     bare = demo_content(skills=[{"group": "Datos", "items": ["Kafka"]}])
+    checks.validate_content(bare, prof, demo_extraction(nice_to_have_skills=["Kafka"]))
     with pytest.raises(checks.CvContentError):
-        checks.validate_content(bare, prof, demo_extraction(nice_to_have_skills=["Kafka"]))
+        checks.validate_content(bare, prof, demo_extraction(nice_to_have_skills=[]))
 
 
 def test_subtitle_only_highlights_strong_skills() -> None:
@@ -1139,7 +1138,7 @@ def test_verification_texts_are_plain_when_saved_but_old_ones_still_read() -> No
         "issues": [
             {
                 "severity": "blocker",
-                "location": "skills > Kafka",
+                "location": "summary",
                 "problem": "Kafka es nivel B y la política §1.2 solo la admite como conocimientos.",
                 "suggestion": "Marcarla como `covered` en el resumen.",
             }
@@ -1156,9 +1155,9 @@ def test_verification_texts_are_plain_when_saved_but_old_ones_still_read() -> No
         "issues": [
             {
                 "severity": "blocker",
-                "location": "skills > Kafka",
-                "problem": "Kafka figura como una skill más, pero es un conocimiento básico.",
-                "suggestion": "Ponerla como «Conocimientos de Kafka» o quitarla.",
+                "location": "summary",
+                "problem": "El resumen dice «experiencia con Kafka» y es un conocimiento básico.",
+                "suggestion": "Quitarlo del resumen o decir «conocimientos de Kafka».",
             }
         ],
     }

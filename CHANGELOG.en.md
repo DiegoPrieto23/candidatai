@@ -10,6 +10,18 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-11
+
+### Changed
+
+- Level B and basic skills can appear in the CV's skill list like the rest (when the job asks for
+  them), without "Knowledge of X" and without an achievement or project to back them. The verifier
+  no longer flags it as an error; it still flags a summary or an achievement that presents them as
+  experience.
+- The installer shows a spinner with what it is doing and the seconds it has taken ("Unpacking the
+  app", "Installing Python and the app's libraries", "Downloading Chromium"…) in steps 3 and 4,
+  which used to sit silent for a while.
+
 ## [1.7.0] - 2026-12-11
 
 ### Changed
@@ -635,7 +647,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.4.5...v1.5.0
