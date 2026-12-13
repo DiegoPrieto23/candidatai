@@ -11,6 +11,8 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.9.0] - 2026-12-13
+
 ### Cambiado
 
 - «Valorar las ofertas nuevas» lee y valora solo las ofertas de «Por leer». Antes volvía a valorar
@@ -668,7 +670,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.8.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.5.0...v1.6.0
