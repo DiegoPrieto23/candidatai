@@ -73,6 +73,12 @@ describe('Alta de ofertas', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No se descargan direcciones locales.')
   })
 
+  it('el texto del enlace lleva a instalar el botón del navegador', async () => {
+    mockApi({ 'GET /status': status() })
+    renderApp('/nueva')
+    expect(await screen.findByRole('link', { name: 'el botón del navegador' })).toHaveAttribute('href', '/fuentes/extension')
+  })
+
   it('una URL de LinkedIn guía hacia el botón del navegador o «Pegar texto», sin nombres internos', async () => {
     await submitLinkedIn(null)
     const guide = (await screen.findByText(/se añaden de una de estas dos formas/)).parentElement as HTMLElement

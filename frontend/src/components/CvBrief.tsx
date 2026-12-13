@@ -13,7 +13,7 @@ import { errorMessage } from '@/lib/errors'
 
 const MAX_INSTRUCTIONS = 4000
 
-function BriefForm({ jobId, saved }: { jobId: number; saved: string }) {
+function BriefForm({ jobId, saved, hideLabel }: { jobId: number; saved: string; hideLabel?: boolean }) {
   const { t } = useTranslation('cv', { keyPrefix: 'brief' })
   const save = useSaveCvBrief(jobId)
   const [text, setText] = useState(saved)
@@ -21,7 +21,7 @@ function BriefForm({ jobId, saved }: { jobId: number; saved: string }) {
   const dirty = text.trim() !== saved
   return (
     <div className="grid w-full gap-1.5">
-      <Label htmlFor={id}>{t('label')}</Label>
+      <Label htmlFor={id} className={hideLabel ? 'sr-only' : undefined}>{t('label')}</Label>
       <Textarea
         id={id}
         value={text}
@@ -52,8 +52,9 @@ function BriefForm({ jobId, saved }: { jobId: number; saved: string }) {
   )
 }
 
-export function CvBrief({ jobId }: { jobId: number }) {
+/** `hideLabel`: el título ya se ve fuera (el del desplegable); queda para el lector de pantalla. */
+export function CvBrief({ jobId, hideLabel }: { jobId: number; hideLabel?: boolean }) {
   const brief = useCvBrief(jobId)
   if (!brief.isSuccess) return null
-  return <BriefForm jobId={jobId} saved={brief.data.instructions} />
+  return <BriefForm jobId={jobId} saved={brief.data.instructions} hideLabel={hideLabel} />
 }

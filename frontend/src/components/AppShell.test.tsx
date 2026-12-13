@@ -120,6 +120,17 @@ describe('Barra lateral (fase 23.3)', () => {
     expect(within(inbox).getByRole('link', { name: 'Ofertas' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it.each([
+    ['Calendario', 'Entrevistas, pruebas y fechas límite.'],
+    ['Nueva oferta', 'Añadir una oferta con su enlace o pegando el texto.'],
+  ])('al pasar el ratón por «%s» dice para qué sirve', async (name, hint) => {
+    mockApi({ 'GET /status': status(), 'GET /jobs': emptyPage })
+    renderApp('/como-funciona')
+    const bar = await screen.findByRole('complementary', { name: 'Barra lateral' })
+    await userEvent.hover(within(bar).getByRole('link', { name }))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(hint)
+  })
+
   it('se pliega a solo iconos y lo recuerda', async () => {
     mockApi(routes())
     const { unmount } = renderApp('/bandeja')

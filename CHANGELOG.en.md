@@ -23,6 +23,9 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   accepts all the remaining ones at once, and a proposal already decided is shown folded.
 - The guide to install the browser button has one step fewer: the folder path is already there to copy
   where it is needed, without opening the folder first.
+- On a job's page, "Assisted application" now sits right below the CV.
+- In the sidebar, hovering over a page or "New job" shows what it is for.
+- In "New job", "the browser button" links to the page where it is installed.
 
 ### Fixed
 
@@ -37,6 +40,9 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - If installing the meaning-based comparison is cut short (for example, by an app update), it repairs
   itself the next time CandidatAI opens and the fit of the affected jobs is calculated again. Before,
   it was taken as installed and those jobs were left without it.
+- Opening "Instructions for this CV" no longer shows the title twice.
+- In "Covers N of M job requirements", the status of each requirement always shows on the right; with
+  long ones it dropped to the next line.
 
 ## [1.8.0] - 2026-12-11
 

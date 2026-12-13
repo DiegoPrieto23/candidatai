@@ -31,6 +31,19 @@
     "replies": "Respuestas",
     "search": "Buscar ofertas"
   },
+  "hints": {
+    "newJob": "Añadir una oferta con su enlace o pegando el texto.",
+    "home": "Lo pendiente de hoy y los próximos pasos.",
+    "profile": "Experiencia, skills y preferencias: de aquí salen el encaje y los CV.",
+    "search": "Qué puestos buscar, dónde y lanzar la búsqueda.",
+    "inbox": "Las ofertas que han llegado, para leerlas, valorarlas y decidir.",
+    "processes": "Las candidaturas, por etapa, y las que toca seguir.",
+    "calendar": "Entrevistas, pruebas y fechas límite.",
+    "replies": "Los correos de las empresas, con lo que el agente propone anotar.",
+    "funnel": "Cuántas candidaturas avanzan, cuáles se quedan por el camino y qué funciona mejor.",
+    "agent": "Qué agente de IA se usa, su configuración y lo que ha hecho.",
+    "howItWorks": "Guía del recorrido completo, paso a paso."
+  },
   "counts": {
     "toReview": "por revisar",
     "agent": "en curso o pendientes",

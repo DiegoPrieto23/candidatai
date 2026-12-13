@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react'
+import { useEffect, useState, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -157,6 +157,19 @@ const NAV_GROUPS: { title: GroupKey | null; entries: Entry[] }[] = [
 const noCount = (): Count => ({ value: 0, strong: false, label: null })
 const noSignal = (): Signal | null => null
 
+/** Para qué sirve una entrada de la barra, al pasar el ratón. Con la barra plegada, también su nombre (`title`). */
+function SideHint({ hint, title, children }: { hint: string; title?: ReactNode; children: ReactElement }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="right" sideOffset={6} className="max-w-60 text-left text-pretty">
+        {title && <span className="block font-semibold">{title}</span>}
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 function NavEntry({ entry, collapsed, onNavigate }: { entry: Entry; collapsed: boolean; onNavigate?: () => void }) {
   const { t } = useTranslation('nav')
   const count = (entry.useCount ?? noCount)()
@@ -216,16 +229,23 @@ function NavEntry({ entry, collapsed, onNavigate }: { entry: Entry; collapsed: b
           )}
     </Link>
   )
-  if (!collapsed) return link
+  // En el cajón no: al abrirlo, el foco cae en la primera entrada y saldría solo.
+  if (onNavigate) return link
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{link}</TooltipTrigger>
-      <TooltipContent side="right">
-        {label}
-        {count.value > 0 && ` · ${count.value}`}
-        {signal && ` · ${t(`signals.${signal}`)}`}
-      </TooltipContent>
-    </Tooltip>
+    <SideHint
+      hint={t(`hints.${entry.label}`)}
+      title={
+        collapsed && (
+          <>
+            {label}
+            {count.value > 0 && ` · ${count.value}`}
+            {signal && ` · ${t(`signals.${signal}`)}`}
+          </>
+        )
+      }
+    >
+      {link}
+    </SideHint>
   )
 }
 
@@ -436,7 +456,7 @@ function NewJobButton({ collapsed }: { collapsed: boolean }) {
     <Button
       asChild
       size={collapsed ? 'icon' : 'sm'}
-      className={cn('mb-2 shrink-0', !collapsed && 'w-full tall:h-9 tall:text-[15px]', here && 'ring-2 ring-ring/60 ring-offset-2 ring-offset-card')}
+      className={cn('mt-2 mb-2 shrink-0', !collapsed && 'w-full tall:h-9 tall:text-[15px]', here && 'ring-2 ring-ring/60 ring-offset-2 ring-offset-card')}
     >
       <Link
         to="/nueva"
@@ -450,12 +470,10 @@ function NewJobButton({ collapsed }: { collapsed: boolean }) {
       </Link>
     </Button>
   )
-  if (!collapsed) return button
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side="right">{label}</TooltipContent>
-    </Tooltip>
+    <SideHint hint={t('hints.newJob')} title={collapsed && label}>
+      {button}
+    </SideHint>
   )
 }
 
@@ -484,12 +502,11 @@ function HelpLink({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
       </Link>
     </Button>
   )
-  if (!collapsed) return link
+  if (onNavigate) return link
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{link}</TooltipTrigger>
-      <TooltipContent side="right">{label}</TooltipContent>
-    </Tooltip>
+    <SideHint hint={t('hints.howItWorks')} title={collapsed && label}>
+      {link}
+    </SideHint>
   )
 }
 

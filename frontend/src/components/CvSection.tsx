@@ -711,7 +711,7 @@ function EditorPanel({
           {/* Rehacer el CV con otras indicaciones: plegadas, que el CV ya está hecho. */}
           <div className="space-y-3 border-t pt-4">
             <Reveal label={t('brief.label')}>
-              <CvBrief jobId={jobId} />
+              <CvBrief jobId={jobId} hideLabel />
             </Reveal>
             <AgentButton action="generate-cv" jobId={jobId}>
               {t('rewrite')}
