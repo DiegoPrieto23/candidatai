@@ -93,6 +93,7 @@
     "nextLabel": "To move on:",
     "processJobs": "Assess new jobs",
     "openTriage": "Open quick review",
+    "assessPending": "Assess the missing ones",
     "all": {
       "what": "All your jobs, whatever their stage. Each job moves along: To complete → To read → To review → Approved → CV ready → Applied → In process.",
       "next": "pick a stage in the row below to see only its jobs and what to do with them."
@@ -112,7 +113,7 @@
     },
     "pending_triage": {
       "what": "Jobs already read and with their fit calculated, waiting for your decision.",
-      "next": "go through them in <triage>Quick review</triage> and approve or discard them. If any does not have an assessment yet, “Assess new jobs” assesses it too. None changes stage without your decision."
+      "next": "go through them in <triage>Quick review</triage> and approve or discard them. If any has no assessment, or it became outdated when your profile changed, “Assess the missing ones” assesses it. None changes stage without your decision."
     },
     "approved": {
       "what": "Jobs you approved. They still need their tailored CV.",

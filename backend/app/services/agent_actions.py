@@ -265,7 +265,7 @@ ACTIONS: dict[ActionId, Action] = {
     "process-jobs": Action(
         "Valorar las ofertas nuevas",
         "Usa el skill process-jobs de CandidatAI: lee las ofertas pendientes de leer y valora "
-        "cuáles encajan conmigo.",
+        "cuáles encajan conmigo. Solo esas: no valores las que ya estaban por revisar.",
         background=(
             "get_status",
             "list_jobs",
@@ -282,8 +282,8 @@ ACTIONS: dict[ActionId, Action] = {
         extra_skills=("assess-fit",),
         job_questions=True,
     ),
-    # Solo la valoración, para las que ya están leídas y esperan en «Por revisar». «Valorar las
-    # ofertas nuevas» ya la hace en su fase 2, así que ya no se ofrece como botón.
+    # Solo la valoración, para las que ya están leídas y esperan en «Por revisar» sin valoración o
+    # con una desfasada (p. ej. tras cambiar el perfil). «Valorar las ofertas nuevas» no las toca.
     "assess-fit": Action(
         "Valorar las que están por revisar",
         "Usa el skill assess-fit de CandidatAI con las ofertas pendientes de revisar.",
@@ -295,7 +295,6 @@ ACTIONS: dict[ActionId, Action] = {
             "get_extraction",
             "save_fit_assessment",
         ),
-        hidden=True,
         job_questions=True,
     ),
     # La misma valoración para una sola oferta, desde su ficha: la UI solo la ofrece sin valoración
@@ -771,7 +770,7 @@ ENGLISH: dict[ActionId, tuple[str, str]] = {
     "process-jobs": (
         "Assess the new jobs",
         "Use the CandidatAI process-jobs skill: read the jobs waiting to be read and assess which "
-        "ones fit me.",
+        "ones fit me. Only those: do not assess the ones already waiting for review.",
     ),
     "assess-fit": (
         "Assess the ones to review",

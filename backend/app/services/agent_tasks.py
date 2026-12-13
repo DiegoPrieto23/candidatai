@@ -39,14 +39,14 @@ from app.models import (
     Reply,
 )
 from app.models.base import utcnow
-from app.services import agent_registry, console_window
+from app.services import agent_registry, assess_threshold, console_window
 from app.services.agent_actions import ACTIONS, ActionId
 from app.services.launch_window import OpenedStyle
+from app.services.matching import service as matching
 from app.services.pipeline import Stage
 
 STALE_AFTER = timedelta(minutes=30)
 SILENT_AFTER = timedelta(minutes=3)
-PROCESS_BATCH = 20
 TaskOutcome = Literal["done", "stopped", "failed", "needs_user"]
 TaskStatus = Literal["running", "silent", "stale", "closed", "finished"]
 
@@ -70,7 +70,7 @@ class _Track:
 
 
 TRACKED: dict[ActionId, _Track] = {
-    # Un solo aviso para leer y valorar: cuenta lecturas y valoraciones guardadas.
+    # Un solo aviso para leer y valorar: cuenta ofertas terminadas (`_finished_jobs`).
     "process-jobs": _Track(("save_extraction", "save_fit_assessment"), batch=True),
     "assess-fit": _Track(("save_fit_assessment",), batch=True),
     "assess-fit-job": _Track(("save_fit_assessment",)),
@@ -167,7 +167,7 @@ class FinishTaskResult(BaseModel):
     message: str
 
 
-def _pending(session: Session, action: str) -> int:
+def _pending(session: Session, action: str, background: bool) -> int:
     if action == "review-replies":
         count = session.scalar(select(func.count()).select_from(Reply).where(Reply.status == "new"))
         return count or 0
@@ -179,12 +179,12 @@ def _pending(session: Session, action: str) -> int:
         return count or 0
 
     if action == "process-jobs":
-        # Lee 20 de cada vez y valora esas más las que ya esperaban en «Por revisar»: lo que
-        # espera esta tanda, no todo lo pendiente. Es un máximo: lo que queda por debajo del
-        # umbral no se valora y el agente cierra el aviso con `finish_task`.
-        read = min(waiting(Stage.PENDING_EXTRACTION), PROCESS_BATCH)
-        return read + read + waiting(Stage.PENDING_TRIAGE)
-    return waiting(Stage.PENDING_TRIAGE)
+        # Lee y valora las que esperan en «Por leer»: ofertas, no pasos.
+        return waiting(Stage.PENDING_EXTRACTION)
+    # «Valorar las que están por revisar»: las que no tienen valoración vigente. El umbral solo
+    # cuenta en segundo plano.
+    plan = assess_threshold.plan(session)
+    return len(plan.eligible) + (0 if background else len(plan.skipped))
 
 
 def start(
@@ -213,7 +213,7 @@ def start(
         job_id=job_id,
         milestone_id=milestone_id,
         run_id=run_id,
-        total=_pending(session, action) if track.batch else 0,
+        total=_pending(session, action, run_id is not None) if track.batch else 0,
         started_at=now,
         window_token=window.token if window else None,
         window_style=window.style if window else None,
@@ -294,6 +294,32 @@ def _run_silent(session: Session, run: AgentRun | None) -> bool:
     return first is None
 
 
+def _finished_jobs(session: Session, row: AgentTask, saved: list[McpCall]) -> int:
+    """De «Valorar las ofertas nuevas», las ofertas terminadas: las valoradas y las leídas que ya no
+    se van a valorar (las cerraron los filtros o, sin ventana, no llegan al umbral)."""
+    ids: dict[str, set[int]] = {"save_extraction": set(), "save_fit_assessment": set()}
+    for call in saved:
+        if call.job_id is not None:
+            ids[call.tool].add(call.job_id)
+    assessed = ids["save_fit_assessment"]
+    read = ids["save_extraction"] - assessed
+    if not read:
+        return len(assessed)
+    waiting = set(
+        session.scalars(
+            select(Application.job_id).where(
+                Application.job_id.in_(read),
+                Application.stage.in_([Stage.PENDING_EXTRACTION, Stage.PENDING_TRIAGE]),
+            )
+        )
+    )
+    if row.run_id is not None and waiting:
+        threshold = assess_threshold.get_threshold(session).value
+        scores = matching.latest_scores(session, sorted(waiting))
+        waiting -= {job_id for job_id, score in scores.items() if score < threshold}
+    return len(assessed) + len(read - waiting)
+
+
 def _view(session: Session, row: AgentTask, subject: str | None) -> AgentTaskView:
     track = TRACKED[row.action]  # type: ignore[index]
     spec = ACTIONS[row.action]  # type: ignore[index]
@@ -306,7 +332,7 @@ def _view(session: Session, row: AgentTask, subject: str | None) -> AgentTaskVie
     stopped = any(
         call.ok and call.tool in track.stop_tools and _for_this_job(row, call) for call in calls
     )
-    done = len(saved)
+    done = _finished_jobs(session, row, saved) if row.action == "process-jobs" else len(saved)
 
     outcome: TaskOutcome | None = row.outcome  # type: ignore[assignment]
     finished_at = row.finished_at

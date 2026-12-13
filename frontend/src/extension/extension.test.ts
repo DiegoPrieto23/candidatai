@@ -41,6 +41,7 @@ interface Outcome {
 
 const extractor = new Function(`${extractorsSource}\n;return jhExtract`)() as {
   run: (doc: Document, url: string, selection: string) => Extracted
+  capture: (doc: Document, getUrl: () => string, selection: string, waitMs?: number) => Promise<Extracted>
 }
 const CAI = new Function(`${coreSource}\n;return CAI`)() as {
   describe: (status: number, body: unknown, uiUrl?: string) => Outcome
@@ -100,6 +101,59 @@ describe('extractores', () => {
     const data = extractor.run(page(html), 'https://www.linkedin.com/jobs/view/4000000003/', '')
     expect(data.title).toBe('Analytics Engineer')
     expect(data.location).toBe('Vigo, Galicia, España')
+  })
+
+  describe('LinkedIn: la descripción se carga después', () => {
+    const url = 'https://www.linkedin.com/jobs/view/4000000003/'
+    const long = `<p>En Acme Datos Demo buscamos a alguien para modelar datos. ${'Modelos en dbt sobre BigQuery. '.repeat(10)}</p>`
+    const box = '[data-testid="expandable-text-box"]'
+
+    function loading(): Document {
+      const doc = page(linkedinViewHtml)
+      doc.querySelector(box)!.remove() // solo queda el título «Acerca del empleo»
+      return doc
+    }
+
+    it('solo con el título de la sección no hay descripción', () => {
+      expect(extractor.run(loading(), url, '').text).toBe('')
+    })
+
+    it('la espera y la manda', async () => {
+      const doc = loading()
+      setTimeout(() => {
+        const span = doc.createElement('span')
+        span.setAttribute('data-testid', 'expandable-text-box')
+        span.innerHTML = long
+        doc.querySelector('#JobDetails_AboutTheJob_4000000003')!.append(span)
+      }, 300)
+      const data = await extractor.capture(doc, () => url, '')
+      expect(data.text).toContain('modelar datos')
+      expect(data).toMatchObject({ title: 'Analytics Engineer', company: 'Acme Datos Demo' })
+    })
+
+    it('si no llega, se rinde sin mandar la página entera; con texto seleccionado no espera', async () => {
+      expect((await extractor.capture(loading(), () => url, '', 300)).text).toBe('')
+      const started = Date.now()
+      expect((await extractor.capture(loading(), () => url, 'Texto elegido')).selection).toBe('Texto elegido')
+      expect(Date.now() - started).toBeLessThan(1000)
+    })
+
+    it('no manda la descripción de la oferta anterior como si fuera de la nueva', async () => {
+      const doc = page(linkedinViewHtml)
+      doc.querySelector(box)!.innerHTML = long
+      const search = (id: string) => () => `https://www.linkedin.com/jobs/search-results/?currentJobId=${id}`
+      expect((await extractor.capture(doc, search('4000000009'), '', 300)).text).toBe('')
+      expect((await extractor.capture(doc, search('4000000003'), '', 300)).text).toContain('modelar datos')
+    })
+
+    it('si cambian los nombres internos, la encuentra por el título de la sección', () => {
+      const html = linkedinViewHtml.replaceAll('JobDetails_AboutTheJob', 'Otro').replaceAll('expandable-text-box', 'otro')
+      const doc = page(html)
+      doc.querySelector('[data-testid="otro"]')!.innerHTML = long
+      const data = extractor.run(doc, url, '')
+      expect(data.text).toMatch(/^En Acme Datos Demo buscamos/)
+      expect(data.text).not.toContain('empresa inventada')
+    })
   })
 
   it('Indeed', () => {

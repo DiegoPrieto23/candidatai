@@ -1,6 +1,8 @@
 """Instalar desde la UI la similitud semántica (extra `matching`): la elección se guarda, la
 instala el worker sin tocar lo instalado y, si falta tras actualizar, se reinstala al arrancar."""
 
+import importlib
+import os
 import subprocess
 from collections.abc import Iterator
 from pathlib import Path
@@ -13,7 +15,7 @@ from sqlalchemy import select
 from app.api.main import create_app
 from app.core import migrations
 from app.core.db import session_scope
-from app.models import Task
+from app.models import AgentPreference, Task
 from app.services import container, worker
 from app.services.matching import embeddings, extra
 
@@ -116,7 +118,9 @@ def test_not_installed_while_installing(monkeypatch: pytest.MonkeyPatch) -> None
     dejaría el proceso con un `transformers` roto."""
     monkeypatch.setattr(embeddings, "is_installed", REAL_IS_INSTALLED)
     on_disk = {"sentence_transformers": False}
-    monkeypatch.setattr(embeddings, "find_spec", lambda name: object() if on_disk[name] else None)
+    monkeypatch.setattr(
+        embeddings, "_package_complete", lambda *_: on_disk["sentence_transformers"]
+    )
     seen: list[bool] = []
 
     def fake_run(command: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
@@ -129,6 +133,59 @@ def test_not_installed_while_installing(monkeypatch: pytest.MonkeyPatch) -> None
         extra.install(session)
     assert seen == [False]
     assert embeddings.is_installed() and not embeddings.installing_marker().exists()
+
+
+def test_a_cut_install_is_repaired_on_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Se cerró la app en mitad de la instalación: lo que quedó a medias no cuenta como instalado
+    y, al arrancar, se vuelve a instalar y se recalculan las ofertas."""
+    monkeypatch.setattr(embeddings, "is_installed", REAL_IS_INSTALLED)
+    monkeypatch.setattr(embeddings, "_package_complete", lambda *_: True)
+    monkeypatch.setattr(extra, "_incomplete_packages", lambda: ["torch"])
+    commands: list[list[str]] = []
+    codes = [2, 0]
+
+    def fake_run(command: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        return subprocess.CompletedProcess(command, codes.pop(0), "", "cortada")
+
+    monkeypatch.setattr(extra.subprocess, "run", fake_run)
+    embeddings.installing_marker().parent.mkdir(parents=True, exist_ok=True)
+    embeddings.installing_marker().touch()
+    os.utime(embeddings.installing_marker(), (0, 0))  # de hace mucho
+    with session_scope() as session:
+        session.add(AgentPreference(scope=extra.SCOPE, key=extra.KEY, model="on"))
+        session.flush()
+        assert not extra.status(session).installed
+        assert extra.ensure_installed(session)
+    outcome = worker.run_one()
+    assert outcome is not None and not outcome.ok
+    assert not embeddings.is_installed()  # falló: sigue a medias
+    with session_scope() as session:
+        assert extra.ensure_installed(session)
+    outcome = worker.run_one()
+    assert outcome is not None and outcome.ok, outcome
+    assert commands[-1][-2:] == ["--reinstall-package", "torch"]
+    assert embeddings.is_installed()
+    assert _kinds()[-1] == ("rescore_all", "queued")
+
+
+def test_half_copied_package_is_not_complete(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "halfpkg").mkdir()
+    info = tmp_path / "halfpkg-1.0.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text("Metadata-Version: 2.1\nName: halfpkg\nVersion: 1.0\n")
+    (info / "RECORD").write_text("halfpkg/__init__.py,,\nhalfpkg/core.py,,\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    assert not embeddings._package_complete("halfpkg", "halfpkg")
+    assert "halfpkg" in extra._incomplete_packages()
+    for name in ("__init__.py", "core.py"):
+        (tmp_path / "halfpkg" / name).write_text("")
+    importlib.invalidate_caches()
+    assert embeddings._package_complete("halfpkg", "halfpkg")
+    assert "halfpkg" not in extra._incomplete_packages()
+    assert not embeddings._package_complete("halfpkg", "no-such-distribution")
 
 
 def test_half_imported_package_is_imported_again(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -155,7 +212,6 @@ def test_half_imported_package_is_imported_again(monkeypatch: pytest.MonkeyPatch
 def test_the_api_sees_what_the_worker_installed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Fase 54.9: lo instala otro proceso (el worker); el estado vuelve a mirar el entorno sin
     reiniciar la API, y la UI quita «Instalando…» sola."""
-    import importlib
 
     refreshed: list[bool] = []
     monkeypatch.setattr(importlib, "invalidate_caches", lambda: refreshed.append(True))

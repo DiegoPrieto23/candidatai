@@ -1,6 +1,6 @@
 ---
 name: process-jobs
-description: Lee y valora las ofertas nuevas de CandidatAI en un solo paso. Extrae los datos de las pendientes de leer (delegando cada una en el rol extractor) y, ya guardados (la app calcula el encaje de 0 a 100), valora cada una frente al perfil y explica si encaja o no. Úsalo cuando se pida procesar, extraer, analizar, leer o valorar ofertas nuevas. Antes se llamaba procesar-ofertas.
+description: Lee y valora las ofertas nuevas de CandidatAI en un solo paso. Extrae los datos de las pendientes de leer (delegando cada una en el rol extractor) y, ya guardados (la app calcula el encaje de 0 a 100), valora esas mismas frente al perfil y explica si encajan o no. No toca las que ya esperaban en «Por revisar» (eso es assess-fit). Úsalo cuando se pida procesar, extraer, analizar, leer o valorar ofertas nuevas. Antes se llamaba procesar-ofertas.
 ---
 
 <!-- GENERADO por scripts/sync_agents.py desde .agents/skills/process-jobs/SKILL.md. No editar a mano: edita la fuente y regenera. -->
@@ -16,14 +16,16 @@ su etapa y no se valora otra vez. Responde en una línea con el resultado y llam
 `finish_task(action="reextract-job", outcome="done")` (o `stopped` si falla), si la tienes: así no
 cierra el aviso de otra lectura en curso.
 
-1. Llama a `get_status`. Si no hay ofertas ni en `pending_extraction` ni en `pending_triage`, dilo
-   en una línea y termina. Si no hay en `pending_extraction`, salta a la **fase 2**.
+1. Llama a `get_status`. Si no hay ofertas en `pending_extraction`, dilo en una línea, llama a
+   `finish_task` (punto 8) y termina, aunque haya otras en `pending_triage`: valorar esas es otra
+   acción («Valorar las que están por revisar», el skill `assess-fit`).
 
 ## Fase 1 · Leer
 2. Lee **todas** las pendientes, sin tope: `list_jobs(stage="pending_extraction", limit=200)`. Si
    los argumentos indican un número, lee solo ese número. Las que lees salen de
    `pending_extraction`, así que, si al terminar quedan más (llegaron 200 o entraron nuevas
    mientras tanto), vuelve a pedir la lista hasta que salga vacía.
+   Apunta los `job_id` que lees: la fase 2 trabaja solo con esos.
 3. Para cada oferta, delega en el rol `extractor` pasándole solo el `job_id`. Si tu agente admite
    varios subagentes en paralelo, lanza como mucho 5 a la vez.
 4. Si `save_extraction` devuelve `invalid_transition` porque la oferta ya está cerrada (el usuario
@@ -33,15 +35,15 @@ cierra el aviso de otra lectura en curso.
    motivo) y las ofertas con posible inyección, que merecen un vistazo en la UI.
 
 ## Fase 2 · Valorar
-6. Sigue el skill `assess-fit` con las ofertas que ahora están en `pending_triage` sin valoración
-   vigente: las que acabas de leer y las que ya esperaban. Con estas diferencias:
-   - todas, sin tope ni tandas (si la lista trae justo 200, el máximo de `list_jobs`, puede haber
-     más: dilo en el resumen);
+6. Sigue el skill `assess-fit` **solo con los `job_id` leídos en la fase 1** que han llegado a
+   `pending_triage`, como si vinieran en los argumentos. Las que ya esperaban ahí no se valoran,
+   aunque no tengan valoración o esté desfasada. Con estas diferencias:
+   - todas las leídas, sin tope ni tandas;
    - si la orden trae un umbral («solo las ofertas con un score de N o más»), valora únicamente las
      que lo alcancen (`get_match` → `score`); las demás se quedan sin valorar y lo dices en el
      resumen. Sin umbral en la orden, valora todas;
    - **no llames a `finish_task` de `assess-fit`**: solo a la de este skill, en el punto 8.
-   Si ninguna oferta llegó a «Por revisar» (los filtros las cerraron solas), no hay nada que valorar.
+   Si ninguna de las leídas llegó a «Por revisar» (los filtros las cerraron solas), no hay nada que valorar.
 7. Resume en una tabla corta y junta: leídas, saltadas, fallidas y sin valorar (con motivo) y,
    ordenadas por veredicto y score, las valoradas, con sus preguntas para el usuario al final (como
    en `assess-fit`: lista normal, nunca «PREGUNTA:», porque ya están en la ficha de cada oferta). Las

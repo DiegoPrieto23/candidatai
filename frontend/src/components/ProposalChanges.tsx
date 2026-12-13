@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CheckCircleIcon, XCircleIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ReadableValue } from '@/components/ReadableValue'
@@ -67,30 +68,64 @@ function ItemValue({ value, path, say, locale }: { value: unknown; path: string[
 
 type DecideProps = {
   decisions?: ChangeDecisions
+  /** Cambia lo elegido sin darlo por contestado (marcar o desmarcar una chip). */
   onDecide?: (id: string, decision: ChangeDecision) => void
+  /** Los ya contestados: se quedan en una línea. */
+  answered?: ReadonlySet<string>
+  /** Contesta uno o, en una lista de chips, todos los suyos a la vez. */
+  onAnswer?: (decisions: ChangeDecisions) => void
+  /** «Cambiar»: vuelve a dejarlos por contestar. */
+  onReopen?: (ids: string[]) => void
 }
 
-/** «Aceptar» · «Editar» · «Descartar» de un cambio. */
-function Controls({ change, decision, onDecide, onEdit }: { change: ProposalChange; decision: ChangeDecision; onDecide: (d: ChangeDecision) => void; onEdit: () => void }) {
+/** Un cambio ya contestado: qué era, qué se decidió y «Cambiar». */
+function AnsweredRow({ label, accepted, note, onReopen }: { label: string; accepted: boolean; note?: string; onReopen: () => void }) {
+  const { t } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
+  const Icon = accepted ? CheckCircleIcon : XCircleIcon
+  return (
+    <li className="flex items-center gap-1.5 text-xs">
+      <Icon className={cn('size-4 shrink-0', accepted ? 'text-primary' : 'text-muted-foreground')} weight="fill" aria-hidden />
+      <span className="shrink-0 font-medium">{t(accepted ? 'answeredAccepted' : 'answeredRejected')}</span>
+      <span className={cn('min-w-0 flex-1 truncate text-muted-foreground', !accepted && 'line-through')}>{label}</span>
+      {note && <span className="shrink-0 text-muted-foreground">{note}</span>}
+      <Button type="button" size="xs" variant="ghost" aria-label={t('reopenLabel', { item: label })} onClick={onReopen}>
+        {t('reopen')}
+      </Button>
+    </li>
+  )
+}
+
+/** «Aceptar» · «Editar» · «Descartar» de un cambio sin contestar. */
+function Controls({ canAccept = true, onAccept, onReject, onEdit }: { canAccept?: boolean; onAccept: () => void; onReject: () => void; onEdit?: () => void }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
   return (
     <div className="flex flex-wrap gap-1">
-      <Button type="button" size="xs" variant={decision.accept ? 'default' : 'outline'} aria-pressed={decision.accept} onClick={() => onDecide({ ...decision, accept: true })}>
+      <Button type="button" size="xs" disabled={!canAccept} onClick={onAccept}>
         {t('accept')}
       </Button>
-      {change.editable && (
+      {onEdit && (
         <Button type="button" size="xs" variant="outline" onClick={onEdit}>
           {t('edit')}
         </Button>
       )}
-      <Button type="button" size="xs" variant={decision.accept ? 'outline' : 'default'} aria-pressed={!decision.accept} onClick={() => onDecide({ accept: false })}>
+      <Button type="button" size="xs" variant="outline" onClick={onReject}>
         {t('reject')}
       </Button>
     </div>
   )
 }
 
-function ChangeRow({ change, say, locale, decision, onDecide }: { change: ProposalChange; say: Say; locale: string; decision?: ChangeDecision; onDecide?: (d: ChangeDecision) => void }) {
+type RowProps = {
+  change: ProposalChange
+  say: Say
+  locale: string
+  decision?: ChangeDecision
+  answered?: boolean
+  onAnswer?: (d: ChangeDecision) => void
+  onReopen?: () => void
+}
+
+function ChangeRow({ change, say, locale, decision, answered, onAnswer, onReopen }: RowProps) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -111,7 +146,6 @@ function ChangeRow({ change, say, locale, decision, onDecide }: { change: Propos
   const edited = decision?.value
   const after = edited ?? change.after
   const strings = typeof change.before === 'string' && typeof after === 'string'
-  const discarded = decision ? !decision.accept : false
   // Fase 53.4: un objeto (un texto bilingüe, por ejemplo) se pinta legible, nunca en JSON.
   const inline = (value: unknown) =>
     value !== null && typeof value === 'object' ? (
@@ -121,33 +155,49 @@ function ChangeRow({ change, say, locale, decision, onDecide }: { change: Propos
     ) : (
       valueText(keys, value, say, locale)
     )
+  if (decision && answered && onReopen) {
+    // Contestado: en una línea, con lo bastante para reconocerlo (el texto o el campo).
+    const shown = change.kind === 'removed' ? change.before : after
+    const text = typeof shown === 'string' ? valueText(keys, shown, say, locale) : ''
+    return (
+      <AnsweredRow
+        label={[label, text].filter(Boolean).join(': ') || t(`kind.${change.kind}`)}
+        accepted={decision.accept}
+        note={edited !== undefined ? t('editedMark') : undefined}
+        onReopen={onReopen}
+      />
+    )
+  }
   return (
-    <li className={cn('space-y-1', discarded && 'opacity-60')}>
+    <li className="space-y-1">
       <div className="flex flex-wrap items-center justify-between gap-1">
         <p className="text-xs font-medium">
           {label}
           {noun !== 'entry' && change.kind !== 'modified' && <span className="text-muted-foreground"> · {t(`kind.${change.kind}`)}</span>}
           {edited !== undefined && <span className="text-muted-foreground"> · {t('editedMark')}</span>}
         </p>
-        {decision && onDecide && !editing && (
+        {decision && onAnswer && !editing && (
           <Controls
-            change={change}
-            decision={decision}
-            onDecide={onDecide}
-            onEdit={() => {
-              setDraft(String(after ?? ''))
-              setEditing(true)
-            }}
+            onAccept={() => onAnswer({ ...decision, accept: true })}
+            onReject={() => onAnswer({ accept: false })}
+            onEdit={
+              change.editable
+                ? () => {
+                    setDraft(String(after ?? ''))
+                    setEditing(true)
+                  }
+                : undefined
+            }
           />
         )}
       </div>
-      {editing && onDecide ? (
+      {editing && onAnswer ? (
         <form
           className="space-y-1"
           onSubmit={(event) => {
             event.preventDefault()
             if (!draft.trim()) return
-            onDecide({ accept: true, value: draft.trim() === String(change.after ?? '').trim() ? undefined : draft.trim() })
+            onAnswer({ accept: true, value: draft.trim() === String(change.after ?? '').trim() ? undefined : draft.trim() })
             setEditing(false)
           }}
         >
@@ -180,7 +230,7 @@ function ChangeRow({ change, say, locale, decision, onDecide }: { change: Propos
 }
 
 /** Las skills y los valores de una lista, como chips: añadidas en verde, quitadas tachadas. */
-function Chips({ changes, say, locale, decisions, onDecide }: { changes: ProposalChange[]; say: Say; locale: string } & DecideProps) {
+function Chips({ changes, say, locale, decisions, onDecide, answered, onAnswer, onReopen }: { changes: ProposalChange[]; say: Say; locale: string } & DecideProps) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
   const keys = keysOf(changes[0])
   const field = keys.length > 0 ? fieldLabel(keys, say, (c) => c) : t(`sections.${changes[0].section ?? ''}`, { defaultValue: '' })
@@ -193,9 +243,31 @@ function Chips({ changes, say, locale, decisions, onDecide }: { changes: Proposa
     }
     return valueText(keys, value, say, locale)
   }
+  const chosen = changes.filter((change) => decisions?.[change.id]?.accept)
+  if (decisions && onReopen && changes.every((change) => answered?.has(change.id))) {
+    const shown = chosen.length > 0 ? chosen : changes
+    const items = shown.map((change) => `${change.kind === 'added' ? '+' : '−'} ${chipText(change)}`)
+    return (
+      <AnsweredRow
+        label={[label, items.join(', ')].filter(Boolean).join(': ')}
+        accepted={chosen.length > 0}
+        note={chosen.length > 0 && chosen.length < changes.length ? t('answeredSome', { count: chosen.length, total: changes.length }) : undefined}
+        onReopen={() => onReopen(changes.map((change) => change.id))}
+      />
+    )
+  }
   return (
     <li className="space-y-1">
-      <p className="text-xs font-medium">{label}</p>
+      <div className="flex flex-wrap items-center justify-between gap-1">
+        <p className="text-xs font-medium">{label}</p>
+        {decisions && onAnswer && (
+          <Controls
+            canAccept={chosen.length > 0}
+            onAccept={() => onAnswer(Object.fromEntries(changes.map((change) => [change.id, decisions[change.id]])))}
+            onReject={() => onAnswer(Object.fromEntries(changes.map((change) => [change.id, { accept: false }])))}
+          />
+        )}
+      </div>
       <ul className="flex flex-wrap gap-1">
         {changes.map((change) => {
           const decision = decisions?.[change.id]
@@ -235,9 +307,10 @@ function Chips({ changes, say, locale, decisions, onDecide }: { changes: Proposa
 
 /**
  * Los cambios de una propuesta del perfil (fase 52.4) en lenguaje normal: por sección y elemento,
- * sin ids ni YAML. Con `decisions` y `onDecide`, cada uno se acepta, se edita o se descarta.
+ * sin ids ni YAML. Con `decisions` y lo que los contesta, cada uno se acepta, se edita o se descarta
+ * y, contestado, se queda en una línea con «Cambiar».
  */
-export function ProposalChanges({ changes, decisions, onDecide }: { changes: readonly ProposalChange[] } & DecideProps) {
+export function ProposalChanges({ changes, decisions, onDecide, answered, onAnswer, onReopen }: { changes: readonly ProposalChange[] } & DecideProps) {
   const { t, i18n } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
   const { t: tEditor } = useTranslation('profileEditor')
   const say: Say = (key, values) => String(tEditor(key as never, values as never))
@@ -273,7 +346,7 @@ export function ProposalChanges({ changes, decisions, onDecide }: { changes: rea
             <ul className="space-y-2 text-sm">
               {rows.map((row) =>
                 Array.isArray(row) ? (
-                  <Chips key={row[0].id} changes={row} say={say} locale={locale} decisions={decisions} onDecide={onDecide} />
+                  <Chips key={row[0].id} changes={row} say={say} locale={locale} decisions={decisions} onDecide={onDecide} answered={answered} onAnswer={onAnswer} onReopen={onReopen} />
                 ) : (
                   <ChangeRow
                     key={row.id}
@@ -281,7 +354,9 @@ export function ProposalChanges({ changes, decisions, onDecide }: { changes: rea
                     say={say}
                     locale={locale}
                     decision={decisions?.[row.id]}
-                    onDecide={onDecide ? (decision) => onDecide(row.id, decision) : undefined}
+                    answered={answered?.has(row.id)}
+                    onAnswer={onAnswer ? (decision) => onAnswer({ [row.id]: decision }) : undefined}
+                    onReopen={onReopen ? () => onReopen([row.id]) : undefined}
                   />
                 ),
               )}

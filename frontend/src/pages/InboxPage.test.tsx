@@ -337,6 +337,19 @@ describe('Descartar desde la Bandeja (fase 27.6)', () => {
     expect(link).toHaveTextContent('Abrir')
   })
 
+  it('«Por leer» valora las nuevas y «Por revisar», aparte, las que faltan', async () => {
+    mockApi({ 'GET /status': status(1, 1), 'GET /jobs': page() })
+    const { unmount } = renderApp('/bandeja?stage=pending_extraction')
+    expect(await screen.findByRole('button', { name: 'Valorar las ofertas nuevas' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Valorar las que faltan' })).not.toBeInTheDocument()
+    unmount()
+
+    mockApi({ 'GET /status': status(1, 1), 'GET /jobs': page() })
+    renderApp('/bandeja?stage=pending_triage')
+    expect(await screen.findByRole('button', { name: 'Valorar las que faltan' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Valorar las ofertas nuevas' })).not.toBeInTheDocument()
+  })
+
   it('solo enseña «Descartar» en «Por completar» y «Por leer»', async () => {
     mockApi({ 'GET /status': status(0, 1), 'GET /jobs': page() })
     renderApp('/bandeja?stage=pending_triage')

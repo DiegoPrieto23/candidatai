@@ -24,17 +24,16 @@ viendo a tu CandidatAI local con un clic. Detalle y límites en `docs/FUENTES_OF
 Lo más fácil es dejar que te guíe la app: abre CandidatAI en Chrome, Edge o Brave y ve a **Dónde
 buscar → Botón del navegador**. La página detecta la extensión sola y avanza a medida que la cargas:
 
-1. **«Abrir la carpeta de la extensión»** te abre esta carpeta, `extension/`, la que trae la app.
-2. Abre `chrome://extensions` (en Edge, `edge://extensions`) y activa el **Modo de desarrollador**
+1. Abre `chrome://extensions` (en Edge, `edge://extensions`) y activa el **Modo de desarrollador**
    (arriba a la derecha en Chrome; a la izquierda en Edge).
-3. Pulsa **Cargar descomprimida** y elige la carpeta `extension/` entera. La guía de la app te da
+2. Pulsa **Cargar descomprimida** y elige la carpeta `extension/` entera. La guía de la app te da
    su ruta con un botón para copiarla: en la ventana de elegir carpeta, pégala en la barra de
    direcciones (en macOS, Cmd+Mayús+G; en Linux, Ctrl+L). Si ya la tenías cargada, pulsa el botón de
    recargar (⟳) de su tarjeta en vez de cargarla otra vez: la página avisa si tienes una versión
    antigua.
-4. De vuelta en la app, pulsa **Conectar**. La app crea una clave y se la pasa a la extensión, que
+3. De vuelta en la app, pulsa **Conectar**. La app crea una clave y se la pasa a la extensión, que
    la comprueba antes de guardarla. No hay que copiar nada.
-5. Fija el botón en la barra: icono del puzle → chincheta junto a «Enviar a CandidatAI».
+4. Fija el botón en la barra: icono del puzle → chincheta junto a «Enviar a CandidatAI».
 
 Si pulsas el botón sin haberla conectado, el popup ofrece **Conectar con CandidatAI**, que abre esa
 página de la app.
@@ -67,7 +66,9 @@ intente desde tu navegador.
 ## Usarla
 
 1. Abre una oferta, por ejemplo en LinkedIn con tu sesión iniciada. También vale la vista de
-   búsqueda con la oferta abierta a la derecha.
+   búsqueda con la oferta abierta a la derecha. No hace falta bajar hasta la descripción: si
+   LinkedIn aún no la ha cargado, la extensión baja por la oferta, la espera (hasta 8 segundos) y
+   deja la página donde estaba. No cierres el popup mientras dice «Enviando la oferta…».
 2. Pulsa el botón. El popup dice el resultado:
    - **Nueva**: la oferta entra lista para extraer;
    - **Completada**: era un resumen de una alerta y ya tiene la descripción;
@@ -89,7 +90,7 @@ intente desde tu navegador.
 | «La app no acepta esta extensión» | El id cargado no es el de `CAI_CAPTURE_EXTENSION_ID`: revisa `.env` o que `manifest.json` conserve su `key`. |
 | «No se puede leer esta página» | Las páginas del navegador y de las tiendas de extensiones no se dejan leer. |
 | Manda otra cosa en la web de una empresa | Si la oferta va dentro de un recuadro de otra web (un formulario de Greenhouse o Lever incrustado), ábrela en su propia pestaña («Ver oferta», «Apply») y vuelve a pulsar. |
-| «No se encontró la descripción» o «la empresa» | Selecciona el texto de la oferta, con la empresa, y vuelve a pulsar. En LinkedIn, la sección «Acerca del empleo» se carga al llegar a ella: baja hasta verla (no hace falta pulsar «… más») y vuelve a pulsar. |
+| «No se encontró la descripción» o «la empresa» | Selecciona el texto de la oferta, con la empresa, y vuelve a pulsar. En LinkedIn, si la conexión va lenta, baja antes hasta ver «Acerca del empleo» y vuelve a pulsar. |
 
 ## Sobre LinkedIn
 

@@ -6,16 +6,22 @@ de la app sin el extra y, al arrancar, el worker lo vuelve a instalar (`ensure_i
 
 Lo instala el worker con `uv sync --extra matching --inexact`: solo añade paquetes (nada de lo
 instalado se quita ni cambia, porque `uv.lock` resuelve todos los extras juntos) y no reinstala la
-app, cuyos ejecutables están en uso mientras corre. Al terminar se encola `rescore_all`: instalarlo
-cambia la huella del score (`scoring_key`) y las ofertas abiertas se recalculan con similitud.
+app, cuyos ejecutables están en uso mientras corre. Si se corta a medias (se cerró la app, se
+actualizó…), la marca que deja la instalación lo dice: cuenta como sin instalar y al arrancar se
+repara, volviendo a poner los paquetes a los que les falten ficheros.
+
+Al terminar se encola `rescore_all`: instalarlo cambia la huella del score (`scoring_key`) y las
+ofertas abiertas se recalculan con similitud.
 
 En Docker no: el contenedor se rehace desde la imagen y lo instalado se perdería.
 """
 
+import csv
 import importlib
 import os
 import shutil
 import subprocess
+from importlib import metadata
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -30,11 +36,13 @@ from app.services.matching import embeddings
 SCOPE, KEY = "setting", "extra_matching"
 TASK_KIND = "install_matching"
 TIMEOUT_SECONDS = 45 * 60  # torch es grande y la conexión puede ser lenta
+_APP = "candidatai"  # la propia app nunca se reinstala: está en uso
+_CODE = (".py", ".pyd", ".so", ".dll")
 _OUTPUT_TAIL = 1500  # lo que se guarda de la salida de uv si falla
 
 
 class MatchingExtraStatus(BaseModel):
-    installed: bool  # sentence-transformers está en el entorno
+    installed: bool  # sentence-transformers y lo que necesita están enteros en el entorno
     wanted: bool  # lo pediste desde la UI: se reinstala si falta
     disabled: bool  # `CAI_EMBEDDINGS=off` en el `.env`: instalado o no, no se usa
     in_docker: bool  # en Docker no se instala desde la UI
@@ -115,6 +123,22 @@ def _uv() -> str:
     raise MatchingInstallError("No se encuentra uv. Indica su ruta en UV_PATH, en el .env.")
 
 
+def _incomplete_packages() -> list[str]:
+    """Los paquetes que constan como instalados pero a los que les falta algún fichero: uv los da
+    por buenos y, sin decírselo, no los repararía."""
+    broken: set[str] = set()
+    for dist in metadata.distributions():
+        name = dist.metadata["Name"]
+        if not name or name == _APP:
+            continue
+        # De la ficha y no de `dist.files`, que se calla los ficheros que faltan.
+        rows = csv.reader((dist.read_text("RECORD") or "").splitlines())
+        files = [row[0] for row in rows if row and row[0].endswith(_CODE)]
+        if any(not Path(str(dist.locate_file(f))).exists() for f in files):
+            broken.add(name)
+    return sorted(broken)
+
+
 def install(session: Session) -> dict[str, object]:
     """Lo ejecuta el worker: instala el extra y encola el recálculo de las ofertas abiertas."""
     if embeddings.is_installed():
@@ -132,7 +156,10 @@ def install(session: Session) -> dict[str, object]:
         "--no-install-project",
         "--no-dev",
     ]
-    # Mientras dura, el score se calcula como sin el extra (ver `embeddings.is_installed`).
+    # Mientras dura, el score se calcula como sin el extra (ver `embeddings.is_installed`). La
+    # marca se queda si se corta o falla: lo copiado a medias no se usa hasta que se repare.
+    for name in _incomplete_packages():
+        command += ["--reinstall-package", name]
     marker = embeddings.installing_marker()
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.touch()
@@ -150,13 +177,14 @@ def install(session: Session) -> dict[str, object]:
         raise MatchingInstallError(
             f"La instalación tardó más de {TIMEOUT_SECONDS // 60} minutos y se ha parado."
         ) from exc
-    finally:
-        marker.unlink(missing_ok=True)
     if result.returncode != 0:
         tail = (result.stderr or result.stdout or "").strip()[-_OUTPUT_TAIL:]
         raise MatchingInstallError(f"uv sync ha fallado ({result.returncode}): {tail}")
+    marker.unlink(missing_ok=True)
     importlib.invalidate_caches()
     if not embeddings.is_installed():
-        raise MatchingInstallError("uv terminó bien, pero sentence-transformers no aparece.")
+        raise MatchingInstallError(
+            "uv terminó bien, pero la comparación por significado sigue incompleta."
+        )
     tasks.enqueue(session, "rescore_all")
     return {"installed": True, "already": False}

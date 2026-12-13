@@ -93,6 +93,7 @@
     "nextLabel": "Para avanzar:",
     "processJobs": "Valorar las ofertas nuevas",
     "openTriage": "Abrir la revisión rápida",
+    "assessPending": "Valorar las que faltan",
     "all": {
       "what": "Todas las ofertas, estén en la etapa que estén. Cada oferta avanza así: Por completar → Por leer → Por revisar → Aprobada → CV listo → Enviada → En proceso.",
       "next": "elegir una etapa en la fila de abajo para ver solo sus ofertas y qué hay que hacer con ellas."
@@ -112,7 +113,7 @@
     },
     "pending_triage": {
       "what": "Ofertas ya leídas y con su encaje calculado, a la espera de una decisión.",
-      "next": "revisarlas en <triage>Revisión rápida</triage> y aprobarlas o descartarlas. Si alguna aún no tiene valoración, «Valorar las ofertas nuevas» también la valora. Ninguna cambia de etapa sin una decisión manual."
+      "next": "revisarlas en <triage>Revisión rápida</triage> y aprobarlas o descartarlas. Si alguna no tiene valoración, o quedó desfasada al cambiar el perfil, «Valorar las que faltan» la valora. Ninguna cambia de etapa sin una decisión manual."
     },
     "approved": {
       "what": "Ofertas aprobadas. Les falta el CV a medida.",

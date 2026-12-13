@@ -242,6 +242,10 @@ found ─► pending_detail ─(detail_captured)─► pending_extraction ─►
   cuyo puesto no aparece en la página (una web que cambió de oferta sin recargar) no se usa.
   Una oferta dentro de un `iframe` de otra web (un formulario de Greenhouse incrustado en la web
   de la empresa) no se puede leer: ábrela en su propia pestaña.
+- **Espera a la descripción.** LinkedIn no carga «Acerca del empleo» hasta que se baja a ella. Si al
+  pulsar falta, la extensión baja por la oferta abierta, espera hasta 8 segundos y deja la página
+  donde estaba. En las búsquedas comprueba además que la descripción sea la de la oferta de la URL,
+  no la de la anterior. No abre otras ofertas ni pulsa nada.
 - **Se instala y se conecta desde la app**, en «Dónde buscar → Botón del navegador» (`/fuentes/extension`):
   la página detecta la extensión, guía la carga sin empaquetar, avisa si es de una versión antigua
   y la conecta con un clic. Al pulsar «Conectar», la app crea un token (`POST /capture/pair`, solo

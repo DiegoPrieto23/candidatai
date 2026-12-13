@@ -52,7 +52,7 @@ quiet() {
 # una rueda con lo que se está haciendo y los segundos que lleva: si no, la terminal parece parada.
 # Sin terminal (la salida va a un fichero), solo se escribe la línea.
 working() { # working <texto> <orden> [argumentos…]
-  local label="$1" log pid status=0 i=0 start=$SECONDS frames='|/-\'
+  local label="$1" log pid status=0 i=0 start=$SECONDS frames="|/-\\"
   shift
   log="$(mktemp "${TMPDIR:-/tmp}/candidatai-XXXXXX")"
   "$@" </dev/null >"$log" 2>&1 &
