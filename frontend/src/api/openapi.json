@@ -3,7 +3,7 @@
   "info": {
     "title": "CandidatAI",
     "description": "API local de CandidatAI para la UI.",
-    "version": "1.9.0"
+    "version": "1.9.1"
   },
   "paths": {
     "/status": {
@@ -27331,6 +27331,16 @@
             "type": "string",
             "title": "Instructions"
           },
+          "browser_extension": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrowserExtension"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "note": {
             "anyOf": [
               {
@@ -27965,6 +27975,16 @@
               }
             ],
             "title": "Chrome Installed"
+          },
+          "browser_extension": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrowserExtension"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "open_in_window": {
             "type": "boolean",
@@ -29762,6 +29782,41 @@
         "type": "object",
         "title": "BrowseSettingsBody",
         "description": "Cambios del usuario en una plataforma de búsqueda con navegador."
+      },
+      "BrowserExtension": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "help_url": {
+            "type": "string",
+            "title": "Help Url"
+          },
+          "connect_command": {
+            "type": "string",
+            "title": "Connect Command"
+          },
+          "reconnect_option": {
+            "type": "string",
+            "title": "Reconnect Option"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "help_url",
+          "connect_command",
+          "reconnect_option"
+        ],
+        "title": "BrowserExtension",
+        "description": "La extensión con la que el agente maneja el navegador del usuario."
       },
       "CalendarItem": {
         "properties": {

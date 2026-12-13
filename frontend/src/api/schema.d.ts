@@ -4667,6 +4667,7 @@ export interface components {
             invoke: string;
             /** Instructions */
             instructions: string;
+            browser_extension?: components["schemas"]["BrowserExtension"] | null;
             /** Note */
             note?: string | null;
         };
@@ -4843,6 +4844,7 @@ export interface components {
             no_agent_installed: boolean;
             /** Chrome Installed */
             chrome_installed?: boolean | null;
+            browser_extension?: components["schemas"]["BrowserExtension"] | null;
             /**
              * Open In Window
              * @default false
@@ -5418,6 +5420,22 @@ export interface components {
              * @default false
              */
             confirm_risk: boolean;
+        };
+        /**
+         * BrowserExtension
+         * @description La extensión con la que el agente maneja el navegador del usuario.
+         */
+        BrowserExtension: {
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
+            /** Help Url */
+            help_url: string;
+            /** Connect Command */
+            connect_command: string;
+            /** Reconnect Option */
+            reconnect_option: string;
         };
         /** CalendarItem */
         CalendarItem: {

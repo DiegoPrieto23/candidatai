@@ -18,7 +18,10 @@ búsqueda puntual con puesto, ubicación o ambos (ver «Modo búsqueda»).
 ## Requisitos
 - Para buscar (no para configurar) necesitas acceso al navegador del usuario. Si no lo tienes,
   dilo, propón las alternativas (alertas por correo y el botón «Enviar a CandidatAI») y llama a
-  `finish_search` con `outcome: no_browser`: la app está enseñando «Buscando…» y, si no, no lo sabe.
+  `finish_search` con `outcome: no_browser`: la app está enseñando «Buscando…» y, si no, no lo sabe;
+  su aviso explica los pasos para conectarlo. Cuenta como no tenerlo que el navegador aparezca
+  conectado pero falle al abrir o leer pestañas en dos intentos: di en qué navegador ha pasado, si
+  lo sabes, y recomienda probar en Google Chrome.
 - Ejecuta este skill en una sesión dedicada, no en una de desarrollo.
 
 ## Modo `configurar` (elegir dónde buscar)

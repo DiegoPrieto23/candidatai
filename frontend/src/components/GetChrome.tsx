@@ -3,7 +3,7 @@
  * (`chrome_installed` de `GET /agent`) y abierta en un navegador que no es de la familia de Chrome
  * (Safari, Firefox…): se recomienda instalar Chrome. La búsqueda con el navegador del agente y el
  * botón «Enviar a CandidatAI» solo funcionan en Chrome y en otros navegadores basados en Chromium
- * (Edge, Brave, Opera…). Con Chrome instalado, `cai start` abre la app con él.
+ * (Edge, Brave…; en Opera, la búsqueda del agente puede fallar). Con Chrome instalado, `cai start` abre la app con él.
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -39,7 +39,8 @@ export function GetChrome() {
   const launcher = useAgentLauncher()
   const stepsLeft = useFirstStepsLeft()
   const [later, setLater] = useState(postponed)
-  // Opera, Vivaldi y demás Chromium se detectan como Chrome: con ellos todo funciona.
+  // Opera, Vivaldi y demás Chromium se detectan como Chrome: si la búsqueda falla en ellos, lo explica
+  // el aviso de la búsqueda.
   const chromium = supportsExtension(detectBrowser())
   if (later || chromium || !stepsLeft || launcher.data?.chrome_installed !== false) return null
   const os = desktopOs()

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { CheckCircleIcon, CircleNotchIcon, MinusIcon, WarningIcon, XIcon } from '@phosphor-icons/react'
-import { keys, useDismissSearchRun, useSearchRun } from '@/api/queries'
+import { keys, useAgentLauncher, useDismissSearchRun, useSearchRun } from '@/api/queries'
+import { ConnectBrowserDialog } from '@/components/search/ConnectBrowserDialog'
 import { useRunText } from '@/components/search/runNumbers'
 import { Button } from '@/components/ui/button'
 import { notifyIfHidden } from '@/lib/notify'
@@ -33,6 +34,8 @@ export function SearchRunNotice() {
   const run = useSearchRun().data?.run ?? null
   const dismiss = useDismissSearchRun()
   const runText = useRunText()
+  // La extensión con la que el agente de «Buscar ofertas» maneja el navegador, si usa una.
+  const extension = useAgentLauncher().data?.browser_extension ?? null
   const [minimized, setMinimized] = useState<string | null>(null)
 
   // Lo que llega mientras buscas se ve sin recargar: la bandeja, los recuentos, «última búsqueda».
@@ -79,7 +82,7 @@ export function SearchRunNotice() {
   )
 
   let title: string
-  let body: string
+  let body: ReactNode
   if (running) {
     title = t('running.title')
     // El agente ya terminó (o no hay portales): solo faltan las empresas.
@@ -89,15 +92,25 @@ export function SearchRunNotice() {
     body = t('stale.body')
   } else if (run.outcome === 'no_browser') {
     title = t('no_browser.title')
-    body = t('no_browser.body')
+    body = extension ? (
+      <Trans
+        t={t}
+        i18nKey="no_browser.bodyExtension"
+        values={{ name: extension.name }}
+        components={{
+          extension: <a href={extension.url} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-4" />,
+        }}
+      />
+    ) : (
+      t('no_browser.body')
+    )
   } else if (run.outcome === 'stopped') {
     title = t('stopped.title')
     body = t('stopped.body')
   } else {
     title = t('done.title')
     // Las mismas cifras que cada portal en «Buscar», sumadas.
-    body = `${runText.summary(run)}.`
-    if (run.left_by_limit > 0) body += ` ${runText.left(run.left_by_limit)}`
+    body = [`${runText.summary(run)}.`, run.left_by_limit > 0 ? runText.left(run.left_by_limit) : null].filter(Boolean).join(' ')
   }
 
   if (minimized === state) {
@@ -141,6 +154,7 @@ export function SearchRunNotice() {
               <Link to="/bandeja">{t('seeInbox')}</Link>
             </Button>
           )}
+          {run.status === 'finished' && run.outcome === 'no_browser' && extension && <ConnectBrowserDialog extension={extension} />}
         </div>
       </div>
       <div className="-mt-1 -mr-1 flex shrink-0">

@@ -377,6 +377,11 @@
       "a": "The button then shows the full instruction, with “Copy” and where to paste it. Check on the “Agent” page that your agent appears as ready.",
       "keywords": "will not open agent instruction copy paste terminal install failure"
     },
+    "agentNoBrowser": {
+      "q": "My agent could not search: it cannot reach the browser",
+      "a": "With Claude Code, the Claude in Chrome extension is usually missing or not connected. In the notice, “How to fix it” has the link and the steps: install it in Google Chrome, sign in to it with the same account your agent uses, restart Chrome and leave it open, and press “Search now” again. In Opera and other browsers it may install and still fail when searching; you can keep CandidatAI open in any of them.",
+      "keywords": "extension claude in chrome opera brave edge connect browser not responding search boards"
+    },
     "noPdf": {
       "q": "A Word template does not generate the CV",
       "a": "Word templates use LibreOffice, which is free, to create the PDF. Install it and generate the CV again, or choose another template under “Design”.",

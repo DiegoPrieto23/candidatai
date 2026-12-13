@@ -75,6 +75,8 @@ class AgentStatus(agent_launch.AgentInfo):
     no_agent_installed: bool  # ninguno en el `PATH` (en Docker, siempre `false`)
     # Google Chrome en este equipo (en Docker, `None`): sin él, Inicio recomienda instalarlo.
     chrome_installed: bool | None = None
+    # La extensión que usa el agente de «Buscar ofertas» para el navegador (`None`: no usa una).
+    browser_extension: agent_registry.BrowserExtension | None = None
     open_in_window: bool = False  # «Abrir en una ventana» (`launch_window`)
     # Fase 48.1d: cómo se abre la ventana en Windows y qué se puede elegir (nada fuera de Windows).
     window_style: launch_window.WindowStyle | None = None
@@ -114,6 +116,18 @@ def _background(res: Resolution, other: Resolution | None) -> agent_launch.Backg
         suggested=other.agent if other else None,
         suggested_name=other.display_name if other else None,
     )
+
+
+def _browser_extension(
+    session: SessionDep, ctx: agent_launch.Context
+) -> agent_registry.BrowserExtension | None:
+    _, res = agent_launch.choose(session, "search-jobs", ctx=ctx)
+    if res.agent is None:
+        return None
+    try:
+        return agent_registry.get(res.agent).info.browser_extension
+    except agent_registry.ManifestError:
+        return None
 
 
 @router.get("", operation_id="get_agent_launcher")
@@ -168,6 +182,7 @@ def get_agent_launcher(session: SessionDep) -> AgentStatus:
         background=agent_launch.background_info(session),
         no_agent_installed=agent_launch.no_agent_installed(),
         chrome_installed=chrome.installed(),
+        browser_extension=_browser_extension(session, ctx),
         open_in_window=in_window,
         window_style=window.window_style,
         window_styles=launch_window.styles(),

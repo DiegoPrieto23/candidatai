@@ -207,6 +207,18 @@ def test_get_agent_says_whether_chrome_is_installed(
     assert client.get("/agent").json()["chrome_installed"] is None
 
 
+def test_get_agent_gives_the_browser_extension_of_the_agent_that_searches(
+    client: TestClient, opened: list[tuple[str, str]]
+) -> None:
+    """El aviso de una búsqueda sin navegador explica cómo conectarla; sin ella, no da pasos."""
+    extension = client.get("/agent").json()["browser_extension"]
+    assert extension["name"] == "Claude in Chrome"
+    assert extension["url"].startswith("https://")
+    saved = client.put("/agent/preferences", json={"actions": {"search-jobs": {"agent": "codex"}}})
+    assert saved.status_code == 200, saved.text
+    assert client.get("/agent").json()["browser_extension"] is None
+
+
 def test_get_lists_agent_and_actions(client: TestClient, opened: list[tuple[str, str]]) -> None:
     body = client.get("/agent").json()
     assert body["available"] is True and body["agent"] == "claude"
