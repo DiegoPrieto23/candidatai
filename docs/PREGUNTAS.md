@@ -28,7 +28,7 @@ Dónde: «Inicio».
 
 ### ¿Cómo se crea el perfil?
 
-En «Mi perfil», «Subir el CV» y luego «Crear el perfil desde un CV». El agente lee el CV, pregunta lo que falte y propone el perfil por partes: cada una sale en una tarjeta con su antes y después y se guarda con «Guardar» (o se corrige con «Pedir cambios»). Cuando propone cambios a un perfil que ya existe, cada cambio (un logro, una skill, un campo) se acepta, se corrige o se descarta por separado, y «Guardar los aceptados» guarda solo esos. Con Claude Code todo pasa en el panel del portal, sin abrir ninguna ventana. Después, cada bloque se puede retocar en la misma página.
+En «Mi perfil», «Subir el CV» y luego «Crear el perfil desde un CV». El agente lee el CV, pregunta lo que falte y propone el perfil por partes: cada una sale en una tarjeta con su antes y después y se guarda con «Guardar» (o se corrige con «Pedir cambios»). Cuando propone cambios a un perfil que ya existe, cada cambio (un logro, una skill, un campo) se acepta, se corrige o se descarta por separado, y, al contestar el último, se guarda solo lo aceptado («Aceptar los que quedan» los contesta de una vez). Con Claude Code todo pasa en el panel del portal, sin abrir ninguna ventana. Después, cada bloque se puede retocar en la misma página.
 
 Dónde: «Mi perfil».
 

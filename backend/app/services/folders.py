@@ -2,9 +2,9 @@
 
 Lista cerrada: el contexto, los documentos, los dosieres de entrevista y de empresa, la carpeta
 archivada de una candidatura y la de la extensión «Enviar a CandidatAI» (para cargarla en el
-navegador). Nunca una ruta que llegue de fuera. En Windows con `os.startfile`;
-en macOS con `open` y en Linux con `xdg-open` (fase 26.1). Si no se puede, o si falla, se devuelve
-la ruta para que la UI la copie.
+navegador). Nunca una ruta que llegue de fuera. En Windows con `os.startfile`, y la ventana se pasa
+delante del navegador (`explorer_window`); en macOS con `open` y en Linux con `xdg-open`
+(fase 26.1). Si no se puede, o si falla, se devuelve la ruta para que la UI la copie.
 """
 
 import os
@@ -20,6 +20,7 @@ from app.services import (
     capture,
     company_research,
     context,
+    explorer_window,
     interviews,
     terminals,
 )
@@ -83,7 +84,9 @@ def open_folder(kind: FolderKind, job_id: int | None = None) -> OpenFolderResult
 
 def _open(path: str) -> bool:
     if sys.platform == "win32":
+        before = set(explorer_window.windows())
         os.startfile(path)  # type: ignore[attr-defined]  # solo existe en Windows
+        explorer_window.bring_to_front(before, path)
         return True
     opener = shutil.which("open" if sys.platform == "darwin" else "xdg-open")
     if opener is None:

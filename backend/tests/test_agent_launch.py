@@ -215,6 +215,7 @@ def test_get_lists_agent_and_actions(client: TestClient, opened: list[tuple[str,
     assert set(actions) == {
         "search-jobs",
         "process-jobs",
+        "assess-fit",
         "assess-fit-job",
         "reextract-job",
         "generate-cv",

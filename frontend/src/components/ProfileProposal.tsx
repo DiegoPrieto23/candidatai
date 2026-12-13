@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react'
@@ -75,10 +75,27 @@ function DiffLines({ lines }: { lines: string[] }) {
 }
 
 /**
- * «Guardar» (o «Guardar los aceptados», si se puede elegir), «Pedir cambios» (con lo que hay que
- * cambiar) o «Descartar» (todo).
+ * «Guardar» (si se puede elegir, «Aceptar los N cambios» que quedan por contestar o, con todo
+ * contestado, «Guardar los aceptados»), «Pedir cambios» (con lo que hay que cambiar) o «Descartar»
+ * (todo).
  */
-export function Decide({ prompt, partial, accepted, onSave }: { prompt: PromptView; partial: boolean; accepted: number; onSave: () => ChangeDecisions | undefined }) {
+export function Decide({
+  prompt,
+  partial,
+  accepted,
+  remaining = 0,
+  untouched = false,
+  onSave,
+}: {
+  prompt: PromptView
+  partial: boolean
+  accepted: number
+  /** Los que aún no se han contestado y se aceptarían. */
+  remaining?: number
+  /** Aún no se ha contestado ninguno. */
+  untouched?: boolean
+  onSave: () => ChangeDecisions | undefined
+}) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
   const answer = useAnswerPrompt()
   const failure = usePromptAnswerFailure(prompt.id)
@@ -131,7 +148,7 @@ export function Decide({ prompt, partial, accepted, onSave }: { prompt: PromptVi
       ) : (
         <div className="flex flex-wrap gap-1.5">
           <Button size="sm" disabled={pending || (partial && accepted === 0)} onClick={() => send('save')}>
-            {partial ? t('saveAccepted', { count: accepted }) : t('save')}
+            {!partial ? t('save') : remaining === 0 ? t('saveAccepted', { count: accepted }) : t(untouched ? 'acceptAll' : 'acceptRest', { count: remaining })}
           </Button>
           <Button size="sm" variant="outline" disabled={pending} onClick={() => setAsking(true)}>
             {t('askChanges')}
@@ -181,10 +198,28 @@ function selectionOf(decisions: ChangeDecisions): ChangeDecisions | undefined {
   return changed ? decisions : undefined
 }
 
+/** Lo que se propuso, plegado cuando ya está decidido: la tarjeta se queda en el resultado. */
+function Proposed({ open: always, children }: { open: boolean; children: ReactNode }) {
+  const { t } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
+  const [open, setOpen] = useState(false)
+  if (always) return <>{children}</>
+  const Icon = open ? CaretDownIcon : CaretRightIcon
+  return (
+    <>
+      <Button type="button" size="xs" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon aria-hidden />
+        {t(open ? 'hideProposed' : 'showProposed')}
+      </Button>
+      {open && children}
+    </>
+  )
+}
+
 /**
  * Lo que el agente propone para el perfil o el contexto (fase 51.2), dentro de su conversación. El
  * agente no escribe el perfil: se guarda aquí, con el clic, por el mismo camino que «Mi perfil».
  * Desde la fase 52.4 se lee cambio a cambio, sin YAML, y de una sección se guarda solo lo aceptado.
+ * Cada cambio contestado se queda en una línea y, al contestar el último, se guarda.
  */
 export function ProfileProposal({ prompt }: { prompt: PromptView }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.proposal' })
@@ -196,12 +231,28 @@ export function ProfileProposal({ prompt }: { prompt: PromptView }) {
     const chosen = (failure?.variables?.selection ?? {}) as ChangeDecisions
     return Object.fromEntries((proposal?.changes ?? []).map((change) => [change.id, chosen[change.id] ?? { accept: true }]))
   })
+  // Los contestados uno a uno. Si un «Guardar» falló, todos: se cambia el que haga falta.
+  const [answered, setAnswered] = useState<ReadonlySet<string>>(
+    () => new Set(failure?.variables?.answer === 'save' ? (proposal?.changes ?? []).map((change) => change.id) : []),
+  )
+  const answer = useAnswerPrompt()
   if (!proposal) return null
   const pending = prompt.status === 'pending'
   const changes = proposal.changes
   const readable = changes.length > 0
   const partial = pending && proposal.partial
   const accepted = Object.values(decisions).filter((d) => d.accept).length
+  const remaining = changes.filter((change) => !answered.has(change.id) && decisions[change.id]?.accept).length
+  const answerSome = (some: ChangeDecisions) => {
+    const next = { ...decisions, ...some }
+    const done = new Set([...answered, ...Object.keys(some)])
+    setDecisions(next)
+    setAnswered(done)
+    if (answer.isPending || !changes.every((change) => done.has(change.id))) return
+    // Era el último: se envía, sin otro botón que pulsar. Sin nada aceptado, es descartarla.
+    const any = Object.values(next).some((d) => d.accept)
+    answer.mutate({ promptId: prompt.id, outcome: 'done', answer: any ? 'save' : 'discard', selection: any ? selectionOf(next) : undefined })
+  }
   const where =
     proposal.target === 'profile_create'
       ? t('create')
@@ -213,24 +264,39 @@ export function ProfileProposal({ prompt }: { prompt: PromptView }) {
       <p className="font-medium">{where}</p>
       {proposal.reason && <p className="break-words whitespace-pre-wrap text-muted-foreground">{proposal.reason}</p>}
       {readable ? (
-        <>
+        <Proposed open={pending}>
           <p className="text-xs font-medium">{changesSummary(changes, (key, values) => String(t(key as never, values as never)))}</p>
           <div className="max-h-[50vh] overflow-y-auto pr-1">
             <ProposalChanges
               changes={changes}
               decisions={partial ? decisions : undefined}
               onDecide={partial ? (id, decision) => setDecisions((current) => ({ ...current, [id]: decision })) : undefined}
+              answered={partial ? answered : undefined}
+              onAnswer={partial ? answerSome : undefined}
+              onReopen={partial ? (ids) => setAnswered((current) => new Set([...current].filter((id) => !ids.includes(id)))) : undefined}
             />
           </div>
           {proposal.diff && <Diff diff={proposal.diff} startOpen={false} technical />}
-        </>
+        </Proposed>
       ) : (
         <Diff diff={proposal.diff} startOpen={pending} />
       )}
       {sending ? (
         <Sent />
       ) : pending ? (
-        <Decide prompt={prompt} partial={partial} accepted={accepted} onSave={() => (partial ? selectionOf(decisions) : undefined)} />
+        <>
+          {partial && changes.length > 1 && answered.size < changes.length && (
+            <p className="text-xs text-muted-foreground">{t('answerEach', { count: changes.length - answered.size })}</p>
+          )}
+          <Decide
+            prompt={prompt}
+            partial={partial}
+            accepted={accepted}
+            remaining={remaining}
+            untouched={answered.size === 0}
+            onSave={() => (partial ? selectionOf(decisions) : undefined)}
+          />
+        </>
       ) : (
         <Decided prompt={prompt} proposal={proposal} />
       )}

@@ -65,15 +65,6 @@ function Install({ status, browser }: { status: ExtensionStatus; browser: Browse
   return (
     <ol className="grid list-decimal gap-3 pl-5 text-muted-foreground marker:text-xs">
       <li className="space-y-2">
-        <p>{t('folder')}</p>
-        <OpenFolderButton folder="extension" label={t('openFolder')} />
-        {status.version === null && (
-          <p className="text-xs text-destructive" role="alert">
-            {t('noFolder')}
-          </p>
-        )}
-      </li>
-      <li className="space-y-2">
         <p>{t('page')}</p>
         <div className="flex flex-wrap items-center gap-2">
           <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">{page}</code>
@@ -83,7 +74,7 @@ function Install({ status, browser }: { status: ExtensionStatus; browser: Browse
       <li>
         <Trans t={t} i18nKey={edge ? 'devModeEdge' : 'devMode'} components={strong} />
       </li>
-      {/* La ventana de elegir carpeta no recuerda la del paso 1: se pega la ruta, que es lo que lía. */}
+      {/* La app sabe dónde está su carpeta: se da la ruta para pegarla, sin tener que buscarla. */}
       <li className="space-y-2">
         <p>
           <Trans t={t} i18nKey={`load.${desktopOs()}`} values={{ button: t(edge ? 'loadButtonEdge' : 'loadButton') }} components={strong} />
@@ -94,9 +85,15 @@ function Install({ status, browser }: { status: ExtensionStatus; browser: Browse
             <CopyButton text={status.folder} ariaLabel={t('copyFolder')} />
           </div>
         )}
+        {status.version === null && (
+          <p className="text-xs text-destructive" role="alert">
+            {t('noFolder')}
+          </p>
+        )}
         <p className="text-xs">
           <Trans t={t} i18nKey="load.whole" components={strong} />
         </p>
+        <OpenFolderButton folder="extension" label={t('openFolder')} />
       </li>
       <li>
         <Trans t={t} i18nKey="update" components={strong} />

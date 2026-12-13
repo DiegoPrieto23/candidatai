@@ -48,7 +48,7 @@ describe('«Dónde buscar → Botón del navegador»', () => {
 
     expect(await screen.findByRole('heading', { name: 'Cargarla en el navegador' })).toBeInTheDocument()
     expect(screen.getByText('chrome://extensions')).toBeInTheDocument()
-    // La ventana de elegir carpeta no recuerda la del paso 1: la ruta, a la vista y para copiar.
+    // La app sabe la ruta: a la vista y para copiar, sin un paso aparte para buscarla.
     expect(screen.getByText(STATUS.folder)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copiar la ruta de la carpeta de la extensión' })).toBeInTheDocument()
     expect(screen.getByText(/pegar esta ruta/)).toBeInTheDocument()
@@ -56,7 +56,7 @@ describe('«Dónde buscar → Botón del navegador»', () => {
     expect(screen.getByRole('button', { name: 'Conectar' })).toBeDisabled()
     expect(screen.queryByText(/funciona en Chrome, Edge o Brave/)).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Abrir la carpeta de la extensión' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ver la carpeta' }))
     await waitFor(() => expect(calls.some((c) => c.path === '/folders/open')).toBe(true))
     expect(calls.find((c) => c.path === '/folders/open')?.body).toEqual({ folder: 'extension' })
   })

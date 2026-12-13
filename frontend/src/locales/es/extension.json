@@ -22,8 +22,7 @@
     "use": "Fijarla en la barra y usarla"
   },
   "install": {
-    "folder": "Abrir la carpeta de la extensión para ver dónde está. Es la que se elige en el paso 4 (allí está su ruta para copiarla).",
-    "openFolder": "Abrir la carpeta de la extensión",
+    "openFolder": "Ver la carpeta",
     "noFolder": "No se encuentra la carpeta de la extensión en esta instalación. Hay que volver a instalar CandidatAI.",
     "page": "En una pestaña nueva, pegar esta dirección y pulsar Intro:",
     "devMode": "Activar el <strong>Modo de desarrollador</strong> (arriba a la derecha).",
@@ -54,7 +53,7 @@
     "pin": "Pulsar el icono del puzle de la barra del navegador y la <strong>chincheta</strong> junto a «Enviar a CandidatAI», para tenerla siempre a mano.",
     "pinEdge": "Pulsar el botón <strong>Extensiones</strong> de la barra del navegador y el icono del <strong>ojo</strong> junto a «Enviar a CandidatAI», para tenerla siempre a mano.",
     "send": "Con una oferta abierta (por ejemplo, en LinkedIn con la sesión iniciada), se pulsa el botón, que indica si es <strong>nueva</strong>, si ha <strong>completado</strong> un resumen o si <strong>ya estaba</strong>, con un enlace a su ficha.",
-    "selection": "Si no encuentra la descripción, se selecciona con el ratón el texto de la oferta, con la empresa, y se vuelve a pulsar."
+    "selection": "Si la descripción aún no se ha cargado, la extensión baja hasta ella y la espera unos segundos. Solo si aun así no la encuentra, se selecciona con el ratón el texto de la oferta, con la empresa, y se vuelve a pulsar."
   },
   "privacy": "Solo actúa al pulsar su botón, en la pestaña abierta: no recorre páginas, no lee las cookies y solo se comunica con CandidatAI en este equipo. Las condiciones de LinkedIn prohíben las extensiones que copian su contenido; esta guarda solo la oferta pedida, como si se copiara y se pegara, pero esa prohibición sigue en sus condiciones.",
   "demo": {

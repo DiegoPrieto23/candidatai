@@ -262,9 +262,9 @@ def _existing(session: Session, job: Job) -> CaptureResult:
 def _require_text(text: str) -> None:
     if len(text) < MIN_CAPTURE_CHARS:
         raise ValueError(
-            "No se encontró la descripción de la oferta en la página. Hay que seleccionar su "
-            "texto con el "
-            "ratón y volver a pulsar el botón."
+            "No se encontró la descripción de la oferta en la página. Si aún se está cargando, "
+            "hay que volver a pulsar el botón cuando se vea; si no, seleccionar su texto con el "
+            "ratón y pulsarlo otra vez."
         )
 
 

@@ -1,7 +1,8 @@
 /*
  * Extractor de la oferta que estás viendo. El service worker lo inyecta en la pestaña activa solo
  * cuando pulsas el botón (`chrome.scripting.executeScript`, permiso `activeTab`); no se queda
- * cargado en ninguna web. El valor de la última línea es lo que recibe el service worker.
+ * cargado en ninguna web. El valor de la última línea es lo que recibe el service worker: una
+ * promesa, porque hay portales que cargan la descripción después (ver `capture`).
  *
  * Orden: el texto seleccionado (si lo hay, se manda aparte y la app lo prefiere), el extractor del
  * sitio (ver `SITES`), los datos estructurados `JobPosting` de la página (JSON-LD o microdatos) y,
@@ -19,6 +20,9 @@ var jhExtract = (function () {
   var MAX_HTML = 500000
   var MAX_FIELD = 300 // empresa y ubicación, como admite la app
   var MAX_URL = 4000
+  var MIN_TEXT = 200 // lo mínimo que admite la app como descripción
+  var WAIT_MS = 8000 // lo que se espera a que el portal cargue la descripción
+  var POLL_MS = 250
   var SKIP = { script: 1, style: 1, noscript: 1, template: 1, svg: 1, button: 1, iframe: 1 }
   var BLOCK = {
     address: 1, article: 1, aside: 1, blockquote: 1, dd: 1, div: 1, dl: 1, dt: 1, fieldset: 1,
@@ -59,6 +63,8 @@ var jhExtract = (function () {
       description: [
         '[componentkey^="JobDetails_AboutTheJob_"] [data-testid="expandable-text-box"]',
         '[componentkey^="JobDetails_AboutTheJob_"]',
+        '[id^="JobDetails_AboutTheJob_"]',
+        '[data-sdui-component$=".aboutTheJob"]',
         '.jobs-description__content .jobs-box__html-content',
         '.jobs-description-content__text',
         '#job-details',
@@ -66,6 +72,9 @@ var jhExtract = (function () {
         '.show-more-less-html__markup',
         '.description__text',
       ],
+      findDescription: linkedinDescription,
+      openJob: linkedinOpenJob,
+      lazy: true, // «Acerca del empleo» no se carga hasta que se baja a ella
     },
     {
       name: 'indeed',
@@ -264,6 +273,7 @@ var jhExtract = (function () {
    */
   function linkedinTopCard(doc) {
     var links = doc.querySelectorAll('main a[href*="/company/"]')
+    if (!links.length) links = doc.querySelectorAll('a[href*="/company/"]')
     for (var i = 0; i < links.length; i++) {
       var company = oneLine(textOf(links[i]))
       if (!company) continue
@@ -287,7 +297,62 @@ var jhExtract = (function () {
         return { company: company, title: title, location: texts[meta] }
       }
     }
+    // Sin esa forma, el título de la pestaña: «Data Engineer | Empresa | LinkedIn».
+    for (i = 0; i < links.length; i++) {
+      company = oneLine(textOf(links[i]))
+      title = linkedinTitleFromDocument(doc, company)
+      if (title) return { company: company, title: title, location: linkedinPlace(links[i]) }
+    }
     return null
+  }
+
+  /** La primera línea «Ciudad · hace 2 días · …» alrededor del enlace de la empresa. */
+  function linkedinPlace(link) {
+    var card = link.parentElement
+    for (var depth = 0; card && depth < 6; depth++, card = card.parentElement) {
+      var paragraphs = card.querySelectorAll('p')
+      for (var i = 0; i < paragraphs.length; i++) {
+        var text = oneLine(textOf(paragraphs[i]))
+        if (text.indexOf(' · ') > 0) return text
+      }
+    }
+    return ''
+  }
+
+  var ABOUT_JOB = /^(acerca del empleo|about the job|sobre o emprego|acerca do emprego|sobre a vaga|à propos de l[’']offre d[’']emploi|über die stelle|informazioni sull[’']offerta di lavoro)$/i
+
+  /** El bloque, sin su título. Con solo el título (aún se está cargando), vacío. */
+  function withoutHeading(text) {
+    var lines = text.split('\n')
+    return ABOUT_JOB.test(lines[0].trim()) ? clean(lines.slice(1).join('\n')) : text
+  }
+
+  /**
+   * La descripción en LinkedIn si no está donde siempre: el bloque que sigue al título «Acerca del
+   * empleo». Se sube desde el título hasta el primer bloque con texto de verdad.
+   */
+  function linkedinDescription(doc) {
+    var headings = doc.querySelectorAll('h1, h2, h3, h4, [role="heading"]')
+    for (var i = 0; i < headings.length; i++) {
+      if (!ABOUT_JOB.test(oneLine(textOf(headings[i])))) continue
+      var box = headings[i].parentElement
+      for (var depth = 0; box && depth < 5; depth++, box = box.parentElement) {
+        if (/^(main|body)$/i.test(box.tagName)) break
+        if (withoutHeading(textOf(box)).length < MIN_TEXT) continue
+        // Si el bloque ya abarca otras secciones, no es la descripción: aún se está cargando.
+        if (box.querySelectorAll('[componentkey^="JobDetails_AboutTheCompany"], main').length) break
+        return box
+      }
+    }
+    return null
+  }
+
+  /** El número de la oferta que enseña el LinkedIn rediseñado, y el que dice la URL. */
+  function linkedinOpenJob(doc, url) {
+    var about = doc.querySelector('[componentkey^="JobDetails_AboutTheJob_"]')
+    var shown = about && /_(\d+)$/.exec(about.getAttribute('componentkey'))
+    var asked = /\/jobs\/view\/(?:[^/?#]*-)?(\d+)|[?&]currentJobId=(\d+)/.exec(url)
+    return { shown: shown ? shown[1] : '', asked: asked ? asked[1] || asked[2] : '' }
   }
 
   /** «(3) Data Engineer | Empresa | LinkedIn» → «Data Engineer», si la empresa coincide. */
@@ -505,6 +570,15 @@ var jhExtract = (function () {
 
     if (site) {
       var description = first(doc, site.description)
+      var found = description ? textWithoutButtons(description) : ''
+      if (site.findDescription) {
+        found = withoutHeading(found)
+        var other = found ? null : site.findDescription(doc)
+        if (other) {
+          description = other
+          found = withoutHeading(textWithoutButtons(other))
+        }
+      }
       result.site = site.name
       result.title = oneLine(textOf(first(doc, site.title)))
       result.company = oneLine(textOf(first(doc, site.company)))
@@ -517,8 +591,8 @@ var jhExtract = (function () {
         result.location = result.location || card.location
       }
       result.location = result.location.split(' · ')[0].trim()
-      if (description) {
-        result.text = textWithoutButtons(description)
+      if (found) {
+        result.text = found
         result.html = description.outerHTML.slice(0, MAX_HTML)
         for (var m = 0; m < (site.more || []).length; m++) {
           var extra = first(doc, [site.more[m]])
@@ -566,9 +640,84 @@ var jhExtract = (function () {
     return result
   }
 
-  return { run: run, textOf: textOf }
+  // --- Esperar a que cargue ----------------------------------------------------------------------
+
+  /** El portal enseña aún la oferta anterior: pasa un momento al elegir otra en la lista. */
+  function isStale(doc, url) {
+    var site = siteFor(hostOf(url))
+    var job = site && site.openJob ? site.openJob(doc, url) : null
+    return Boolean(job && job.shown && job.asked && job.shown !== job.asked)
+  }
+
+  function isReady(doc, url, result) {
+    if (result.selection || !siteFor(hostOf(url))) return true
+    return result.text.length >= MIN_TEXT && !isStale(doc, url)
+  }
+
+  /** Lo que se desplaza alrededor de la oferta: la página y, en las búsquedas, su panel. */
+  function scrollersOf(doc) {
+    var anchor =
+      doc.querySelector('[componentkey^="JobDetails"]') ||
+      doc.querySelector('.jobs-search__job-details, .job-details-jobs-unified-top-card__job-title') ||
+      doc.querySelector('main a[href*="/company/"]') ||
+      doc.querySelector('main')
+    var found = []
+    for (var el = anchor; el; el = el.parentElement) {
+      if (el.scrollHeight <= el.clientHeight + 20 || !el.clientHeight) continue
+      var overflow = getComputedStyle(el).overflowY
+      if (el === doc.scrollingElement || overflow === 'auto' || overflow === 'scroll') found.push(el)
+    }
+    return found
+  }
+
+  /**
+   * `run`, esperando a que el portal termine de cargar la oferta. LinkedIn no carga «Acerca del
+   * empleo» hasta que se baja a esa sección: si falta, se baja por la oferta como haría quien la lee
+   * y, al terminar, la página vuelve a donde estaba. Si ya está todo, no se espera ni se mueve nada.
+   */
+  async function capture(doc, getUrl, selection, waitMs) {
+    var limit = Date.now() + (waitMs === undefined ? WAIT_MS : waitMs)
+    var moved = []
+    var result = run(doc, getUrl(), selection)
+    try {
+      while (!isReady(doc, getUrl(), result) && Date.now() < limit) {
+        var site = siteFor(hostOf(getUrl()))
+        if (site.lazy && result.text.length < MIN_TEXT) {
+          scrollersOf(doc).forEach(function (el) {
+            var known = moved.some(function (one) {
+              return one.el === el
+            })
+            if (!known) moved.push({ el: el, top: el.scrollTop })
+            el.scrollTop += Math.round(el.clientHeight * 0.6)
+          })
+        }
+        await new Promise(function (resolve) {
+          setTimeout(resolve, POLL_MS)
+        })
+        result = run(doc, getUrl(), selection)
+      }
+    } finally {
+      moved.forEach(function (one) {
+        one.el.scrollTop = one.top
+      })
+    }
+    // Si la URL sigue diciendo otra oferta, esta descripción no es la suya: mejor no guardarla.
+    if (!result.selection && isStale(doc, getUrl())) {
+      result.text = ''
+      result.html = null
+    }
+    return result
+  }
+
+  return { run: run, capture: capture, textOf: textOf }
 })()
 
 typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id
-  ? jhExtract.run(document, location.href, String(window.getSelection ? window.getSelection() : ''))
+  ? jhExtract.capture(
+      document,
+      function () {
+        return location.href
+      },
+      String(window.getSelection ? window.getSelection() : ''),
+    )
   : null

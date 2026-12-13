@@ -10,6 +10,32 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Changed
+
+- "Assess new jobs" reads and assesses only the jobs in "To read". Before, it also assessed again the
+  ones in "To review" with no assessment or an outdated one. Those now have their own button in
+  "To review": "Assess the missing ones". The notice counts finished jobs; it used to count two steps
+  per job (reading it and assessing it).
+- In proposed profile changes, each change you accept or discard folds into one line, with "Change"
+  in case you need to go back to it, and answering the last one saves them. The button at the bottom
+  accepts all the remaining ones at once, and a proposal already decided is shown folded.
+- The guide to install the browser button has one step fewer: the folder path is already there to copy
+  where it is needed, without opening the folder first.
+
+### Fixed
+
+- The "Enviar a CandidatAI" button finds the description on LinkedIn by itself: if "About the job" has
+  not loaded yet, it scrolls down to it, waits a few seconds and leaves the page where it was. Before,
+  it asked you to select the text with the mouse. To get it, reload (⟳) the extension on the browser's
+  extensions page.
+- Buttons that open a folder now bring it in front of the browser on Windows; it used to open behind.
+- The cursor changes to a hand when hovering over buttons.
+- In proposed profile changes, "Accept" did not seem to do anything: every change was already
+  accepted from the start.
+- If installing the meaning-based comparison is cut short (for example, by an app update), it repairs
+  itself the next time CandidatAI opens and the fit of the affected jobs is calculated again. Before,
+  it was taken as installed and those jobs were left without it.
+
 ## [1.8.0] - 2026-12-11
 
 ### Changed

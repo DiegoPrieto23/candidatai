@@ -483,9 +483,10 @@ describe('Avisos al usuario (captcha)', () => {
       const calls = mockApi(routes([change]))
       renderApp('/')
       const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByRole('button', { name: 'Aceptar los 4 cambios' })).toBeInTheDocument()
       await userEvent.click(within(dialog).getAllByRole('button', { name: 'Descartar' })[0])
       await userEvent.click(within(dialog).getByRole('button', { name: 'No añadir «dbt»' }))
-      await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar los aceptados (2)' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Aceptar los 2 que quedan' }))
       await waitFor(() =>
         expect(answered(calls)).toEqual({
           outcome: 'done',
@@ -500,6 +501,48 @@ describe('Avisos al usuario (captcha)', () => {
       )
     })
 
+    it('cada cambio contestado se queda en una línea y, al contestar el último, se guarda solo', async () => {
+      const calls = mockApi(routes([change]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByText('Quedan 4 por contestar. Al contestar el último, se guarda.')).toBeInTheDocument()
+      const accept = () => within(dialog).getAllByRole('button', { name: 'Aceptar' })
+      expect(accept()).toHaveLength(3) // dos textos y una lista de skills
+      await userEvent.click(accept()[0])
+      // El cambio contestado ya no enseña sus botones ni su antes y después.
+      expect(accept()).toHaveLength(2)
+      expect(within(dialog).getByText('Aceptado')).toBeInTheDocument()
+      expect(within(dialog).getByRole('button', { name: 'Aceptar los 3 que quedan' })).toBeInTheDocument()
+      // «Cambiar» lo vuelve a abrir.
+      await userEvent.click(within(dialog).getByRole('button', { name: /^Cambiar la decisión/ }))
+      expect(accept()).toHaveLength(3)
+      await userEvent.click(within(dialog).getAllByRole('button', { name: 'Descartar' })[0])
+      expect(within(dialog).getByText('Descartado')).toBeInTheDocument()
+      await userEvent.click(accept()[0])
+      expect(answered(calls)).toBeUndefined()
+      await userEvent.click(accept()[0])
+      await waitFor(() =>
+        expect(answered(calls)).toEqual({
+          outcome: 'done',
+          answer: 'save',
+          selection: {
+            [changes[0].id]: { accept: false },
+            [changes[1].id]: { accept: true },
+            [changes[2].id]: { accept: true },
+            [changes[3].id]: { accept: true },
+          },
+        }),
+      )
+    })
+
+    it('descartarlos todos uno a uno es descartar la propuesta', async () => {
+      const calls = mockApi(routes([change]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      for (let i = 0; i < 3; i++) await userEvent.click(within(dialog).getAllByRole('button', { name: 'Descartar' })[0])
+      await waitFor(() => expect(answered(calls)).toEqual({ outcome: 'done', answer: 'discard' }))
+    })
+
     it('un texto se corrige antes de guardarlo y, sin tocar nada, se guarda entera', async () => {
       const calls = mockApi(routes([change]))
       renderApp('/')
@@ -511,7 +554,7 @@ describe('Avisos al usuario (captcha)', () => {
       await userEvent.type(box, 'Migré 45 procesos ETL.')
       await userEvent.click(within(dialog).getByRole('button', { name: 'Usar este texto' }))
       expect(within(dialog).getByText(/texto corregido/)).toBeInTheDocument()
-      await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar los aceptados (4)' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Aceptar los 3 que quedan' }))
       await waitFor(() => expect((answered(calls) as { selection: Record<string, unknown> }).selection[changes[1].id]).toEqual({ accept: true, value: 'Migré 45 procesos ETL.' }))
     })
 

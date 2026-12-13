@@ -162,6 +162,13 @@
     background: color-mix(in oklch, var(--primary) 25%, transparent);
   }
 
+  /* Tailwind 4 deja la flecha en los botones: en toda la app, la mano indica que se puede pulsar. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
   /*
    * Casillas y círculos de toda la app, sobre el control nativo: siguen siendo accesibles y se
    * marcan con el teclado como siempre. El tick es el del sello del logo.

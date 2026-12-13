@@ -11,6 +11,32 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- «Valorar las ofertas nuevas» lee y valora solo las ofertas de «Por leer». Antes volvía a valorar
+  también las de «Por revisar» sin valoración o con una desfasada. Para esas hay un botón propio en
+  «Por revisar»: «Valorar las que faltan». El aviso cuenta ofertas terminadas; antes contaba dos
+  pasos por oferta (leerla y valorarla).
+- En las propuestas de cambios del perfil, cada cambio que se acepta o se descarta se queda en una
+  línea, con «Cambiar» por si hace falta volver a él, y al contestar el último se guarda solo. El
+  botón de abajo acepta de una vez los que quedan, y una propuesta ya decidida sale plegada.
+- La guía para instalar el botón del navegador tiene un paso menos: la ruta de la carpeta ya sale
+  lista para copiar donde hace falta, sin abrirla antes.
+
+### Corregido
+
+- El botón «Enviar a CandidatAI» encuentra solo la descripción en LinkedIn: si «Acerca del empleo»
+  aún no se ha cargado, baja hasta ella, la espera unos segundos y deja la página donde estaba. Antes
+  pedía seleccionar el texto con el ratón. Para tenerlo hay que recargar (⟳) la extensión en la página
+  de extensiones del navegador.
+- Los botones que abren una carpeta la ponen delante del navegador en Windows; antes se abría detrás.
+- El cursor cambia a la mano al pasar por encima de los botones.
+- En las propuestas de cambios del perfil, «Aceptar» no parecía hacer nada: todos los cambios salían
+  ya aceptados.
+- Si la instalación de la comparación por significado se corta (por ejemplo, al actualizar la app), se
+  repara sola la próxima vez que se abre CandidatAI y se recalcula el encaje de las ofertas
+  afectadas. Antes se daba por instalada y esas ofertas se quedaban sin ella.
+
 ## [1.8.0] - 2026-12-11
 
 ### Cambiado

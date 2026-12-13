@@ -25,7 +25,8 @@ from app.models import (
     Source,
 )
 from app.models.base import utcnow
-from app.services import agent_launch, agent_tasks
+from app.services import agent_launch, agent_tasks, assess_threshold
+from app.services.matching import service as matching
 from app.services.pipeline import Stage
 
 UI = {"Origin": UI_ORIGIN, "Content-Type": "application/json"}
@@ -106,29 +107,64 @@ def test_a_batch_counts_against_what_was_pending(session: Session) -> None:
     first, second = job(session, title="Uno"), job(session, title="Dos")
     agent_tasks.start(session, "process-jobs")
     view = seen(session)
-    # Una sola tarea para leer y valorar: cada oferta cuenta dos guardados (lectura y valoración).
-    assert (view.total, view.done, view.status) == (4, 0, "running")
+    # Una sola tarea para leer y valorar: cuenta ofertas, y una solo leída aún no ha terminado.
+    assert (view.total, view.done, view.status) == (2, 0, "running")
 
     call(session, "save_extraction", job_id=first)
     view = seen(session)
-    assert (view.done, view.status) == (1, "running")
+    assert (view.done, view.status) == (0, "running")
 
     call(session, "save_extraction", job_id=second)
     call(session, "save_fit_assessment", job_id=first)
     view = seen(session)
-    assert (view.done, view.status) == (3, "running")
+    assert (view.done, view.status) == (1, "running")
 
     call(session, "save_fit_assessment", job_id=second)
     view = seen(session)
-    assert (view.done, view.status, view.outcome) == (4, "finished", "done")
+    assert (view.done, view.status, view.outcome) == (2, "finished", "done")
 
 
-def test_process_jobs_waits_for_one_round_not_for_everything(session: Session) -> None:
-    for index in range(agent_tasks.PROCESS_BATCH + 3):
-        job(session, title=f"J{index}")
+def test_a_read_job_that_will_not_be_assessed_is_finished(
+    session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    closed, low = job(session, title="Filtrada"), job(session, title="Floja")
+    high = job(session, title="Buena")
+    run = _run(session, closed)
+    agent_tasks.start(session, "process-jobs", run_id=run.id)
+    stages = {closed: Stage.CLOSED, low: Stage.PENDING_TRIAGE, high: Stage.PENDING_TRIAGE}
+    for job_id, stage in stages.items():
+        call(session, "save_extraction", job_id=job_id)
+        session.scalars(select(Application).where(Application.job_id == job_id)).one().stage = stage
+    session.flush()
+    scores = {low: 10, high: 90}
+    monkeypatch.setattr(matching, "latest_scores", lambda _s, ids: {i: scores[i] for i in ids})
+    # La cerraron los filtros y la otra no llega al umbral: solo queda una por valorar.
+    assert (seen(session).total, seen(session).done) == (3, 2)
+    call(session, "save_fit_assessment", job_id=high)
+    call(session, "save_fit_assessment", job_id=high)  # repetida: sigue siendo una oferta
+    assert seen(session).done == 3
+    # En una ventana no hay umbral: la floja también se valora.
     agent_tasks.start(session, "process-jobs")
-    # Lee y valora una tanda: el doble de lo que lee.
-    assert seen(session).total == 2 * agent_tasks.PROCESS_BATCH
+    row = session.scalars(select(AgentTask).order_by(AgentTask.id.desc())).first()
+    assert row is not None
+    saved = list(session.scalars(select(McpCall).where(McpCall.tool == "save_extraction")))
+    assert agent_tasks._finished_jobs(session, row, saved) == 1
+
+
+def test_process_jobs_leaves_out_the_ones_already_to_review(session: Session) -> None:
+    job(session, title="Nueva")
+    job(session, Stage.PENDING_TRIAGE, title="Ya leída")
+    agent_tasks.start(session, "process-jobs")
+    assert seen(session).total == 1  # solo la nueva
+
+
+def test_assessing_the_ones_to_review_counts_only_the_unassessed(
+    session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = assess_threshold.AssessPlan(threshold=45, eligible=[1, 2], skipped={3: 41})
+    monkeypatch.setattr(assess_threshold, "plan", lambda _session: plan)
+    assert agent_tasks._pending(session, "assess-fit", background=True) == 2
+    assert agent_tasks._pending(session, "assess-fit", background=False) == 3  # sin umbral
 
 
 def assessed(session: Session, job_id: int, questions: list[str]) -> None:
@@ -149,12 +185,16 @@ def assessed(session: Session, job_id: int, questions: list[str]) -> None:
     session.flush()
 
 
-def test_assessing_counts_the_jobs_left_with_questions(session: Session) -> None:
+def test_assessing_counts_the_jobs_left_with_questions(
+    session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Fase 54.1: «Ofertas valoradas · N con preguntas pendientes», sin parar la valoración."""
     asks, clear = (
         job(session, Stage.PENDING_TRIAGE, "Uno"),
         job(session, Stage.PENDING_TRIAGE, "Dos"),
     )
+    plan = assess_threshold.AssessPlan(threshold=45, eligible=[asks, clear], skipped={})
+    monkeypatch.setattr(assess_threshold, "plan", lambda _session: plan)
     agent_tasks.start(session, "assess-fit")
     assessed(session, asks, ["¿Hay experiencia con Databricks?"])
     assessed(session, clear, [])
@@ -398,7 +438,7 @@ def test_launching_from_a_button_starts_the_notice(
 
     tasks = client.get("/agent/tasks").json()["tasks"]
     assert [(t["action"], t["total"], t["status"]) for t in tasks] == [
-        ("process-jobs", 2, "running")  # una lectura y una valoración
+        ("process-jobs", 1, "running")
     ]
 
 

@@ -13,7 +13,7 @@ from app.api.deps import UI_ORIGIN
 from app.api.main import create_app
 from app.core import migrations
 from app.core.config import get_settings
-from app.services import application_archive, context, folders
+from app.services import application_archive, context, explorer_window, folders
 
 JSON = {"Origin": UI_ORIGIN, "Content-Type": "application/json"}
 
@@ -31,6 +31,9 @@ def opened(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     calls: list[str] = []
     monkeypatch.setattr(folders.sys, "platform", "win32")
     monkeypatch.setattr(folders.os, "startfile", calls.append, raising=False)
+    # Sin buscar ni mover las ventanas del Explorador de quien pasa los tests.
+    monkeypatch.setattr(folders.explorer_window, "windows", dict)
+    monkeypatch.setattr(folders.explorer_window, "bring_to_front", lambda before, path: None)
     return calls
 
 
@@ -146,6 +149,29 @@ def test_macos_and_linux_open_the_folder(
     response = client.post("/folders/open", json={"folder": "documentos"}, headers=JSON)
     assert response.json() == {"path": str(context.documents_dir()), "opened": True}
     assert calls == [[f"/usr/bin/{opener}", str(context.documents_dir())]]
+
+
+def test_windows_brings_the_folder_to_the_front(
+    client: TestClient, opened: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raised: list[tuple[set[int], str]] = []
+    monkeypatch.setattr(folders.explorer_window, "windows", lambda: {7: "otra"})
+    monkeypatch.setattr(
+        folders.explorer_window, "bring_to_front", lambda *args: raised.append(args)
+    )
+    client.post("/folders/open", json={"folder": "extension"}, headers=JSON)
+    assert raised == [({7}, opened[0])]
+
+
+def test_pick_explorer_window() -> None:
+    pick = explorer_window.pick
+    # La nueva, aunque su título aún no sea el de la carpeta.
+    assert pick({1}, {1: "extension", 2: "Inicio"}, "extension", reuse=False) == 2
+    # Ninguna nueva: se espera antes de dar por buena una que ya estaba.
+    now = {1: "extension-vieja", 3: "extension - Explorador de archivos"}
+    assert pick({1, 3}, now, "extension", reuse=False) is None
+    assert pick({1, 3}, now, "extension", reuse=True) == 3
+    assert pick({1}, {1: "Descargas"}, "extension", reuse=True) is None
 
 
 def test_startfile_failure_returns_path(

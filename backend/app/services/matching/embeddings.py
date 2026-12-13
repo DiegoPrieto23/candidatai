@@ -8,10 +8,10 @@ El modelo se carga la primera vez que hace falta, en CPU, y se guarda en `data/m
 import importlib
 import math
 import sys
-import time
 from collections import OrderedDict
 from collections.abc import Sequence
 from functools import lru_cache
+from importlib import metadata
 from importlib.util import find_spec
 from pathlib import Path
 from typing import Any, Protocol
@@ -27,10 +27,12 @@ EXTRA_HINT = "instala el extra con `uv sync --extra matching` (en backend/)"
 # Empieza así la nota del desglose cuando el cálculo falla (la reconoce `matching.service`).
 FAILED_NOTE = "No se pudo calcular la similitud semántica"
 _CACHE_SIZE = 512
-# Mientras se instala desde la UI, el fichero existe: sentence-transformers ya aparece en el entorno
-# pero sus dependencias aún se están copiando, e importarlo a medias deja el proceso con un
-# `transformers` roto. Uno más viejo que esto es de una instalación que se cortó.
-_INSTALLING_MAX_AGE = 60 * 60
+# Los paquetes que hacen falta, con el nombre con el que se importan y con el que se instalan.
+_PACKAGES = (
+    ("sentence_transformers", "sentence-transformers"),
+    ("transformers", "transformers"),
+    ("torch", "torch"),
+)
 # Lo que una importación a medias puede dejar roto en `sys.modules` (código Python puro: se puede
 # volver a importar; torch no, y no se toca).
 _RELOADABLE = ("sentence_transformers", "transformers", "tokenizers", "huggingface_hub")
@@ -91,21 +93,31 @@ def _forget_partial_imports() -> None:
 
 
 def installing_marker() -> Path:
-    """El fichero que marca una instalación desde la UI en marcha (`matching.extra`)."""
+    """El fichero que marca una instalación desde la UI en marcha o que se cortó (`matching.extra`
+    solo lo quita si termina bien). Mientras existe, sentence-transformers puede aparecer en el
+    entorno sin todas sus dependencias: importarlo así deja el proceso con paquetes rotos."""
     return get_settings().tmp_dir / "installing-matching"
 
 
-def _installing() -> bool:
-    try:
-        age = time.time() - installing_marker().stat().st_mtime
-    except OSError:
+def _package_complete(module: str, distribution: str) -> bool:
+    """El paquete está entero: tiene su `__init__` (una carpeta a medio copiar se encuentra, pero
+    sin él) y su ficha de instalación."""
+    spec = find_spec(module)
+    if spec is None or spec.origin is None:
         return False
-    return age < _INSTALLING_MAX_AGE
+    try:
+        metadata.version(distribution)
+    except metadata.PackageNotFoundError:
+        return False
+    return True
 
 
 def is_installed() -> bool:
-    """sentence-transformers está en el entorno y no se está instalando ahora mismo."""
-    return find_spec("sentence_transformers") is not None and not _installing()
+    """sentence-transformers y lo que necesita están enteros, sin una instalación en marcha ni a
+    medias. A medias cuenta como sin instalar: así el worker la repara al arrancar."""
+    if installing_marker().exists():
+        return False
+    return all(_package_complete(module, name) for module, name in _PACKAGES)
 
 
 @lru_cache

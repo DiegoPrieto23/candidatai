@@ -22,8 +22,7 @@
     "use": "Pin it to the toolbar and use it"
   },
   "install": {
-    "folder": "Open the extension folder to see where it is. It is the one you will pick in step 4 (its path is there, ready to copy).",
-    "openFolder": "Open the extension folder",
+    "openFolder": "View the folder",
     "noFolder": "The extension folder was not found in this installation. Reinstall CandidatAI.",
     "page": "In a new tab, paste this address and press Enter:",
     "devMode": "Turn on <strong>Developer mode</strong> (top right).",
@@ -54,7 +53,7 @@
     "pin": "Press the puzzle icon in the browser toolbar and the <strong>pin</strong> next to “Enviar a CandidatAI” (its name in the browser, in Spanish), so it is always at hand.",
     "pinEdge": "Press the <strong>Extensions</strong> button in the browser toolbar and the <strong>eye</strong> icon next to “Enviar a CandidatAI” (its name in the browser, in Spanish), so it is always at hand.",
     "send": "Open a job (for example, on LinkedIn while signed in) and press the button. It tells you whether it is <strong>new</strong>, whether it <strong>completed</strong> a summary or whether you <strong>already had it</strong>, with a link to its page.",
-    "selection": "If it cannot find the description, select the job's text with the mouse, company included, and press again."
+    "selection": "If the description has not loaded yet, the extension scrolls down to it and waits a few seconds. Only if it still cannot find it, select the job's text with the mouse, company included, and press again."
   },
   "privacy": "It only acts when you press its button, on the tab in front of you: it does not crawl pages, does not read your cookies and only talks to CandidatAI on your computer. LinkedIn's terms forbid extensions that copy its content; this one saves only the job you ask for, as if you copied and pasted it, but that ban is still in their terms.",
   "demo": {
