@@ -117,7 +117,40 @@
     },
     "no_browser": {
       "title": "El agente no ha podido buscar",
-      "body": "No tiene acceso al navegador. Se conecta como indica «Antes de empezar» y se vuelve a lanzar la búsqueda."
+      "body": "No tiene acceso al navegador. Si continúa, las ofertas también pueden llegar por las alertas por correo y con el botón del navegador.",
+      "bodyExtension": "No tiene acceso al navegador. Una causa habitual es que falte la extensión <extension>{{name}}</extension> o que no esté conectada.",
+      "fix": "Cómo solucionarlo"
+    },
+    "connect": {
+      "title": "Conectar el agente con el navegador",
+      "intro": "Para buscar en los portales, el agente necesita la extensión {{name}} conectada. Estos pasos corrigen las causas más habituales.",
+      "browser": {
+        "title": "Abrir Google Chrome",
+        "body": "Es el navegador recomendado; Edge también sirve. En Opera y otros navegadores la extensión puede instalarse y aun así fallar al buscar. CandidatAI puede seguir abierta en el navegador habitual."
+      },
+      "install": {
+        "title": "Instalar la extensión {{name}}",
+        "body": "En su página, desde Chrome, se pulsa «Añadir a Chrome». Si ya está instalada, conviene comprobar en <code>chrome://extensions</code> que está activada.",
+        "link": "Abrir la página de la extensión"
+      },
+      "account": {
+        "title": "Iniciar sesión en la extensión",
+        "body": "Con la misma cuenta, y la misma organización si hay varias, que usa el agente."
+      },
+      "restart": {
+        "title": "Cerrar Chrome del todo y volver a abrirlo",
+        "body": "Hace falta la primera vez que se conecta. Chrome tiene que seguir abierto durante la búsqueda."
+      },
+      "reconnect": {
+        "title": "Conectarla en la ventana del agente",
+        "body": "Se escribe <code>{{command}}</code>, se pulsa Intro y se elige «{{option}}». Si hay varios navegadores conectados, ahí se elige Chrome."
+      },
+      "search": {
+        "title": "Volver a buscar",
+        "body": "En «Buscar ofertas», «Buscar ahora». Si un portal pide sesión, se inicia en Chrome."
+      },
+      "help": "Guía oficial y otros problemas",
+      "goSearch": "Ir a «Buscar ofertas»"
     },
     "stopped": {
       "title": "El agente ha parado antes de acabar",

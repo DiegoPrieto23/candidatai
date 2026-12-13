@@ -83,6 +83,7 @@
 
     { "id": "notResponding", "group": "problems", "screen": null },
     { "id": "agentWontOpen", "group": "problems", "screen": "agent" },
+    { "id": "agentNoBrowser", "group": "problems", "screen": "search" },
     { "id": "noPdf", "group": "problems", "screen": null },
     { "id": "nothingArrives", "group": "problems", "screen": "sources" },
     { "id": "moreHelp", "group": "problems", "screen": null }

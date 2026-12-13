@@ -27,7 +27,7 @@ enseña los ajustes, los ejemplos y los portales que sirven en él.
 | 💻 | **Un ordenador** con Windows 11, macOS o Linux, y conexión a internet | Windows 11 es lo más probado, también instalado desde cero; macOS y Linux tienen instalador y pasan los tests, pero aún no se han instalado a mano desde una release |
 | 📦 | **La app** (este proyecto, gratis) | Guarda las ofertas, el perfil, los CVs y los procesos, aplica las reglas y hace el trabajo automático |
 | 🤖 | **Un agente de IA** | Lee las ofertas, valora el encaje y redacta los CVs y las cartas. **La app nunca llama a una IA por su cuenta**, así que sin agente se pueden revisar ofertas y hacer el seguimiento, pero no redactar |
-| 🌐 | **Google Chrome** (recomendado) | Con él están todas las funciones: el agente busca ofertas en los portales con el navegador y el botón «Enviar a CandidatAI» guarda una oferta con un clic. También valen Edge, Brave, Opera y otros basados en Chromium; en Safari y Firefox la app funciona, pero sin esas dos cosas. Descarga: [google.com/chrome](https://www.google.com/chrome/) |
+| 🌐 | **Google Chrome** (recomendado) | Con él están todas las funciones: el agente busca ofertas en los portales con el navegador y el botón «Enviar a CandidatAI» guarda una oferta con un clic. También valen Edge, Brave y otros basados en Chromium (en Opera, la búsqueda con el agente puede fallar); en Safari y Firefox la app funciona, pero sin esas dos cosas. Descarga: [google.com/chrome](https://www.google.com/chrome/) |
 
 Un **agente de IA** es un programa que habla con un modelo de IA y puede usar herramientas: aquí,
 las de CandidatAI. Funciona en una ventana de terminal, y los botones de CandidatAI lo abren con la

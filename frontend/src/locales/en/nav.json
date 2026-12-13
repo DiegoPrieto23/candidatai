@@ -117,7 +117,40 @@
     },
     "no_browser": {
       "title": "Your agent could not search",
-      "body": "It cannot reach your browser. Connect it as “Before you start” explains and launch the search again."
+      "body": "It cannot reach your browser. If this keeps happening, jobs can also come in through email alerts and the browser button.",
+      "bodyExtension": "It cannot reach your browser. A common cause is that the <extension>{{name}}</extension> extension is missing or not connected.",
+      "fix": "How to fix it"
+    },
+    "connect": {
+      "title": "Connect your agent to the browser",
+      "intro": "To search the job boards, your agent needs the {{name}} extension to be connected. These steps fix the most common causes.",
+      "browser": {
+        "title": "Open Google Chrome",
+        "body": "It is the recommended browser; Edge also works. In Opera and other browsers the extension may install and still fail when searching. You can keep CandidatAI open in your usual browser."
+      },
+      "install": {
+        "title": "Install the {{name}} extension",
+        "body": "On its page, from Chrome, press “Add to Chrome”. If you already have it, check in <code>chrome://extensions</code> that it is turned on.",
+        "link": "Open the extension page"
+      },
+      "account": {
+        "title": "Sign in to the extension",
+        "body": "Use the same account as your agent, and the same organization if you have several."
+      },
+      "restart": {
+        "title": "Close Chrome completely and open it again",
+        "body": "This is needed the first time you connect it. Chrome has to stay open during the search."
+      },
+      "reconnect": {
+        "title": "Connect it in your agent's window",
+        "body": "Type <code>{{command}}</code>, press Enter and choose “{{option}}”. If several browsers are connected, choose Chrome there."
+      },
+      "search": {
+        "title": "Search again",
+        "body": "In “Search jobs”, press “Search now”. If a job board asks you to sign in, do it in Chrome."
+      },
+      "help": "Official guide and other problems",
+      "goSearch": "Go to “Search jobs”"
     },
     "stopped": {
       "title": "Your agent stopped before the end",

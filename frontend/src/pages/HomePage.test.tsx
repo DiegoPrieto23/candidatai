@@ -240,7 +240,7 @@ describe('Primeros pasos (app recién instalada)', () => {
       mockApi(fresh(false))
       renderApp('/')
       const notice = await screen.findByRole('region', { name: 'CandidatAI funciona mejor en Google Chrome' })
-      expect(within(notice).getByText(/Brave, Opera o Edge.*En Safari, Firefox y los demás/)).toBeInTheDocument()
+      expect(within(notice).getByText(/Edge o Brave; en Opera.*En Safari, Firefox y los demás/)).toBeInTheDocument()
       expect(within(notice).getByRole('link', { name: 'Descargar Chrome' })).toHaveAttribute('href', 'https://www.google.com/chrome/')
     })
 

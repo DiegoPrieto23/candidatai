@@ -26,7 +26,7 @@ shows the settings, examples and job boards that suit it.
 | 💻 | **A computer** with Windows 11, macOS or Linux, and an internet connection | Windows 11 is the most tested, also installed from scratch; macOS and Linux have an installer and pass the tests, but have not been installed by hand from a release yet |
 | 📦 | **The app** (this project, free) | It keeps your jobs, profile, CVs and processes, applies the rules and does the automatic work |
 | 🤖 | **An AI agent** | It reads the postings, judges the fit and writes your CV and letters. **The app never calls an AI itself**, so without an agent you can review jobs and track, but not write |
-| 🌐 | **Google Chrome** (recommended) | It has every feature: the agent searches job boards with the browser and the "Send to CandidatAI" button saves a job with one click. Edge, Brave, Opera and other Chromium-based browsers also work; in Safari and Firefox the app works, but without those two. Download: [google.com/chrome](https://www.google.com/chrome/) |
+| 🌐 | **Google Chrome** (recommended) | It has every feature: the agent searches job boards with the browser and the "Send to CandidatAI" button saves a job with one click. Edge, Brave and other Chromium-based browsers also work (in Opera, the agent search may fail); in Safari and Firefox the app works, but without those two. Download: [google.com/chrome](https://www.google.com/chrome/) |
 
 An **AI agent** is a program that talks to an AI model and can use tools: here, CandidatAI's. It runs
 in a terminal window, and CandidatAI's buttons open it for you with the right instructions. You

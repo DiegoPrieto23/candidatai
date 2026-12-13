@@ -11,6 +11,17 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.9.1] - 2026-12-13
+
+### Corregido
+
+- Cuando el agente no puede buscar porque no tiene acceso al navegador, el aviso dice la causa más
+  habitual (falta la extensión Claude in Chrome o no está conectada), con su enlace, y «Cómo
+  solucionarlo» abre los pasos para instalarla, conectarla y volver a buscar. Antes remitía a un
+  apartado, «Antes de empezar», que ya no existe. También está en la ayuda.
+- La app y la guía para empezar avisan de que en Opera la búsqueda con el agente puede fallar, aunque
+  la extensión se instale: para buscar en los portales se recomienda Google Chrome.
+
 ## [1.9.0] - 2026-12-13
 
 ### Cambiado
@@ -676,7 +687,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.6.0...v1.7.0

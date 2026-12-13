@@ -84,6 +84,16 @@ class InstallSpec(_Strict):
     linux: str | None = None
 
 
+class BrowserExtension(_Strict):
+    """La extensión con la que el agente maneja el navegador del usuario."""
+
+    name: str
+    url: str  # dónde se instala
+    help_url: str
+    connect_command: str  # lo que se escribe en la ventana del agente para conectarla
+    reconnect_option: str  # la opción de ese menú que la vuelve a conectar
+
+
 class AgentInfo(_Strict):
     display_name: str
     vendor: str
@@ -94,6 +104,7 @@ class AgentInfo(_Strict):
     detect: list[str] = Field(min_length=1)  # p. ej. `[claude, --version]`
     invoke: str  # `"/{skill} {args}"`, `"${skill} {args}"` o `natural`
     instructions: str  # qué fichero de instrucciones lee (`AGENTS.md`, `CLAUDE.md`…)
+    browser_extension: BrowserExtension | None = None
     note: str | None = None  # por qué no se recomienda (p. ej. Gemini CLI); el doctor lo avisa
 
 

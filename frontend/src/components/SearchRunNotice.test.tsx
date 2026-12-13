@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { mockApi, renderApp, status } from '@/test/utils'
@@ -59,6 +59,40 @@ describe('Aviso de la búsqueda', () => {
     renderApp('/como-funciona')
     expect(await screen.findByText('El agente no ha podido buscar')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Ver en la Bandeja' })).not.toBeInTheDocument()
+    // Un agente sin extensión conocida: sin pasos que no le sirven.
+    expect(screen.queryByRole('button', { name: 'Cómo solucionarlo' })).not.toBeInTheDocument()
+  })
+
+  it('si al agente le falta su extensión, la enlaza y explica cómo conectarla y volver a buscar', async () => {
+    const url = 'https://example.com/extension'
+    mockApi(
+      routes(run({ status: 'finished', outcome: 'no_browser', portals_done: 0, created: 0, found: 0 }), {
+        'GET /agent': {
+          available: true,
+          agent: 'claude',
+          reason: null,
+          background: { available: true, agent: 'claude', reason: null },
+          actions: [],
+          browser_extension: {
+            name: 'Claude in Chrome',
+            url,
+            help_url: 'https://example.com/ayuda',
+            connect_command: '/chrome',
+            reconnect_option: 'Reconnect extension',
+          },
+        },
+      }),
+    )
+    renderApp('/como-funciona')
+    expect(await screen.findByRole('link', { name: 'Claude in Chrome' })).toHaveAttribute('href', url)
+    await userEvent.click(screen.getByRole('button', { name: 'Cómo solucionarlo' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Conectar el agente con el navegador' })
+    expect(within(dialog).getAllByRole('listitem')).toHaveLength(6)
+    expect(within(dialog).getByRole('link', { name: 'Abrir la página de la extensión' })).toHaveAttribute('href', url)
+    expect(within(dialog).getByText('/chrome')).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('link', { name: 'Ir a «Buscar ofertas»' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(await screen.findByRole('heading', { level: 1, name: 'Buscar ofertas' })).toBeInTheDocument()
   })
 
   it('si se queda sin noticias, lo dice en vez de seguir «buscando»', async () => {

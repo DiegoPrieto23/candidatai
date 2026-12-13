@@ -328,6 +328,12 @@ El botón muestra entonces la orden completa, con «Copiar» y dónde pegarla. C
 
 Dónde: «Agente».
 
+### El agente no ha podido buscar: no tiene acceso al navegador
+
+Con Claude Code suele faltar la extensión Claude in Chrome o no está conectada. En el aviso, «Cómo solucionarlo» trae el enlace y los pasos: instalarla en Google Chrome, iniciar sesión en ella con la misma cuenta que usa el agente, reiniciar Chrome y dejarlo abierto, y volver a pulsar «Buscar ahora». En Opera y otros navegadores puede instalarse y aun así fallar al buscar; CandidatAI puede seguir abierta en cualquiera de ellos.
+
+Dónde: «Buscar ofertas».
+
 ### Una plantilla de Word no genera el CV
 
 Las plantillas de Word usan LibreOffice, que es gratuito, para crear el PDF. Con LibreOffice instalado, se vuelve a generar el CV; o se elige otra plantilla en «Diseño».

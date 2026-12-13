@@ -10,6 +10,17 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-13
+
+### Fixed
+
+- When your agent cannot search because it cannot reach the browser, the notice gives the most common
+  cause (the Claude in Chrome extension is missing or not connected), with its link, and "How to fix
+  it" opens the steps to install it, connect it and search again. It used to point to a section,
+  "Before you start", that no longer exists. It is also in the help.
+- The app and the getting started guide say that in Opera the agent search may fail even if the
+  extension installs: Google Chrome is recommended to search the job boards.
+
 ## [1.9.0] - 2026-12-13
 
 ### Changed
@@ -681,7 +692,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.6.0...v1.7.0
