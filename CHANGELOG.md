@@ -24,6 +24,9 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   botón de abajo acepta de una vez los que quedan, y una propuesta ya decidida sale plegada.
 - La guía para instalar el botón del navegador tiene un paso menos: la ruta de la carpeta ya sale
   lista para copiar donde hace falta, sin abrirla antes.
+- En la ficha de una oferta, «Candidatura asistida» va justo debajo del CV.
+- En la barra lateral, al pasar el ratón por una página o por «Nueva oferta» sale para qué sirve.
+- En «Nueva oferta», «el botón del navegador» enlaza con la página donde se instala.
 
 ### Corregido
 
@@ -38,6 +41,9 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - Si la instalación de la comparación por significado se corta (por ejemplo, al actualizar la app), se
   repara sola la próxima vez que se abre CandidatAI y se recalcula el encaje de las ofertas
   afectadas. Antes se daba por instalada y esas ofertas se quedaban sin ella.
+- Al desplegar «Indicaciones para este CV» ya no sale el título dos veces.
+- En «Cubre N de M requisitos de la oferta», el estado de cada requisito sale siempre a la derecha;
+  en los largos bajaba a la línea siguiente.
 
 ## [1.8.0] - 2026-12-11
 

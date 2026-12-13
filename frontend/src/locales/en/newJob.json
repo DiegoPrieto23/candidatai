@@ -4,7 +4,7 @@
   "required": "(required)",
   "url": {
     "label": "Job link",
-    "hint": "A public page, such as Greenhouse or the company's website. Add LinkedIn jobs with the browser button or by <paste>pasting the text</paste>.",
+    "hint": "A public page, such as Greenhouse or the company's website. Add LinkedIn jobs with <extension>the browser button</extension> or by <paste>pasting the text</paste>.",
     "downloading": "Downloading…",
     "submit": "Add job",
     "unavailable": "That page could not be opened: it may not be responding, may ask you to sign in or may load the job with JavaScript. Copy the job text and paste it here.",

@@ -217,6 +217,7 @@ function UrlForm({ onUsePaste }: { onUsePaste: (url?: string) => void }) {
             t={t}
             i18nKey="hint"
             components={{
+              extension: <Link to="/fuentes/extension" className="font-medium text-primary underline-offset-4 hover:underline" />,
               paste: (
                 <button
                   type="button"

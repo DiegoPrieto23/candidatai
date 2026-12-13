@@ -49,11 +49,12 @@ export function CvCoverage({ coverage, jobId }: { coverage: CoverageItem[]; jobI
         <ul className="space-y-1.5">
           {coverage.map((item) => (
             <li key={item.requirement} className="rounded-md bg-muted/70 px-3 py-2">
-              <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="text-foreground/90">{item.requirement}</span>
+              {/* Sin `flex-wrap`: un requisito largo ocupa dos líneas y el estado sigue a la derecha. */}
+              <span className="flex items-baseline justify-between gap-x-4">
+                <span className="min-w-0 flex-1 break-words text-foreground/90">{item.requirement}</span>
                 <span
                   className={cn(
-                    'shrink-0 text-xs font-medium',
+                    'shrink-0 text-right text-xs font-medium whitespace-nowrap',
                     item.status === 'covered' ? 'text-primary' : 'text-muted-foreground',
                   )}
                 >

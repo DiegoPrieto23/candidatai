@@ -4,7 +4,7 @@
   "required": "(obligatorio)",
   "url": {
     "label": "Enlace de la oferta",
-    "hint": "Una página pública, como Greenhouse o la web de la empresa. Las de LinkedIn se añaden con el botón del navegador o <paste>pegando el texto</paste>.",
+    "hint": "Una página pública, como Greenhouse o la web de la empresa. Las de LinkedIn se añaden con <extension>el botón del navegador</extension> o <paste>pegando el texto</paste>.",
     "downloading": "Descargando…",
     "submit": "Dar de alta",
     "unavailable": "No se ha podido abrir esa página: puede que no responda, que pida iniciar sesión o que cargue la oferta con JavaScript. En ese caso, se copia el texto de la oferta y se pega aquí.",

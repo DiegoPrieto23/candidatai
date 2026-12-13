@@ -31,6 +31,19 @@
     "replies": "Replies",
     "search": "Search jobs"
   },
+  "hints": {
+    "newJob": "Add a job with its link or by pasting the text.",
+    "home": "What is pending today and the next steps.",
+    "profile": "Experience, skills and preferences: the fit and the CVs come from here.",
+    "search": "Which roles to search for, where, and start the search.",
+    "inbox": "The jobs that have arrived, to read, assess and decide on.",
+    "processes": "Applications by stage, and the ones due a follow-up.",
+    "calendar": "Interviews, tests and deadlines.",
+    "replies": "Emails from companies, with what the agent suggests recording.",
+    "funnel": "How many applications move forward, which ones stall and what works best.",
+    "agent": "Which AI agent is used, its settings and what it has done.",
+    "howItWorks": "A guide to the whole journey, step by step."
+  },
   "counts": {
     "toReview": "to review",
     "agent": "running or pending",
