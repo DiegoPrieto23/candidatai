@@ -243,7 +243,10 @@ Las ofertas pueden entrar de varias formas; conviene empezar con una o dos:
 - **Pegar una oferta** ya vista: **Nueva oferta**, con su enlace o su texto.
 - **Portales de empleo**: en **Primeros pasos** y en **Dónde buscar → Portales de empleo**, la app
   sugiere los del sector (en España y en los países de las ubicaciones del perfil), y el agente los
-  recorre con el navegador. Los que no lo permiten salen aparte, con la forma de usarlos.
+  recorre con el navegador. Los que no lo permiten salen aparte, con la forma de usarlos. Para
+  buscar (no para elegirlos), el agente tiene que poder usar el navegador: con Claude Code, con la
+  extensión Claude in Chrome, y el último de los **Primeros pasos** explica cómo conectarla. Con otros
+  agentes no está comprobado; sin navegador quedan las demás formas de esta lista.
 - **Empresas de interés**: en **Buscar ofertas**, sección **Dónde buscar → Empresas con portal
   propio**. Si usan Greenhouse, Lever, Ashby y similares, sus ofertas nuevas llegan solas cada día.
 - **Alertas de empleo por correo** (LinkedIn, InfoJobs, Indeed…): **Dónde buscar → Alertas por

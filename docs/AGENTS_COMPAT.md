@@ -357,8 +357,9 @@ también funciona mejor si el agente puede leer PDFs; si no, basta con pegar el 
 `search-jobs` recorre portales con tu navegador y tus sesiones: hace falta un agente con acceso
 a él (en Claude Code, Claude in Chrome: Google Chrome es el recomendado; en Opera se ha visto
 conectar la extensión y fallar al abrir pestañas). La extensión de cada agente va en
-`info.browser_extension` del manifiesto: con ella, el aviso de una búsqueda que no pudo empezar
-explica cómo instalarla y conectarla. Estado a la 09b.3: la interfaz (`list_sources`,
+`info.browser_extension` del manifiesto: con ella, «Primeros pasos», «Buscar ofertas» y el
+aviso de una búsqueda que no pudo empezar explican cómo instalarla y conectarla; sin ella, dicen que
+no está comprobado con ese agente y por dónde más llegan las ofertas. Estado a la 09b.3: la interfaz (`list_sources`,
 `save_source`, `record_source_run` y `add_job_from_text` con `source_id`) está probada por MCP y
 CLI en los tests. Falta la prueba manual de un recorrido real con Claude Code y Claude in Chrome
 sobre una plataforma de acceso libre. En Codex y

@@ -78,6 +78,10 @@
       "doneLink": "Cambiar en «Mi perfil»",
       "pickInProfile": "Elegirlo en «Mi perfil»",
       "saveError": "No se pudo guardar el sector: {{error}}"
+    },
+    "browser": {
+      "title": "Conectar el agente con el navegador",
+      "done": "Hecho: ir a «Buscar ofertas»"
     }
   },
   "update": {

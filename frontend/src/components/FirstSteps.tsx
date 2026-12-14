@@ -3,7 +3,8 @@
  * con su botón. El sector (fase 55.3, opcional: decide qué filtros y ayudas se enseñan; sin perfil se
  * guarda aparte y pasa al perfil al crearlo), tu perfil (sube tu CV y tu agente lo crea, o empiézalo
  * a mano en «Mi perfil») y dónde buscar (tu agente configura los portales con los puestos de tu
- * perfil). Cada paso se marca al hacerlo y la tarjeta desaparece con el perfil y los portales hechos.
+ * perfil) y, con un agente que pueda lanzarse, conectarlo con el navegador, que hace falta para buscar.
+ * Cada paso se marca al hacerlo y la tarjeta desaparece con el perfil, los portales y el navegador.
  */
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -13,9 +14,11 @@ import { PortalSuggestions } from '@/components/PortalSuggestions'
 import { useEditableProfile, usePendingSector, usePlatforms, useSavePendingSector, useSourceDocuments } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
 import { SectorPicker } from '@/components/profile/SectorPicker'
+import { BrowserSetupBody } from '@/components/search/BrowserSetup'
 import { UploadCv } from '@/components/profile/StartFromCv'
 import type { Preferences, Sector } from '@/components/profile/types'
 import { Button } from '@/components/ui/button'
+import { useBrowserSetup } from '@/lib/browserSetup'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
@@ -109,11 +112,12 @@ export function FirstSteps() {
   const profile = useEditableProfile()
   const platforms = usePlatforms()
   const cvs = useSourceDocuments('cv')
+  const setup = useBrowserSetup()
   // Sin saberlo aún (o si falla), no se enseña: mejor nada que un aviso que no toca.
   if (!profile.isSuccess || !platforms.isSuccess) return null
   const hasProfile = profile.data.exists
   const hasPlatforms = platforms.data.sources.length > 0
-  if (hasProfile && hasPlatforms) return null
+  if (hasProfile && hasPlatforms && (!setup || setup.done)) return null
   const hasCv = (cvs.data?.length ?? 0) > 0
   const sector = ((profile.data.profile as { preferences?: Preferences } | null | undefined)?.preferences?.sector ?? null) as Sector | null
   const agentLink = <Link to="/agente" className={LINK} />
@@ -174,6 +178,17 @@ export function FirstSteps() {
             </>
           )}
         </Step>
+        {setup && (
+          <Step n={4} done={setup.done} title={t('browser.title')}>
+            {setup.done ? (
+              <Link to="/buscar" className={LINK}>
+                {t('browser.done')}
+              </Link>
+            ) : (
+              <BrowserSetupBody setup={setup} />
+            )}
+          </Step>
+        )}
       </ol>
     </section>
   )

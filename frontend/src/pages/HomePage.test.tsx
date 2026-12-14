@@ -347,6 +347,55 @@ describe('Primeros pasos (app recién instalada)', () => {
     expect(screen.queryByRole('region', { name: 'Primeros pasos' })).not.toBeInTheDocument()
   })
 
+  it('tras elegir portales, queda conectar el agente con el navegador hasta que se confirma', async () => {
+    localStorage.clear()
+    const extension = {
+      name: 'Claude in Chrome',
+      url: 'https://example.com/extension',
+      help_url: 'https://example.com/ayuda',
+      connect_command: '/chrome',
+      reconnect_option: 'Reconnect extension',
+    }
+    const agent = (browser: Record<string, unknown>) => ({
+      available: true, agent: 'claude', reason: null, actions: [], background: { available: true, agent: 'claude', reason: null }, no_agent_installed: false,
+      browser: { agent: 'claude', agent_name: 'Claude Code', supported: true, worked: false, extension, ...browser },
+    })
+    const routes = {
+      ...base,
+      'GET /profile/editable': withProfile,
+      'GET /sources': { sources: [{ id: 1, kind: 'agent_browse', name: 'InfoJobs' }], agent_browse: limits },
+    }
+    mockApi({ ...routes, 'GET /agent': agent({}) })
+    const view = renderApp('/')
+    const steps = await screen.findByRole('region', { name: 'Primeros pasos' })
+    expect(screen.getByRole('heading', { level: 1, name: 'Queda un primer paso para empezar.' })).toBeInTheDocument()
+    expect(within(steps).getByText(/Google Chrome y la extensión Claude in Chrome/)).toBeInTheDocument()
+    await userEvent.click(within(steps).getByRole('button', { name: 'Cómo conectarla' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Conectar el agente con el navegador' })
+    expect(within(dialog).getByRole('link', { name: 'Abrir la página de la extensión' })).toHaveAttribute('href', extension.url)
+    expect(within(dialog).queryByText('Volver a buscar')).not.toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(within(steps).getByRole('button', { name: 'Ya está conectada' }))
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Primeros pasos' })).not.toBeInTheDocument())
+    view.unmount()
+
+    // Con otro agente vuelve a salir: no tiene extensión conocida, y se dice qué más hay.
+    mockApi({ ...routes, 'GET /agent': agent({ agent: 'codex', agent_name: 'Codex CLI', supported: null, extension: null }) })
+    const other = renderApp('/')
+    const again = await screen.findByRole('region', { name: 'Primeros pasos' })
+    expect(within(again).getByText(/con Codex CLI no está comprobado/)).toBeInTheDocument()
+    expect(within(again).getByRole('link', { name: 'alertas por correo' })).toHaveAttribute('href', '/fuentes/correo')
+    expect(within(again).queryByRole('button', { name: 'Cómo conectarla' })).not.toBeInTheDocument()
+    other.unmount()
+
+    // Si una búsqueda ya trajo ofertas, no hay nada que conectar.
+    mockApi({ ...routes, 'GET /agent': agent({ agent: 'codex', supported: null, extension: null, worked: true }) })
+    renderApp('/')
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('region', { name: 'Primeros pasos' })).not.toBeInTheDocument()
+    localStorage.clear()
+  })
+
   it('lleva a las respuestas por revisar y ofrece clasificar las nuevas con tu agente', async () => {
     mockApi({
       'GET /status': status(),

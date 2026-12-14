@@ -83,6 +83,12 @@ class FinishSearchResult(BaseModel):
     message: str
 
 
+def browser_worked(session: Session) -> bool:
+    """Si el agente ya ha visto ofertas de algún portal: tiene el navegador conectado."""
+    stmt = select(SourceRun.id).where(SourceRun.actor == "agent", SourceRun.found > 0).limit(1)
+    return session.scalar(stmt) is not None
+
+
 def _portals_to_walk(session: Session, platform_ids: list[int] | None) -> list[int]:
     """Los portales elegidos o, sin elegir (`None` o, por compatibilidad, `[]` del agente), los
     activos que el agente puede recorrer. Un id que no es uno de ellos no entra: si no, la búsqueda

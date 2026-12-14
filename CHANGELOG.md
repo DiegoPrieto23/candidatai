@@ -11,6 +11,16 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.10.0] - 2026-12-14
+
+### Añadido
+
+- «Primeros pasos» tiene un paso más, «Conectar el agente con el navegador», que hace falta para buscar
+  en los portales. Con Claude Code explica cómo instalar y conectar la extensión Claude in Chrome; con
+  otros agentes, dice que no está comprobado y por dónde más llegan las ofertas. El mismo aviso sale en
+  «Buscar ofertas» hasta que una búsqueda trae ofertas o se confirma. Antes solo se explicaba cuando la
+  búsqueda ya había fallado.
+
 ## [1.9.2] - 2026-12-14
 
 ### Cambiado
@@ -702,7 +712,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.8.0...v1.9.0

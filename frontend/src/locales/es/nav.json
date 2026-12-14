@@ -147,10 +147,13 @@
       },
       "search": {
         "title": "Volver a buscar",
-        "body": "En «Buscar ofertas», «Buscar ahora». Si un portal pide sesión, se inicia en Chrome."
+        "body": "En «Buscar ofertas», «Buscar ahora». Si un portal pide sesión, se inicia en Chrome.",
+        "first": "Buscar ofertas"
       },
       "help": "Guía oficial y otros problemas",
-      "goSearch": "Ir a «Buscar ofertas»"
+      "goSearch": "Ir a «Buscar ofertas»",
+      "open": "Cómo conectarla",
+      "introSetup": "Para buscar en los portales, el agente necesita la extensión {{name}} conectada. Se hace una sola vez."
     },
     "stopped": {
       "title": "El agente ha parado antes de acabar",

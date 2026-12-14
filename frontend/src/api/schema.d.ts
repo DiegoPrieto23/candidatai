@@ -4586,6 +4586,21 @@ export interface components {
             last_seen: components["schemas"]["SeenSearch"][];
         };
         /**
+         * AgentBrowser
+         * @description El navegador del agente que busca ofertas: los portales se recorren con él.
+         */
+        AgentBrowser: {
+            /** Agent */
+            agent: string;
+            /** Agent Name */
+            agent_name: string;
+            /** Supported */
+            supported: boolean | null;
+            extension: components["schemas"]["BrowserExtension"] | null;
+            /** Worked */
+            worked: boolean;
+        };
+        /**
          * AgentCapabilities
          * @description Qué sabe hacer el agente. `None`: sin comprobar.
          */
@@ -4844,7 +4859,7 @@ export interface components {
             no_agent_installed: boolean;
             /** Chrome Installed */
             chrome_installed?: boolean | null;
-            browser_extension?: components["schemas"]["BrowserExtension"] | null;
+            browser?: components["schemas"]["AgentBrowser"] | null;
             /**
              * Open In Window
              * @default false

@@ -3,7 +3,7 @@
   "info": {
     "title": "CandidatAI",
     "description": "API local de CandidatAI para la UI.",
-    "version": "1.9.2"
+    "version": "1.10.0"
   },
   "paths": {
     "/status": {
@@ -27117,6 +27117,53 @@
         "title": "AgentBrowseView",
         "description": "La plataforma tal como se lista: su configuración y hasta dónde llegó cada búsqueda."
       },
+      "AgentBrowser": {
+        "properties": {
+          "agent": {
+            "type": "string",
+            "title": "Agent"
+          },
+          "agent_name": {
+            "type": "string",
+            "title": "Agent Name"
+          },
+          "supported": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supported"
+          },
+          "extension": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrowserExtension"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "worked": {
+            "type": "boolean",
+            "title": "Worked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agent",
+          "agent_name",
+          "supported",
+          "extension",
+          "worked"
+        ],
+        "title": "AgentBrowser",
+        "description": "El navegador del agente que busca ofertas: los portales se recorren con él."
+      },
       "AgentCapabilities": {
         "properties": {
           "mcp": {
@@ -27976,10 +28023,10 @@
             ],
             "title": "Chrome Installed"
           },
-          "browser_extension": {
+          "browser": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/BrowserExtension"
+                "$ref": "#/components/schemas/AgentBrowser"
               },
               {
                 "type": "null"

@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.agent_interface.errors import ErrorDetail, ToolError
 from app.api.deps import EmptyBody, SessionDep, require_ui
+from app.core.config import get_settings
 from app.services import (
     agent_costs,
     agent_launch,
@@ -69,14 +70,25 @@ class Action(BaseModel):
     notice: bool = False
 
 
+class AgentBrowser(BaseModel):
+    """El navegador del agente que busca ofertas: los portales se recorren con él."""
+
+    agent: str
+    agent_name: str
+    supported: bool | None  # `None`: sin comprobar con este agente
+    # La extensión con la que lo maneja (`None`: no usa una, o no se sabe).
+    extension: agent_registry.BrowserExtension | None
+    worked: bool  # alguna búsqueda ya trajo ofertas de un portal: no hay nada que conectar
+
+
 class AgentStatus(agent_launch.AgentInfo):
     actions: list[Action]
     background: agent_launch.BackgroundInfo
     no_agent_installed: bool  # ninguno en el `PATH` (en Docker, siempre `false`)
     # Google Chrome en este equipo (en Docker, `None`): sin él, Inicio recomienda instalarlo.
     chrome_installed: bool | None = None
-    # La extensión que usa el agente de «Buscar ofertas» para el navegador (`None`: no usa una).
-    browser_extension: agent_registry.BrowserExtension | None = None
+    # El navegador del agente de «Buscar ofertas» (`None`: ninguno puede lanzarse).
+    browser: AgentBrowser | None = None
     open_in_window: bool = False  # «Abrir en una ventana» (`launch_window`)
     # Fase 48.1d: cómo se abre la ventana en Windows y qué se puede elegir (nada fuera de Windows).
     window_style: launch_window.WindowStyle | None = None
@@ -118,16 +130,22 @@ def _background(res: Resolution, other: Resolution | None) -> agent_launch.Backg
     )
 
 
-def _browser_extension(
-    session: SessionDep, ctx: agent_launch.Context
-) -> agent_registry.BrowserExtension | None:
+def _browser(session: SessionDep, ctx: agent_launch.Context) -> AgentBrowser | None:
     _, res = agent_launch.choose(session, "search-jobs", ctx=ctx)
     if res.agent is None:
         return None
     try:
-        return agent_registry.get(res.agent).info.browser_extension
+        spec = agent_registry.get(res.agent)
     except agent_registry.ManifestError:
         return None
+    return AgentBrowser(
+        agent=res.agent,
+        agent_name=spec.info.display_name,
+        supported=spec.capabilities.browser,
+        extension=spec.info.browser_extension,
+        # En la demo no se busca de verdad: sus portales de ejemplo no piden conectar nada.
+        worked=get_settings().demo_mode or search_runs.browser_worked(session),
+    )
 
 
 @router.get("", operation_id="get_agent_launcher")
@@ -182,7 +200,7 @@ def get_agent_launcher(session: SessionDep) -> AgentStatus:
         background=agent_launch.background_info(session),
         no_agent_installed=agent_launch.no_agent_installed(),
         chrome_installed=chrome.installed(),
-        browser_extension=_browser_extension(session, ctx),
+        browser=_browser(session, ctx),
         open_in_window=in_window,
         window_style=window.window_style,
         window_styles=launch_window.styles(),
