@@ -5,9 +5,9 @@ Tecnoempleo, Indeed, Glassdoor, Manfred). Cualquier otra web se mira en la pági
 iframe de un ATS conocido lleva a su URL; un formulario de candidatura (adjunto, o correo y nombre)
 es `generic`; si no, `unknown`.
 
-LinkedIn, los portales y `unknown` solo se abren: en un portal la ficha de la
-oferta no es el formulario. Desde ahí llegas tú al formulario de la empresa y la app rellena esa
-pestaña («Rellenar esta página»), nunca una página del propio portal.
+En LinkedIn, en los portales y en `unknown` no se rellena nada: en un portal la ficha de la
+oferta no es el formulario. La UI la abre en tu navegador, con tu sesión; desde ahí llegas tú al
+formulario de la empresa y la app rellena esa página, nunca una del propio portal.
 """
 
 from __future__ import annotations
@@ -47,15 +47,6 @@ BOARD_LABELS: dict[str, str] = {
     "glassdoor": "Glassdoor",
     "manfred": "Manfred",
 }
-# Para iniciar sesión desde la página de inicio del navegador de CandidatAI.
-LOGIN_LINKS: tuple[tuple[str, str], ...] = (
-    ("InfoJobs", "https://www.infojobs.net/"),
-    ("Tecnoempleo", "https://www.tecnoempleo.com/"),
-    ("Indeed", "https://es.indeed.com/"),
-    ("Glassdoor", "https://www.glassdoor.es/"),
-    ("Manfred", "https://www.getmanfred.com/"),
-    ("LinkedIn", "https://www.linkedin.com/login"),
-)
 _GLASSDOOR_HOST = re.compile(r"(?:^|\.)glassdoor\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$")
 
 _LEVER_JOB = re.compile(r"^/[^/]+/[0-9a-f-]{36}/?$", re.I)
@@ -90,6 +81,14 @@ def detect(url: str) -> Platform | None:
     return None
 
 
+def portal_label(url: str) -> str | None:
+    """El nombre del portal de la oferta, LinkedIn incluido, o `None` si no es de uno."""
+    if detect(url) == "linkedin":
+        return "LinkedIn"
+    board = job_board(url)
+    return BOARD_LABELS[board] if board else None
+
+
 def fill_problem(url: str) -> str | None:
     """Por qué no se rellena la página de esta URL, o `None`: nunca LinkedIn ni un portal."""
     return portal_problem(url) or url_problem(url)
@@ -99,7 +98,11 @@ def portal_problem(url: str) -> str | None:
     """Si la URL es de LinkedIn o de un portal de empleo, por qué no se rellena; si no, `None`."""
     platform = detect(url)
     if platform == "linkedin":
-        return "Esta pestaña es de LinkedIn: ahí no se rellena nada automáticamente."
+        return (
+            "Esta página es de LinkedIn: ahí no se rellena nada automáticamente. Hace falta la "
+            "dirección del formulario de la empresa; si la candidatura se completa dentro de "
+            "LinkedIn, se termina a mano."
+        )
     if platform == "board":
         label = BOARD_LABELS[job_board(url) or ""]
         return (

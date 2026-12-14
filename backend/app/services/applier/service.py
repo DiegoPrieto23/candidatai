@@ -232,7 +232,7 @@ class AssistedApplication(BaseModel):
     mode: Literal["fill", "open"]
     domain: str
     url: str  # la de la oferta: en un portal se abre en tu navegador, con tu sesión
-    portal: str | None  # «Glassdoor», «InfoJobs»… si la oferta es de un portal de empleo
+    portal: str | None  # «LinkedIn», «InfoJobs»… si la oferta es de un portal de empleo
     # Fase 26.3: en Docker no hay navegador visible; la UI ofrece abrir la oferta en el tuyo.
     in_docker: bool = False
     can_prepare: bool
@@ -267,7 +267,7 @@ def get_state(session: Session, job_id: int) -> AssistedApplication:
         mode=mode,
         domain=urlsplit(job.url).hostname or "",
         url=job.url,
-        portal=_portal(job.url),
+        portal=platforms.portal_label(job.url),
         in_docker=docker,
         can_prepare=reason is None,
         reason=reason,
@@ -314,11 +314,6 @@ def _touch(attempt: ApplicationAttempt, status: str | None = None) -> None:
 def _mode(platform: str | None) -> Literal["fill", "open"]:
     """En LinkedIn y en los portales de empleo solo se abre la oferta."""
     return "open" if platform in ("linkedin", "board") else "fill"
-
-
-def _portal(url: str) -> str | None:
-    board = platforms.job_board(url)
-    return platforms.BOARD_LABELS[board] if board else None
 
 
 def prepare(session: Session, job_id: int, form_url: str | None = None) -> AttemptView:
@@ -1258,7 +1253,12 @@ def mark_manual_done(session: Session, job_id: int) -> events.AddEventResult:
             "busy",
             "El navegador está trabajando en esta candidatura: hay que esperar a que termine.",
         )
-    channel = _MANUAL_CHANNEL.get(attempt.platform, "ats_form") if attempt else "portal_manual"
+    if attempt is not None:
+        channel = _MANUAL_CHANNEL.get(attempt.platform, "ats_form")
+    else:  # enviada desde tu navegador, sin pasar por el de CandidatAI
+        job = session.get(Job, job_id)
+        on_linkedin = job is not None and platforms.detect(job.url) == "linkedin"
+        channel = "linkedin_manual" if on_linkedin else "portal_manual"
     result = events.add_user_event(session, job_id, "applied_manually", channel=channel)
     if attempt is not None and attempt.status != "submitted":
         attempt.token_hash = None
@@ -1267,27 +1267,26 @@ def mark_manual_done(session: Session, job_id: int) -> events.AddEventResult:
 
 
 def open_browser(session: Session) -> None:
-    """«Preparar navegador»: encola abrir el navegador para que inicies tus sesiones."""
+    """«Abrir navegador»: encola abrir el navegador para que inicies tus sesiones."""
     _no_docker()
     tasks.enqueue(session, "browser_open", {})
 
 
 def _start_page() -> str:
-    """La página de inicio del navegador de CandidatAI: para qué sirve y enlaces a los portales
-    para iniciar sesión. HTML local, sin datos tuyos."""
-    links = "".join(f'<li><a href="{url}">{label}</a></li>' for label, url in platforms.LOGIN_LINKS)
+    """La página de inicio del navegador de CandidatAI: para qué sirve. HTML local, sin datos
+    tuyos."""
     return (
         '<!doctype html><html lang="es"><head><meta charset="utf-8">'
         "<title>Navegador de CandidatAI</title><style>"
         "body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;"
-        "color:#1f2933}h1{font-size:1.4rem}li{margin:.3rem 0}"
+        "color:#1f2933}h1{font-size:1.4rem}"
         "p.note{color:#52606d;font-size:.9rem}</style></head><body>"
         "<h1>Navegador de CandidatAI</h1>"
-        "<p>Aquí abre CandidatAI las ofertas y rellena los formularios. Tiene su propio perfil, "
-        "separado de Chrome: en él se inicia sesión en los portales que se usen y las sesiones se "
-        "quedan "
-        "guardadas para las próximas candidaturas.</p>"
-        f"<ul>{links}</ul>"
+        "<p>Aquí rellena CandidatAI los formularios de las webs de empresa. Tiene su propio "
+        "perfil, separado del navegador habitual: si la web de una empresa pide una cuenta, se "
+        "inicia sesión aquí y queda guardada para las próximas candidaturas.</p>"
+        "<p>En LinkedIn, InfoJobs y los demás portales no hace falta: sus ofertas se abren en el "
+        "navegador habitual.</p>"
         "<p>Después, en la ficha de la oferta, «Preparar candidatura».</p>"
         '<p class="note">Las cuentas y las contraseñas se introducen a mano: '
         "CandidatAI no las lee. "

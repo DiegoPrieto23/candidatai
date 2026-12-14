@@ -11,6 +11,21 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.9.2] - 2026-12-14
+
+### Cambiado
+
+- «Candidatura asistida» con una oferta de LinkedIn funciona como con los demás portales: la oferta se
+  abre en el navegador habitual, con la sesión ya iniciada, y no en el de CandidatAI, que pedía iniciar
+  sesión otra vez. Si lleva a la web de la empresa, se pega la dirección del formulario y CandidatAI lo
+  rellena. Desaparecen «Abrir y preparar» y «Volver a abrir la oferta».
+- «Abrir navegador» solo sale cuando CandidatAI va a rellenar la web de una empresa; en LinkedIn y en
+  los portales no hacía falta.
+
+### Corregido
+
+- «Abrir navegador» ya no se mueve al pulsarlo, y «Preparar de nuevo» tiene forma de botón.
+
 ## [1.9.1] - 2026-12-13
 
 ### Corregido
@@ -687,7 +702,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.7.0...v1.8.0

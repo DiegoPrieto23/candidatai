@@ -10,6 +10,21 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-14
+
+### Changed
+
+- "Assisted application" with a LinkedIn job works like the other job boards: the job opens in your
+  usual browser, where you are already signed in, and not in CandidatAI's, which asked you to sign in
+  again. If it takes you to the company's website, paste the address of the form and CandidatAI fills
+  it in. "Open and prepare" and "Reopen the job" are gone.
+- "Open browser" only shows when CandidatAI is going to fill in a company's website; it was not needed
+  on LinkedIn and the job boards.
+
+### Fixed
+
+- "Open browser" no longer moves when you click it, and "Prepare again" looks like a button.
+
 ## [1.9.1] - 2026-12-13
 
 ### Fixed
@@ -692,7 +707,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.7.0...v1.8.0

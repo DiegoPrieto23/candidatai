@@ -73,15 +73,12 @@
     "missing_other": "Faltan {{count}} campos obligatorios: se completan en el navegador y se pulsa «Volver a revisar», o se termina a mano.",
     "send": "Enviar",
     "rescan": "Volver a revisar",
-    "reopen": "Volver a abrir la oferta",
     "finishMyself": "Terminar a mano",
     "checkFirst": "Antes de marcarla como enviada, conviene comprobar en la web o en el correo que llegó.",
     "working": "Trabajando en el navegador…"
   },
   "prepare": {
-    "linkedin": "LinkedIn no se automatiza: se abrirá la oferta en el navegador de CandidatAI y el paquete se copia desde arriba.",
     "fill": "Se abrirá {{domain}} en el navegador de CandidatAI y se rellenará el formulario. No se envía nada sin confirmación.",
-    "openAndPrepare": "Abrir y preparar",
     "again": "Preparar de nuevo",
     "prepare": "Preparar candidatura"
   },
@@ -92,9 +89,11 @@
   },
   "portal": {
     "intro": "{{portal}} es un portal de empleo y bloquea los navegadores automatizados, así que la oferta se abre en el navegador habitual, con la sesión iniciada.",
+    "introLinkedin": "En LinkedIn no se automatiza nada: la oferta se abre en el navegador habitual, con la sesión iniciada.",
     "step1": "Abrir la oferta y pulsar «Solicitar» o «Inscribirme».",
-    "step2": "Si lleva al formulario de la empresa, se copia la dirección de esa página y se pega abajo: CandidatAI lo rellena en su navegador y se para antes de enviar.",
-    "step3": "Si la candidatura se completa dentro de {{portal}}, se termina allí (el CV está en «Paquete de candidatura») y se pulsa «Marcar como enviada».",
+    "step1Linkedin": "Abrir la oferta y pulsar «Solicitud sencilla» o «Solicitar».",
+    "step2": "Si la candidatura se completa dentro de {{portal}}, se termina allí (el CV está en «Paquete de candidatura») y se pulsa «Marcar como enviada».",
+    "step3": "Si lleva a la web de la empresa, se copia la dirección del formulario y se pega abajo: CandidatAI lo rellena en su propio navegador y se para antes de enviar.",
     "open": "Abrir la oferta en {{portal}}"
   },
   "docker": {
@@ -109,7 +108,7 @@
   },
   "fillFailed": "No se pudo rellenar el formulario.",
   "openBrowser": {
-    "title": "Abrir el navegador de CandidatAI para iniciar sesión en los portales. Tiene su propio perfil, separado de Chrome.",
+    "title": "Abrir el navegador de CandidatAI, por si la web de la empresa pide iniciar sesión. Tiene su propio perfil, separado del navegador habitual.",
     "label": "Abrir navegador"
   }
 }
