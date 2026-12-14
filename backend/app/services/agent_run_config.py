@@ -130,6 +130,9 @@ CODEX_FEATURES_OFF = (
 )
 
 
+WAIT_SECONDS = 1800  # lo más que puede durar un aviso
+
+
 @cache
 def _mcp_server() -> dict[str, Any]:
     """`mcp_server` del manifiesto: cómo se arranca el servidor MCP de la app."""
@@ -180,12 +183,13 @@ def codex_config(action: ActionId, _agent: str, _mcp_prefix: str) -> dict[str, A
         "omit_tools_from": ["deferred", "code_mode"],
         "required": True,
         "startup_timeout_sec": 60,
-        "tool_timeout_sec": 120,  # `open_portal_page` espera su turno y a que cargue la página
+        "tool_timeout_sec": WAIT_SECONDS + 60,
     }
     if server.get("pass_env"):
         ours["env_vars"] = list(server["pass_env"])
-    if server.get("env"):
-        ours["env"] = dict(server["env"])
+    # Una llamada a `wait_user_action` espera hasta que se contesta (o caduca): con esperas cortas,
+    # el modelo se cansaba de repetirlas y terminaba a medias.
+    ours["env"] = {**(server.get("env") or {}), "CAI_AGENT_WAIT_SECONDS": str(WAIT_SECONDS)}
     return {
         "developer_instructions": _instructions(action),
         "approval_policy": "never",

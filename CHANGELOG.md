@@ -11,6 +11,24 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.13.0] - 2026-12-14
+
+### Añadido
+
+- Al completar los primeros pasos, un aviso dice que ya se puede empezar a buscar y lleva a «Buscar ofertas».
+
+### Cambiado
+
+- «Ver conversación» minimiza el aviso del agente al abrir el panel lateral.
+- En la conversación, lo que el agente corrige y repite ya no sale como «Ha fallado», y la nota sobre
+  los permisos solo sale mientras trabaja.
+
+### Corregido
+
+- Con Codex, crear el perfil podía darse por terminado a medias si se tardaba en revisar una propuesta.
+  Ahora espera la respuesta, y si un agente termina sin esperarla, la app lo dice.
+- El agente recibe los campos de cada sección del perfil, para acertar antes con sus propuestas.
+
 ## [1.12.0] - 2026-12-14
 
 ### Añadido
@@ -740,7 +758,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...v1.10.0

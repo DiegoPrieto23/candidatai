@@ -79,6 +79,11 @@ def test_first_steps_lead_where_they_say_and_tick_off(page: Page, empty_app: App
     dialog.get_by_role("button", name=t("platforms.add.fromProfile")).click()
     expect(dialog.get_by_label(t("platforms.add.urls"))).to_have_value(re.compile(r"infojobs"))
     dialog.get_by_role("button", name=t("platforms.add.submit")).click()
+    # Con eso quedan completos: se avisa una vez de que ya se puede buscar.
+    ready = page.get_by_role("dialog", name=t("home.firstSteps.ready.title"))
+    expect(ready).to_be_visible()
+    expect(dialog).to_have_count(1)  # el de añadir se ha cerrado
+    ready.get_by_role("button", name=t("home.firstSteps.ready.later")).click()
     expect(dialog).to_be_hidden()
 
     # Con los dos hechos, la tarjeta desaparece.

@@ -366,7 +366,43 @@ describe('Avisos de lo que lanzan los botones', () => {
       // Con «Ver detalles», todo: el fallo y el reintento.
       await userEvent.click(within(panel).getByRole('button', { name: 'Ver detalles' }))
       expect(within(panel).getAllByText('Midiendo el CV')).toHaveLength(2)
-      expect(within(panel).getByText('Ha fallado.')).toBeInTheDocument()
+      expect(within(panel).getByText('Corregido y repetido.')).toBeInTheDocument()
+    })
+
+    it('varios fallos seguidos y un acierto no se enseñan; el de otra sección, sí', async () => {
+      seq = 0
+      const propose = (section: string, ok: boolean) => [
+        event('tool_start', { tool: 'propose_profile_change', text: section }),
+        event('tool_result', { tool: 'propose_profile_change', ok }),
+      ]
+      const events = {
+        run_id: 11,
+        status: 'done',
+        last_seq: 9,
+        events: [...propose('experience', false), ...propose('experience', false), ...propose('experience', true)],
+      }
+      mockApi(routes([cv()], { 'GET /agent/runs/11/events': events, 'GET /agent/agents': { agents: [] } }))
+      const view = renderApp('/como-funciona')
+      await userEvent.click(await screen.findByRole('button', { name: 'Ver conversación' }))
+      expect(await screen.findAllByText('Proponiendo un cambio del perfil')).toHaveLength(1)
+      expect(screen.queryByText('Ha fallado.')).not.toBeInTheDocument()
+      view.unmount()
+
+      events.events = [...propose('languages', false), ...propose('skills', true)]
+      mockApi(routes([cv({ status: 'finished', outcome: 'stopped' })], { 'GET /agent/runs/11/events': events, 'GET /agent/agents': { agents: [] } }))
+      renderApp('/como-funciona')
+      await userEvent.click(await screen.findByRole('button', { name: 'Ver conversación' }))
+      expect(await screen.findByText('Ha fallado.')).toBeInTheDocument()
+    })
+
+    it('al abrir la conversación, el aviso se minimiza solo y se puede desplegar', async () => {
+      mockApi(routes([cv()], { 'GET /agent/runs/11/events': conversation(), 'GET /agent/agents': { agents: [] } }))
+      renderApp('/como-funciona')
+      await userEvent.click(await screen.findByRole('button', { name: 'Ver conversación' }))
+      await screen.findByRole('complementary', { name: 'Generando el CV…' })
+      expect(screen.queryByRole('button', { name: 'Ver conversación' })).not.toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: /^Abrir el aviso/ }))
+      expect(screen.getByRole('button', { name: 'Ver conversación' })).toBeInTheDocument()
     })
 
     it('fase 54.6: sin rueda al terminar', async () => {

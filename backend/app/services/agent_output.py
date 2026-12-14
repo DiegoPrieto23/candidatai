@@ -27,6 +27,7 @@ from typing import Any, Protocol
 
 from app.services.agent_launch import SESSION_ID_RE
 from app.services.agent_runs import EventKind, ProgressKind
+from app.services.profile import PUBLIC_SECTIONS
 
 MCP_SERVER = "candidatai"
 TEXT_CHARS = 300  # lo que se guarda de cada mensaje del agente en el progreso
@@ -143,6 +144,15 @@ def _detail(value: object) -> str | None:
     return short(text, DETAIL_CHARS) if text else None
 
 
+def _section(tool: str, data: object) -> str | None:
+    """La sección de una propuesta del perfil, si es una de las que hay: distingue el reintento de
+    una de la propuesta de otra. Nada más de la entrada."""
+    if tool != "propose_profile_change" or not isinstance(data, dict):
+        return None
+    section = data.get("section")
+    return section if section in PUBLIC_SECTIONS else None
+
+
 class ClaudeStreamParser(_Recorder):
     """`claude -p --output-format stream-json`: un JSON por línea (`system`/`init`, `assistant`,
     `user` con los resultados de herramientas y `result` al final). Lo que no es JSON se ignora."""
@@ -218,7 +228,7 @@ class ClaudeStreamParser(_Recorder):
             return _detail(data.get("query"))
         if name == "WebFetch":
             return _detail(data.get("url"))
-        return None
+        return _section(name.removeprefix(f"mcp__{MCP_SERVER}__"), data)
 
     def _describe(self, name: str, block: dict[str, Any]) -> str:
         detail = self._input_detail(name, block) or "?"
@@ -498,7 +508,7 @@ class CodexJsonParser(_Recorder):
         if kind == "mcp_tool_call":
             name = self._tool_name(item)
             self._add("tool", short(name, 60))
-            self._event("tool_start", tool=short(name, 80))
+            self._event("tool_start", _section(name, item.get("arguments")), short(name, 80))
         elif kind in self.LABELS:
             self._add("tool", self.LABELS[kind])
             self._event("tool_start", tool=str(kind))

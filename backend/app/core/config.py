@@ -160,6 +160,11 @@ class Settings(BaseSettings):
     )
     # Candidatura asistida (fase 11): navegador visible salvo en tests; `chrome` o `msedge` usan
     # el navegador instalado en vez del Chromium de Playwright.
+    # Cuánto espera cada `wait_user_action` como poco. Lo pone la ejecución sin ventana de un agente
+    # que admite llamadas largas: así espera la app y no depende de que el modelo vuelva a llamar.
+    agent_wait_seconds: int = Field(
+        default=0, ge=0, le=1800, validation_alias=_env("AGENT_WAIT_SECONDS")
+    )
     browser_headless: bool = Field(default=False, validation_alias=_env("BROWSER_HEADLESS"))
     browser_channel: str | None = Field(default=None, validation_alias=_env("BROWSER_CHANNEL"))
     # Otra carpeta con la UI compilada (por defecto, `frontend/dist`).

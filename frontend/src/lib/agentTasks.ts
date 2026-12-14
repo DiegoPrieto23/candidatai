@@ -145,6 +145,23 @@ export function pairTools(events: AgentRunEvent[]): RunItem[] {
 }
 
 
+/**
+ * Los fallos que el agente corrigió (el `seq` de su resultado): después, la misma herramienta con lo
+ * mismo salió bien, aunque fuera al tercer intento. Una denegación no cuenta nunca: es una decisión
+ * de quien usa la app.
+ */
+export function retriedTools(items: RunItem[]): Set<number> {
+  const retried = new Set<number>()
+  items.forEach((item, index) => {
+    if (item.kind !== 'tool' || item.result?.ok !== false || item.result.text === 'denied') return
+    const fixed = items
+      .slice(index + 1)
+      .some((later) => later.kind === 'tool' && later.start.tool === item.start.tool && later.start.sub === item.start.sub && later.start.text === item.start.text && later.result?.ok === true)
+    if (fixed) retried.add(item.result.seq)
+  })
+  return retried
+}
+
 /** Un subagente con lo que hizo dentro: una sola línea en la conversación (fase 54.6). */
 export type SubagentItem = { kind: 'subagent'; start: AgentRunEvent; result: AgentRunEvent | null; children: RunItem[] }
 
@@ -154,17 +171,8 @@ export type SubagentItem = { kind: 'subagent'; start: AgentRunEvent; result: Age
  * todo tal cual.
  */
 export function simplify(items: RunItem[]): (RunItem | SubagentItem)[] {
-  // Solo el reintento: la siguiente llamada a la misma herramienta, con lo mismo, que sale bien. Una
-  // denegación no se oculta nunca: es una decisión de quien usa la app.
-  const retried = (index: number): boolean => {
-    const item = items[index]
-    if (item.kind !== 'tool' || item.result?.ok !== false || item.result.text === 'denied') return false
-    const next = items
-      .slice(index + 1)
-      .find((later) => later.kind === 'tool' && later.start.tool === item.start.tool && later.start.sub === item.start.sub)
-    return next?.kind === 'tool' && next.start.text === item.start.text && next.result?.ok === true
-  }
-  const kept = items.filter((_, index) => !retried(index))
+  const retried = retriedTools(items)
+  const kept = items.filter((item) => !(item.kind === 'tool' && item.result && retried.has(item.result.seq)))
   // Los eventos no dicen de qué subagente son: lo de un subagente va con el último abierto. Con
   // varios a la vez, alguno puede ir en la línea de otro; «Ver detalles» lo enseña tal cual.
   const out: (RunItem | SubagentItem)[] = []
@@ -283,6 +291,7 @@ export type TerminalLine = { text: string; tone: 'normal' | 'dim' | 'accent' | '
  * solo lectura. Lo que escribe el agente es texto plano.
  */
 export function terminalLines(t: TasksT, events: AgentRunEvent[]): TerminalLine[] {
+  const retried = retriedTools(pairTools(events))
   const lines: TerminalLine[] = []
   let started = false
   for (const event of events) {
@@ -304,7 +313,7 @@ export function terminalLines(t: TasksT, events: AgentRunEvent[]): TerminalLine[
         break
       case 'tool_result':
         lines.push({
-          text: `${indent}  ⎿ ${event.ok ? t('panel.terminalOk') : event.text === 'denied' ? t('panel.denied') : t('panel.toolFailed')}`,
+          text: `${indent}  ⎿ ${event.ok ? t('panel.terminalOk') : event.text === 'denied' ? t('panel.denied') : t(retried.has(event.seq) ? 'panel.toolRetried' : 'panel.toolFailed')}`,
           tone: event.ok ? 'dim' : 'warn',
         })
         break

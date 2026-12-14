@@ -1,8 +1,8 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowDownIcon, ArrowUpIcon, CaretRightIcon, ChartBarHorizontalIcon, CheckIcon, CircleNotchIcon, ListChecksIcon, ProhibitIcon, WarningIcon } from '@phosphor-icons/react'
+import { ArrowClockwiseIcon, ArrowDownIcon, ArrowUpIcon, CaretRightIcon, ChartBarHorizontalIcon, CheckIcon, CircleNotchIcon, ListChecksIcon, ProhibitIcon, WarningIcon } from '@phosphor-icons/react'
 import type { AgentTaskView } from '@/api/client'
 import {
   useAgentRunEvents,
@@ -28,6 +28,7 @@ import {
   pairTools,
   parseTodos,
   resultLink,
+  retriedTools,
   simplify,
   terminalLines,
   toolCall,
@@ -43,9 +44,13 @@ export type PanelTarget = Pick<
   'action' | 'job_id' | 'subject' | 'agent' | 'started_at' | 'finished_at' | 'steps' | 'asks_permissions' | 'status' | 'outcome'
 > & { run_id: number }
 
+/** Los fallos ya corregidos por el agente: se cuentan como un paso más, no como un problema. */
+const Retried = createContext<Set<number>>(new Set())
+
 function ToolRow({ start, result, live, details }: { start: AgentRunEvent; result: AgentRunEvent | null; live: boolean; details: boolean }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks' })
   const denied = result?.ok === false && result.text === 'denied'
+  const retried = useContext(Retried).has(result?.seq ?? -1)
   const icon = !result ? (
     live ? (
       <CircleNotchIcon className="size-4 animate-spin text-primary" weight="bold" aria-hidden />
@@ -56,6 +61,8 @@ function ToolRow({ start, result, live, details }: { start: AgentRunEvent; resul
     <CheckIcon className="size-4 text-primary" weight="bold" aria-hidden />
   ) : denied ? (
     <ProhibitIcon className="size-4 text-muted-foreground" weight="bold" aria-hidden />
+  ) : retried || live ? (
+    <ArrowClockwiseIcon className="size-4 text-muted-foreground" weight="bold" aria-hidden />
   ) : (
     <WarningIcon className="size-4 text-warning-foreground" weight="fill" aria-hidden />
   )
@@ -70,7 +77,7 @@ function ToolRow({ start, result, live, details }: { start: AgentRunEvent; resul
         )}
         {details && start.sub && <span className="ml-1.5 text-xs text-muted-foreground">{t('panel.bySubagent')}</span>}
         {result && !result.ok && (
-          <span className="block text-xs text-muted-foreground">{denied ? t('panel.denied') : t('panel.toolFailed')}</span>
+          <span className="block text-xs text-muted-foreground">{denied ? t('panel.denied') : t(retried ? 'panel.toolRetried' : live ? 'panel.toolRetrying' : 'panel.toolFailed')}</span>
         )}
       </span>
     </li>
@@ -180,7 +187,8 @@ function TodoRow({ event, latest }: { event: AgentRunEvent; latest: boolean }) {
 /** Varias herramientas seguidas ya terminadas: plegadas en una línea, como en la terminal. */
 function ToolGroup({ tools, live, details }: { tools: Extract<PanelEntry, { kind: 'item' }>[]; live: boolean; details: boolean }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.panel' })
-  const failed = tools.some((entry) => entry.item.kind === 'tool' && entry.item.result?.ok === false)
+  const retried = useContext(Retried)
+  const failed = !live && tools.some((entry) => entry.item.kind === 'tool' && entry.item.result?.ok === false && !retried.has(entry.item.result.seq))
   return (
     <li>
       <details className="group">
@@ -583,6 +591,7 @@ export function AgentRunPanel({
         )}
       >
         {tab === 'chat' ? (
+          <Retried.Provider value={retriedTools(items)}>
           <ol aria-live="polite" aria-label={t('panel.conversation')} className="flex flex-col gap-2.5 px-4 py-4">
             {events.isPending && <li className="text-sm text-muted-foreground">{t('panel.loading')}</li>}
             {!events.isPending && items.length === 0 && (
@@ -625,6 +634,7 @@ export function AgentRunPanel({
               </li>
             )}
           </ol>
+          </Retried.Provider>
         ) : (
           // La misma conversación, tal cual y en orden, como en una consola. Solo lectura.
           <pre aria-label={t('panel.terminal')} className="px-3 py-3 whitespace-pre-wrap break-words">
@@ -655,7 +665,8 @@ export function AgentRunPanel({
         </Button>
       )}
       </div>
-      {!target.asks_permissions && (
+      {/* Al terminar ya no hace falta: debajo queda cómo seguir. */}
+      {live && !target.asks_permissions && (
         <p className="border-t px-4 py-2 text-xs text-muted-foreground">{t('panel.noPermissions')}</p>
       )}
       {events.data && <Compose runId={runId} reply={events.data.reply} />}

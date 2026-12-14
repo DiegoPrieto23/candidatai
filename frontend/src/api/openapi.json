@@ -3,7 +3,7 @@
   "info": {
     "title": "CandidatAI",
     "description": "API local de CandidatAI para la UI.",
-    "version": "1.12.0"
+    "version": "1.13.0"
   },
   "paths": {
     "/status": {
@@ -41428,6 +41428,17 @@
       },
       "PromptView": {
         "properties": {
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Step"
+          },
           "id": {
             "type": "integer",
             "title": "Id"

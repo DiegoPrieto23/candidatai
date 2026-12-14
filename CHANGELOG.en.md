@@ -10,6 +10,24 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-14
+
+### Added
+
+- When the first steps are complete, a notice says you can start searching and takes you to “Search jobs”.
+
+### Changed
+
+- “View conversation” minimizes the agent notice when it opens the side panel.
+- In the conversation, what the agent corrects and repeats no longer shows as “Failed”, and the note
+  about permissions only shows while it works.
+
+### Fixed
+
+- With Codex, creating the profile could be marked as finished halfway if you took a while to review a
+  proposal. It now waits for the answer, and if an agent ends without waiting, the app says so.
+- The agent gets the fields of each profile section, so its proposals are right sooner.
+
 ## [1.12.0] - 2026-12-14
 
 ### Added
@@ -745,7 +763,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...v1.10.0
