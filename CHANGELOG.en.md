@@ -10,6 +10,19 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-14
+
+### Added
+
+- "Getting started" begins with choosing your AI agent from the ones installed (Claude Code, Codex,
+  Antigravity…), with what changes from one to another, without going to "Agent" first.
+
+### Changed
+
+- In "Getting started", choosing where to search is just setting it up with your agent (or adding a
+  job board by hand): your agent recommends job boards for the sector you chose before. The list of
+  suggested job boards is still in "Where to search".
+
 ## [1.10.0] - 2026-12-14
 
 ### Added
@@ -717,7 +730,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...v1.9.1

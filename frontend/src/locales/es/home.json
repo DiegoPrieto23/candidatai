@@ -69,7 +69,8 @@
       "title": "Elegir dónde buscar",
       "body": "El agente pregunta en qué portales de empleo buscar, recomienda otros y prepara las búsquedas con los puestos del perfil.",
       "manual": "o añadir un portal a mano",
-      "done": "Portales configurados: se ven en «Dónde buscar»"
+      "done": "Portales configurados: se ven en «Dónde buscar»",
+      "bodySector": "El agente recomienda los portales que mejor van con el sector elegido ({{sector}}), pregunta en cuáles buscar y prepara las búsquedas con los puestos del perfil."
     },
     "whatItDoes": "CandidatAI guarda las ofertas, indica cuáles encajan con el perfil y prepara un CV para cada una. Lo que necesita IA lo hace el agente, el programa de IA del equipo (Claude Code, Codex…). <agent>Qué es y cómo se instala, en «Agente»</agent>.",
     "sector": {
@@ -82,6 +83,21 @@
     "browser": {
       "title": "Conectar el agente con el navegador",
       "done": "Hecho: ir a «Buscar ofertas»"
+    },
+    "agent": {
+      "title": "Elegir el agente de IA",
+      "body": "Es el programa que lee las ofertas y redacta los CVs. Estos están instalados en el equipo; sin elegir, se usa el primero.",
+      "current": "Agente: {{name}}",
+      "change": "Cambiar",
+      "inPortal": "Puede trabajar sin abrir una ventana",
+      "inTerminal": "Trabaja en una terminal aparte",
+      "browserYes": "Busca en los portales con el navegador",
+      "browserNo": "No busca en los portales",
+      "browserUnknown": "Buscar en los portales: sin comprobar",
+      "missing": "También compatibles, sin instalar: {{names}}.",
+      "more": "Cómo instalar otros, el modelo y el agente de cada acción, en <agent>«Agente»</agent>.",
+      "none": "Aún no hay ninguno instalado. Cómo instalarlo, en <agent>«Agente»</agent>; después se elige aquí.",
+      "failed": "No se pudieron leer los agentes instalados. Se elige también en <agent>«Agente»</agent>."
     }
   },
   "update": {

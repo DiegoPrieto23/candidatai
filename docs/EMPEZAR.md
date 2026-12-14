@@ -193,7 +193,8 @@ El **perfil** es la única fuente de verdad: en un CV no entra nada que no esté
 rellenarlo a mano: el agente lo crea a partir del CV. Sin CV o sin agente, también se puede empezar a
 mano.
 
-Lo primero, en **Primeros pasos** de **Inicio**, es elegir el **sector** (salud y psicología,
+Lo primero, en **Primeros pasos** de **Inicio**, es elegir el **agente** con el que trabajar, si hay
+varios instalados (se cambia cuando se quiera, ahí o en **Agente**), y el **sector** (salud y psicología,
 educación, hostelería, tecnología…) con una tarjeta. Es opcional y se cambia en **Mi perfil**, pero
 con él la app enseña solo lo que sirve en ese sector: los ajustes de la búsqueda, los ejemplos y los
 portales sugeridos. Si no se elige, el agente lo propone al crear el perfil.
@@ -241,9 +242,9 @@ pero **el agente nunca ve la cifra**.
 Las ofertas pueden entrar de varias formas; conviene empezar con una o dos:
 
 - **Pegar una oferta** ya vista: **Nueva oferta**, con su enlace o su texto.
-- **Portales de empleo**: en **Primeros pasos** y en **Dónde buscar → Portales de empleo**, la app
-  sugiere los del sector (en España y en los países de las ubicaciones del perfil), y el agente los
-  recorre con el navegador. Los que no lo permiten salen aparte, con la forma de usarlos. Para
+- **Portales de empleo**: con **Configurar con el agente**, en **Primeros pasos**, el agente
+  recomienda los del sector (en España y en los países de las ubicaciones del perfil); también se
+  añaden a mano en **Dónde buscar → Portales de empleo**. Después los recorre con el navegador. Los que no lo permiten salen aparte, con la forma de usarlos. Para
   buscar (no para elegirlos), el agente tiene que poder usar el navegador: con Claude Code, con la
   extensión Claude in Chrome, y el último de los **Primeros pasos** explica cómo conectarla. Con otros
   agentes no está comprobado; sin navegador quedan las demás formas de esta lista.

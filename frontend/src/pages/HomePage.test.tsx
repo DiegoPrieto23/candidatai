@@ -347,6 +347,52 @@ describe('Primeros pasos (app recién instalada)', () => {
     expect(screen.queryByRole('region', { name: 'Primeros pasos' })).not.toBeInTheDocument()
   })
 
+  it('se elige el agente entre los instalados, y el sector decide qué portales recomienda', async () => {
+    const entry = (name: string, label: string, installed: boolean, caps: Record<string, unknown>) => ({
+      name, installed, capabilities: { browser: null, headless: false, ...caps }, info: { display_name: label, install: {} },
+    })
+    let preferences: Record<string, unknown> = { default_agent: null, agents: { claude: { model: 'opus', preset: null } }, actions: {} }
+    const calls = mockApi({
+      ...base,
+      'GET /agent/agents': () => ({
+        agents: [
+          entry('claude', 'Claude Code', true, { browser: true, headless: true }),
+          entry('codex', 'Codex', true, { headless: true }),
+          entry('qwen', 'Qwen Code', false, {}),
+          entry('cursor', 'Cursor CLI', true, {}),
+        ],
+        launchable: ['claude', 'codex', 'qwen'],
+        preferences,
+        effective: [],
+      }),
+      'PUT /agent/preferences': (request: Request) =>
+        request
+          .clone()
+          .json()
+          .then((body: Record<string, unknown>) => (preferences = body)),
+      'GET /profile/editable': noProfile,
+      'GET /profile/pending-sector': { sector: 'health', sector_other: null },
+      'GET /sources': { sources: [], agent_browse: limits },
+      'GET /context/documents/cv': [],
+    })
+    renderApp('/')
+    const steps = await screen.findByRole('region', { name: 'Primeros pasos' })
+    const cards = await within(steps).findByRole('group', { name: 'Elegir el agente de IA' })
+    // Solo los instalados que la app sabe abrir; los demás, nombrados.
+    expect(within(cards).getAllByRole('button')).toHaveLength(2)
+    expect(within(cards).getByRole('button', { name: /Claude Code.*Busca en los portales con el navegador/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(within(steps).getByText(/sin instalar: Qwen Code\./)).toBeInTheDocument()
+    await userEvent.click(within(cards).getByRole('button', { name: /Codex.*sin comprobar/ }))
+    expect(await within(steps).findByText('Agente: Codex')).toBeInTheDocument()
+    // Elegirlo no pierde el modelo de cada agente.
+    expect(calls.find((c) => c.path === '/agent/preferences')?.body).toEqual({
+      default_agent: 'codex', agents: { claude: { model: 'opus', preset: null } }, actions: {},
+    })
+    // Los portales, sin lista: los recomienda el agente con ese sector.
+    expect(await within(steps).findByText(/el sector elegido \(Salud y psicología\)/)).toBeInTheDocument()
+    expect(calls.some((c) => c.path === '/platforms/suggestions')).toBe(false)
+  })
+
   it('tras elegir portales, queda conectar el agente con el navegador hasta que se confirma', async () => {
     localStorage.clear()
     const extension = {

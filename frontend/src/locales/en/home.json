@@ -69,7 +69,8 @@
       "title": "Choose where to search",
       "body": "Your agent asks which job boards you use, recommends others and prepares the searches with the roles in your profile.",
       "manual": "or add a job board yourself",
-      "done": "Job boards set up: see them in “Where to search”"
+      "done": "Job boards set up: see them in “Where to search”",
+      "bodySector": "Your agent recommends the job boards that best suit your sector ({{sector}}), asks which ones to search and prepares the searches with the roles in your profile."
     },
     "whatItDoes": "CandidatAI stores the jobs you are interested in, tells you which ones fit you and prepares a CV for each one. The parts that need AI are done by your agent, the AI program on your computer (Claude Code, Codex…). <agent>What it is and how to install it, in “Agent”</agent>.",
     "sector": {
@@ -82,6 +83,21 @@
     "browser": {
       "title": "Connect your agent to the browser",
       "done": "Done: go to “Search jobs”"
+    },
+    "agent": {
+      "title": "Choose your AI agent",
+      "body": "It is the program that reads the jobs and writes your CVs. These are installed on your computer; if you do not choose, the first one is used.",
+      "current": "Agent: {{name}}",
+      "change": "Change",
+      "inPortal": "Can work without opening a window",
+      "inTerminal": "Works in a separate terminal",
+      "browserYes": "Searches the job boards with the browser",
+      "browserNo": "Does not search the job boards",
+      "browserUnknown": "Searching the job boards: not checked",
+      "missing": "Also compatible, not installed: {{names}}.",
+      "more": "How to install others, the model and the agent for each action, in <agent>Agent</agent>.",
+      "none": "None is installed yet. How to install one, in <agent>Agent</agent>; then choose it here.",
+      "failed": "The installed agents could not be read. You can also choose in <agent>Agent</agent>."
     }
   },
   "update": {

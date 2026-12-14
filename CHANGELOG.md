@@ -11,6 +11,19 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.11.0] - 2026-12-14
+
+### Añadido
+
+- «Primeros pasos» empieza por elegir el agente de IA entre los instalados (Claude Code, Codex,
+  Antigravity…), con lo que cambia de uno a otro, sin pasar antes por «Agente».
+
+### Cambiado
+
+- En «Primeros pasos», «Elegir dónde buscar» es solo «Configurar con el agente» (o añadir un portal a
+  mano): el agente recomienda los portales según el sector elegido antes. La lista de portales
+  sugeridos sigue en «Dónde buscar».
+
 ## [1.10.0] - 2026-12-14
 
 ### Añadido
@@ -712,7 +725,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...v1.9.1
