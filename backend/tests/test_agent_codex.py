@@ -121,6 +121,21 @@ def test_only_the_listed_actions_go_to_the_background(action: str) -> None:
     assert agent_launch._no_background(codex_launcher(), res, None) is None
 
 
+def test_only_the_section_of_a_proposal_is_recorded() -> None:
+    def started(section: str) -> str:
+        arguments = {"section": section, "content": [{"company": "PRIVADO"}], "reason": "x"}
+        item = {
+            "type": "mcp_tool_call",
+            "server": "candidatai",
+            "tool": "propose_profile_change",
+            "arguments": arguments,
+        }
+        return json.dumps({"type": "item.started", "item": item})
+
+    state = feed([started("skills"), started("inventada")]).state
+    assert [e.text for e in state.events] == ["skills", None]
+
+
 # --- El perfil de la ejecución -----------------------------------------------------------------
 
 
@@ -130,6 +145,9 @@ def test_profile_enables_only_the_action_tools() -> None:
     assert server["enabled_tools"] == list(ACTIONS["assistant"].background)
     assert server["command"] and server["args"]  # completo, aunque no se cargue `.codex/`
     assert server["required"] is True
+    # Espera la app, no el modelo: la llamada dura lo que un aviso, y el cliente la deja acabar.
+    wait = int(server["env"]["CAI_AGENT_WAIT_SECONDS"])
+    assert wait == 1800 and server["tool_timeout_sec"] > wait
     assert set(server["omit_tools_from"]) == {"deferred", "code_mode"}
     assert config["approval_policy"] == "never" and config["sandbox_mode"] == "read-only"
     assert config["web_search"] == "disabled"

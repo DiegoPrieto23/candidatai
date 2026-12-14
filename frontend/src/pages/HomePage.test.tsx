@@ -347,6 +347,35 @@ describe('Primeros pasos (app recién instalada)', () => {
     expect(screen.queryByRole('region', { name: 'Primeros pasos' })).not.toBeInTheDocument()
   })
 
+  it('al completar los pasos, avisa una vez de que ya se puede buscar, cuando el agente acaba', async () => {
+    localStorage.clear()
+    const source = { id: 1, kind: 'agent_browse', name: 'InfoJobs' }
+    const done = { ...base, 'GET /profile/editable': withProfile, 'GET /sources': { sources: [source], agent_browse: limits } }
+    // Con todo hecho de antes, no sale.
+    mockApi({ ...done, 'GET /agent/tasks': { tasks: [] } })
+    let view = renderApp('/')
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    view.unmount()
+
+    mockApi({ ...done, 'GET /sources': { sources: [], agent_browse: limits }, 'GET /agent/tasks': { tasks: [] } })
+    view = renderApp('/')
+    await screen.findByRole('region', { name: 'Primeros pasos' })
+    view.unmount()
+
+    mockApi({ ...done, 'GET /agent/tasks': { tasks: [] } })
+    view = renderApp('/')
+    const dialog = await screen.findByRole('dialog', { name: '¡Todo listo!' })
+    expect(within(dialog).getByText('¡A disfrutar de CandidatAI!')).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Más tarde' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    view.unmount()
+
+    renderApp('/')
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('se elige el agente entre los instalados, y el sector decide qué portales recomienda', async () => {
     const entry = (name: string, label: string, installed: boolean, caps: Record<string, unknown>) => ({
       name, installed, capabilities: { browser: null, headless: false, ...caps }, info: { display_name: label, install: {} },

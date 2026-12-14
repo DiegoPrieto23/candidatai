@@ -9416,6 +9416,8 @@ export interface components {
         };
         /** PromptView */
         PromptView: {
+            /** Next Step */
+            next_step?: string | null;
             /** Id */
             id: number;
             /**

@@ -21,9 +21,9 @@ from app.api.main import create_app
 from app.core import migrations
 from app.core.config import REPO_ROOT
 from app.core.db import session_scope
-from app.models import AgentRun, McpCall, SkillGapMark
+from app.models import AgentRun, McpCall, SkillGapMark, UserPrompt
 from app.models.base import utcnow
-from app.services import agent_launch, agent_runner, agent_runs, events
+from app.services import agent_launch, agent_runner, agent_runs, events, prompts
 from app.services.agent_launch import ACTIONS, Headless, LaunchError, _Launcher
 from app.services.agent_prefs import Resolution
 from app.services.matching import skills
@@ -496,6 +496,32 @@ def test_run_with_questions_needs_the_user(
         "¿Con foto o sin foto?",
     ]
     assert view.can_resume is True
+
+
+def _pending_prompt(run_id: int) -> None:
+    with session_scope() as session:
+        view = prompts.request(session, "captcha", "Completa el captcha.", timeout_seconds=600)
+        row = session.get(UserPrompt, view.id)
+        assert row is not None
+        row.run_id = run_id
+
+
+def test_run_that_ends_without_waiting_for_the_answer_is_not_done(db: None, fake: Path) -> None:
+    run_id = start()
+    _pending_prompt(run_id)
+    assert run_now().status == "needs_user"
+    with session_scope() as session:
+        assert agent_runs.get_run(session, run_id).questions == [agent_runner.GAVE_UP]
+
+
+def test_time_waiting_for_the_user_does_not_count(
+    db: None, fake: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FAKE_AGENT_MODE", "slow")
+    monkeypatch.setenv("FAKE_AGENT_SLEEP", "4")
+    run_id = start()
+    _pending_prompt(run_id)
+    assert run_now(timeout=2).status == "needs_user"  # y no `timeout`
 
 
 def test_assessment_questions_do_not_stop_the_run(

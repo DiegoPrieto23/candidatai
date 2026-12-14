@@ -97,6 +97,13 @@
       "more": "Cómo instalar otros, el modelo y el agente de cada acción, en <agent>«Agente»</agent>.",
       "none": "Aún no hay ninguno instalado. Cómo instalarlo, en <agent>«Agente»</agent>; después se elige aquí.",
       "failed": "No se pudieron leer los agentes instalados. Se elige también en <agent>«Agente»</agent>."
+    },
+    "ready": {
+      "title": "¡Todo listo!",
+      "body": "El perfil y los portales están configurados. Ya se puede empezar la búsqueda: el agente recorre los portales y trae las ofertas que encajan.",
+      "enjoy": "¡A disfrutar de CandidatAI!",
+      "search": "Empezar a buscar",
+      "later": "Más tarde"
     }
   },
   "update": {

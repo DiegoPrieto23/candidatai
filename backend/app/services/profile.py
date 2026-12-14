@@ -54,6 +54,36 @@ ProfileSection = Literal[
     "stories",
     "preferences",
 ]
+
+
+def section_fields() -> str:
+    """Los campos de cada sección, para quien propone cambios sin ver el esquema: con `*`, los
+    obligatorios. Sale de los modelos, así que no se queda atrás."""
+
+    def model_of(annotation: Any) -> type[BaseModel] | None:
+        if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+            return annotation
+        return next((m for a in get_args(annotation) if (m := model_of(a)) is not None), None)
+
+    def fields(model: type[BaseModel], depth: int = 0) -> str:
+        parts = []
+        for name, info in model.model_fields.items():
+            if name == "id":
+                continue
+            inner = model_of(info.annotation) if depth < 1 else None
+            mark = "*" if info.is_required() else ""
+            parts.append(f"{name}{mark}" + (f" ({fields(inner, depth + 1)})" if inner else ""))
+        return ", ".join(parts)
+
+    sections = ("experience", "projects", "education", "certifications", "languages", "skills")
+    lines = []
+    for name in (*sections, "stories", "extra_sections"):
+        model = model_of(CandidateProfile.model_fields[name].annotation)
+        assert model is not None
+        lines.append(f"`{name}`: {fields(model)}")
+    return "; ".join(lines)
+
+
 # Lista blanca: un campo nuevo de `personal` o una sección nueva no salen hasta añadirlos aquí.
 PUBLIC_SECTIONS: tuple[ProfileSection, ...] = get_args(ProfileSection)
 PUBLIC_PERSONAL_FIELDS = (

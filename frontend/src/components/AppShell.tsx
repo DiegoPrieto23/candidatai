@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import { AgentTaskNotices } from '@/components/AgentTaskNotices'
+import { FirstStepsDone } from '@/components/FirstStepsDone'
 import { BackgroundRunNotice } from '@/components/BackgroundRunNotice'
 import { HelpPanel } from '@/components/HelpPanel'
 import { BrowserRemindersWatcher } from '@/components/BrowserReminders'
@@ -136,6 +137,7 @@ export function AppShell() {
         <PromptSentNotice />
         <SearchRunNotice />
         <AgentTaskNotices />
+        <FirstStepsDone />
         <ReadyNotices />
         <SemanticInstalledNotice />
         {/* La ayuda, la última: los avisos se apilan encima y ninguno la tapa. */}

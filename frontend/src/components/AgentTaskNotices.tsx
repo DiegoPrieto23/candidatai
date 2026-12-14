@@ -182,6 +182,8 @@ function TaskNotice({
   const dismiss = useDismissAgentTask()
   const client = useQueryClient()
   const [minimized, setMinimized] = useState<string | null>(null)
+  // Con la conversación abierta, el aviso se encoge solo: lo mismo se lee en el panel.
+  const [expanded, setExpanded] = useState(false)
   const [summaryOpen, setSummaryOpen] = useState(false)
 
   const running = task.status === 'running'
@@ -264,13 +266,16 @@ function TaskNotice({
   const stepped = task.steps.length > 0
   const step = stepText(t, task.steps)
 
-  if (minimized === state) {
+  if (minimized === state || (panelOpen && !expanded)) {
     return (
       <>
       {summaryDialog}
       <button
         type="button"
-        onClick={() => setMinimized(null)}
+        onClick={() => {
+          setMinimized(null)
+          setExpanded(true)
+        }}
         aria-label={t('expand', { title })}
         className="pointer-events-auto inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium shadow-lg outline-none transition-colors hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -308,6 +313,10 @@ function TaskNotice({
   const canShow = task.window?.can_show === true && (running || silent || task.status === 'stale')
   const relaunch = task.run_id == null && (silent || closed)
   const conversation = task.run_id != null
+  const openConversation = () => {
+    setExpanded(false)
+    onConversation()
+  }
   const failedRun = task.run_id != null && task.status === 'finished' && (task.outcome === 'failed' || task.outcome === 'needs_user')
   const to = good ? resultLink(task) : null
   return (
@@ -354,12 +363,12 @@ function TaskNotice({
               </Button>
             )}
             {conversation && asking && !panelOpen && (
-              <Button size="sm" onClick={onConversation}>
+              <Button size="sm" onClick={openConversation}>
                 {t('respond')}
               </Button>
             )}
             {conversation && !(asking && !panelOpen) && (
-              <Button size="sm" variant="outline" aria-expanded={panelOpen} onClick={onConversation}>
+              <Button size="sm" variant="outline" aria-expanded={panelOpen} onClick={openConversation}>
                 <ChatsCircleIcon />
                 {t('conversation')}
               </Button>
@@ -385,7 +394,10 @@ function TaskNotice({
         )}
       </div>
       <div className="-mt-1 -mr-1 flex shrink-0">
-        <Button variant="ghost" size="icon" className="size-7" aria-label={t('minimize')} onClick={() => setMinimized(state)}>
+        <Button variant="ghost" size="icon" className="size-7" aria-label={t('minimize')} onClick={() => {
+            setMinimized(state)
+            setExpanded(false)
+          }}>
           <MinusIcon />
         </Button>
         <Button variant="ghost" size="icon" className="size-7" aria-label={t('close')} disabled={dismiss.isPending} onClick={() => dismiss.mutate(task.id)}>

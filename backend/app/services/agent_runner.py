@@ -45,7 +45,7 @@ from app.core.db import session_scope
 from app.core.policies import get_policies
 from app.models import AgentRun, AgentRunEvent
 from app.models.base import utcnow
-from app.services import agent_permissions, agent_registry, agent_run_config, search_runs
+from app.services import agent_permissions, agent_registry, agent_run_config, prompts, search_runs
 from app.services.agent_actions import ACTIONS
 from app.services.agent_launch import CLIENT_ENV, QUESTION_PREFIX, QUESTION_PREFIX_EN
 from app.services.agent_output import PARSERS, RunEvent, short
@@ -226,6 +226,17 @@ def claim_next(
                 session.expunge(row)
                 return row
     return None
+
+
+GAVE_UP = (
+    "El agente terminó sin esperar la respuesta, así que la tarea quedó a medias. Para "
+    "completarla, conviene contestar lo pendiente y seguir con «Abrir en una ventana»."
+)
+
+
+def _waiting_for_user(run_id: int) -> bool:
+    with session_scope() as session:
+        return prompts.pending_of_run(session, run_id)
 
 
 def _stop_search() -> None:
@@ -431,6 +442,7 @@ def _execute(run: AgentRun, timeout: float | None, poll: float) -> AgentRunOutco
 
         deadline = time.monotonic() + timeout
         next_flush = 0.0
+        last_flush = time.monotonic()
         result_at: float | None = None
         seen = 0
         while True:
@@ -464,6 +476,10 @@ def _execute(run: AgentRun, timeout: float | None, poll: float) -> AgentRunOutco
                 stop = "shutdown"
                 break
             if now >= next_flush:
+                if _waiting_for_user(run.id):
+                    # Lo que se tarda en contestar no gasta el tiempo de la ejecución.
+                    deadline += now - last_flush
+                last_flush = now
                 next_flush = now + FLUSH_SECONDS
                 seen_events, stored_events = _save_events(
                     run.id, events, seen_events, stored_events
@@ -526,6 +542,9 @@ def _execute(run: AgentRun, timeout: float | None, poll: float) -> AgentRunOutco
     if questions and _questions_are_jobs(run.action, state.progress):
         # Son las de cada oferta valorada: están en su ficha y la valoración ha terminado.
         questions = []
+    if not questions and _waiting_for_user(run.id):
+        # Terminó sin esperar la respuesta: lo que faltaba no está hecho, aunque diga que sí.
+        questions = [GAVE_UP]
     note("info", "Terminada.")
     return finish("needs_user" if questions else "done", questions=questions, **common)
 

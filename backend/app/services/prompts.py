@@ -31,6 +31,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.db import session_scope
 from app.models import ApplicationAttempt, Source, UserPrompt
 from app.models.base import utcnow
@@ -211,6 +212,8 @@ class QuestionAnswerIn(BaseModel):
 
 
 class PromptView(BaseModel):
+    # Qué hacer ahora, en la respuesta de `wait_user_action` mientras nadie contesta.
+    next_step: str | None = None
     id: int
     kind: PromptViewKind
     title: str
@@ -667,14 +670,38 @@ def get(session: Session, prompt_id: int) -> PromptView:
     return _view(session, prompt, now)
 
 
+KEEP_WAITING = (
+    "El usuario aún no ha contestado: lo está revisando. Vuelve a llamar ahora a "
+    "`wait_user_action` con el mismo `prompt_id`. No termines ni respondas hasta que deje de estar "
+    "`pending`: lo que queda de la tarea se perdería."
+)
+
+
+def pending_of_run(session: Session, run_id: int) -> bool:
+    """Si una ejecución sin ventana tiene algo esperando respuesta."""
+    found = session.scalar(
+        select(UserPrompt.id)
+        .where(
+            UserPrompt.run_id == run_id,
+            UserPrompt.status == "pending",
+            UserPrompt.expires_at > utcnow(),
+        )
+        .limit(1)
+    )
+    return found is not None
+
+
 def wait(prompt_id: int, max_seconds: int = 50) -> PromptView:
     """Espera a que contestes o caduque, como mucho `max_seconds` (≤ 55). Devuelve el estado:
     si sigue `pending`, vuelve a llamar hasta que deje de estarlo."""
-    deadline = time.monotonic() + min(max(max_seconds, 0), MAX_WAIT_SECONDS)
+    seconds = min(max(max_seconds, 0), MAX_WAIT_SECONDS)
+    deadline = time.monotonic() + max(seconds, get_settings().agent_wait_seconds)
     while True:
         with session_scope() as session:
             view = get(session, prompt_id)
         if view.status != "pending" or time.monotonic() >= deadline:
+            if view.status == "pending":
+                view.next_step = KEEP_WAITING
             return view
         time.sleep(min(_POLL_SECONDS, max(0.0, deadline - time.monotonic())))
 

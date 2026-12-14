@@ -440,7 +440,9 @@
       "working": "Your agent is working…",
       "jumpLatest": "Go to latest",
       "newMessages_one": "{{count}} new",
-      "newMessages_other": "{{count}} new"
+      "newMessages_other": "{{count}} new",
+      "toolRetried": "Corrected and repeated.",
+      "toolRetrying": "With an error: the agent can correct it and try again."
     },
     "waitingQuestion": "The agent is waiting for an answer.",
     "waitingPermission": "The agent is asking for permission to continue.",

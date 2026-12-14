@@ -2513,7 +2513,12 @@ TOOLS: tuple[ToolSpec, ...] = (
             "Propone cambiar una sección **entera** del perfil (como la da `get_profile`, con lo "
             "cambiado). La app la valida (los errores vuelven con cada problema) y enseña el antes "
             "y el después; no escribe nada hasta que el usuario pulsa «Guardar». El correo y el "
-            "teléfono, que no ves, se conservan. " + _WAIT_NOTE + " Una sección por propuesta."
+            "teléfono, que no ves, se conservan. "
+            + _WAIT_NOTE
+            + " Una sección por propuesta. Campos de "
+            "cada elemento (`*`, obligatorio; fechas `AAAA-MM`, y `present` si sigue): "
+            + profile.section_fields()
+            + "."
         ),
         input_model=ProposeProfileChangeInput,
         output_model=prompts.PromptView,

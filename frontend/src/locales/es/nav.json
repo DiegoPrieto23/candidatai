@@ -440,7 +440,9 @@
       "working": "El agente está trabajando…",
       "jumpLatest": "Ir a lo último",
       "newMessages_one": "{{count}} nuevo",
-      "newMessages_other": "{{count}} nuevos"
+      "newMessages_other": "{{count}} nuevos",
+      "toolRetried": "Corregido y repetido.",
+      "toolRetrying": "Con un error: el agente puede corregirlo y repetirlo."
     },
     "waitingQuestion": "El agente espera una respuesta.",
     "waitingPermission": "El agente pide permiso para seguir.",

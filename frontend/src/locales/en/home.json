@@ -97,6 +97,13 @@
       "more": "How to install others, the model and the agent for each action, in <agent>Agent</agent>.",
       "none": "None is installed yet. How to install one, in <agent>Agent</agent>; then choose it here.",
       "failed": "The installed agents could not be read. You can also choose in <agent>Agent</agent>."
+    },
+    "ready": {
+      "title": "All set!",
+      "body": "Your profile and your job boards are ready. You can start searching: your agent goes through the job boards and brings the jobs that fit.",
+      "enjoy": "Enjoy CandidatAI!",
+      "search": "Start searching",
+      "later": "Later"
     }
   },
   "update": {

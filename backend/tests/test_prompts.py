@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.main import create_app
 from app.core import migrations
+from app.core.config import get_settings
 from app.core.db import session_scope
 from app.models import ApplicationAttempt, Task, UserPrompt
 from app.schemas.sources import AgentBrowseSource
@@ -80,6 +81,28 @@ def test_wait_returns_as_soon_as_the_user_answers(db: None) -> None:
     with session_scope() as session:
         pending = prompts.request(session, "captcha", "Otro.").id
     assert prompts.wait(pending, max_seconds=0).status == "pending"  # vuelve enseguida
+
+
+def test_waiting_says_to_call_again_and_can_wait_longer(
+    db: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with session_scope() as session:
+        prompt_id = prompts.request(session, "captcha", "Completa el captcha.").id
+    view = prompts.wait(prompt_id, max_seconds=0)
+    assert view.status == "pending" and "wait_user_action" in (view.next_step or "")
+    # Una ejecución sin ventana que admite llamadas largas espera aunque el modelo pida poco.
+    monkeypatch.setattr(get_settings(), "agent_wait_seconds", 20)
+
+    def answer_later() -> None:
+        time.sleep(0.5)
+        with session_scope() as session:
+            prompts.answer(session, prompt_id, "done")
+
+    thread = threading.Thread(target=answer_later)
+    thread.start()
+    view = prompts.wait(prompt_id, max_seconds=0)
+    thread.join()
+    assert view.status == "done" and view.next_step is None
 
 
 def test_done_on_an_assisted_application_fills_the_page_again(db: None) -> None:
