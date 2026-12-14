@@ -226,9 +226,11 @@ export function AgentButton({
 
   /** `portal`: el botón principal (fase 48.1a); el aviso de abajo dice cómo va. */
   const runInBackground = (agentName?: string, portal = false) => {
+    if (prepareSearch && preparing) return
     const settle = announce()
-    prepared(() => {
-      startRun.mutateAsync(agentName ? { ...target, agent: agentName } : target).then(
+    searchFirst((searchRunId) => {
+      const scoped = searchRunId ? { ...target, search: { ...(search ?? {}), search_run_id: searchRunId } } : target
+      startRun.mutateAsync(agentName ? { ...scoped, agent: agentName } : scoped).then(
         (result) => {
           const text =
             result.status === 'running'
@@ -242,10 +244,11 @@ export function AgentButton({
           settle?.ok(text)
         },
         (error: unknown) => {
+          if (searchRunId) stopSearch.mutate(searchRunId)
           failed(error, t('backgroundFailed'))
           settle?.fail(error)
         },
-      ).catch((error: unknown) => settle?.fail(error))
+      ).catch((error: unknown) => settle?.fail(error)).finally(() => setPreparing(false))
     }, settle)
   }
 

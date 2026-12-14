@@ -358,12 +358,14 @@ también funciona mejor si el agente puede leer PDFs; si no, basta con pegar el 
 a él (en Claude Code, Claude in Chrome: Google Chrome es el recomendado; en Opera se ha visto
 conectar la extensión y fallar al abrir pestañas). La extensión de cada agente va en
 `info.browser_extension` del manifiesto: con ella, «Primeros pasos», «Buscar ofertas» y el
-aviso de una búsqueda que no pudo empezar explican cómo instalarla y conectarla; sin ella, dicen que
-no está comprobado con ese agente y por dónde más llegan las ofertas. Estado a la 09b.3: la interfaz (`list_sources`,
+aviso de una búsqueda que no pudo empezar explican cómo instalarla y conectarla; sin ella, que la app
+abre su propia ventana. Estado a la 09b.3: la interfaz (`list_sources`,
 `save_source`, `record_source_run` y `add_job_from_text` con `source_id`) está probada por MCP y
 CLI en los tests. Falta la prueba manual de un recorrido real con Claude Code y Claude in Chrome
-sobre una plataforma de acceso libre. En Codex y
-otros, sin probar. Si tu agente no puede, las alertas por correo y el botón «Enviar a CandidatAI»
+sobre una plataforma de acceso libre. Con Codex (y con quien no
+maneje el navegador) lee los portales la ventana de la app (`open_portal_page`), sin ventana de
+terminal y solo con las herramientas de buscar: comprobado con codex-cli 0.163.0 el 2026-12-14 en
+Infoempleo y Manfred. Otros agentes, sin probar. Si tu agente no puede, las alertas por correo y el botón «Enviar a CandidatAI»
 cubren lo mismo sin agente.
 
 Las reglas que más importan no dependen del agente: ningún agente puede activar la

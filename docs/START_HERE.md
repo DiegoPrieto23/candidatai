@@ -244,10 +244,10 @@ Jobs can come in several ways; start with one or two:
 - **Job boards**: with the set up button in **Getting started**, your agent recommends the ones for
   your sector (in Spain and in the countries of your locations); you can also add them by hand in
   **Where to search → Job boards**. Then it browses them with your browser. Those that do not allow it are listed apart, with how to use them.
-  To search (not to choose them), your agent has to be able to use the browser: with Claude Code,
-  through the Claude in Chrome extension, and the last step of **Getting started** explains how to
-  connect it. With other agents this has not been checked; without the browser you still have the other
-  ways in this list.
+  To search (not to choose them), Claude Code uses the browser through the Claude in Chrome
+  extension, and the last step of **Getting started** explains how to connect it. With Codex and other
+  agents there is nothing to install: CandidatAI opens a window of its own and reads the job boards
+  with free access there.
 - **Companies you would like to work for**: in **Search jobs**, the **Where to search → Company career sites** section. If they use Greenhouse, Lever,
   Ashby and the like, their new jobs arrive every day by themselves.
 - **Job alerts by email** (LinkedIn, InfoJobs, Indeed…): **Where to search → Email alerts**, add your mailbox step by step.

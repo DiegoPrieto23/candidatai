@@ -10,6 +10,21 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-14
+
+### Added
+
+- Search the job boards with Codex and with any agent that does not control the browser: CandidatAI
+  opens a window of its own, reads the pages and passes them to your agent. No extensions. Only job
+  boards with free access; it respects their robots.txt and stops at a captcha or a block.
+
+### Fixed
+
+- With Codex, "Create the profile from a CV" saved only the headline and the summary. Without a
+  window, Codex could not read the full instructions for each task; now it always receives them.
+- The searches suggested for Infoempleo did not filter by role or location. Fix the ones you already
+  saved in "Where to search" or with "Set up with your agent".
+
 ## [1.11.0] - 2026-12-14
 
 ### Added
@@ -730,7 +745,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...v1.9.2

@@ -35,13 +35,20 @@ from app.services.agent_actions import ACTIONS, ActionId
 Capability = Literal["browser", "web", "vision"]
 ReasonCode = Literal["explicit", "action", "default", "env", "first_installed", "none"]
 BlockedCode = Literal[
-    "no_agent", "not_launchable", "not_installed", "no_headless", "capability", "untrusted", "model"
+    "no_agent",
+    "not_launchable",
+    "not_installed",
+    "no_headless",
+    "capability",
+    "untrusted",
+    "model",
+    "own_browser",
 ]
 Mode = Literal["terminal", "background"]
 
 # Lo que necesita cada acción del agente. `import-cv-template` lee el PDF o la imagen del CV.
+# `search-jobs` no pide navegador: sin el suyo, la app abre las páginas (`open_portal_page`).
 REQUIRES: dict[str, tuple[Capability, ...]] = {
-    "search-jobs": ("browser",),
     "research-company": ("web",),
     "training-plan": ("web",),
     "import-cv-template": ("vision",),
@@ -284,6 +291,12 @@ def _checks(res: Resolution, action: str | None, mode: Mode) -> Resolution:
             )
         if has is None:
             warnings.append(f"Sin comprobar si {name} tiene {label}, que esta acción necesita.")
+    if action == "search-jobs" and mode == "background" and spec.capabilities.browser:
+        return _blocked(
+            res,
+            "own_browser",
+            f"{name} busca con el navegador del usuario, y eso solo puede hacerlo en una ventana.",
+        )
     if action in UNTRUSTED and spec.capabilities.isolation_level == "C":
         if mode == "background":
             return _blocked(

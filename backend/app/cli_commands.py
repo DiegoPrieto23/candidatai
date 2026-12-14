@@ -1727,6 +1727,10 @@ def _render_message(result: Any) -> None:
     typer.echo(result.message)
 
 
+def _render_portal_page(result: Any) -> None:
+    typer.echo(result.content or result.message)
+
+
 def _render_assistant_request(result: Any) -> None:
     if result.history:
         typer.echo(f"Antes, en la conversación {result.conversation_id}:")
@@ -2750,6 +2754,7 @@ register_tools(
         "save_source": _render_message,
         "record_source_run": _render_recorded_run,
         "finish_search": _render_message,
+        "open_portal_page": _render_portal_page,
         "request_user_action": _render_prompt,
         "wait_user_action": _render_prompt,
         "list_followups_due": _render_followups,

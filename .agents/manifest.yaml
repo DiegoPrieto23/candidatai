@@ -82,6 +82,7 @@ policy:
     - mcp:ask_skills
     - mcp:mark_skill_gap
     - mcp:finish_task
+    - mcp:open_portal_page
     - mcp:finish_search
     - mcp:list_agent_requests
     - mcp:get_assistant_request
@@ -309,7 +310,7 @@ targets:
       isolation_level: B
       vision: true
       web: true
-      browser: null
+      browser: false                # la CLI no controla el navegador (solo la app de escritorio); probado en dic. 2026
       local_models: true            # --oss (Ollama, LM Studio)
     skills_dir: null              # Codex lee .agents/skills directamente
     agents_dir: .codex/agents
@@ -351,6 +352,9 @@ targets:
           - assistant
           - assess-fit
           - assess-fit-job
+          # Lee páginas de portales, pero sin terminal, web ni ficheros: solo las herramientas de buscar
+          # (`open_portal_page`). Comprobado con codex-cli 0.163.0 y un modelo real.
+          - search-jobs
           - translate-summary
           - generate-cv
           - correct-cv

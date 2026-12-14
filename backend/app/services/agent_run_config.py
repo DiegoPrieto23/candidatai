@@ -37,6 +37,7 @@ from app.services.agent_actions import ACTIONS, ActionId
 from app.services.agent_registry import MANIFEST, RunConfigSpec
 
 ROLES_DIR = REPO_ROOT / ".agents" / "roles"
+SKILLS_DIR = REPO_ROOT / ".agents" / "skills"
 CONFIG_FILE = "config.json"
 EXTERNAL_FILE = "external.txt"  # ficheros de la ejecución fuera de su carpeta (el perfil de Codex)
 MCP_SERVER = "candidatai"
@@ -142,6 +143,30 @@ def _mcp_server() -> dict[str, Any]:
     return server
 
 
+def _instructions(action: ActionId) -> str:
+    """El texto de los skills de la acción y de sus roles, para un agente que sin ventana no puede
+    abrir ficheros: de un skill solo vería el nombre y la descripción, y haría la tarea a medias."""
+    spec = ACTIONS[action]
+    files = [
+        *(
+            (f"Skill {s}", SKILLS_DIR / s / "SKILL.md")
+            for s in (spec.skill or action, *spec.extra_skills)
+        ),
+        *((f"Rol {r}", ROLES_DIR / f"{r}.md") for r in spec.roles),
+    ]
+    parts = [
+        "En esta ejecución no se pueden abrir ficheros: estas son las instrucciones completas de "
+        "los skills y roles que nombra la orden. Síguelas enteras, hasta el último paso."
+    ]
+    for title, path in files:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise RunConfigError(f"No se puede leer {path.name} de {title}.") from exc
+        parts.append(f"# {title}\n\n{text.strip()}")
+    return "\n\n".join(parts)
+
+
 def codex_config(action: ActionId, _agent: str, _mcp_prefix: str) -> dict[str, Any]:
     """Codex: el perfil de la ejecución. Define el servidor de la app entero (aunque el proyecto no
     sea de confianza y no se cargue `.codex/config.toml`) con solo las herramientas de la acción."""
@@ -155,12 +180,14 @@ def codex_config(action: ActionId, _agent: str, _mcp_prefix: str) -> dict[str, A
         "omit_tools_from": ["deferred", "code_mode"],
         "required": True,
         "startup_timeout_sec": 60,
+        "tool_timeout_sec": 120,  # `open_portal_page` espera su turno y a que cargue la página
     }
     if server.get("pass_env"):
         ours["env_vars"] = list(server["pass_env"])
     if server.get("env"):
         ours["env"] = dict(server["env"])
     return {
+        "developer_instructions": _instructions(action),
         "approval_policy": "never",
         "sandbox_mode": "read-only",
         "web_search": "disabled",

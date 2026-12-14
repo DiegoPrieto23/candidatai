@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from urllib.parse import quote_plus
 
 import yaml
 from sqlalchemy.orm import Session
@@ -77,7 +78,7 @@ def test_profile_roles_and_places_make_the_searches(session: Session) -> None:
     role = prefs.roles[0]
     urls = result["infoempleo"].search_urls
     assert urls and all(u.startswith("https://www.infoempleo.com/trabajo/") for u in urls)
-    assert portal_catalog._slug(role) in urls[0]
+    assert quote_plus(role) in urls[0]
     assert len(urls) <= portal_catalog.MAX_SEARCHES
 
 
@@ -137,9 +138,9 @@ def test_every_portal_has_its_reason_in_the_ui(isolated_env: Path) -> None:
 
 def test_remote_is_not_a_place_to_search() -> None:
     urls = build_searches(_portal("infoempleo"), ["Contable"], ["Remoto", "Sevilla"], ["ES"])
-    assert urls == ["https://www.infoempleo.com/trabajo/contable/en_sevilla/"]
+    assert urls == ["https://www.infoempleo.com/trabajo/?search=Contable&region=Sevilla"]
     assert build_searches(_portal("infoempleo"), ["Contable"], ["Remoto"], ["ES"]) == [
-        "https://www.infoempleo.com/trabajo/contable/"
+        "https://www.infoempleo.com/trabajo/?search=Contable"
     ]
 
 

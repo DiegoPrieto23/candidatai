@@ -28,6 +28,7 @@ from app.services import (
     agent_tasks,
     assess_threshold,
     prompts,
+    search_runs,
     skill_check,
     ui_language,
 )
@@ -227,6 +228,7 @@ def start(
     assistant_id: int | None = None,
     profile_item: str | None = None,
     request: AgentRequest | None = None,
+    search: agent_launch.SearchScope | None = None,
 ) -> AgentRunView:
     """Deja en cola una ejecución en segundo plano. Si ya hay una igual en cola o en curso,
     devuelve esa en vez de duplicarla. `agent`, `model` y `preset`: la elección puntual (si no, las
@@ -243,7 +245,13 @@ def start(
             "web): hay que usar «En terminal».",
         )
     prompt, job_id, milestone_id = agent_launch.check_target(
-        session, action, job_id, milestone_id, profile_item, assistant_id=assistant_id
+        session,
+        action,
+        job_id,
+        milestone_id,
+        profile_item,
+        assistant_id=assistant_id,
+        search=search,
     )
     if request is not None:
         prompt = request.prompt
@@ -289,6 +297,9 @@ def start(
     )
     session.add(row)
     session.flush()
+    # Con `search_run_id`, la búsqueda ya la abrió «Buscar ahora».
+    if action == "search-jobs" and (search is None or search.search_run_id is None):
+        search_runs.start(session, search.platform_ids if search else [])
     agent_tasks.start(session, action, job_id, milestone_id, run_id=row.id)
     return view(row)
 

@@ -117,6 +117,8 @@ def test_only_these_actions_run_in_background() -> None:
     assert {a for a, spec in ACTIONS.items() if spec.background} == {
         # Fase 54.7: propone los portales (`propose_source`); los guarda el usuario.
         "configure-platforms",
+        # Con el navegador de la app, para los agentes que no manejan el del usuario.
+        "search-jobs",
         "process-jobs",
         "assess-fit",
         "assess-fit-job",
@@ -156,7 +158,9 @@ def test_background_tools_exist_and_are_minimal() -> None:
     for action, spec in ACTIONS.items():
         for tool in spec.background:
             assert tool in TOOLS_BY_NAME, f"{action}: {tool} no existe"
-        assert not RISKY & set(spec.background), action
+        # Buscar da de alta lo que encuentra («Por revisar») y anota el recorrido; nada más.
+        own = {"add_job_from_text", "record_source_run"} if action == "search-jobs" else set()
+        assert RISKY & set(spec.background) == own, action
     # «Valorar las ofertas nuevas»: leer (con el rol extractor, que lee el texto) y valorar.
     assert set(ACTIONS["process-jobs"].background) == {
         "get_status",
@@ -176,7 +180,7 @@ def test_background_tools_exist_and_are_minimal() -> None:
         if spec.background:
             assert "request_permission" in spec.background, action
             # Sin preguntas si la sesión puede leer texto crudo de una oferta o (51.3) un correo.
-            raw = {"get_job", "get_reply"} & set(spec.background)
+            raw = {"get_job", "get_reply", "open_portal_page"} & set(spec.background)
             assert ("ask_user" in spec.background) == (not raw), action
     # Volver a leer una oferta (fase 49): solo lo del rol extractor.
     assert set(ACTIONS["reextract-job"].background) == {
@@ -237,7 +241,7 @@ def test_manifest_command_allows_only_the_action_tools(action: str) -> None:
     assert {"Read(./.env)", "Read(./data/**)"} <= set(denied)
     denied_mcp = {t.removeprefix(PREFIX) for t in denied if t.startswith(PREFIX)}
     assert denied_mcp == set(TOOLS_BY_NAME) - set(spec.background)
-    assert denied_mcp >= RISKY
+    assert denied_mcp >= RISKY - set(spec.background)  # cuáles puede usar, en la prueba de arriba
     assert claude.unset_env == ["ANTHROPIC_API_KEY"]
     assert claude.resume == ["claude", "--resume", "{session_id}"]
 
@@ -354,7 +358,7 @@ def test_web_actions_need_an_agent_that_bounds_the_web(agent: str) -> None:
 
 def test_start_rejects_actions_that_ask(db: None, fake: Path) -> None:
     with session_scope() as session, pytest.raises(LaunchError, match="En terminal"):
-        agent_runs.start(session, "search-jobs")
+        agent_runs.start(session, "import-cv-template")
 
 
 def test_start_without_headless_agent(db: None, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -665,7 +669,11 @@ def test_api_start_list_get_and_cancel(client: TestClient, fake: Path) -> None:
     }
     actions = {a["id"]: a for a in status["actions"]}
     assert actions["process-jobs"]["background"] is True
-    assert actions["search-jobs"]["background"] is False
+    # Claude maneja el navegador del usuario: busca en su ventana, no sin ella.
+    assert actions["search-jobs"]["portal"] is False
+    assert actions["search-jobs"]["background_agent"]["available"] is False
+    refused = client.post("/agent/runs", json={"action": "search-jobs"}, headers=JSON)
+    assert refused.status_code >= 400
 
     response = client.post("/agent/runs", json={"action": "process-jobs"}, headers=JSON)
     assert response.status_code == 202

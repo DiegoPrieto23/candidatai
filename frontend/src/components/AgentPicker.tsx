@@ -79,7 +79,7 @@ export function AgentPicker() {
                 <span className="font-medium">{entry.info.display_name}</span>
                 <span className="text-xs leading-snug text-muted-foreground">{t(headless ? 'inPortal' : 'inTerminal')}</span>
                 <span className="text-xs leading-snug text-muted-foreground">
-                  {t(browser === true ? 'browserYes' : browser === false ? 'browserNo' : 'browserUnknown')}
+                  {t(browser === true ? 'browserYes' : 'browserNo')}
                 </span>
               </span>
             </button>

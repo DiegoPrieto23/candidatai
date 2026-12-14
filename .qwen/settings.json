@@ -62,6 +62,7 @@
       "mcp__candidatai__ask_skills",
       "mcp__candidatai__mark_skill_gap",
       "mcp__candidatai__finish_task",
+      "mcp__candidatai__open_portal_page",
       "mcp__candidatai__finish_search",
       "mcp__candidatai__list_agent_requests",
       "mcp__candidatai__get_assistant_request",

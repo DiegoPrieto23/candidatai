@@ -11,6 +11,21 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.12.0] - 2026-12-14
+
+### Añadido
+
+- Buscar en los portales con Codex y con cualquier agente que no maneje el navegador: CandidatAI abre
+  una ventana propia, lee las páginas y se las pasa al agente. Sin extensiones. Solo portales de
+  acceso libre; respeta su robots.txt y se para ante un captcha o un bloqueo.
+
+### Corregido
+
+- Con Codex, «Crear el perfil desde un CV» guardaba solo el titular y el resumen. Sin ventana, Codex
+  no podía leer las instrucciones completas de cada tarea; ahora las recibe siempre.
+- Las búsquedas sugeridas de Infoempleo no filtraban por puesto ni ubicación. Las ya guardadas se
+  corrigen en «Dónde buscar» o con «Configurar con el agente».
+
 ## [1.11.0] - 2026-12-14
 
 ### Añadido
@@ -725,7 +740,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...v1.9.2

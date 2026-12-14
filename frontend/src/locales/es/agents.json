@@ -53,6 +53,7 @@
     "not_installed": "Este agente no está instalado.",
     "no_headless": "Este agente no tiene segundo plano.",
     "capability": "Este agente no tiene una capacidad que la acción necesita.",
+    "own_browser": "Este agente busca con el navegador del usuario: solo en una ventana.",
     "untrusted": "Nivel C con contenido no confiable: solo en terminal.",
     "model": "El modelo elegido no vale para este agente."
   },

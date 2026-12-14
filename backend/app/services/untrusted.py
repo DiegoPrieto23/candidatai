@@ -295,13 +295,14 @@ def assess(text: str, html: str | None = None) -> RiskReport:
 WRAPPER_TAG = "untrusted_job_posting"
 EMAIL_WRAPPER_TAG = "untrusted_email"  # respuestas de las empresas (fase 15)
 STYLE_WRAPPER_TAG = "untrusted_style_sample"  # muestras de estilo del usuario (fase 25.7)
+PAGE_WRAPPER_TAG = "untrusted_portal_page"  # páginas de un portal (`open_portal_page`)
 DOCUMENT_WRAPPER_TAG = "untrusted_document"  # CV y LinkedIn subidos, leídos sin ventana (fase 51.2)
 # Cualquier cosa que un modelo pudiera leer como apertura o cierre de un envoltorio (el de las
 # ofertas o el de los correos): `<` normal o sus parecidos Unicode, espacios, `/` opcional y el
 # nombre con separadores o mayúsculas variadas.
 _TAG_LOOKALIKE = re.compile(
     r"[<＜﹤〈〈⟨‹](\s*/?\s*untrusted[\s_\-]*"
-    r"(?:job[\s_\-]*posting|e[\s_\-]*mail|style[\s_\-]*sample|document))",
+    r"(?:job[\s_\-]*posting|portal[\s_\-]*page|e[\s_\-]*mail|style[\s_\-]*sample|document))",
     re.IGNORECASE,
 )
 
@@ -324,6 +325,16 @@ def wrap_untrusted(job_id: int, text: str, risk_flags: list[str]) -> str:
         f'<{WRAPPER_TAG} id="{job_id}" risk_flags="{flags}">\n'
         f"{escape_wrapper_tag(text)}\n"
         f"</{WRAPPER_TAG}>"
+    )
+
+
+def wrap_untrusted_page(source_id: int, text: str, risk_flags: list[str]) -> str:
+    """Envuelve lo que se lee en una página de un portal (título, texto y enlaces)."""
+    flags = html_escape(",".join(risk_flags), quote=True)
+    return (
+        f'<{PAGE_WRAPPER_TAG} source_id="{source_id}" risk_flags="{flags}">\n'
+        f"{escape_wrapper_tag(text)}\n"
+        f"</{PAGE_WRAPPER_TAG}>"
     )
 
 

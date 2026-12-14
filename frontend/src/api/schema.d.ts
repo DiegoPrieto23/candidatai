@@ -10375,7 +10375,7 @@ export interface components {
             /** Blocked */
             blocked?: string | null;
             /** Blocked Code */
-            blocked_code?: ("no_agent" | "not_launchable" | "not_installed" | "no_headless" | "capability" | "untrusted" | "model") | null;
+            blocked_code?: ("no_agent" | "not_launchable" | "not_installed" | "no_headless" | "capability" | "untrusted" | "model" | "own_browser") | null;
             /** Warning */
             warning?: string | null;
         };

@@ -31,9 +31,9 @@ portals:
     sectors: all
     agent: true
     why: Generalista español, con un área por sector y búsqueda por puesto y provincia.
-    search: "https://www.infoempleo.com/trabajo/{role_slug}/"
-    search_place: "https://www.infoempleo.com/trabajo/{role_slug}/en_{place_slug}/"
-    checked: 2026-12-10
+    search: "https://www.infoempleo.com/trabajo/?search={role}"
+    search_place: "https://www.infoempleo.com/trabajo/?search={role}&region={place}"
+    checked: 2026-12-14
   trabajos:
     name: Trabajos.com
     domains: [trabajos.com]

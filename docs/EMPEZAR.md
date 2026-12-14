@@ -245,9 +245,9 @@ Las ofertas pueden entrar de varias formas; conviene empezar con una o dos:
 - **Portales de empleo**: con **Configurar con el agente**, en **Primeros pasos**, el agente
   recomienda los del sector (en España y en los países de las ubicaciones del perfil); también se
   añaden a mano en **Dónde buscar → Portales de empleo**. Después los recorre con el navegador. Los que no lo permiten salen aparte, con la forma de usarlos. Para
-  buscar (no para elegirlos), el agente tiene que poder usar el navegador: con Claude Code, con la
-  extensión Claude in Chrome, y el último de los **Primeros pasos** explica cómo conectarla. Con otros
-  agentes no está comprobado; sin navegador quedan las demás formas de esta lista.
+  buscar (no para elegirlos), Claude Code usa el navegador con la extensión Claude in
+  Chrome, y el último de los **Primeros pasos** explica cómo conectarla. Con Codex y otros agentes no
+  hay nada que instalar: CandidatAI abre una ventana propia y lee ahí los portales de acceso libre.
 - **Empresas de interés**: en **Buscar ofertas**, sección **Dónde buscar → Empresas con portal
   propio**. Si usan Greenhouse, Lever, Ashby y similares, sus ofertas nuevas llegan solas cada día.
 - **Alertas de empleo por correo** (LinkedIn, InfoJobs, Indeed…): **Dónde buscar → Alertas por

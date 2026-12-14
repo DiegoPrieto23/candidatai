@@ -88,7 +88,7 @@ describe('Buscar ofertas', () => {
 
   it('antes de la primera búsqueda avisa de conectar el agente con el navegador, y no después', async () => {
     localStorage.clear()
-    const browser = { agent: 'codex', agent_name: 'Codex CLI', supported: null, extension: null, worked: false }
+    const browser = { agent: 'claude', agent_name: 'Claude Code', supported: true, extension: null, worked: false }
     const title = 'Antes de la primera búsqueda: conectar el agente con el navegador'
     mockApi(routes([platform(1, 'InfoJobs')], { 'GET /agent': { ...launcher, browser } }))
     const view = renderApp('/buscar')
@@ -98,7 +98,8 @@ describe('Buscar ofertas', () => {
     view.unmount()
     localStorage.clear()
 
-    mockApi(routes([platform(1, 'InfoJobs')], { 'GET /agent': { ...launcher, browser: { ...browser, worked: true } } }))
+    // Ni si ya funcionó, ni con un agente que lee los portales en la ventana de la app.
+    mockApi(routes([platform(1, 'InfoJobs')], { 'GET /agent': { ...launcher, browser: { ...browser, agent: 'codex', supported: false } } }))
     renderApp('/buscar')
     await screen.findByRole('list', { name: 'Portales en los que buscar' })
     expect(screen.queryByRole('region', { name: title })).not.toBeInTheDocument()

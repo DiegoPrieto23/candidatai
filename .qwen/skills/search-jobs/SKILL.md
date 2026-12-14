@@ -66,6 +66,22 @@ paso 4): lo guarda el usuario con «Guardar» en su tarjeta.
    la activa él en la UI si quiere; nunca llames a `/sources/linkedin-public/…`. Para ella, las
    `search_urls` útiles son búsquedas `linkedin.com/jobs/search/?keywords=…&location=…`.
 
+## Con qué navegador se lee
+- **Si controlas el navegador del usuario** (tienes herramientas para abrir y leer páginas en él),
+  úsalo.
+- **Si no**, la app abre las páginas por ti en una ventana suya: `open_portal_page(source_id, url)`
+  devuelve el texto y los enlaces de cada una. No digas que no tienes navegador ni pidas instalar
+  nada: sigue con esta herramienta. Con ella:
+  - abre cada `search_url` y, para la página siguiente y para cada candidata, los enlaces que
+    devuelve la página (nunca direcciones inventadas). Si no hay enlace a la página siguiente o la
+    app no deja abrirlo, esa búsqueda acaba ahí (`pages`);
+  - la pausa entre páginas la pone la app;
+  - `access: login` no se puede (va sin sesión): sáltala, anótalo (`login_required`) y dilo;
+  - `blocked` (captcha o control anti-bot): no uses `request_user_action`; anota el incidente y sigue
+    con otro portal;
+  - al acabar, `finish_search` cierra la ventana. `no_browser`, solo si `open_portal_page` falla con
+    `error` en todos los portales.
+
 ## Modo búsqueda
 1. `get_profile()` y `list_sources(kind="agent_browse")`. Cada fuente trae su configuración en
    `browse` (con `browse.last_seen`: hasta dónde llegó la búsqueda anterior en cada `search_url`)

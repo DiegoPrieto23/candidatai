@@ -143,19 +143,24 @@ def test_no_agent_installed_and_unknown_cai_agent() -> None:
 
 
 def test_capabilities_block_when_false_and_warn_when_unchecked(manifest: Any) -> None:
-    # Codex: `browser: null` en el manifiesto real (sin comprobar): se puede, con aviso.
-    unchecked = resolve(action="search-jobs", agent="codex")
-    assert unchecked.usable and "Sin comprobar si Codex tiene navegador" in (
-        unchecked.warning or ""
-    )
-    assert resolve(action="search-jobs", agent="claude").warning is None
+    # Buscar no exige navegador: sin el suyo, el agente lee los portales con el de la app.
+    for agent in ("claude", "codex", "opencode"):
+        res = resolve(action="search-jobs", agent=agent)
+        assert res.usable and res.warning is None, agent
+    # Quien maneja el navegador del usuario busca en su ventana; Codex, sin ella.
+    own = resolve(action="search-jobs", agent="claude", mode="background")
+    assert own.blocked_code == "own_browser"
+    assert resolve(action="search-jobs", agent="codex", mode="background").usable
 
-    def no_browser_or_web(targets: dict[str, Any]) -> None:
-        targets["codex"]["capabilities"]["browser"] = False
+    manifest(lambda targets: targets["codex"]["capabilities"].update(web=None))
+    unchecked = resolve(action="research-company", agent="codex")
+    assert unchecked.usable and "Sin comprobar si Codex tiene" in (unchecked.warning or "")
+
+    def no_web(targets: dict[str, Any]) -> None:
         targets["codex"]["capabilities"]["web"] = False
 
-    manifest(no_browser_or_web)
-    for action in ("search-jobs", "research-company", "training-plan"):
+    manifest(no_web)
+    for action in ("research-company", "training-plan"):
         res = resolve(action=action, agent="codex")
         assert not res.usable and res.blocked_code == "capability", action
     assert resolve(action="assess-fit", agent="codex").usable
@@ -355,17 +360,17 @@ def test_background_uses_the_preferred_agent_and_model(
 def test_a_missing_capability_cannot_launch_and_says_why(
     client: TestClient, opened: list[str], manifest: Any
 ) -> None:
-    manifest(lambda targets: targets["codex"]["capabilities"].update(browser=False))
-    _put(client, {"actions": {"search-jobs": {"agent": "codex"}}})
-    effective = _effective(client, "search-jobs")
+    manifest(lambda targets: targets["codex"]["capabilities"].update(web=False))
+    _put(client, {"actions": {"training-plan": {"agent": "codex"}}})
+    effective = _effective(client, "training-plan")
     assert effective["agent"]["blocked_code"] == "capability"
-    assert "navegador" in effective["agent"]["blocked"]
-    response = client.post("/agent/launch", json={"action": "search-jobs"}, headers=JSON)
-    assert response.status_code == 422 and "navegador" in response.json()["error"]["message"]
+    assert "no tiene" in effective["agent"]["blocked"]
+    response = client.post("/agent/launch", json={"action": "training-plan"}, headers=JSON)
+    assert response.status_code == 422
     assert opened == []
     # Con otro agente, solo esta vez, sí.
     ok = client.post(
-        "/agent/launch", json={"action": "search-jobs", "agent": "claude"}, headers=JSON
+        "/agent/launch", json={"action": "search-jobs", "agent": "codex"}, headers=JSON
     )
     assert ok.status_code == 202
 

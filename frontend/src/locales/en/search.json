@@ -228,10 +228,9 @@
   "browserSetup": {
     "title": "Before your first search: connect your agent to the browser",
     "extension": "{{agent}} goes through the job boards with Google Chrome and the {{name}} extension. You need to install it and sign in to it to search; not to choose your job boards.",
-    "unchecked": "To search the job boards, your agent has to be able to use the browser, and this has not been checked with {{agent}}. You can try it: if it cannot, the search notice says so.",
     "supported": "{{agent}} goes through the job boards with your browser, which has to stay open during the search.",
-    "unsupported": "{{agent}} cannot use the browser, so it does not search the job boards.",
-    "alternatives": "Without the browser, jobs also arrive through <mail>email alerts</mail>, <companies>company career sites</companies> and the <button>browser button</button>.",
+    "unsupported": "{{agent}} does not control the browser, so CandidatAI opens a window of its own to read the job boards. There is nothing to install: just leave it open during the search. Job boards that ask you to sign in are left out.",
+    "alternatives": "Jobs also arrive through <mail>email alerts</mail>, <companies>company career sites</companies> and the <button>browser button</button>.",
     "connected": "It is already connected",
     "understood": "Got it"
   }

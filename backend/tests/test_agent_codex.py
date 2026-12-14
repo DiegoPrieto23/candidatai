@@ -52,6 +52,8 @@ def test_manifest_codex_headless_only_without_raw_job_text() -> None:
         "assistant",
         "assess-fit",
         "assess-fit-job",
+        # Lee portales con `open_portal_page`, sin terminal, web ni ficheros.
+        "search-jobs",
         "translate-summary",
         "generate-cv",
         "correct-cv",
@@ -135,6 +137,22 @@ def test_profile_enables_only_the_action_tools() -> None:
     for name in ("shell_tool", "multi_agent", "apps", "plugins", "browser_use", "computer_use"):
         assert features[name] is False
     assert features["code_mode"] == {"enabled": False}
+
+
+def test_profile_carries_the_whole_skill() -> None:
+    """Sin terminal no puede abrir SKILL.md: sus instrucciones van en el perfil de la ejecución."""
+    text = agent_run_config.codex_config("create-profile", PROFILE.agent, PREFIX)[
+        "developer_instructions"
+    ]
+    skill = (agent_run_config.SKILLS_DIR / "update-profile" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    assert skill.strip() in text
+    with_roles = agent_run_config.codex_config("generate-cv", PROFILE.agent, PREFIX)[
+        "developer_instructions"
+    ]
+    assert "# Skill generate-cv" in with_roles
+    assert "# Rol writer" in with_roles and "# Rol verifier" in with_roles
 
 
 def test_toml_round_trip() -> None:

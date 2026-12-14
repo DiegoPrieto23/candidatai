@@ -3,7 +3,7 @@
   "info": {
     "title": "CandidatAI",
     "description": "API local de CandidatAI para la UI.",
-    "version": "1.11.0"
+    "version": "1.12.0"
   },
   "paths": {
     "/status": {
@@ -44165,7 +44165,8 @@
                   "no_headless",
                   "capability",
                   "untrusted",
-                  "model"
+                  "model",
+                  "own_browser"
                 ]
               },
               {
