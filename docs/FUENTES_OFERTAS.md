@@ -321,7 +321,7 @@ hayas aprobado. Skill `search-jobs`.
   Domestika, Dribbble, Hosco, Colegios.es, TDRJOBS, JOB TODAY) o cierran su web a los agentes de IA
   (Tecnoempleo, JobFluent) se sugieren aparte, con la forma de usarlos sin agente: alertas por
   correo, el botón «Enviar a CandidatAI» o su API. Las plataformas que ya estaban guardadas no
-  cambian. Las sugerencias salen en Primeros pasos y en «Dónde buscar → Portales de empleo»
+  cambian. Las sugerencias salen en «Dónde buscar → Portales de empleo»
   mientras no hay ninguno, para el sector del perfil (sin sector o con «otro», solo los
   generalistas) y en España y los países de sus ubicaciones; «Añadir» abre «Añadir portal» ya
   relleno con sus búsquedas. El agente las lee con `get_portal_suggestions` en

@@ -1,6 +1,6 @@
 /**
  * Inicio con la app recién instalada: qué hace la app y qué es tu agente, y los pasos para empezar,
- * con su botón. El sector (fase 55.3, opcional: decide qué filtros y ayudas se enseñan; sin perfil se
+ * con su botón. El agente con el que trabajar (opcional: sin elegir, el primero instalado), el sector (fase 55.3, opcional: decide qué filtros y ayudas se enseñan; sin perfil se
  * guarda aparte y pasa al perfil al crearlo), tu perfil (sube tu CV y tu agente lo crea, o empiézalo
  * a mano en «Mi perfil») y dónde buscar (tu agente configura los portales con los puestos de tu
  * perfil) y, con un agente que pueda lanzarse, conectarlo con el navegador, que hace falta para buscar.
@@ -10,9 +10,9 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Trans, useTranslation } from 'react-i18next'
 import { CheckCircleIcon } from '@phosphor-icons/react'
-import { PortalSuggestions } from '@/components/PortalSuggestions'
 import { useEditableProfile, usePendingSector, usePlatforms, useSavePendingSector, useSourceDocuments } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
+import { AgentPicker, useChosenAgent } from '@/components/AgentPicker'
 import { SectorPicker } from '@/components/profile/SectorPicker'
 import { BrowserSetupBody } from '@/components/search/BrowserSetup'
 import { UploadCv } from '@/components/profile/StartFromCv'
@@ -56,7 +56,7 @@ function SectorStep({ hasProfile, profileSector }: { hasProfile: boolean; profil
   const store = (sector: Sector, text: string | null = null) =>
     save.mutate({ sector, sector_other: sector === 'other' && text?.trim() ? text.trim() : null }, { onSuccess: () => setChanging(sector === 'other') })
   return (
-    <Step n={1} done={chosen !== null} title={t('title')}>
+    <Step n={2} done={chosen !== null} title={t('title')}>
       {chosen !== null && name && !changing ? (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{tp('current', { name })}</span>
@@ -113,6 +113,9 @@ export function FirstSteps() {
   const platforms = usePlatforms()
   const cvs = useSourceDocuments('cv')
   const setup = useBrowserSetup()
+  const agent = useChosenAgent()
+  const { t: tSector } = useTranslation('profileEditor', { keyPrefix: 'sector.names' })
+  const pending = usePendingSector(profile.data?.exists === false)
   // Sin saberlo aún (o si falla), no se enseña: mejor nada que un aviso que no toca.
   if (!profile.isSuccess || !platforms.isSuccess) return null
   const hasProfile = profile.data.exists
@@ -120,6 +123,9 @@ export function FirstSteps() {
   if (hasProfile && hasPlatforms && (!setup || setup.done)) return null
   const hasCv = (cvs.data?.length ?? 0) > 0
   const sector = ((profile.data.profile as { preferences?: Preferences } | null | undefined)?.preferences?.sector ?? null) as Sector | null
+  // El sector elegido decide qué portales recomienda el agente, también antes de tener perfil.
+  const known = hasProfile ? sector : (pending.data?.sector ?? null)
+  const sectorName = known && known !== 'other' ? tSector(known) : null
   const agentLink = <Link to="/agente" className={LINK} />
 
   return (
@@ -137,8 +143,11 @@ export function FirstSteps() {
       </p>
       <p className="mt-4 text-sm font-medium">{t('intro')}</p>
       <ol className="mt-5 grid gap-6 text-sm">
+        <Step n={1} done={agent !== null} title={t('agent.title')}>
+          <AgentPicker />
+        </Step>
         <SectorStep hasProfile={hasProfile} profileSector={sector} />
-        <Step n={2} done={hasProfile} title={t('profile.title')}>
+        <Step n={3} done={hasProfile} title={t('profile.title')}>
           {hasProfile ? (
             <Link to="/perfil" className={LINK}>
               {t('profile.done')}
@@ -158,15 +167,14 @@ export function FirstSteps() {
             </>
           )}
         </Step>
-        <Step n={3} done={hasPlatforms} title={t('search.title')}>
+        <Step n={4} done={hasPlatforms} title={t('search.title')}>
           {hasPlatforms ? (
             <Link to="/fuentes/plataformas" className={LINK}>
               {t('search.done')}
             </Link>
           ) : (
             <>
-              <p className="text-muted-foreground">{t('search.body')}</p>
-              <PortalSuggestions />
+              <p className="text-muted-foreground">{sectorName ? t('search.bodySector', { sector: sectorName }) : t('search.body')}</p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <AgentButton action="configure-platforms" primary={hasProfile}>
                   {tAgent('actions.configure-platforms')}
@@ -179,7 +187,7 @@ export function FirstSteps() {
           )}
         </Step>
         {setup && (
-          <Step n={4} done={setup.done} title={t('browser.title')}>
+          <Step n={5} done={setup.done} title={t('browser.title')}>
             {setup.done ? (
               <Link to="/buscar" className={LINK}>
                 {t('browser.done')}
