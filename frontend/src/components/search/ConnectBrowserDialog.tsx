@@ -6,16 +6,16 @@ import type { Schemas } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 
-const STEPS = ['browser', 'install', 'account', 'restart', 'reconnect', 'search'] as const
+const STEPS = ['browser', 'install', 'account', 'restart', 'search', 'reconnect'] as const
 
 /**
- * Los pasos para instalar la extensión del agente, conectarla y buscar: «Cómo solucionarlo» en el
- * aviso de una búsqueda que no pudo empezar y, con `setup`, «Cómo conectarla» antes de la primera.
- * Cuál es y cómo se conecta sale del manifiesto.
+ * Los pasos para instalar la extensión del agente y buscar y, al final, conectarla a mano si el agente
+ * no la detecta: «Cómo solucionarlo» en el aviso de una búsqueda que no pudo empezar y, con `setup`,
+ * «Cómo conectarla» antes de la primera. Cuál es y cómo se conecta sale del manifiesto.
  */
-export function ConnectBrowserDialog({ extension, setup = false }: { extension: Schemas['BrowserExtension']; setup?: boolean }) {
+export function ConnectBrowserDialog({ agent, extension, setup = false }: { agent: string; extension: Schemas['BrowserExtension']; setup?: boolean }) {
   const { t } = useTranslation('nav', { keyPrefix: 'searchRun' })
-  const values = { name: extension.name, command: extension.connect_command, option: extension.reconnect_option }
+  const values = { agent, name: extension.name, command: extension.connect_command, option: extension.reconnect_option }
   const extra: Partial<Record<(typeof STEPS)[number], ReactNode>> = {
     install: (
       <Button asChild size="sm" variant="outline" className="mt-2">

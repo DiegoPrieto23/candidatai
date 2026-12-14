@@ -10,6 +10,13 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.13.3] - 2026-12-14
+
+### Changed
+
+- “How to connect it” and “How to fix it” say in which window to connect the browser extension by
+  hand, and leave it for last, only in case your agent does not detect it.
+
 ## [1.13.2] - 2026-12-14
 
 ### Fixed
@@ -779,7 +786,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.2...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.3...HEAD
+[1.13.3]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.2...v1.13.3
 [1.13.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.1...v1.13.2
 [1.13.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...v1.13.0

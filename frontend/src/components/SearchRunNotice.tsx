@@ -35,7 +35,8 @@ export function SearchRunNotice() {
   const dismiss = useDismissSearchRun()
   const runText = useRunText()
   // La extensión con la que el agente de «Buscar ofertas» maneja el navegador, si usa una.
-  const extension = useAgentLauncher().data?.browser?.extension ?? null
+  const browser = useAgentLauncher().data?.browser
+  const extension = browser?.extension ?? null
   const [minimized, setMinimized] = useState<string | null>(null)
 
   // Lo que llega mientras buscas se ve sin recargar: la bandeja, los recuentos, «última búsqueda».
@@ -154,7 +155,9 @@ export function SearchRunNotice() {
               <Link to="/bandeja">{t('seeInbox')}</Link>
             </Button>
           )}
-          {run.status === 'finished' && run.outcome === 'no_browser' && extension && <ConnectBrowserDialog extension={extension} />}
+          {run.status === 'finished' && run.outcome === 'no_browser' && browser && extension && (
+            <ConnectBrowserDialog agent={browser.agent_name} extension={extension} />
+          )}
         </div>
       </div>
       <div className="-mt-1 -mr-1 flex shrink-0">
