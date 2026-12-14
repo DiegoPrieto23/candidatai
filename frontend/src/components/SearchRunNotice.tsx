@@ -35,7 +35,7 @@ export function SearchRunNotice() {
   const dismiss = useDismissSearchRun()
   const runText = useRunText()
   // La extensión con la que el agente de «Buscar ofertas» maneja el navegador, si usa una.
-  const extension = useAgentLauncher().data?.browser_extension ?? null
+  const extension = useAgentLauncher().data?.browser?.extension ?? null
   const [minimized, setMinimized] = useState<string | null>(null)
 
   // Lo que llega mientras buscas se ve sin recargar: la bandeja, los recuentos, «última búsqueda».

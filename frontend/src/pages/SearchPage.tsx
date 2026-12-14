@@ -6,6 +6,7 @@ import type { SourceView } from '@/api/client'
 import { usePlatforms, useSearchRun, useSources } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
 import { EmptyState, ErrorState } from '@/components/States'
+import { BrowserSetupNotice } from '@/components/search/BrowserSetup'
 import { CompanyCards } from '@/components/search/CompanyCards'
 import { LaunchPanel } from '@/components/search/LaunchPanel'
 import { OffersPerPortal } from '@/components/search/OffersPerPortal'
@@ -53,20 +54,24 @@ export function SearchPage({ moreOpen = false, onMore = () => {} }: { moreOpen?:
   // Todos: la orden normal, «las plataformas activas».
   const search = { platform_ids: allChosen ? [] : chosen.map((s) => s.id) }
 
-  // La franja depende de tu perfil, no de tus portales: se ve siempre, también sin portales.
+  // La franja depende de tu perfil, no de tus portales: se ve siempre, también sin portales. El aviso
+  // del navegador va con ella: fuera, al aparecer la volvería a montar.
   const strip = (
-    <SearchStrip
-      count={<OffersPerPortal chosen={chosen} />}
-      action={
-        platforms.isPending ? (
-          <Skeleton className="h-44" />
-        ) : (
-          <LaunchPanel chosen={chosen} companies={companies} none={usable.length === 0} search={search} searching={searching} />
-        )
-      }
-      moreOpen={moreOpen}
-      onMore={onMore}
-    />
+    <>
+      {usable.length > 0 && <BrowserSetupNotice />}
+      <SearchStrip
+        count={<OffersPerPortal chosen={chosen} />}
+        action={
+          platforms.isPending ? (
+            <Skeleton className="h-44" />
+          ) : (
+            <LaunchPanel chosen={chosen} companies={companies} none={usable.length === 0} search={search} searching={searching} />
+          )
+        }
+        moreOpen={moreOpen}
+        onMore={onMore}
+      />
+    </>
   )
 
   if (platforms.isPending || platforms.isError) {

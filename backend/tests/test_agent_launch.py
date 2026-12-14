@@ -12,7 +12,7 @@ from app.api.deps import UI_ORIGIN
 from app.api.main import create_app
 from app.core import migrations
 from app.core.db import session_scope
-from app.models import Milestone, Source
+from app.models import Milestone, Source, SourceRun
 from app.models.base import utcnow
 from app.services import agent_launch, chrome, container, events, process, terminals
 from app.services.agent_launch import LaunchError
@@ -207,16 +207,32 @@ def test_get_agent_says_whether_chrome_is_installed(
     assert client.get("/agent").json()["chrome_installed"] is None
 
 
-def test_get_agent_gives_the_browser_extension_of_the_agent_that_searches(
+def test_get_agent_gives_the_browser_of_the_agent_that_searches(
     client: TestClient, opened: list[tuple[str, str]]
 ) -> None:
-    """El aviso de una búsqueda sin navegador explica cómo conectarla; sin ella, no da pasos."""
-    extension = client.get("/agent").json()["browser_extension"]
-    assert extension["name"] == "Claude in Chrome"
-    assert extension["url"].startswith("https://")
+    """Inicio y «Buscar ofertas» explican cómo conectarlo; sin extensión conocida, no dan pasos."""
+    browser = client.get("/agent").json()["browser"]
+    assert (browser["agent"], browser["supported"], browser["worked"]) == ("claude", True, False)
+    assert browser["extension"]["name"] == "Claude in Chrome"
+    assert browser["extension"]["url"].startswith("https://")
     saved = client.put("/agent/preferences", json={"actions": {"search-jobs": {"agent": "codex"}}})
     assert saved.status_code == 200, saved.text
-    assert client.get("/agent").json()["browser_extension"] is None
+    browser = client.get("/agent").json()["browser"]
+    assert (browser["agent"], browser["supported"], browser["extension"]) == ("codex", None, None)
+
+
+@pytest.mark.parametrize(
+    ("actor", "found", "worked"), [("agent", 3, True), ("agent", 0, False), ("system", 3, False)]
+)
+def test_the_browser_works_once_the_agent_has_seen_jobs_in_a_portal(
+    client: TestClient, opened: list[tuple[str, str]], actor: str, found: int, worked: bool
+) -> None:
+    with session_scope() as session:
+        source = Source(kind="agent_browse", name="InfoJobs", config={})
+        session.add(source)
+        session.flush()
+        session.add(SourceRun(source_id=source.id, actor=actor, found=found, errors=[]))
+    assert client.get("/agent").json()["browser"]["worked"] is worked
 
 
 def test_get_lists_agent_and_actions(client: TestClient, opened: list[tuple[str, str]]) -> None:

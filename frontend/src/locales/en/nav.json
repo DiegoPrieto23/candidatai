@@ -147,10 +147,13 @@
       },
       "search": {
         "title": "Search again",
-        "body": "In “Search jobs”, press “Search now”. If a job board asks you to sign in, do it in Chrome."
+        "body": "In “Search jobs”, press “Search now”. If a job board asks you to sign in, do it in Chrome.",
+        "first": "Search jobs"
       },
       "help": "Official guide and other problems",
-      "goSearch": "Go to “Search jobs”"
+      "goSearch": "Go to “Search jobs”",
+      "open": "How to connect it",
+      "introSetup": "To search the job boards, your agent needs the {{name}} extension connected. You only do this once."
     },
     "stopped": {
       "title": "Your agent stopped before the end",

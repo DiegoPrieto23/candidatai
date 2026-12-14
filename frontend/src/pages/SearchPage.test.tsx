@@ -86,6 +86,24 @@ describe('Buscar ofertas', () => {
     expect(body.search).toEqual({ platform_ids: [], search_run_id: 5 })
   })
 
+  it('antes de la primera búsqueda avisa de conectar el agente con el navegador, y no después', async () => {
+    localStorage.clear()
+    const browser = { agent: 'codex', agent_name: 'Codex CLI', supported: null, extension: null, worked: false }
+    const title = 'Antes de la primera búsqueda: conectar el agente con el navegador'
+    mockApi(routes([platform(1, 'InfoJobs')], { 'GET /agent': { ...launcher, browser } }))
+    const view = renderApp('/buscar')
+    const notice = await screen.findByRole('region', { name: title })
+    await userEvent.click(within(notice).getByRole('button', { name: 'Entendido' }))
+    expect(screen.queryByRole('region', { name: title })).not.toBeInTheDocument()
+    view.unmount()
+    localStorage.clear()
+
+    mockApi(routes([platform(1, 'InfoJobs')], { 'GET /agent': { ...launcher, browser: { ...browser, worked: true } } }))
+    renderApp('/buscar')
+    await screen.findByRole('list', { name: 'Portales en los que buscar' })
+    expect(screen.queryByRole('region', { name: title })).not.toBeInTheDocument()
+  })
+
   it('cada portal dice qué trajo y por qué paró, con las cifras de la leyenda', async () => {
     const run = (id: number, extra: Record<string, unknown>) => ({
       id, actor: 'agent', started_at: '2026-10-30T08:00:00Z', finished_at: null, errors: [], existing: 0, skipped_known: 0, filtered_out: 0, ...extra,

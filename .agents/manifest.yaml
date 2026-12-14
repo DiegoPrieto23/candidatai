@@ -10,7 +10,8 @@
 # `capabilities` (qué sabe hacer; `isolation_level` es el nivel de docs/AGENTS_COMPAT.md). `null` en
 # una capacidad = sin comprobar. `capabilities.headless` no se escribe: se deriva de `launch.headless`.
 # `info.browser_extension`: la extensión con la que el agente maneja el navegador, si usa una; la UI
-# explica cómo instalarla y conectarla cuando una búsqueda no puede empezar.
+# explica cómo instalarla y conectarla en «Primeros pasos», en «Buscar ofertas» y cuando una búsqueda
+# no puede empezar.
 # El backend lo lee solo con app/services/agent_registry.py, que valida cada clave.
 #
 # `models` (fase 24.3): `fast` y `capable` son el modelo de cada `tier` de los roles (null = hereda

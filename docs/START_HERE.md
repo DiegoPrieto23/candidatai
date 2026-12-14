@@ -243,6 +243,10 @@ Jobs can come in several ways; start with one or two:
 - **Job boards**: in **Getting started** and in **Where to search → Job boards**, the app suggests
   the ones for your sector (in Spain and in the countries of your locations), and your agent
   browses them with your browser. Those that do not allow it are listed apart, with how to use them.
+  To search (not to choose them), your agent has to be able to use the browser: with Claude Code,
+  through the Claude in Chrome extension, and the last step of **Getting started** explains how to
+  connect it. With other agents this has not been checked; without the browser you still have the other
+  ways in this list.
 - **Companies you would like to work for**: in **Search jobs**, the **Where to search → Company career sites** section. If they use Greenhouse, Lever,
   Ashby and the like, their new jobs arrive every day by themselves.
 - **Job alerts by email** (LinkedIn, InfoJobs, Indeed…): **Where to search → Email alerts**, add your mailbox step by step.

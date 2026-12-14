@@ -10,6 +10,16 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-14
+
+### Added
+
+- "Getting started" has one more step, "Connect your agent to the browser", needed to search the job
+  boards. With Claude Code it explains how to install and connect the Claude in Chrome extension; with
+  other agents, it says it has not been checked and how else jobs arrive. The same notice shows in
+  "Search jobs" until a search brings jobs or you confirm it. Before, it was only explained once a
+  search had already failed.
+
 ## [1.9.2] - 2026-12-14
 
 ### Changed
@@ -707,7 +717,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.8.0...v1.9.0

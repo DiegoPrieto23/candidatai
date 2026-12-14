@@ -78,6 +78,10 @@
       "doneLink": "Change it in “My profile”",
       "pickInProfile": "Choose it in “My profile”",
       "saveError": "The sector could not be saved: {{error}}"
+    },
+    "browser": {
+      "title": "Connect your agent to the browser",
+      "done": "Done: go to “Search jobs”"
     }
   },
   "update": {

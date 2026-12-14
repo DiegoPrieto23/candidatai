@@ -9,10 +9,11 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 const STEPS = ['browser', 'install', 'account', 'restart', 'reconnect', 'search'] as const
 
 /**
- * «Cómo solucionarlo» en el aviso de una búsqueda que no pudo empezar: los pasos para instalar la
- * extensión del agente, conectarla y volver a buscar. Cuál es y cómo se conecta sale del manifiesto.
+ * Los pasos para instalar la extensión del agente, conectarla y buscar: «Cómo solucionarlo» en el
+ * aviso de una búsqueda que no pudo empezar y, con `setup`, «Cómo conectarla» antes de la primera.
+ * Cuál es y cómo se conecta sale del manifiesto.
  */
-export function ConnectBrowserDialog({ extension }: { extension: Schemas['BrowserExtension'] }) {
+export function ConnectBrowserDialog({ extension, setup = false }: { extension: Schemas['BrowserExtension']; setup?: boolean }) {
   const { t } = useTranslation('nav', { keyPrefix: 'searchRun' })
   const values = { name: extension.name, command: extension.connect_command, option: extension.reconnect_option }
   const extra: Partial<Record<(typeof STEPS)[number], ReactNode>> = {
@@ -30,13 +31,13 @@ export function ConnectBrowserDialog({ extension }: { extension: Schemas['Browse
     <Dialog>
       <DialogTrigger asChild>
         <Button size="sm" variant="outline">
-          {t('no_browser.fix')}
+          {setup ? t('connect.open') : t('no_browser.fix')}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t('connect.title')}</DialogTitle>
-          <DialogDescription>{t('connect.intro', values)}</DialogDescription>
+          <DialogDescription>{t(setup ? 'connect.introSetup' : 'connect.intro', values)}</DialogDescription>
         </DialogHeader>
         <ol className="space-y-4 text-sm">
           {STEPS.map((step, index) => (
@@ -45,7 +46,7 @@ export function ConnectBrowserDialog({ extension }: { extension: Schemas['Browse
                 {index + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-medium">{t(`connect.${step}.title`, values)}</p>
+                <p className="font-medium">{setup && step === 'search' ? t('connect.search.first') : t(`connect.${step}.title`, values)}</p>
                 <p className="mt-0.5 text-pretty text-muted-foreground">
                   <Trans
                     t={t}
