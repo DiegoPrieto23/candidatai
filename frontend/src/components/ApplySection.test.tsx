@@ -47,15 +47,24 @@ describe('Candidatura asistida en la ficha', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: NAME })).not.toBeInTheDocument())
   })
 
-  it('en LinkedIn solo abre y prepara', async () => {
-    mockApi({
-      ...base('approved'),
-      'GET /jobs/1/apply': assistedApplication({ mode: 'open', domain: 'www.linkedin.com' }),
-    })
-    renderApp('/jobs/1?tab=application')
-    const region = await section()
-    expect(await within(region).findByRole('button', { name: 'Abrir y preparar' })).toBeInTheDocument()
-    expect(within(region).getByText(/LinkedIn no se automatiza/)).toBeInTheDocument()
+  it('en LinkedIn la oferta se abre en tu navegador, aunque un intento anterior la abriera en el de CandidatAI', async () => {
+    const url = 'https://www.linkedin.com/jobs/view/1'
+    const opened = attemptView({ platform: 'linkedin', mode: 'open', status: 'manual', url, fields: [], can_fill_page: true })
+    for (const attempt of [null, opened]) {
+      mockApi({
+        ...base(),
+        'GET /jobs/1/apply': assistedApplication({ mode: 'open', domain: 'www.linkedin.com', url, portal: 'LinkedIn', attempt }),
+      })
+      const { unmount } = renderApp('/jobs/1?tab=application')
+      const region = await section()
+      const link = await within(region).findByRole('link', { name: 'Abrir la oferta en LinkedIn' })
+      expect(link).toHaveAttribute('href', url)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(within(region).getByText(/En LinkedIn no se automatiza nada/)).toBeInTheDocument()
+      const buttons = within(region).getAllByRole('button').map((b) => b.textContent)
+      expect(buttons).toEqual(['Marcar como enviada', 'Rellenar ese formulario'])
+      unmount()
+    }
   })
 
   it('enseña la revisión: captura, campos y avisos', async () => {
@@ -259,13 +268,13 @@ describe('Candidatura asistida en la ficha', () => {
     })
   })
 
-  it('abierta en el portal: «Rellenar esta página» rellena la pestaña que tienes delante', async () => {
+  it('sin formulario reconocido: «Rellenar esta página» rellena la pestaña que tienes delante', async () => {
     const opened = attemptView({
-      platform: 'board',
-      mode: 'open',
-      status: 'manual',
-      url: 'https://www.glassdoor.es/job-listing/1',
-      domain: 'www.glassdoor.es',
+      platform: 'unknown',
+      mode: 'fill',
+      status: 'needs_user',
+      url: 'https://empresa.example/empleo/1',
+      domain: 'empresa.example',
       fields: [],
       warnings: [],
       consents: [],
@@ -277,7 +286,7 @@ describe('Candidatura asistida en la ficha', () => {
     })
     const calls = mockApi({
       ...base(),
-      'GET /jobs/1/apply': assistedApplication({ attempt: opened, mode: 'open', portal: 'Glassdoor' }),
+      'GET /jobs/1/apply': assistedApplication({ attempt: opened }),
       'POST /apply/5/fill-page': { status: 202, body: { ...opened, status: 'queued' } },
     })
     renderApp('/jobs/1?tab=application')

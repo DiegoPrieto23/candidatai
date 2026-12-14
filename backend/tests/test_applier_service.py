@@ -406,6 +406,34 @@ def test_job_board_offer_is_opened_not_filled(db: None) -> None:
     assert queued("apply_fill") == []
 
 
+def test_linkedin_is_one_more_job_board(db: None) -> None:
+    """La UI la abre en el navegador habitual; el formulario de la empresa sí se rellena."""
+    with session_scope() as session:
+        job_id = cv_ready_job(session, "https://www.linkedin.com/jobs/view/1")
+        state = service.get_state(session, job_id)
+        assert (state.mode, state.portal, state.can_prepare) == ("open", "LinkedIn", True)
+        with pytest.raises(ApplierError) as info:
+            service.prepare(session, job_id, "https://www.linkedin.com/jobs/view/1/apply")
+        assert info.value.code == "invalid_url"
+        view = service.prepare(session, job_id, "https://jobs.lever.co/acme/1")
+        assert (view.platform, view.mode) == ("lever", "fill")
+
+
+@pytest.mark.parametrize(
+    ("url", "channel"),
+    [("https://www.linkedin.com/jobs/view/1", "linkedin_manual"), (GLASSDOOR, "portal_manual")],
+)
+def test_sent_from_the_usual_browser_keeps_its_channel(db: None, url: str, channel: str) -> None:
+    with session_scope() as session:
+        job_id = cv_ready_job(session, url)
+        service.mark_manual_done(session, job_id)
+        session.flush()
+        sent = session.scalars(
+            select(Event).where(Event.job_id == job_id, Event.type == "applied_manually")
+        ).one()
+        assert sent.payload["channel"] == channel
+
+
 def test_prepare_with_the_company_form_url(db: None) -> None:
     with session_scope() as session:
         job_id = cv_ready_job(session, GLASSDOOR)

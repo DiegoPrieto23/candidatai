@@ -73,15 +73,12 @@
     "missing_other": "{{count}} required fields are missing: complete them in the browser and click “Review again”, or finish it yourself.",
     "send": "Send",
     "rescan": "Review again",
-    "reopen": "Reopen the job",
     "finishMyself": "Finish it yourself",
     "checkFirst": "Before marking it as sent, check on the website or in your email that it arrived.",
     "working": "Working in the browser…"
   },
   "prepare": {
-    "linkedin": "LinkedIn is not automated: the job will open in CandidatAI's browser and you copy the package from above.",
     "fill": "{{domain}} will open in CandidatAI's browser and the form will be filled in. Nothing is sent until you confirm.",
-    "openAndPrepare": "Open and prepare",
     "again": "Prepare again",
     "prepare": "Prepare application"
   },
@@ -92,9 +89,11 @@
   },
   "portal": {
     "intro": "{{portal}} is a job board and blocks automated browsers, so the job opens in your browser, with your session.",
+    "introLinkedin": "Nothing is automated on LinkedIn: the job opens in your browser, with your session.",
     "step1": "Open the job and click “Apply”.",
-    "step2": "If it takes you to the company's form, copy that page's address and paste it below: CandidatAI fills it in its browser and stops before sending.",
-    "step3": "If the application is completed inside {{portal}}, finish it there (the CV is in “Application package”) and click “Mark as sent”.",
+    "step1Linkedin": "Open the job and click “Easy Apply” or “Apply”.",
+    "step2": "If the application is completed inside {{portal}}, finish it there (the CV is in “Application package”) and click “Mark as sent”.",
+    "step3": "If it takes you to the company's website, copy the address of the form and paste it below: CandidatAI fills it in its own browser and stops before sending.",
     "open": "Open the job on {{portal}}"
   },
   "docker": {
@@ -109,7 +108,7 @@
   },
   "fillFailed": "Could not fill in the form.",
   "openBrowser": {
-    "title": "Opens CandidatAI's browser so you can sign in to your job boards. It has its own profile, separate from your Chrome.",
+    "title": "Opens CandidatAI's browser, in case the company's website asks you to sign in. It has its own profile, separate from your usual browser.",
     "label": "Open browser"
   }
 }

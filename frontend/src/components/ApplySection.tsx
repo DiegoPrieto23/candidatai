@@ -43,13 +43,15 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/errors'
-import { codeLabel, i18n, serverText } from '@/lib/i18n'
+import { codeLabel, serverText } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 /** Etapas en las que la sección puede tener algo que enseñar. */
 const APPLY_STAGES = new Set<Stage>(['approved', 'cv_ready', 'applied', 'in_process', 'closed'])
 /** Intentos con pantalla de revisión. */
 const REVIEW = new Set(['ready', 'needs_user', 'submit_failed', 'submit_unconfirmed', 'manual'])
+/** El navegador de CandidatAI está trabajando en el intento. */
+const WORKING = new Set(['queued', 'filling', 'submitting'])
 /** Después de un intento así, se puede preparar otro. */
 const RETRY = new Set(['failed', 'cancelled', 'needs_user', 'submit_failed', 'submit_unconfirmed', 'manual'])
 /** «Marcar como enviada» tras terminar tú. */
@@ -380,7 +382,7 @@ function Review({ state, attempt, stage }: { state: AssistedApplication; attempt
           onClick={() => focus.mutate(attempt.id)}
         >
           <BrowserIcon />
-          {attempt.mode === 'open' ? t('review.reopen') : t('review.finishMyself')}
+          {t('review.finishMyself')}
         </Button>
         {MANUAL.has(attempt.status) && <ManualDone jobId={attempt.job_id} />}
         {attempt.status === 'submit_unconfirmed' && (
@@ -403,11 +405,6 @@ function Review({ state, attempt, stage }: { state: AssistedApplication; attempt
       <SubmitDialog attempt={confirming} onClose={() => setConfirming(null)} />
     </div>
   )
-}
-
-function prepareText(state: AssistedApplication): string {
-  if (state.mode === 'open') return i18n.t('apply:prepare.linkedin')
-  return i18n.t('apply:prepare.fill', { domain: state.domain })
 }
 
 /**
@@ -453,25 +450,27 @@ function FormUrl({ state }: { state: AssistedApplication }) {
 }
 
 /**
- * Oferta de un portal de empleo. Los portales bloquean los navegadores automatizados
- * (Cloudflare…) y eso no se esquiva: la oferta se abre en tu navegador, con tu sesión. Desde ahí
- * pegas el enlace al formulario de la empresa y CandidatAI lo rellena en el suyo.
+ * Oferta de LinkedIn o de otro portal de empleo. LinkedIn no se automatiza y los demás bloquean los
+ * navegadores automatizados (Cloudflare…), y eso no se esquiva: la oferta se abre en tu navegador,
+ * con tu sesión. Desde ahí pegas el enlace al formulario de la empresa y CandidatAI lo rellena en el
+ * suyo.
  */
 function PortalApply({ state, stage, again }: { state: AssistedApplication; stage: Stage | null; again: boolean }) {
   const { t } = useTranslation('apply', { keyPrefix: 'portal' })
   const portal = state.portal ?? state.domain
+  const linkedin = portal === 'LinkedIn'
   const canFill = stage === 'cv_ready'
   return (
     <div className="space-y-4">
       {!again && (
         <>
           <p className="text-sm text-muted-foreground">
-            {t('intro', { portal })}
+            {linkedin ? t('introLinkedin') : t('intro', { portal })}
           </p>
           <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-            <li>{t('step1')}</li>
-            <li>{t('step2')}</li>
-            <li>{t('step3', { portal })}</li>
+            <li>{linkedin ? t('step1Linkedin') : t('step1')}</li>
+            <li>{t('step2', { portal })}</li>
+            {canFill && <li>{t('step3')}</li>}
           </ol>
         </>
       )}
@@ -527,19 +526,17 @@ function Prepare({
     return again ? null : <Notice tone="muted">{state.reason}</Notice>
   }
   if (state.portal) return <PortalApply state={state} stage={stage} again={again} />
-  const open = state.mode === 'open'
-  const label = open ? t('openAndPrepare') : again ? t('again') : t('prepare')
   return (
     <div className="space-y-3">
-      {!again && <p className="text-sm text-muted-foreground">{prepareText(state)}</p>}
+      {!again && <p className="text-sm text-muted-foreground">{t('fill', { domain: state.domain })}</p>}
       <Button
         type="button"
         size="sm"
-        variant={again ? 'ghost' : 'default'}
+        variant={again ? 'outline' : 'default'}
         disabled={prepare.isPending}
         onClick={() => prepare.mutate(undefined)}
       >
-        {label}
+        {again ? t('again') : t('prepare')}
       </Button>
       {prepare.error && (
         <p role="alert" className="text-sm text-destructive">
@@ -584,7 +581,12 @@ function Body({ state, stage }: { state: AssistedApplication; stage: Stage | nul
   // Un intento de antes de pasar a Docker no se puede seguir: aquí no está su navegador.
   if (state.in_docker) return <DockerApply state={state} stage={stage} />
   if (!attempt || attempt.status === 'cancelled') return <Prepare state={state} stage={stage} />
-  if (attempt.status === 'queued' || attempt.status === 'filling' || attempt.status === 'submitting') {
+  // Un intento que solo abrió la oferta no tiene nada que revisar: en un portal se sigue en tu
+  // navegador, con los mismos pasos que sin intento.
+  if (state.portal && attempt.mode === 'open' && !WORKING.has(attempt.status)) {
+    return <Prepare state={state} stage={stage} />
+  }
+  if (WORKING.has(attempt.status)) {
     return <Busy attempt={attempt} />
   }
   if (attempt.status === 'failed') {
@@ -599,12 +601,15 @@ function Body({ state, stage }: { state: AssistedApplication; stage: Stage | nul
   return null
 }
 
-/** Abre el navegador de CandidatAI con su página de inicio, para iniciar sesión en los portales. */
+/**
+ * Abre el navegador de CandidatAI, para iniciar sesión en la web de una empresa. El aviso va en su
+ * propia línea, debajo de la cabecera: así el botón no se mueve al pulsarlo.
+ */
 function OpenBrowser() {
   const { t } = useTranslation('apply', { keyPrefix: 'openBrowser' })
   const open = useOpenBrowser()
   return (
-    <div className="flex flex-col items-end gap-1">
+    <>
       <Button
         type="button"
         variant="outline"
@@ -616,13 +621,17 @@ function OpenBrowser() {
         <BrowserIcon />
         {t('label')}
       </Button>
-      {open.isSuccess && <span className="text-xs text-muted-foreground">{open.data.message}</span>}
-      {open.error && (
-        <span role="alert" className="text-xs text-destructive">
-          {errorMessage(open.error)}
-        </span>
+      {open.isSuccess && (
+        <p role="status" className="basis-full text-right text-xs text-muted-foreground">
+          {open.data.message}
+        </p>
       )}
-    </div>
+      {open.error && (
+        <p role="alert" className="basis-full text-right text-xs text-destructive">
+          {errorMessage(open.error)}
+        </p>
+      )}
+    </>
   )
 }
 
@@ -655,13 +664,13 @@ export function ApplySection({ job }: { job: JobView }) {
       className="scroll-mt-6 rounded-xl border bg-card p-5 sm:p-6"
     >
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-64 flex-1">
           <h2 className="text-base font-semibold tracking-tight">{t('title')}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {data?.in_docker ? t('docker.sectionIntro') : t('intro')}
           </p>
         </div>
-        {!data?.in_docker && <OpenBrowser />}
+        {data && !data.in_docker && !data.portal && <OpenBrowser />}
       </div>
       {isPending ? (
         <Skeleton className="h-16" />

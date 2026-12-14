@@ -295,7 +295,8 @@ Una oferta puede encajar en el papel y aun así no merecer la pena. El código m
    ese token, pulsa el envío. Los datos sensibles (género, origen, discapacidad…) nunca se
    rellenan solos y los consentimientos obligatorios los aceptas al confirmar.
 2. **LinkedIn**: nunca candidaturas automáticas ni scraping. La app prepara el paquete (CV,
-   respuestas) y abre el enlace. Las ofertas de LinkedIn entran por sus alertas por correo, por el
+   respuestas) y la oferta se abre en tu navegador, con tu sesión, como en el resto de portales
+   (punto 3). Las ofertas de LinkedIn entran por sus alertas por correo, por el
    botón «Enviar a CandidatAI» (acción tuya, oferta a oferta) y, solo si lo activas tú en la UI,
    por la búsqueda con el navegador del agente (§8).
    Tampoco se edita tu perfil desde el agente: el skill `review-linkedin` propone los textos y
