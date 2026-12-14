@@ -35,7 +35,8 @@ function subscribe(listener: () => void) {
 
 export interface BrowserSetup {
   browser: Schemas['AgentBrowser']
-  /** Ya funcionó en una búsqueda, o quien usa la app dice que está hecho. */
+  /** Ya funcionó en una búsqueda, quien usa la app dice que está hecho, o no hay nada que conectar: sin
+   * navegador propio, el agente lee los portales en una ventana de la app. */
   done: boolean
   confirm: () => void
 }
@@ -49,5 +50,5 @@ export function useBrowserSetup(): BrowserSetup | null {
   const browser = useAgentLauncher().data?.browser
   const confirmed = useSyncExternalStore(subscribe, read)
   if (!browser) return null
-  return { browser, done: browser.worked || confirmed === browser.agent, confirm: () => confirm(browser.agent) }
+  return { browser, done: browser.worked || !browser.supported || confirmed === browser.agent, confirm: () => confirm(browser.agent) }
 }

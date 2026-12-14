@@ -218,7 +218,7 @@ def test_get_agent_gives_the_browser_of_the_agent_that_searches(
     saved = client.put("/agent/preferences", json={"actions": {"search-jobs": {"agent": "codex"}}})
     assert saved.status_code == 200, saved.text
     browser = client.get("/agent").json()["browser"]
-    assert (browser["agent"], browser["supported"], browser["extension"]) == ("codex", None, None)
+    assert (browser["agent"], browser["supported"], browser["extension"]) == ("codex", False, None)
 
 
 @pytest.mark.parametrize(

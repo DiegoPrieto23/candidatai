@@ -382,7 +382,7 @@ describe('Primeros pasos (app recién instalada)', () => {
     expect(within(cards).getAllByRole('button')).toHaveLength(2)
     expect(within(cards).getByRole('button', { name: /Claude Code.*Busca en los portales con el navegador/ })).toHaveAttribute('aria-pressed', 'false')
     expect(within(steps).getByText(/sin instalar: Qwen Code\./)).toBeInTheDocument()
-    await userEvent.click(within(cards).getByRole('button', { name: /Codex.*sin comprobar/ }))
+    await userEvent.click(within(cards).getByRole('button', { name: /Codex.*una ventana de CandidatAI/ }))
     expect(await within(steps).findByText('Agente: Codex')).toBeInTheDocument()
     // Elegirlo no pierde el modelo de cada agente.
     expect(calls.find((c) => c.path === '/agent/preferences')?.body).toEqual({
@@ -425,13 +425,11 @@ describe('Primeros pasos (app recién instalada)', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Primeros pasos' })).not.toBeInTheDocument())
     view.unmount()
 
-    // Con otro agente vuelve a salir: no tiene extensión conocida, y se dice qué más hay.
+    // Con otro agente no hay nada que conectar: la app abre los portales en una ventana suya.
     mockApi({ ...routes, 'GET /agent': agent({ agent: 'codex', agent_name: 'Codex CLI', supported: null, extension: null }) })
     const other = renderApp('/')
-    const again = await screen.findByRole('region', { name: 'Primeros pasos' })
-    expect(within(again).getByText(/con Codex CLI no está comprobado/)).toBeInTheDocument()
-    expect(within(again).getByRole('link', { name: 'alertas por correo' })).toHaveAttribute('href', '/fuentes/correo')
-    expect(within(again).queryByRole('button', { name: 'Cómo conectarla' })).not.toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1 })
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Primeros pasos' })).not.toBeInTheDocument())
     other.unmount()
 
     // Si una búsqueda ya trajo ofertas, no hay nada que conectar.

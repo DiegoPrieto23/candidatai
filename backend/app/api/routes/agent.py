@@ -483,6 +483,7 @@ def start_agent_run(session: SessionDep, body: LaunchBody) -> agent_runs.AgentRu
             model=body.model,
             preset=body.preset,
             profile_item=body.profile_item,
+            search=body.search,
         )
     except LaunchError as exc:
         _raise(exc)

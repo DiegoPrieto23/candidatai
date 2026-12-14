@@ -53,6 +53,7 @@
     "not_installed": "This agent is not installed.",
     "no_headless": "This agent cannot run in the background.",
     "capability": "This agent lacks a capability the action needs.",
+    "own_browser": "This agent searches with your browser: only in a window.",
     "untrusted": "Level C with untrusted content: terminal only.",
     "model": "The chosen model is not valid for this agent."
   },

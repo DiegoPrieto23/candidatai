@@ -228,10 +228,9 @@
   "browserSetup": {
     "title": "Antes de la primera búsqueda: conectar el agente con el navegador",
     "extension": "{{agent}} recorre los portales con Google Chrome y la extensión {{name}}. Hace falta instalarla e iniciar sesión en ella para buscar; para elegir los portales, no.",
-    "unchecked": "Para buscar en los portales, el agente tiene que poder usar el navegador, y con {{agent}} no está comprobado. Se puede probar: si no puede, el aviso de la búsqueda lo dice.",
     "supported": "{{agent}} recorre los portales con el navegador, que tiene que estar abierto durante la búsqueda.",
-    "unsupported": "{{agent}} no puede usar el navegador, así que no busca en los portales.",
-    "alternatives": "Sin navegador, las ofertas también llegan por las <mail>alertas por correo</mail>, las <companies>empresas con portal propio</companies> y el <button>botón del navegador</button>.",
+    "unsupported": "{{agent}} no maneja el navegador, así que CandidatAI abre una ventana propia para leer los portales. Está lista para usar: basta con dejarla abierta durante la búsqueda. Los portales que piden iniciar sesión quedan fuera.",
+    "alternatives": "Las ofertas también llegan por las <mail>alertas por correo</mail>, las <companies>empresas con portal propio</companies> y el <button>botón del navegador</button>.",
     "connected": "Ya está conectada",
     "understood": "Entendido"
   }

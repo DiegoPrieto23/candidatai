@@ -430,6 +430,10 @@ Cuando el agente recorre portales con tu navegador (skill `search-jobs`, detalle
   a los agentes de IA y sus condiciones de uso no prohíben el acceso automático (`agent: true` en
   `config/job_portals.yaml`). Los demás se proponen para usarlos con alertas por correo, el botón
   «Enviar a CandidatAI» o su API, nunca para recorrerlos.
+- **Dos navegadores:** el tuyo, si tu agente lo controla; si no, una ventana de la propia app
+  (`open_portal_page`), siempre a la vista, sin sesión y solo para portales de acceso libre. En ella
+  los dominios, el robots.txt (dirección a dirección) y la pausa los impone el código; LinkedIn,
+  nunca. No disimula que la maneja un programa: si un portal la bloquea, se para.
 - **Solo lectura:** nada de «Solicitar», «Guardar», «Seguir», «Contactar» ni formularios.
 - **Captchas, anti-bot o login inesperado:** se para esa plataforma y se anota. El login lo haces
   tú; los captchas no se resuelven ni se esquivan.

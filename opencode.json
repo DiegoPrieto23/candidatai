@@ -62,6 +62,7 @@
     "candidatai_ask_skills": "allow",
     "candidatai_mark_skill_gap": "allow",
     "candidatai_finish_task": "allow",
+    "candidatai_open_portal_page": "allow",
     "candidatai_finish_search": "allow",
     "candidatai_list_agent_requests": "allow",
     "candidatai_get_assistant_request": "allow",

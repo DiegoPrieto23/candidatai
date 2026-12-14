@@ -137,6 +137,9 @@ approval_mode = "approve"
 [mcp_servers.candidatai.tools.finish_task]
 approval_mode = "approve"
 
+[mcp_servers.candidatai.tools.open_portal_page]
+approval_mode = "approve"
+
 [mcp_servers.candidatai.tools.finish_search]
 approval_mode = "approve"
 

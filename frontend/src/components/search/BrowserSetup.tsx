@@ -21,7 +21,7 @@ export function BrowserSetupBody({ setup }: { setup: BrowserSetup }) {
       <p className="text-pretty text-muted-foreground">
         {extension
           ? t('extension', { agent, name: extension.name })
-          : t(browser.supported === null ? 'unchecked' : browser.supported ? 'supported' : 'unsupported', { agent })}
+          : t(browser.supported ? 'supported' : 'unsupported', { agent })}
       </p>
       {!extension && (
         <p className="text-pretty text-muted-foreground">

@@ -45,7 +45,7 @@ from app.core.db import session_scope
 from app.core.policies import get_policies
 from app.models import AgentRun, AgentRunEvent
 from app.models.base import utcnow
-from app.services import agent_permissions, agent_registry, agent_run_config
+from app.services import agent_permissions, agent_registry, agent_run_config, search_runs
 from app.services.agent_actions import ACTIONS
 from app.services.agent_launch import CLIENT_ENV, QUESTION_PREFIX, QUESTION_PREFIX_EN
 from app.services.agent_output import PARSERS, RunEvent, short
@@ -228,6 +228,12 @@ def claim_next(
     return None
 
 
+def _stop_search() -> None:
+    """Si el agente acabó sin `finish_search` (falló, se canceló), deja de salir «Buscando»."""
+    with session_scope() as session:
+        search_runs.finish(session, "stopped")
+
+
 def _close_request(request_id: int, result: object, agent: str) -> None:
     """Fase 51.4: el encargo que atendía la ejecución, cerrado con su resultado. Un fallo aquí no
     tumba la ejecución: el encargo sigue pendiente y se cierra a mano."""
@@ -384,6 +390,8 @@ def _execute(run: AgentRun, timeout: float | None, poll: float) -> AgentRunOutco
         values = {"progress": list(progress), "finished_at": utcnow(), **values}
         _save_events(run.id, events, seen_events, stored_events)
         _save(run.id, status=status, error=error, **values)
+        if run.action == "search-jobs":
+            _stop_search()
         if status == "done" and run.request_id is not None:
             _close_request(run.request_id, values.get("result"), run.agent)
         questions = len(values.get("questions") or [])

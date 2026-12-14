@@ -155,7 +155,8 @@ class Action:
             # podría haber leído texto crudo de una oferta (o, fase 51.3, de un correo), también las
             # preguntas. El dosier de la empresa (`get_company_research`) no cuenta: es un resumen
             # con fuentes que ya pasó por el agente, y lo que se pregunta solo llega al usuario.
-            raw = {"get_job", "get_reply"} & set(background)
+            # Las páginas de un portal son igual de ajenas.
+            raw = {"get_job", "get_reply", "open_portal_page"} & set(background)
             asks = () if raw else QUESTION_TOOLS
             background = (*background, *asks, *PERMISSION_TOOLS)
         # Cada herramienta, una vez (las de los roles se añaden juntas y alguna ya estaba).
@@ -243,6 +244,17 @@ ACTIONS: dict[ActionId, Action] = {
         "Buscar ofertas",
         "Usa el skill search-jobs de CandidatAI para buscar ofertas en las plataformas activas.",
         search_scope=True,
+        # Sin ventana, con el navegador de la app: lo mínimo para leer portales y dar de alta. Quien
+        # maneja el del usuario busca en su ventana (`agent_prefs`).
+        background=(
+            "get_profile",
+            "list_sources",
+            "open_portal_page",
+            "check_known",
+            "add_job_from_text",
+            "record_source_run",
+            "finish_search",
+        ),
     ),
     # «Dónde buscar»: el modo configurar del mismo skill. Fase 54.7: sin ventana, la conversación va
     # en el panel (`ask_user`): pregunta dónde se busca, propone los portales y solo guarda
@@ -470,7 +482,10 @@ ACTIONS: dict[ActionId, Action] = {
     "create-profile": Action(
         "Crear el perfil desde un CV",
         "Usa el skill update-profile de CandidatAI para crear mi perfil a partir del CV que he "
-        "subido a data/documentos/cv/.",
+        "subido a data/documentos/cv/. Aún no hay perfil que leer. "
+        "Créalo entero, no solo lo mínimo: después de guardar lo "
+        "básico, sigue con la experiencia, los proyectos, la formación, los idiomas, las skills y "
+        "el resto de secciones que cubra el CV.",
         skill="update-profile",
         background=PROFILE_FROM_CV,
         steps=PROFILE_STEPS,
@@ -807,7 +822,10 @@ ENGLISH: dict[ActionId, tuple[str, str]] = {
     "create-profile": (
         "Create my profile from my CV",
         "Use the CandidatAI update-profile skill to create my profile from the CV I uploaded to "
-        "data/documentos/cv/.",
+        "data/documentos/cv/. There is no profile to read yet. "
+        "Create all of it, not just the minimum: once the basics are saved, "
+        "go on with the experience, projects, education, languages, skills and every other section "
+        "the CV covers.",
     ),
     "import-profile-from-cv": (
         "Import information from a CV",
