@@ -93,7 +93,11 @@ describe('Aviso de la búsqueda', () => {
     expect(await screen.findByRole('link', { name: 'Claude in Chrome' })).toHaveAttribute('href', url)
     await userEvent.click(screen.getByRole('button', { name: 'Cómo solucionarlo' }))
     const dialog = await screen.findByRole('dialog', { name: 'Conectar el agente con el navegador' })
-    expect(within(dialog).getAllByRole('listitem')).toHaveLength(6)
+    const steps = within(dialog).getAllByRole('listitem')
+    expect(steps).toHaveLength(6)
+    // Conectarla a mano va al final, solo por si falla, y dice en qué ventana.
+    expect(steps[4]).toHaveTextContent('Volver a buscar')
+    expect(steps[5]).toHaveTextContent('En la ventana de terminal de Claude Code')
     expect(within(dialog).getByRole('link', { name: 'Abrir la página de la extensión' })).toHaveAttribute('href', url)
     expect(within(dialog).getByText('/chrome')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('link', { name: 'Ir a «Buscar ofertas»' }))

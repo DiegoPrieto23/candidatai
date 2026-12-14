@@ -37,7 +37,7 @@ export function BrowserSetupBody({ setup }: { setup: BrowserSetup }) {
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {extension && <ConnectBrowserDialog extension={extension} setup />}
+        {extension && <ConnectBrowserDialog agent={agent} extension={extension} setup />}
         <Button type="button" size="sm" variant={extension ? 'ghost' : 'outline'} onClick={confirm}>
           <CheckCircleIcon />
           {t(extension ? 'connected' : 'understood')}

@@ -142,8 +142,8 @@
         "body": "This is needed the first time you connect it. Chrome has to stay open during the search."
       },
       "reconnect": {
-        "title": "Connect it in your agent's window",
-        "body": "Type <code>{{command}}</code>, press Enter and choose “{{option}}”. If several browsers are connected, choose Chrome there."
+        "title": "If your agent does not detect it, connect it by hand",
+        "body": "In the {{agent}} terminal window (it opens when you press “Search now”; you can also open {{agent}} in a terminal), type <code>{{command}}</code>, press Enter and choose “{{option}}”. If several browsers are connected, choose Chrome there."
       },
       "search": {
         "title": "Search again",

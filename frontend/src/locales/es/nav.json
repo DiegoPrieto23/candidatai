@@ -142,8 +142,8 @@
         "body": "Hace falta la primera vez que se conecta. Chrome tiene que seguir abierto durante la búsqueda."
       },
       "reconnect": {
-        "title": "Conectarla en la ventana del agente",
-        "body": "Se escribe <code>{{command}}</code>, se pulsa Intro y se elige «{{option}}». Si hay varios navegadores conectados, ahí se elige Chrome."
+        "title": "Si el agente no la detecta, conectarla a mano",
+        "body": "En la ventana de terminal de {{agent}} (se abre al pulsar «Buscar ahora»; también abriendo {{agent}} en una terminal), se escribe <code>{{command}}</code>, se pulsa Intro y se elige «{{option}}». Si hay varios navegadores conectados, ahí se elige Chrome."
       },
       "search": {
         "title": "Volver a buscar",

@@ -11,6 +11,13 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.13.3] - 2026-12-14
+
+### Cambiado
+
+- «Cómo conectarla» y «Cómo solucionarlo» dicen en qué ventana se conecta la extensión del navegador
+  a mano, y lo dejan para el final, solo por si el agente no la detecta.
+
 ## [1.13.2] - 2026-12-14
 
 ### Corregido
@@ -774,7 +781,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.2...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.3...HEAD
+[1.13.3]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.2...v1.13.3
 [1.13.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.1...v1.13.2
 [1.13.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...v1.13.0
