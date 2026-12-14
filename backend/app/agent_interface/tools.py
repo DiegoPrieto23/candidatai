@@ -250,6 +250,9 @@ class RequestUserActionInput(_Input):
     )
 
 
+MAX_ONE_CLICK_OPTIONS = 3  # una lista larga suele admitir varias: no se contesta de un clic
+
+
 class AskUserInput(_Input):
     question: str | None = Field(
         default=None,
@@ -259,9 +262,9 @@ class AskUserInput(_Input):
     )
     options: list[str] | None = Field(
         default=None,
-        max_length=6,
-        description="Con `question`: respuestas para elegir de un clic («Sí», «No»…), si las hay. "
-        "Siempre podrá escribir otra cosa.",
+        description="Con `question`: hasta 3 respuestas que se excluyen («Sí», «No»…). El primer "
+        "clic contesta y cierra la pregunta: si caben varias o hay más opciones, usa `questions` "
+        "(con `multi_select` si caben varias). Siempre podrá escribir otra cosa.",
     )
     questions: list[prompts.Question] | None = Field(
         default=None,
@@ -289,6 +292,11 @@ class AskUserInput(_Input):
             raise ValueError("Usa `question` (una pregunta) o `questions` (una tanda).")
         if self.questions is not None and self.options is not None:
             raise ValueError("Con `questions`, las opciones van dentro de cada pregunta.")
+        if self.options is not None and len(self.options) > MAX_ONE_CLICK_OPTIONS:
+            raise ValueError(
+                "Con `question`, el primer clic contesta: hasta 3 opciones que se excluyan. Con "
+                "más, usa `questions`, con `multi_select: true` si se pueden elegir varias."
+            )
         return self
 
 
