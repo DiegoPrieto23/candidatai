@@ -514,6 +514,28 @@ def test_run_that_ends_without_waiting_for_the_answer_is_not_done(db: None, fake
         assert agent_runs.get_run(session, run_id).questions == [agent_runner.GAVE_UP]
 
 
+def test_stopping_a_run_closes_its_questions(
+    db: None, fake: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FAKE_AGENT_MODE", "hang")
+    run_id = start()
+    _pending_prompt(run_id)
+    with session_scope() as session:
+        other = prompts.request(session, "captcha", "De otra ejecución.", timeout_seconds=600).id
+
+    def stop() -> None:
+        time.sleep(1)
+        with session_scope() as session:
+            agent_runs.cancel(session, run_id)
+
+    thread = threading.Thread(target=stop)
+    thread.start()
+    assert run_now(timeout=30).status == "cancelled"
+    thread.join()
+    with session_scope() as session:
+        assert [p.id for p in prompts.list_pending(session).prompts] == [other]
+
+
 def test_time_waiting_for_the_user_does_not_count(
     db: None, fake: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

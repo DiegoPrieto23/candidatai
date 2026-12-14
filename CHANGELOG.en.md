@@ -10,6 +10,15 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.13.2] - 2026-12-14
+
+### Fixed
+
+- The agent panel and notice show the title of every task. For 16 of them, such as “Set up with my
+  agent”, an internal code appeared.
+- Stopping a task closes the questions it had left open.
+- A queued task says it may also be waiting for the previous one to finish.
+
 ## [1.13.1] - 2026-12-14
 
 ### Fixed
@@ -770,7 +779,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.1...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.2...HEAD
+[1.13.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.1...v1.13.2
 [1.13.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...v1.12.0

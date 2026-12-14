@@ -506,7 +506,7 @@ export function AgentRunPanel({
     agents.data?.agents.find((a) => a.name === target.agent)?.info.display_name ?? target.agent ?? ''
   const statusText = status && (STATUS_KEYS as readonly string[]).includes(status) ? t(`panel.status.${status}` as never) : ''
   const finishedOk = !live && (target.outcome === 'done' || status === 'done')
-  const name = t(`actions.${target.action}.${finishedOk ? 'done' : 'running'}` as never)
+  const name = t(`actions.${target.action}.${finishedOk ? 'done' : 'running'}`)
   // Fase 54.2: al terminar una valoración en tanda, su resumen también desde la conversación.
   const summary = finishedOk && runId != null && SUMMARY_ACTIONS.includes(target.action) ? runId : null
   const tabs = [

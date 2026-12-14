@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
-import { afterEach, beforeEach, vi } from 'vitest'
+import { afterEach, beforeEach, expect, vi } from 'vitest'
 import { i18n, loadLanguage } from '@/lib/i18n'
 import { forgetInboxView } from '@/lib/inboxReturn'
 import { LANGUAGES } from '@/locales'
@@ -14,6 +14,21 @@ configure({ asyncUtilTimeout: 4000 })
 // Los tests arrancan en español (fase 23.6): los que prueban el inglés lo cambian ellos.
 beforeEach(async () => {
   if (i18n.language !== 'es') await i18n.changeLanguage('es')
+})
+
+// Un texto sin traducción sale con su clave en crudo («tasks.actions.x.running»): que falle la prueba
+// que lo enseña. Con `defaultValue` no cuenta: ya dice algo.
+const rawTexts = new Set<string>()
+i18n.options.parseMissingKeyHandler = (key: string, defaultValue?: string) => {
+  // `historyText` pregunta si un campo o un nivel tiene nombre y, si no, usa el valor: la clave no se
+  // enseña.
+  if (defaultValue === undefined && !/^(history\.fields|levels|seniority|remote)\./.test(key)) rawTexts.add(key)
+  return defaultValue ?? key
+}
+afterEach(() => {
+  const found = [...rawTexts]
+  rawTexts.clear()
+  expect(found, 'textos en crudo').toEqual([])
 })
 
 afterEach(() => {

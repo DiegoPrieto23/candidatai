@@ -308,6 +308,70 @@
       "propose-stories": {
         "running": "Proponiendo historias STAR…",
         "done": "Historias propuestas"
+      },
+      "search-jobs": {
+        "running": "Buscando ofertas…",
+        "done": "Búsqueda terminada"
+      },
+      "configure-platforms": {
+        "running": "Configurando los portales de empleo…",
+        "done": "Portales revisados"
+      },
+      "add-skills": {
+        "running": "Añadiendo skills al perfil…",
+        "done": "Skills revisadas"
+      },
+      "training-plan": {
+        "running": "Preparando el plan de formación…",
+        "done": "Plan de formación listo"
+      },
+      "draft-follow-ups": {
+        "running": "Redactando los seguimientos…",
+        "done": "Borradores listos"
+      },
+      "broaden-search": {
+        "running": "Buscando puestos parecidos…",
+        "done": "Propuesta de búsqueda revisada"
+      },
+      "review-search": {
+        "running": "Revisando la búsqueda…",
+        "done": "Búsqueda revisada"
+      },
+      "mock-interview": {
+        "running": "Simulacro de entrevista en marcha…",
+        "done": "Simulacro terminado"
+      },
+      "debrief-interview": {
+        "running": "Repasando la entrevista…",
+        "done": "Entrevista repasada"
+      },
+      "handle-requests": {
+        "running": "Atendiendo los encargos…",
+        "done": "Encargos atendidos"
+      },
+      "offer-questions": {
+        "running": "Preparando las dudas sobre la oferta…",
+        "done": "Dudas listas"
+      },
+      "prepare-negotiation": {
+        "running": "Preparando la negociación…",
+        "done": "Negociación preparada"
+      },
+      "improve-profile-item": {
+        "running": "Mejorando el texto del perfil…",
+        "done": "Texto revisado"
+      },
+      "translate-summary": {
+        "running": "Preparando el resumen en inglés…",
+        "done": "Resumen en inglés revisado"
+      },
+      "import-cv-template": {
+        "running": "Convirtiendo el CV en plantilla…",
+        "done": "Plantilla revisada"
+      },
+      "assistant": {
+        "running": "Atendiendo la petición…",
+        "done": "Petición atendida"
       }
     },
     "stop": "Detener",
@@ -410,7 +474,7 @@
       "finishedWithError": "Terminado con un error",
       "error": "Error",
       "loading": "Cargando la conversación…",
-      "waiting": "En cola: el agente empieza en unos segundos.",
+      "waiting": "En cola: el agente empieza en unos segundos o al terminar la tarea anterior.",
       "empty": "Esta ejecución no guardó su conversación.",
       "status": {
         "queued": "en cola",

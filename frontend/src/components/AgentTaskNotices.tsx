@@ -192,7 +192,7 @@ function TaskNotice({
   const good = task.status === 'finished' && task.outcome === 'done'
   // Fase 47.4: la detuvo el usuario; no es que el agente haya parado por su cuenta.
   const ending = task.status === 'finished' && task.stopped_by_user ? 'cancelled' : (task.outcome ?? 'stopped')
-  const name = (kind: 'running' | 'done') => t(`actions.${task.action}.${kind}` as never)
+  const name = (kind: 'running' | 'done') => t(`actions.${task.action}.${kind}`)
   const title =
     running && task.stopping
       ? t('stopping')
