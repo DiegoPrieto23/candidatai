@@ -513,6 +513,8 @@ def _execute(run: AgentRun, timeout: float | None, poll: float) -> AgentRunOutco
     }
     if stop == "cancelled":
         note("info", "Cancelada desde la UI.")
+        with session_scope() as session:
+            prompts.close_questions(session, run.id)
         return finish("cancelled", **common)
     if stop == "shutdown":
         return finish("failed", STOPPED, **common)

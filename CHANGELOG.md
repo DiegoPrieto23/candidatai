@@ -11,6 +11,15 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.13.2] - 2026-12-14
+
+### Corregido
+
+- El panel y el aviso del agente muestran el título de todas las tareas. En 16, como «Configurar con
+  el agente», salía un código interno.
+- Al detener una tarea se cierran las preguntas que había dejado abiertas.
+- Una tarea en cola dice que también puede estar esperando a que termine la anterior.
+
 ## [1.13.1] - 2026-12-14
 
 ### Corregido
@@ -765,7 +774,8 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.1...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.2...HEAD
+[1.13.2]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.1...v1.13.2
 [1.13.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...v1.12.0

@@ -308,6 +308,70 @@
       "propose-stories": {
         "running": "Suggesting STAR stories…",
         "done": "Stories suggested"
+      },
+      "search-jobs": {
+        "running": "Searching for jobs…",
+        "done": "Search finished"
+      },
+      "configure-platforms": {
+        "running": "Setting up the job boards…",
+        "done": "Job boards reviewed"
+      },
+      "add-skills": {
+        "running": "Adding skills to the profile…",
+        "done": "Skills reviewed"
+      },
+      "training-plan": {
+        "running": "Preparing the training plan…",
+        "done": "Training plan ready"
+      },
+      "draft-follow-ups": {
+        "running": "Drafting the follow-ups…",
+        "done": "Drafts ready"
+      },
+      "broaden-search": {
+        "running": "Finding similar roles…",
+        "done": "Search proposal reviewed"
+      },
+      "review-search": {
+        "running": "Reviewing the search…",
+        "done": "Search reviewed"
+      },
+      "mock-interview": {
+        "running": "Mock interview in progress…",
+        "done": "Mock interview finished"
+      },
+      "debrief-interview": {
+        "running": "Debriefing the interview…",
+        "done": "Interview debriefed"
+      },
+      "handle-requests": {
+        "running": "Handling the requests…",
+        "done": "Requests handled"
+      },
+      "offer-questions": {
+        "running": "Preparing the questions about the offer…",
+        "done": "Questions ready"
+      },
+      "prepare-negotiation": {
+        "running": "Preparing the negotiation…",
+        "done": "Negotiation prepared"
+      },
+      "improve-profile-item": {
+        "running": "Improving the profile text…",
+        "done": "Text reviewed"
+      },
+      "translate-summary": {
+        "running": "Preparing the English summary…",
+        "done": "English summary reviewed"
+      },
+      "import-cv-template": {
+        "running": "Turning the CV into a template…",
+        "done": "Template reviewed"
+      },
+      "assistant": {
+        "running": "Handling the request…",
+        "done": "Request handled"
       }
     },
     "stop": "Stop",
@@ -410,7 +474,7 @@
       "finishedWithError": "Finished with an error",
       "error": "Error",
       "loading": "Loading the conversation…",
-      "waiting": "Queued: the agent starts in a few seconds.",
+      "waiting": "Queued: the agent starts in a few seconds or when the previous task ends.",
       "empty": "This run did not save its conversation.",
       "status": {
         "queued": "queued",

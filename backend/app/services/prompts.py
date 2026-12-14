@@ -28,7 +28,7 @@ from datetime import datetime, timedelta
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -689,6 +689,21 @@ def pending_of_run(session: Session, run_id: int) -> bool:
         .limit(1)
     )
     return found is not None
+
+
+def close_questions(session: Session, run_id: int) -> None:
+    """Al detener una ejecución, nadie espera ya la respuesta a sus preguntas y permisos: se
+    cierran. Los cambios propuestos se quedan: se pueden guardar igual."""
+    session.execute(
+        update(UserPrompt)
+        .where(
+            UserPrompt.run_id == run_id,
+            UserPrompt.status == "pending",
+            UserPrompt.kind.not_in(("profile_change", "source_change")),
+        )
+        .values(status="expired")
+        .execution_options(synchronize_session=False)
+    )
 
 
 def wait(prompt_id: int, max_seconds: int = 50) -> PromptView:

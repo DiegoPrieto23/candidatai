@@ -22,6 +22,7 @@ export function resultLink(task: Pick<AgentTaskView, 'action' | 'job_id'>): stri
   if (action === 'process-jobs') return '/bandeja'
   if (action === 'assess-fit') return '/bandeja/revision'
   if (action === 'review-replies') return '/respuestas'
+  if (action === 'configure-platforms') return '/fuentes/plataformas'
   if (PROFILE_ACTIONS.has(action)) return '/perfil'
   // Fase 51.3: sin oferta, lo que hacen se ve en su página.
   if (action === 'training-plan') return '/perfil/skills'
