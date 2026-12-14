@@ -10,6 +10,13 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-12-14
+
+### Fixed
+
+- “Set up with my agent” asks only once which job boards to search, you can pick several, and it
+  prepares all of them. Before, it asked again and the first click kept only one.
+
 ## [1.13.0] - 2026-12-14
 
 ### Added
@@ -763,7 +770,8 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.1...HEAD
+[1.13.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.10.0...v1.11.0

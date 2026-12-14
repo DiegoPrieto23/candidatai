@@ -32,9 +32,8 @@ paso 4): lo guarda el usuario con «Guardar» en su tarjeta.
 1. `get_profile()`, `list_sources(kind="agent_browse")` y `get_portal_suggestions()`: los portales
    del sector del perfil y los generalistas, en España y en los países de sus ubicaciones, ya
    comprobados, con las búsquedas hechas desde sus puestos y ubicaciones.
-2. Pregunta primero: en qué portales busca, en cuáles tiene cuenta y cuáles no quiere usar.
-3. Recomienda de 3 a 6 plataformas nuevas, cada una con un motivo de una línea ligado a su perfil
-   (sector, zona, idioma, tipo de puesto, remoto…). Empieza por las sugerencias con `agent: true`
+2. Elige qué recomendar, sin preguntar todavía: de 3 a 6 plataformas nuevas, cada una con un motivo
+   de una línea ligado a su perfil (sector, zona, idioma, tipo de puesto, remoto…). Empieza por las sugerencias con `agent: true`
    que no tiene (`added: false`), las de su sector primero. Las de `agent: false` no se recorren
    con el navegador: sus condiciones de uso o su robots.txt no lo permiten. Recomiéndalas solo
    para usarlas como dice `use` (alertas por correo, el botón «Enviar a CandidatAI» o su API) y no
@@ -42,8 +41,13 @@ paso 4): lo guarda el usuario con «Guardar» en su tarjeta.
    sigue activa, que tiene ofertas de su perfil, que su robots.txt no cierra las búsquedas a los
    agentes y que sus condiciones no prohíben el acceso automático (con la búsqueda web; sin
    ventana, cada página que abras se pregunta antes). Si no puedes comprobarlo, dilo y no la
-   propongas para buscar. Avisa si alguna es de pago. Pregunta cuáles quiere antes de preparar
-   sus búsquedas.
+   propongas para buscar. Avisa si alguna es de pago.
+3. Pregunta **una sola vez** en cuáles quiere buscar, con una tanda de `ask_user` (`questions`): la
+   primera, con `multi_select` y tus recomendadas como opciones (el motivo, en su `description`),
+   para que marque todas las que quiera o escriba otras. En la misma tanda, en cuáles tiene cuenta,
+   solo si alguna recomendada la necesita. Lo que marque es la decisión: no vuelvas a preguntarle
+   qué portales quiere ni le pidas que confirme la lista, y prepara **todas** las marcadas, una tras
+   otra. Las que solo sirven por alertas, captura o API no van como opciones: cuéntalas al acabar.
 4. Para cada plataforma aprobada, construye con él las `search_urls` (búsquedas ya filtradas por
    puesto y ubicación) y guárdala con `save_source`: `name`, `platform` (id corto: el `id` de la
    sugerencia, como `infoempleo`), `search_urls` (en una sugerencia, parte de las suyas),

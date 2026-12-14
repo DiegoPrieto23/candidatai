@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.agent_interface.tools import AskUserInput
 from app.api.main import create_app
 from app.core import migrations
 from app.core.config import get_settings
@@ -371,6 +372,12 @@ def test_a_long_batch_answer_keeps_one_line_per_question(session: Session) -> No
     assert len(lines) == 3 and lines[2] == "Pregunta 3: 6"
     assert len(answered.answer or "") <= prompts.MAX_ANSWER
     assert answered.question_answers and len(answered.question_answers[0].text) == 2000
+
+
+def test_a_long_list_is_not_answered_with_one_click() -> None:
+    assert AskUserInput(question="¿Sigo?", options=["Sí", "No", "Más tarde"])
+    with pytest.raises(ValueError, match="multi_select"):
+        AskUserInput(question="¿Qué portales?", options=["A", "B", "C", "D"])
 
 
 def test_a_question_needs_one_form(session: Session) -> None:
