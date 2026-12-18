@@ -3,10 +3,12 @@
 El catálogo vive en `config/job_portals.yaml`. Cada portal dice si el agente puede recorrerlo con
 el navegador del usuario (su robots.txt y sus condiciones de uso lo permiten) o, si no, cómo se usa
 sin agente: alertas por correo, el botón «Enviar a CandidatAI» o su conector con clave. Las
-sugerencias son los del sector más los generalistas, en España y en los países de las ubicaciones
-del perfil, con las búsquedas ya hechas a partir de sus puestos y sus ubicaciones.
+sugerencias son los del sector más los generalistas, en el país de búsqueda del perfil (fase 56.3;
+sin él, España) y en los países de sus ubicaciones, más los de remoto internacional si lo pide, con
+las búsquedas ya hechas a partir de sus puestos y sus ubicaciones.
 """
 
+from dataclasses import dataclass, field
 from datetime import date
 from functools import lru_cache
 from typing import Literal
@@ -18,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.policies import CONFIG_DIR
-from app.models import Source
+from app.models import AgentPreference, Source
 from app.schemas.profile import SECTORS, Sector
 from app.services import profile as profile_service
 from app.services import sectors
@@ -26,7 +28,10 @@ from app.services.documents.options import detect_countries
 from app.services.normalize import fold
 
 CATALOG_PATH = CONFIG_DIR / "job_portals.yaml"
-HOME_COUNTRY = "ES"  # siempre: la app nació para buscar en España
+DEFAULT_COUNTRY = "ES"  # sin país en el perfil: la app nació para buscar en España
+OTHER_COUNTRY = "other"  # un país sin catálogo: solo los generalistas y los que añada el usuario
+REMOTE = "remote"  # en `countries` de un portal: ofertas en remoto de cualquier país
+ACK_KEY = "portals_country"  # el país para el que ya se vieron las sugerencias
 MAX_SEARCHES = 10  # el máximo de búsquedas de una plataforma
 MAX_ROLES = 3
 MAX_PLACES = 2
@@ -104,7 +109,23 @@ class PortalSuggestion(BaseModel):
 
 class PortalSuggestions(BaseModel):
     sector: Sector | None = Field(description="El del perfil (o el elegido sin perfil).")
-    countries: list[str] = Field(description="España y los países de las ubicaciones del perfil.")
+    country: str = Field(
+        description="El país de búsqueda (ISO de 2 letras; `ES` si no hay) u `other`."
+    )
+    country_other: str | None = Field(description="Con `other`, cuál (sin catálogo).")
+    remote_international: bool = Field(description="También portales de remoto internacional.")
+    countries: list[str] = Field(
+        description="El país de búsqueda y los de las ubicaciones del perfil."
+    )
+    local: int = Field(
+        description="Cuántas sugerencias son propias de esos países (sin los internacionales)."
+    )
+    country_changed: bool = Field(
+        description=(
+            "El país ha cambiado desde que se configuraron las plataformas: conviene revisar las "
+            "sugerencias (las guardadas no se tocan)."
+        )
+    )
     suggestions: list[PortalSuggestion]
 
 
@@ -163,6 +184,16 @@ def _serves(portal: Portal, country: str) -> bool:
     return portal.countries == "all" or country in portal.countries
 
 
+def _offered(portal: Portal, context: "SearchContext") -> bool:
+    """Si el portal sirve para la búsqueda: en uno de sus países, en todos o, si se pide, en
+    remoto internacional."""
+    if portal.countries == "all":
+        return True
+    if context.remote and REMOTE in portal.countries:
+        return True
+    return any(c in portal.countries for c in context.countries)
+
+
 def _country_of(place: str) -> str | None:
     found = detect_countries([place])
     return found[0] if found else None
@@ -219,34 +250,134 @@ def _added(session: Session) -> tuple[set[str], list[str]]:
     return ids, urls
 
 
-def _profile_context(session: Session) -> tuple[Sector | None, list[str], list[str], list[str]]:
-    """Sector, puestos, ubicaciones preferidas (o, si no hay, las admitidas) y países."""
+@dataclass
+class SearchContext:
+    """Lo que decide las sugerencias: sector, puestos, lugares, país y países."""
+
+    sector: Sector | None
+    country: str = DEFAULT_COUNTRY
+    country_other: str | None = None
+    remote: bool = False
+    roles: list[str] = field(default_factory=list)
+    places: list[str] = field(default_factory=list)
+    countries: list[str] = field(default_factory=list)
+
+
+def _countries(country: str, places: list[str]) -> list[str]:
+    """El país de búsqueda (si tiene catálogo) y los de las ubicaciones."""
+    found = [] if country == OTHER_COUNTRY else [country]
+    for code in detect_countries(places):
+        if code not in found:
+            found.append(code)
+    return found
+
+
+def search_context(session: Session) -> SearchContext:
+    """Del perfil o, sin él, de lo elegido en Primeros pasos. La ciudad o región de búsqueda va
+    delante de las ubicaciones preferidas (o, si no hay, las admitidas)."""
     try:
         prefs = profile_service.current(session).profile.preferences
     except profile_service.ProfileNotFoundError:
-        return sectors.pending(session).sector, [], [], [HOME_COUNTRY]
+        chosen = sectors.pending_country(session)
+        country = chosen.search_country or DEFAULT_COUNTRY
+        places = [chosen.search_region] if chosen.search_region else []
+        return SearchContext(
+            sector=sectors.pending(session).sector,
+            country=country,
+            country_other=chosen.search_country_other,
+            remote=chosen.remote_international,
+            places=places,
+            countries=_countries(country, places),
+        )
+    country = prefs.search_country or DEFAULT_COUNTRY
     places = list(prefs.locations.preferred or prefs.locations.allowed)
-    countries = [HOME_COUNTRY]
-    for code in detect_countries(places):
-        if code not in countries:
-            countries.append(code)
-    roles = [r.strip() for r in prefs.roles if r.strip()]
-    return prefs.sector, roles, places, countries
+    if prefs.search_region and prefs.search_region not in places:
+        places.insert(0, prefs.search_region)
+    return SearchContext(
+        sector=prefs.sector,
+        country=country,
+        country_other=prefs.search_country_other,
+        remote=prefs.remote_international,
+        roles=[r.strip() for r in prefs.roles if r.strip()],
+        places=places,
+        countries=_countries(country, places),
+    )
+
+
+def _has_platforms(session: Session) -> bool:
+    """Alguna plataforma que recorre el agente, sea o no del catálogo."""
+    return (
+        session.scalars(select(Source.id).where(Source.kind == "agent_browse")).first() is not None
+    )
+
+
+def _acknowledged(session: Session) -> str:
+    row = _ack_row(session)
+    # Sin anotar: las plataformas son de antes de elegir país, cuando se buscaba en España.
+    return row.model if row is not None and row.model else DEFAULT_COUNTRY
+
+
+def _ack_row(session: Session) -> AgentPreference | None:
+    return session.scalars(
+        select(AgentPreference).where(
+            AgentPreference.scope == sectors.SCOPE, AgentPreference.key == ACK_KEY
+        )
+    ).first()
+
+
+def _set_ack(session: Session, country: str) -> None:
+    row = _ack_row(session)
+    if row is None:
+        session.add(AgentPreference(scope=sectors.SCOPE, key=ACK_KEY, model=country))
+    else:
+        row.model = country
+    session.flush()
+
+
+def acknowledge_country(session: Session) -> PortalSuggestions:
+    """«Ver los portales» o «Ahora no» tras cambiar de país: ya no se avisa hasta otro cambio."""
+    _set_ack(session, search_context(session).country)
+    return suggest(session)
+
+
+def note_first_platform(session: Session) -> None:
+    """Al guardar la primera plataforma, se anota el país de ahora: el aviso de cambio de país
+    compara con él (y no con España, que es lo que se supone de las plataformas de antes)."""
+    if _ack_row(session) is None:
+        _set_ack(session, search_context(session).country)
+
+
+def is_tested(platform: str | None, search_urls: list[str]) -> bool:
+    """Una plataforma del usuario está «probada» si es un portal del catálogo (por su id o por el
+    dominio de sus búsquedas); si no, el agente la recorre de forma genérica."""
+    portals = get_catalog().portals
+    if platform and platform in portals:
+        return True
+    return any(_host_in(url, p.domains) for url in search_urls for p in portals.values())
 
 
 def suggest(session: Session) -> PortalSuggestions:
     """Los portales del sector del perfil y los generalistas, en sus países: primero los que el
     agente puede recorrer (los del sector delante) y después los que se usan sin agente."""
-    sector, roles, places, countries = _profile_context(session)
+    context = search_context(session)
+    sector, roles, places, countries = (
+        context.sector,
+        context.roles,
+        context.places,
+        context.countries,
+    )
     effective = sector if sector not in (None, "other") else None
     ids, saved_urls = _added(session)
     found: list[PortalSuggestion] = []
+    local = 0
     for key, portal in get_catalog().portals.items():
         general = portal.sectors == "all"
         if not general and (effective is None or effective not in portal.sectors):
             continue
-        if not any(_serves(portal, c) for c in countries):
+        if not _offered(portal, context):
             continue
+        if portal.countries != "all" and any(c in portal.countries for c in countries):
+            local += 1
         found.append(
             PortalSuggestion(
                 id=key,
@@ -262,4 +393,13 @@ def suggest(session: Session) -> PortalSuggestions:
             )
         )
     found.sort(key=lambda s: (not s.agent, s.general))  # estable: el orden del catálogo
-    return PortalSuggestions(sector=sector, countries=countries, suggestions=found)
+    return PortalSuggestions(
+        sector=sector,
+        country=context.country,
+        country_other=context.country_other if context.country == OTHER_COUNTRY else None,
+        remote_international=context.remote,
+        countries=countries,
+        local=local,
+        country_changed=_has_platforms(session) and _acknowledged(session) != context.country,
+        suggestions=found,
+    )

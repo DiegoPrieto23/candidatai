@@ -407,10 +407,32 @@ class MinimalProfile(BaseModel):
     sector_other: str | None = Field(
         default=None, min_length=1, max_length=80, description="Con `sector: other`, cuál."
     )
+    search_country: str | None = Field(
+        default=None,
+        pattern=r"^(other|[A-Z]{2})$",
+        description="País donde busca (ISO de 2 letras, p. ej. MX) u `other`; sin él, España.",
+    )
+    search_country_other: str | None = Field(
+        default=None, min_length=1, max_length=80, description="Con `search_country: other`, cuál."
+    )
+    search_region: str | None = Field(
+        default=None, min_length=1, max_length=100, description="Ciudad o región donde busca."
+    )
+    remote_international: bool = Field(
+        default=False, description="También ofertas en remoto de cualquier país."
+    )
     summary: str | None = Field(default=None, max_length=2000)
     language: Literal["es", "en"] = Field(
         default="es", description="El idioma del resumen y el de trabajo."
     )
+
+    def _search_data(self) -> dict[str, Any]:
+        return search_fields(
+            self.search_country,
+            self.search_country_other,
+            self.search_region,
+            self.remote_international,
+        )
 
     def to_data(self) -> dict[str, Any]:
         remote_modes: list[RemoteMode] = ["onsite", "hybrid", "remote"]
@@ -426,6 +448,7 @@ class MinimalProfile(BaseModel):
                     if self.sector == "other" and self.sector_other
                     else {}
                 ),
+                **self._search_data(),
                 "roles": [self.role],
                 "seniority_target": list(dict.fromkeys(self.seniority)),
                 "remote_modes": remote_modes,
@@ -433,6 +456,18 @@ class MinimalProfile(BaseModel):
                 "cv": {"photo_policy": {"default": False}},
             },
         }
+
+
+def search_fields(
+    country: str | None, other: str | None, region: str | None, remote: bool
+) -> dict[str, Any]:
+    """Los campos del país de búsqueda (fase 56.3) que van al perfil: solo los que tienen valor."""
+    return {
+        **({"search_country": country} if country else {}),
+        **({"search_country_other": other} if country == "other" and other else {}),
+        **({"search_region": region} if region else {}),
+        **({"remote_international": True} if remote else {}),
+    }
 
 
 MINIMAL_HEADER = (

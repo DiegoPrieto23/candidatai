@@ -30,6 +30,15 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   recuerda) en la Bandeja, que dice cuántas deja fuera y tiene «Ver todas».
 - La búsqueda del agente guarda la fecha de publicación que enseña el portal, y las alertas, el
   botón del navegador y el texto pegado la sacan de la página o de un «hace 3 días» del texto.
+- **Elegir el país donde se busca.** En «Primeros pasos» (en el paso del sector) y en «Mi perfil →
+  Dónde se busca»: los países habituales con un botón y el resto en «Otro país…», donde también se
+  puede escribir uno que no está; después, si se quiere, la ciudad o región y «También ofertas en
+  remoto de cualquier país». Los portales sugeridos son los de ese país en vez de los de España. Los
+  perfiles de antes siguen buscando en España sin tocar nada.
+- Al cambiar de país con plataformas ya guardadas, «Plataformas» avisa con los portales probados del
+  país nuevo; las de antes se quedan. Cada plataforma lleva «Probado» (un portal comprobado) o
+  «Genérico» (el agente la recorre de forma genérica), y con un país sin portales probados se
+  explica que se añaden a mano.
 
 ### Cambiado
 

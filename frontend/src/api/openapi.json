@@ -6865,6 +6865,118 @@
         }
       }
     },
+    "/sources/platforms/suggestions/ack-country": {
+      "post": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Ack Portal Country",
+        "description": "Tras cambiar el país de búsqueda: «Ver los portales» o «Ahora no». El aviso no vuelve\nhasta el próximo cambio; las plataformas guardadas no se tocan.",
+        "operationId": "ack_portal_country",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSuggestions"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sources/linkedin-public": {
       "get": {
         "tags": [
@@ -21519,6 +21631,218 @@
         }
       }
     },
+    "/profile/pending-country": {
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Get Pending Country",
+        "description": "El país donde se busca, elegido en Primeros pasos antes de tener perfil (fase 56.3). Con\nperfil, está en `preferences.search_country`.",
+        "operationId": "get_pending_country",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingCountry"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Set Pending Country",
+        "description": "Guarda el país elegido sin perfil; pasa al perfil al crearlo. `search_country: null` lo\nborra.",
+        "operationId": "set_pending_country",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PendingCountry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingCountry"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/profile/sections/{section}": {
       "put": {
         "tags": [
@@ -27539,6 +27863,11 @@
             "type": "array",
             "title": "Last Seen",
             "default": []
+          },
+          "tested": {
+            "type": "boolean",
+            "title": "Tested",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -40570,6 +40899,53 @@
             "title": "Sector Other",
             "description": "Con `sector: other`, cuál."
           },
+          "search_country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(other|[A-Z]{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Country",
+            "description": "País donde busca (ISO de 2 letras, p. ej. MX) u `other`; sin él, España."
+          },
+          "search_country_other": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Country Other",
+            "description": "Con `search_country: other`, cuál."
+          },
+          "search_region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Region",
+            "description": "Ciudad o región donde busca."
+          },
+          "remote_international": {
+            "type": "boolean",
+            "title": "Remote International",
+            "description": "También ofertas en remoto de cualquier país.",
+            "default": false
+          },
           "summary": {
             "anyOf": [
               {
@@ -41490,6 +41866,56 @@
         ],
         "title": "Pairing"
       },
+      "PendingCountry": {
+        "properties": {
+          "search_country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(other|[A-Z]{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Country"
+          },
+          "search_country_other": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Country Other"
+          },
+          "search_region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Region"
+          },
+          "remote_international": {
+            "type": "boolean",
+            "title": "Remote International",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "PendingCountry",
+        "description": "El país donde se busca, elegido sin perfil. `search_country: None`: aún no se ha elegido\n(se busca en España, como antes)."
+      },
       "PendingPrompts": {
         "properties": {
           "prompts": {
@@ -41914,13 +42340,45 @@
             "title": "Sector",
             "description": "El del perfil (o el elegido sin perfil)."
           },
+          "country": {
+            "type": "string",
+            "title": "Country",
+            "description": "El país de búsqueda (ISO de 2 letras; `ES` si no hay) u `other`."
+          },
+          "country_other": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Other",
+            "description": "Con `other`, cuál (sin catálogo)."
+          },
+          "remote_international": {
+            "type": "boolean",
+            "title": "Remote International",
+            "description": "También portales de remoto internacional."
+          },
           "countries": {
             "items": {
               "type": "string"
             },
             "type": "array",
             "title": "Countries",
-            "description": "España y los países de las ubicaciones del perfil."
+            "description": "El país de búsqueda y los de las ubicaciones del perfil."
+          },
+          "local": {
+            "type": "integer",
+            "title": "Local",
+            "description": "Cuántas sugerencias son propias de esos países (sin los internacionales)."
+          },
+          "country_changed": {
+            "type": "boolean",
+            "title": "Country Changed",
+            "description": "El país ha cambiado desde que se configuraron las plataformas: conviene revisar las sugerencias (las guardadas no se tocan)."
           },
           "suggestions": {
             "items": {
@@ -41933,7 +42391,12 @@
         "type": "object",
         "required": [
           "sector",
+          "country",
+          "country_other",
+          "remote_international",
           "countries",
+          "local",
+          "country_changed",
           "suggestions"
         ],
         "title": "PortalSuggestions"

@@ -196,6 +196,11 @@ export interface Preferences {
   seniority_target: Seniority[]
   sector?: Sector | null
   sector_other?: string | null
+  /** Fase 56.3: el país donde se busca (ISO de 2 letras u `other`); sin él, España. */
+  search_country?: string | null
+  search_country_other?: string | null
+  search_region?: string | null
+  remote_international?: boolean
   max_years_required?: number | null
   remote_modes: RemoteMode[]
   locations?: { preferred?: string[]; allowed?: string[]; excluded?: string[]; [key: string]: unknown }

@@ -1,7 +1,7 @@
 /**
  * Inicio con la app recién instalada: qué hace la app y qué es tu agente, y los pasos para empezar,
  * con su botón. El agente con el que trabajar (opcional: sin elegir, el primero instalado), el sector (fase 55.3, opcional: decide qué filtros y ayudas se enseñan; sin perfil se
- * guarda aparte y pasa al perfil al crearlo), tu perfil (sube tu CV y tu agente lo crea, o empiézalo
+ * guarda aparte y pasa al perfil al crearlo) y el país donde se busca (fase 56.3, igual), tu perfil (sube tu CV y tu agente lo crea, o empiézalo
  * a mano en «Mi perfil») y dónde buscar (tu agente configura los portales con los puestos de tu
  * perfil) y, con un agente que pueda lanzarse, conectarlo con el navegador, que hace falta para buscar.
  * Cada paso se marca al hacerlo y la tarjeta desaparece con el perfil, los portales y el navegador.
@@ -13,6 +13,7 @@ import { CheckCircleIcon } from '@phosphor-icons/react'
 import { useEditableProfile, usePendingSector, usePlatforms, useSavePendingSector, useSourceDocuments } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
 import { AgentPicker, useChosenAgent } from '@/components/AgentPicker'
+import { FirstStepsCountry } from '@/components/FirstStepsCountry'
 import { SectorPicker } from '@/components/profile/SectorPicker'
 import { BrowserSetupBody } from '@/components/search/BrowserSetup'
 import { UploadCv } from '@/components/profile/StartFromCv'
@@ -43,7 +44,7 @@ function Step({ n, done, title, children }: { n: number; done: boolean; title: s
 const LINK = 'text-sm text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary'
 
 /** El paso del sector. Sin perfil, las tarjetas guardan la elección aparte; con perfil, se cambia en «Mi perfil». */
-function SectorStep({ hasProfile, profileSector }: { hasProfile: boolean; profileSector: Sector | null }) {
+function SectorStep({ hasProfile, profileSector, preferences }: { hasProfile: boolean; profileSector: Sector | null; preferences: Preferences | undefined }) {
   const { t } = useTranslation('home', { keyPrefix: 'firstSteps.sector' })
   const { t: tp } = useTranslation('profileEditor', { keyPrefix: 'sector' })
   const pending = usePendingSector(!hasProfile)
@@ -81,7 +82,7 @@ function SectorStep({ hasProfile, profileSector }: { hasProfile: boolean; profil
         <>
           <p className="text-muted-foreground">{t('body')}</p>
           <SectorPicker
-            label={t('title')}
+            label={t('pickLabel')}
             value={chosen}
             other={otherText}
             disabled={save.isPending || pending.isPending}
@@ -102,6 +103,7 @@ function SectorStep({ hasProfile, profileSector }: { hasProfile: boolean; profil
           )}
         </>
       )}
+      <FirstStepsCountry hasProfile={hasProfile} preferences={preferences} />
     </Step>
   )
 }
@@ -122,7 +124,8 @@ export function FirstSteps() {
   const hasPlatforms = platforms.data.sources.length > 0
   if (hasProfile && hasPlatforms && (!setup || setup.done)) return null
   const hasCv = (cvs.data?.length ?? 0) > 0
-  const sector = ((profile.data.profile as { preferences?: Preferences } | null | undefined)?.preferences?.sector ?? null) as Sector | null
+  const preferences = (profile.data.profile as { preferences?: Preferences } | null | undefined)?.preferences
+  const sector = (preferences?.sector ?? null) as Sector | null
   // El sector elegido decide qué portales recomienda el agente, también antes de tener perfil.
   const known = hasProfile ? sector : (pending.data?.sector ?? null)
   const sectorName = known && known !== 'other' ? tSector(known) : null
@@ -146,7 +149,7 @@ export function FirstSteps() {
         <Step n={1} done={agent !== null} title={t('agent.title')}>
           <AgentPicker />
         </Step>
-        <SectorStep hasProfile={hasProfile} profileSector={sector} />
+        <SectorStep hasProfile={hasProfile} profileSector={sector} preferences={preferences} />
         <Step n={3} done={hasProfile} title={t('profile.title')}>
           {hasProfile ? (
             <Link to="/perfil" className={LINK}>

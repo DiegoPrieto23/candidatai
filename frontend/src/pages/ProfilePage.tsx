@@ -14,6 +14,7 @@ import { CertificationsBlock, EducationBlock, ExtraSectionsBlock, ProjectsBlock 
 import { PersonalBlock } from '@/components/profile/PersonalBlock'
 import { PhotoBlock } from '@/components/profile/PhotoBlock'
 import { SectorBlock } from '@/components/profile/SectorBlock'
+import { SearchCountryBlock } from '@/components/profile/SearchCountryBlock'
 import { LanguagesBlock, SkillsBlock } from '@/components/profile/SkillsBlock'
 import { StartByHand } from '@/components/profile/StartByHand'
 import { ImportFromCv } from '@/components/profile/ImportFromCv'
@@ -190,6 +191,7 @@ function Editor() {
       <TabsContent value="about" forceMount className={cn('grid gap-6', hidden)}>
         <PersonalBlock />
         <SectorBlock />
+        <SearchCountryBlock />
         <PhotoBlock />
       </TabsContent>
       {/* Fase 54.8: cada apartado a todo el ancho, también en pantallas grandes: de dos en dos,

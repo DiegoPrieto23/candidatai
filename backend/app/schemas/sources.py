@@ -513,6 +513,9 @@ class AgentBrowseView(AgentBrowseSource):
     """La plataforma tal como se lista: su configuración y hasta dónde llegó cada búsqueda."""
 
     last_seen: list[SeenSearch] = []
+    # Fase 56.3: es un portal del catálogo, comprobado; si no, el agente lo recorre de forma
+    # genérica.
+    tested: bool = False
 
 
 class SourceView(BaseModel):

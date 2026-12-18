@@ -1104,6 +1104,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sources/platforms/suggestions/ack-country": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ack Portal Country
+         * @description Tras cambiar el país de búsqueda: «Ver los portales» o «Ahora no». El aviso no vuelve
+         *     hasta el próximo cambio; las plataformas guardadas no se tocan.
+         */
+        post: operations["ack_portal_country"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sources/linkedin-public": {
         parameters: {
             query?: never;
@@ -3474,6 +3495,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/pending-country": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pending Country
+         * @description El país donde se busca, elegido en Primeros pasos antes de tener perfil (fase 56.3). Con
+         *     perfil, está en `preferences.search_country`.
+         */
+        get: operations["get_pending_country"];
+        /**
+         * Set Pending Country
+         * @description Guarda el país elegido sin perfil; pasa al perfil al crearlo. `search_country: null` lo
+         *     borra.
+         */
+        put: operations["set_pending_country"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/profile/sections/{section}": {
         parameters: {
             query?: never;
@@ -4649,6 +4696,11 @@ export interface components {
              * @default []
              */
             last_seen: components["schemas"]["SeenSearch"][];
+            /**
+             * Tested
+             * @default false
+             */
+            tested: boolean;
         };
         /**
          * AgentBrowser
@@ -8991,6 +9043,27 @@ export interface components {
              * @description Con `sector: other`, cuál.
              */
             sector_other?: string | null;
+            /**
+             * Search Country
+             * @description País donde busca (ISO de 2 letras, p. ej. MX) u `other`; sin él, España.
+             */
+            search_country?: string | null;
+            /**
+             * Search Country Other
+             * @description Con `search_country: other`, cuál.
+             */
+            search_country_other?: string | null;
+            /**
+             * Search Region
+             * @description Ciudad o región donde busca.
+             */
+            search_region?: string | null;
+            /**
+             * Remote International
+             * @description También ofertas en remoto de cualquier país.
+             * @default false
+             */
+            remote_international: boolean;
             /** Summary */
             summary?: string | null;
             /**
@@ -9276,6 +9349,24 @@ export interface components {
             /** Extension Id */
             extension_id: string;
         };
+        /**
+         * PendingCountry
+         * @description El país donde se busca, elegido sin perfil. `search_country: None`: aún no se ha elegido
+         *     (se busca en España, como antes).
+         */
+        PendingCountry: {
+            /** Search Country */
+            search_country?: string | null;
+            /** Search Country Other */
+            search_country_other?: string | null;
+            /** Search Region */
+            search_region?: string | null;
+            /**
+             * Remote International
+             * @default false
+             */
+            remote_international: boolean;
+        };
         /** PendingPrompts */
         PendingPrompts: {
             /** Prompts */
@@ -9455,10 +9546,35 @@ export interface components {
              */
             sector: ("technology" | "health" | "engineering" | "education" | "business" | "sales" | "creative" | "industry" | "hospitality" | "other") | null;
             /**
+             * Country
+             * @description El país de búsqueda (ISO de 2 letras; `ES` si no hay) u `other`.
+             */
+            country: string;
+            /**
+             * Country Other
+             * @description Con `other`, cuál (sin catálogo).
+             */
+            country_other: string | null;
+            /**
+             * Remote International
+             * @description También portales de remoto internacional.
+             */
+            remote_international: boolean;
+            /**
              * Countries
-             * @description España y los países de las ubicaciones del perfil.
+             * @description El país de búsqueda y los de las ubicaciones del perfil.
              */
             countries: string[];
+            /**
+             * Local
+             * @description Cuántas sugerencias son propias de esos países (sin los internacionales).
+             */
+            local: number;
+            /**
+             * Country Changed
+             * @description El país ha cambiado desde que se configuraron las plataformas: conviene revisar las sugerencias (las guardadas no se tocan).
+             */
+            country_changed: boolean;
             /** Suggestions */
             suggestions: components["schemas"]["PortalSuggestion"][];
         };
@@ -17510,6 +17626,102 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalSuggestions"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ack_portal_country: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmptyBody"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -29638,6 +29850,194 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PendingSector"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_pending_country: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingCountry"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_pending_country: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PendingCountry"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingCountry"];
                 };
             };
             /** @description Unauthorized */

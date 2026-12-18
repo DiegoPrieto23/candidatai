@@ -87,6 +87,30 @@ def set_pending_sector(session: SessionDep, body: sectors.PendingSector) -> sect
     return sectors.save_pending(session, body)
 
 
+@router.get(
+    "/profile/pending-country",
+    operation_id="get_pending_country",
+    dependencies=[Depends(require_ui_read)],
+)
+def get_pending_country(session: SessionDep) -> sectors.PendingCountry:
+    """El país donde se busca, elegido en Primeros pasos antes de tener perfil (fase 56.3). Con
+    perfil, está en `preferences.search_country`."""
+    return sectors.pending_country(session)
+
+
+@router.put(
+    "/profile/pending-country",
+    operation_id="set_pending_country",
+    dependencies=[Depends(require_ui)],
+)
+def set_pending_country(
+    session: SessionDep, body: sectors.PendingCountry
+) -> sectors.PendingCountry:
+    """Guarda el país elegido sin perfil; pasa al perfil al crearlo. `search_country: null` lo
+    borra."""
+    return sectors.save_pending_country(session, body)
+
+
 @router.put(
     "/profile/sections/{section}",
     operation_id="save_profile_section",

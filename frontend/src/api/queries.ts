@@ -66,6 +66,7 @@ export const keys = {
   // Fase 27.5: el sueldo mínimo (`private`), solo para la UI. Bajo `profile`: guardar lo refresca.
   salaryFloor: ['profile', 'salary-floor'] as const,
   pendingSector: ['profile', 'pending-sector'] as const,
+  pendingCountry: ['profile', 'pending-country'] as const,
   salaryGap: (id: number) => ['profile', 'salary-gap', id] as const,
   contextDocument: (section: string) => ['context', 'document', section] as const,
   styleSamples: ['context', 'style-samples'] as const,
@@ -721,6 +722,15 @@ export function usePortalSuggestions(enabled = true) {
     queryKey: [...keys.sources, 'suggestions'] as const,
     queryFn: () => unwrap(api.GET('/sources/platforms/suggestions')),
     enabled,
+  })
+}
+
+/** Tras cambiar de país: «Ver los portales» o «Ahora no». El aviso no vuelve hasta otro cambio. */
+export function useAckPortalCountry() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/sources/platforms/suggestions/ack-country', { body: {} })),
+    onSuccess: (result) => client.setQueryData([...keys.sources, 'suggestions'], result),
   })
 }
 
@@ -2060,6 +2070,8 @@ export function useSaveProfileSection() {
       if (result.dry_run || !result.changed) return
       void client.invalidateQueries({ queryKey: keys.profile })
       void client.invalidateQueries({ queryKey: keys.defaultTemplate })
+      // El sector, el país y los puestos deciden los portales sugeridos (fase 56.3).
+      void client.invalidateQueries({ queryKey: [...keys.sources, 'suggestions'] })
     },
   })
 }
@@ -2094,6 +2106,23 @@ export function useSavePendingSector() {
   return useMutation({
     mutationFn: (body: Schemas['PendingSector']) => unwrap(api.PUT('/profile/pending-sector', { body })),
     onSuccess: (result) => client.setQueryData(keys.pendingSector, result),
+  })
+}
+
+/** Fase 56.3: el país donde se busca, elegido en Primeros pasos antes de tener perfil. */
+export function usePendingCountry(enabled = true) {
+  return useQuery({ queryKey: keys.pendingCountry, queryFn: () => unwrap(api.GET('/profile/pending-country')), enabled })
+}
+
+export function useSavePendingCountry() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: Schemas['PendingCountry']) => unwrap(api.PUT('/profile/pending-country', { body })),
+    onSuccess: (result) => {
+      client.setQueryData(keys.pendingCountry, result)
+      // Los portales sugeridos dependen del país.
+      void client.invalidateQueries({ queryKey: [...keys.sources, 'suggestions'] })
+    },
   })
 }
 

@@ -40,6 +40,8 @@ export function StartByHand() {
       role,
       seniority,
       summary: summary.trim() || null,
+      // El país elegido en Primeros pasos lo pone el servidor (como el sector).
+      remote_international: false,
       // El resumen va en español o en inglés: con la UI en otro idioma, en español.
       language: i18n.language.startsWith('en') ? 'en' : 'es',
     })

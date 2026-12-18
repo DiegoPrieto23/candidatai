@@ -109,7 +109,10 @@
     "problemsTitle": "Problemas.",
     "problemsHint": "Lo que impidió leer parte del portal: un captcha, un inicio de sesión, una página que ha cambiado.",
     "notesTitle": "Notas del agente.",
-    "notesHint": "No ha fallado nada: es lo que apuntó, como las búsquedas que dejó sin recorrer."
+    "notesHint": "No ha fallado nada: es lo que apuntó, como las búsquedas que dejó sin recorrer.",
+    "tested": "Probado",
+    "generic": "Genérico",
+    "genericHint": "No está entre los portales comprobados: el agente lo recorre de forma genérica."
   },
   "limits": "Límites de la app: como mucho {{pages}} de resultados por búsqueda (para antes al llegar a lo de la búsqueda anterior), {{delay}} s de pausa entre páginas y {{offers}} ofertas nuevas por recorrido en las plataformas nuevas (las que ya están no cuentan); en cada una se cambia con «Ofertas por recorrido».",
   "empty": {
@@ -193,5 +196,16 @@
       "tdrjobs": "Conductores y transporte.",
       "jobtoday": "Empleo rápido en hostelería, comercio y logística."
     }
+  },
+  "country": {
+    "changed": "Ahora se busca en {{country}}.",
+    "changedBody_one": "Hay {{count}} portal probado para {{country}} y el sector; las plataformas de antes se quedan (se pueden pausar).",
+    "changedBody_other": "Hay {{count}} portales probados para {{country}} y el sector; las plataformas de antes se quedan (se pueden pausar).",
+    "changedNone": "Para {{country}} aún no hay portales probados: se añaden con «Añadir plataforma» y el agente los recorre de forma genérica. Las plataformas de antes se quedan.",
+    "show": "Ver los portales de {{country}}",
+    "notNow": "Ahora no",
+    "understood": "Entendido",
+    "none": "Para {{country}} aún no hay portales probados. Los que se usen se añaden con «Añadir plataforma»: el agente los recorre igual, de forma genérica.",
+    "ackError": "No se pudo guardar: {{error}}"
   }
 }

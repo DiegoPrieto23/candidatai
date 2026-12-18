@@ -199,6 +199,10 @@
     "sector": {
       "title": "Sector",
       "hint": "El sector en el que se busca trabajo. Decide qué filtros, ejemplos y ayudas se enseñan; no sale en ningún CV."
+    },
+    "searchCountry": {
+      "title": "Dónde se busca",
+      "hint": "El país en el que se busca trabajo, con la ciudad o región si se quiere. Decide qué portales se recomiendan; no sale en ningún CV."
     }
   },
   "fields": {
@@ -611,6 +615,22 @@
       "other": "se indica cuál"
     },
     "saveOther": "Guardar"
+  },
+  "country": {
+    "choose": "Elegir el país donde se busca",
+    "more": "Otro país…",
+    "moreLabel": "Otro país",
+    "morePlaceholder": "Elegir de la lista",
+    "notListed": "No está en la lista",
+    "otherLabel": "¿Cuál?",
+    "otherPlaceholder": "Por ejemplo, Bolivia",
+    "otherName": "Otro país",
+    "regionLabel": "Ciudad o región (opcional)",
+    "regionPlaceholder": "Por ejemplo, Monterrey",
+    "remote": "También ofertas en remoto de cualquier país",
+    "remoteBadge": "+ remoto internacional",
+    "default": "Sin elegir: se busca en España.",
+    "seePortals": "Ver los portales sugeridos para {{country}}"
   },
   "credentialKinds": {
     "certification": "Certificación",

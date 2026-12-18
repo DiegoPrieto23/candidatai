@@ -30,6 +30,15 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   which says how many it leaves out and has **Show all**.
 - The agent's search saves the posting date the job board shows, and email alerts, the browser
   button and pasted text take it from the page or from a "3 days ago" in the text.
+- **Choose the country you search in.** In **Getting started** (in the sector step) and in **My
+  profile → Where to search**: the common countries as buttons and the rest under **Another
+  country…**, where you can also type one that is not listed; then, if you want, the city or region
+  and **Also remote jobs from any country**. The suggested job boards are the ones for that country
+  instead of Spain's. Existing profiles keep searching in Spain with nothing to change.
+- When you change country with platforms already saved, **Platforms** lets you know with the tested
+  job boards for the new country; the ones from before stay. Each platform is marked **Tested** (a
+  checked job board) or **Generic** (your agent browses it generically), and with a country that has
+  no tested job boards you are told to add them by hand.
 
 ### Changed
 

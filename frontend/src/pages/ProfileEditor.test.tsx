@@ -1298,6 +1298,49 @@ describe('Mi perfil: sector', () => {
   })
 })
 
+describe('Mi perfil: dónde se busca', () => {
+  it('sin país, se busca en España; elegir uno con ciudad y remoto los escribe en las preferencias', async () => {
+    const calls = mockApi({ ...BASE, 'PUT /profile/sections/preferences': saved('preferences') })
+    renderApp('/perfil')
+    const block = await screen.findByRole('region', { name: 'Dónde se busca' })
+    expect(within(block).getByText('España')).toBeInTheDocument()
+    expect(within(block).getByText('Sin elegir: se busca en España.')).toBeInTheDocument()
+    await userEvent.click(within(block).getByRole('button', { name: 'Cambiar' }))
+    await userEvent.click(within(block).getByRole('button', { name: /México/ }))
+    await userEvent.type(within(block).getByLabelText('Ciudad o región (opcional)'), 'Monterrey')
+    await userEvent.click(within(block).getByRole('checkbox', { name: 'También ofertas en remoto de cualquier país' }))
+    await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      const body = calls.find((c) => c.method === 'PUT' && c.path === '/profile/sections/preferences')?.body as { content: Record<string, unknown> }
+      expect(body.content).toMatchObject({ search_country: 'MX', search_region: 'Monterrey', remote_international: true })
+      expect(body.content).not.toHaveProperty('search_country_other')
+      expect(body.content.roles).toEqual(['Data Engineer'])
+    })
+  })
+
+  it('un país que no está en la lista se escribe a mano', async () => {
+    const calls = mockApi({
+      ...BASE,
+      'GET /profile/editable': { ...EDITABLE, profile: { ...PROFILE, preferences: { ...PROFILE.preferences, search_country: 'MX', remote_international: true } } },
+      'PUT /profile/sections/preferences': saved('preferences'),
+    })
+    renderApp('/perfil')
+    const block = await screen.findByRole('region', { name: 'Dónde se busca' })
+    expect(within(block).getByText('México')).toBeInTheDocument()
+    expect(within(block).getByText('+ remoto internacional')).toBeInTheDocument()
+    await userEvent.click(within(block).getByRole('button', { name: 'Cambiar' }))
+    await userEvent.click(within(block).getByRole('button', { name: /Otro país/ }))
+    await userEvent.click(within(block).getByRole('combobox', { name: 'Otro país' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'No está en la lista' }))
+    await userEvent.type(within(block).getByLabelText('¿Cuál?'), 'Bolivia')
+    await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      const body = calls.find((c) => c.method === 'PUT' && c.path === '/profile/sections/preferences')?.body as { content: Record<string, unknown> }
+      expect(body.content).toMatchObject({ search_country: 'other', search_country_other: 'Bolivia', remote_international: true })
+    })
+  })
+})
+
 describe('Mi perfil para cualquier profesión (fase 55.4)', () => {
   const withProfile = (changes: Record<string, unknown>) => ({
     ...BASE,

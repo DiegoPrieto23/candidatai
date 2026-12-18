@@ -323,8 +323,14 @@ hayas aprobado. Skill `search-jobs`.
   correo, el botón «Enviar a CandidatAI» o su API. Las plataformas que ya estaban guardadas no
   cambian. Las sugerencias salen en «Dónde buscar → Portales de empleo»
   mientras no hay ninguno, para el sector del perfil (sin sector o con «otro», solo los
-  generalistas) y en España y los países de sus ubicaciones; «Añadir» abre «Añadir portal» ya
-  relleno con sus búsquedas. El agente las lee con `get_portal_suggestions` en
+  generalistas) y en el país donde se busca (sin elegir, España) y los países de sus ubicaciones;
+  «Añadir» abre «Añadir portal» ya relleno con sus búsquedas.
+- **País de búsqueda** (fase 56.3). Se elige en «Primeros pasos» y en «Mi perfil → Dónde se busca»,
+  con la ciudad o región y si también se quieren ofertas en remoto de cualquier país. Decide qué
+  portales se sugieren. Con un país sin catálogo («No está en la lista»), solo los internacionales:
+  los demás se añaden a mano y el agente los recorre de forma genérica. Al cambiarlo con plataformas
+  ya guardadas, «Plataformas» avisa y enseña los del país nuevo; las de antes no se tocan. Cada
+  plataforma lleva «Probado» (un portal del catálogo) o «Genérico». El agente las lee con `get_portal_suggestions` en
   `search-jobs configurar`.
 - **Ofertas por portal para todos a la vez.** En la franja de «Buscar», «Hasta N ofertas por
   portal» pone el mismo `max_offers` a todos los portales elegidos en una operación

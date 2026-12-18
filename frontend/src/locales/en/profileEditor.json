@@ -199,6 +199,10 @@
     "sector": {
       "title": "Sector",
       "hint": "The sector of the job search. It decides which filters, examples and help are shown; it never appears on a CV."
+    },
+    "searchCountry": {
+      "title": "Where to search",
+      "hint": "The country to look for work in, with the city or region if wanted. It decides which job boards are recommended; it never appears on a CV."
     }
   },
   "fields": {
@@ -611,6 +615,22 @@
       "other": "type which one"
     },
     "saveOther": "Save"
+  },
+  "country": {
+    "choose": "Choose the country to search in",
+    "more": "Another country…",
+    "moreLabel": "Another country",
+    "morePlaceholder": "Pick from the list",
+    "notListed": "Not on the list",
+    "otherLabel": "Which one?",
+    "otherPlaceholder": "For example, Bolivia",
+    "otherName": "Another country",
+    "regionLabel": "City or region (optional)",
+    "regionPlaceholder": "For example, Monterrey",
+    "remote": "Also remote jobs from any country",
+    "remoteBadge": "+ international remote",
+    "default": "Not chosen: the search is in Spain.",
+    "seePortals": "See the suggested job boards for {{country}}"
   },
   "credentialKinds": {
     "certification": "Certification",

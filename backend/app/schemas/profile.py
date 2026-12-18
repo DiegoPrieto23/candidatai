@@ -453,6 +453,19 @@ class Preferences(_Strict):
     sector_other: Annotated[str, Field(min_length=1, max_length=80)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    # Fase 56.3: el país donde buscas (sin él, España, como antes), con `other` y cuál; la ciudad o
+    # región donde buscas y si quieres también ofertas en remoto de cualquier país. Vacíos no se
+    # vuelcan, así que no cambian el hash de los perfiles que no los usan.
+    search_country: Literal["other"] | CountryCode | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    search_country_other: Annotated[str, Field(min_length=1, max_length=80)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    search_region: Annotated[str, Field(min_length=1, max_length=100)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    remote_international: bool = Field(default=False, exclude_if=lambda value: not value)
     max_years_required: int | None = Field(default=None, ge=0, le=40)
     remote_modes: list[RemoteMode] = Field(min_length=1)
     locations: Locations = Locations()

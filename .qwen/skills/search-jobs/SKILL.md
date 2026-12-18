@@ -28,8 +28,11 @@ panel del portal: cada pregunta, con `ask_user` (con opciones cuando las haya, y
 respuesta posible), y cada portal se **propone** con `propose_source` en vez de guardarlo (ver el
 paso 4): lo guarda el usuario con «Guardar» en su tarjeta.
 1. `get_profile()`, `list_sources(kind="agent_browse")` y `get_portal_suggestions()`: los portales
-   del sector del perfil y los generalistas, en España y en los países de sus ubicaciones, ya
-   comprobados, con las búsquedas hechas desde sus puestos y ubicaciones.
+   del sector del perfil y los generalistas, en su país de búsqueda (`country`; `ES` si no lo
+   eligió) y en los de sus ubicaciones, más los de remoto internacional si lo pidió, ya
+   comprobados, con las búsquedas hechas desde sus puestos y ubicaciones. Con `country: other`
+   (un país sin catálogo, `country_other` dice cuál) solo hay generalistas: busca con él portales
+   de ese país y compruébalos como dice el paso 2.
 2. Elige qué recomendar, sin preguntar todavía: de 3 a 6 plataformas nuevas, cada una con un motivo
    de una línea ligado a su perfil (sector, zona, idioma, tipo de puesto, remoto…). Empieza por las sugerencias con `agent: true`
    que no tiene (`added: false`), las de su sector primero. Las de `agent: false` no se recorren
