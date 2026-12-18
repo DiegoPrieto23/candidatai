@@ -1,8 +1,8 @@
 {
   "title": "Bandeja de ofertas",
   "sort": {
-    "dateDesc": "Más recientes",
-    "dateAsc": "Más antiguas",
+    "postedDesc": "Publicadas hace menos",
+    "postedAsc": "Publicadas hace más",
     "scoreDesc": "Más encaje",
     "scoreAsc": "Menos encaje",
     "salaryDesc": "Más salario",
@@ -16,11 +16,12 @@
   "noSalary": "No lo indica",
   "columns": {
     "job": "Oferta",
+    "origin": "Origen",
     "mode": "Modalidad",
     "salary": "Salario",
     "fit": "Encaje",
     "stage": "Etapa",
-    "added": "Alta",
+    "posted": "Publicada",
     "closed": "Cerrada",
     "actions": "Acciones",
     "reason": "Motivo"
@@ -220,5 +221,36 @@
       "conflict": "Lo anotado no lo deja",
       "closed": "Está cerrada; se reabre desde su propio menú"
     }
+  },
+  "origin": {
+    "company": "Web de la empresa",
+    "unknownPortal": "—",
+    "method": {
+      "agent": "Búsqueda del agente",
+      "email": "Alerta de correo",
+      "manual": "Añadida a mano",
+      "company": "Portal de la empresa",
+      "connector": "Búsqueda automática"
+    },
+    "seenAgo": "vista {{when}}",
+    "seenOn": "Detectada el {{date}}.",
+    "noPostedDate": "No se sabe cuándo se publicó.",
+    "postedOn": "Publicada el {{date}}",
+    "postedOnApprox": "Publicada hacia el {{date}} (aproximada)",
+    "approx": "aproximadamente",
+    "filter": "Filtrar por origen",
+    "filterActive_one": "Filtrar por origen ({{count}} filtro activo)",
+    "filterActive_other": "Filtrar por origen ({{count}} filtros activos)",
+    "portals": "Portal",
+    "methods": "Cómo llegó",
+    "noPortals": "Ninguna oferta con portal conocido.",
+    "clear": "Quitar el filtro de origen",
+    "hideOld": "Ocultar las ofertas de más de {{days}} días",
+    "hideOldBefore": "Ocultar las de más de",
+    "hideOldAfter": "días",
+    "ageDays": "Días",
+    "hiddenByAge_one": "Se oculta {{count}} oferta publicada hace más de {{days}} días.",
+    "hiddenByAge_other": "Se ocultan {{count}} ofertas publicadas hace más de {{days}} días.",
+    "showAll": "Ver todas"
   }
 }

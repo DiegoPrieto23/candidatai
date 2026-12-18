@@ -83,6 +83,7 @@
   "invalidId": "Ese identificador de oferta no es válido.",
   "addedOn": "Alta el {{date}}",
   "postedOn": ". Publicada el {{date}}",
+  "postedOnApprox": ". Publicada hacia el {{date}} (aproximada)",
   "archive": {
     "pending": "Aún sin copia de lo enviado: se guarda sola unos segundos después de marcarla como enviada.",
     "label": "Candidatura archivada",

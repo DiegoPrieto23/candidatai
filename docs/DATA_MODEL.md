@@ -107,12 +107,23 @@ las reabiertas las cuenta por `jobs` de esas fuentes desde que empezó, para ir 
 | fingerprint | str (índice) | Ver abajo. Única hasta la fase 45: una reapertura comparte la huella con la oferta de la que viene (migración `0042`) |
 | duplicate_of | FK jobs? | Duplicada difusa de esa oferta. Solo en las guardadas antes de la fase 47: desde entonces un duplicado difuso no crea oferta (ver abajo) |
 | reopening_of | FK jobs? | Fase 45: reapertura de esta oferta cerrada (ver «Ofertas que vuelven a publicarse») |
-| posted_at | datetime? | |
-| first_seen_at | datetime | |
+| posted_at | datetime? | Cuándo se publicó, si se sabe: la que da el portal (API, JSON-LD de la página, el agente) o la calculada de un «hace 3 días» del texto |
+| posted_approx | bool | `posted_at` sale de un «hace 3 días»: la Bandeja la marca con «~» |
+| portal | str? | Dónde está publicada, por el dominio de la URL o, sin URL, por la fuente: el nombre del portal («LinkedIn»), `company` (la web o el ATS de la empresa) o el dominio. Índice propio para filtrar |
+| first_seen_at | datetime | Cuándo la detectó la app (siempre) |
 
 Índices para las listas y el embudo (migración `0030`): (`company_id`, `first_seen_at`,
 `source_id`) y (`first_seen_at`). Las filas son largas por `raw_text`, y estas columnas van detrás
 de él: con los índices, la Bandeja y el embudo no tienen que leerlas de la fila.
+
+**Origen en la Bandeja** (migración `0055`): el portal se guarda (`portal`); cómo llegó la oferta
+no, sale de `sources.kind`: `agent_browse` → búsqueda del agente; `email_alerts` → alerta de
+correo; `manual_url`, `manual_text` y `browser_capture` → añadida a mano; los ATS (Greenhouse,
+Lever…) → portal de la empresa; InfoJobs, Adzuna, Manfred, freehire y la búsqueda pública de
+LinkedIn → búsqueda automática. La migración rellenó `portal` y, donde el principio del texto dice
+«hace N días» (precedido de «publicada», «posted»… o como tramo propio de una línea), `posted_at`
+aproximada de las ofertas que ya había, sin IA. La antigüedad de la Bandeja (`max_age_days`) y su
+orden por publicación usan `posted_at` o, si falta, `first_seen_at`.
 
 **Huella:** `sha256(normalized_company | normalized_title | normalized_location)`, donde
 `normalized_title` quita seniority genérica entre paréntesis, emojis, dobles espacios y pasa a

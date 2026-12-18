@@ -480,6 +480,17 @@ oferta movida a mano no vuelve a «Por completar» si aparece en otra búsqueda.
 revisar» no se eligen a mano: significan que el agente ya leyó la oferta. Después se puede pedir
 igualmente que la lea y la valore; para tener un CV a medida, mejor moverla a «Aprobada».
 
+**De dónde viene cada oferta y cuándo se publicó.** La columna «Origen» de la Bandeja dice el
+portal (LinkedIn, InfoJobs, «Web de la empresa» si está en la web o el ATS de la propia empresa…)
+y, con un icono, cómo llegó a la app: búsqueda del agente, alerta de correo, añadida a mano, portal
+de la empresa o búsqueda automática (el texto sale al pasar el ratón). El embudo de su cabecera
+filtra por portal y por cómo llegó, varios a la vez. La columna «Publicada» da la fecha de
+publicación en relativo («hace 3 días»); con «~» es aproximada (el portal solo decía «hace 3
+días»), y en cursiva («vista hace 2 días») es que no se sabe cuándo se publicó y se muestra cuándo
+la detectó la app. Para no ver las antiguas, el interruptor «Ocultar las de más de N días» (7, 14,
+30, 60 o 90; se recuerda) deja fuera las publicadas, o vistas, antes, y debajo de la lista dice
+cuántas quedan fuera, con «Ver todas».
+
 ## 9. Seguimiento, respuestas y resultados
 
 - **Tablero:** kanban por etapas. Una tarjeta solo cambia de columna registrando lo que pasó

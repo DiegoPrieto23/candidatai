@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { rememberInboxView } from '@/lib/inboxReturn'
 import {
@@ -17,7 +17,7 @@ import {
   XIcon,
 } from '@phosphor-icons/react'
 import { Trans, useTranslation } from 'react-i18next'
-import type { DiscardReason, InboxFilter, JobRow, ManualTarget, Stage } from '@/api/client'
+import type { DiscardReason, InboxFilter, JobMethod, JobRow, ManualTarget, Stage } from '@/api/client'
 import { type JobSort, PAGE_SIZE, type SortDirection, useEditableProfile, useJobs, useStatus } from '@/api/queries'
 import { DiscardDialog } from '@/components/DiscardDialog'
 import { Hint } from '@/components/Hint'
@@ -26,6 +26,8 @@ import { ClosureBanner } from '@/components/ClosureBanner'
 import { DuplicatesBanner } from '@/components/Duplicates'
 import { ReopenedBadge, RepublishedBanner } from '@/components/Reopenings'
 import { KnownBadge } from '@/components/KnownBadge'
+import { AgeSwitch, OriginFilter, OriginLabel, PublishedDate } from '@/components/JobOrigin'
+import { METHODS, parseAge } from '@/lib/jobOrigin'
 import { type CloseTarget, StageMenu } from '@/components/ManualStage'
 import { type MoveScope, targetsFor, useTargetLabel } from '@/lib/manualStage'
 import { useManualStage } from '@/lib/useManualStage'
@@ -81,9 +83,14 @@ interface Filters {
   fit?: (typeof FIT_FILTERS)[number]
   /** Motivo de cierre: solo en «Cerrada» y en «Todas». */
   reason?: CloseReason
+  /** Origen (fase 56.2): portales y cómo llegaron, varios a la vez. */
+  portals: string[]
+  methods: JobMethod[]
+  /** «Ocultar las de más de N días». */
+  age?: number
 }
 
-/** Los filtros viven en la URL (`mode`, `salary`, `fit`, `reason`), como la etapa y el orden; lo que no vale se ignora. */
+/** Los filtros viven en la URL (`mode`, `salary`, `fit`, `reason`, `portal`, `method`, `age`), como la etapa y el orden; lo que no vale se ignora. */
 function parseFilters(params: URLSearchParams, stage: Stage | undefined): Filters {
   const mode = params.get('mode')
   const salary = params.get('salary')
@@ -94,6 +101,9 @@ function parseFilters(params: URLSearchParams, stage: Stage | undefined): Filter
     salary: SALARY_FILTERS.find((value) => value === salary),
     fit: FIT_FILTERS.find((value) => value === fit),
     reason: showsReason(stage) ? CLOSE_REASONS.find((value) => value === reason) : undefined,
+    portals: [...new Set(params.getAll('portal').filter(Boolean))].slice(0, 50),
+    methods: METHODS.filter((method) => params.getAll('method').includes(method)),
+    age: parseAge(params.get('age')),
   }
 }
 
@@ -103,14 +113,22 @@ function showsReason(stage: Stage | undefined): boolean {
 }
 
 /** De los filtros de la URL a los parámetros de la API. */
-function filterQuery({ mode, salary, fit, reason }: Filters) {
+function filterQuery({ mode, salary, fit, reason, portals, methods, age }: Filters) {
   return {
     remote_mode: mode,
     has_salary: salary ? salary === 'yes' : undefined,
     has_score: fit === 'none' ? false : undefined,
     min_score: fit && fit !== 'none' ? Number(fit) : undefined,
     close_reason: reason,
+    portal: portals.length ? portals : undefined,
+    method: methods.length ? methods : undefined,
+    max_age_days: age,
   }
+}
+
+function hasFilters(filters: Filters): boolean {
+  const { mode, salary, fit, reason, portals, methods, age } = filters
+  return Boolean(mode || salary || fit || reason || portals.length || methods.length || age)
 }
 
 const STAGES_NONE = 'none'
@@ -245,7 +263,7 @@ function InboxFilters({
   onClear: () => void
 }) {
   const { t } = useTranslation('inbox')
-  const active = Boolean(filters.mode || filters.salary || filters.fit || filters.reason || stages)
+  const active = hasFilters(filters) || stages !== undefined
   const set = (key: string) => (value: string | undefined) => onChange({ [key]: value ?? null, page: null })
   return (
     <div role="group" aria-label={t('filters.label')} className="-mt-2 mb-4 flex flex-wrap items-center gap-2">
@@ -288,6 +306,7 @@ function InboxFilters({
           {t('filters.clear')}
         </Button>
       )}
+      <AgeSwitch days={filters.age} onChange={(days) => onChange({ age: days ? String(days) : null, page: null })} />
     </div>
   )
 }
@@ -301,11 +320,13 @@ interface Sort {
   dir: SortDirection
 }
 
-const DEFAULT_SORT: Sort = { sort: 'date', dir: 'desc' }
+// Fase 56.2: por fecha de publicación (o, si no se sabe, de alta). `date` (solo alta) sigue valiendo.
+const DEFAULT_SORT: Sort = { sort: 'posted', dir: 'desc' }
 
 /** La fecha de cierre solo ordena en «Cerrada»; con otra etapa, un `sort=closed` se ignora. */
 function sortsFor(stage: Stage | undefined): readonly JobSort[] {
-  return stage === 'closed' ? ['date', 'score', 'salary', 'closed'] : ['date', 'score', 'salary']
+  const common: JobSort[] = ['posted', 'date', 'score', 'salary']
+  return stage === 'closed' ? [...common, 'closed'] : common
 }
 
 function parseSort(params: URLSearchParams, stage: Stage | undefined): Sort {
@@ -316,8 +337,8 @@ function parseSort(params: URLSearchParams, stage: Stage | undefined): Sort {
 
 /** Para el selector del móvil, donde no hay cabeceras. */
 const SORT_OPTIONS = [
-  { value: 'date:desc', label: 'dateDesc' },
-  { value: 'date:asc', label: 'dateAsc' },
+  { value: 'posted:desc', label: 'postedDesc' },
+  { value: 'posted:asc', label: 'postedAsc' },
   { value: 'score:desc', label: 'scoreDesc' },
   { value: 'score:asc', label: 'scoreAsc' },
   { value: 'salary:desc', label: 'salaryDesc' },
@@ -571,6 +592,7 @@ function JobTable({
   closedView,
   reasonView,
   actions,
+  originFilter,
 }: {
   jobs: JobRow[]
   sort: Sort
@@ -578,6 +600,8 @@ function JobTable({
   closedView: boolean
   reasonView: boolean
   actions?: QuickActions
+  /** El filtro de la cabecera «Origen». */
+  originFilter?: ReactNode
 }) {
   const { t } = useTranslation('inbox')
   const navigate = useNavigate()
@@ -604,6 +628,12 @@ function JobTable({
               </th>
             )}
             <th className="pb-3 pl-4 font-medium">{t('columns.job')}</th>
+            <th className="pb-3 pr-6 font-medium">
+              <span className="inline-flex items-center gap-1">
+                {t('columns.origin')}
+                {originFilter}
+              </span>
+            </th>
             <th className="pb-3 pr-6 font-medium">{t('columns.mode')}</th>
             <SortHeader field="salary" current={sort} onSort={onSort} className="pr-6">
               {t('columns.salary')}
@@ -614,12 +644,12 @@ function JobTable({
             <th className="pb-3 font-medium">{t('columns.stage')}</th>
             {reasonView && <th className="pb-3 pr-6 font-medium">{t('columns.reason')}</th>}
             <SortHeader
-              field="date"
+              field="posted"
               current={sort}
               onSort={onSort}
               className={cn('text-right', closedView || actions?.rowButtons ? 'pr-6' : 'pr-4')}
             >
-              {t('columns.added')}
+              {t('columns.posted')}
             </SortHeader>
             {closedView && (
               <SortHeader field="closed" current={sort} onSort={onSort} className="pr-4 text-right">
@@ -664,6 +694,9 @@ function JobTable({
                   {job.location && <span className="text-muted-foreground/70">, {job.location}</span>}
                 </div>
               </td>
+              <td className="max-w-44 py-3.5 pr-6 whitespace-nowrap">
+                <OriginLabel job={job} className="max-w-full" />
+              </td>
               <td className="py-3.5 pr-6 whitespace-nowrap">
                 <RemoteMode mode={job.remote_mode} />
               </td>
@@ -691,9 +724,7 @@ function JobTable({
                   closedView || actions?.rowButtons ? 'pr-6' : 'pr-4',
                 )}
               >
-                <time dateTime={job.first_seen_at} title={formatDate(job.first_seen_at)}>
-                  {formatRelative(job.first_seen_at)}
-                </time>
+                <PublishedDate job={job} />
               </td>
               {closedView && (
                 <td className="py-3.5 pr-4 text-right whitespace-nowrap text-muted-foreground">
@@ -743,10 +774,11 @@ function JobTable({
                   {job.score != null && <span className="tabular font-medium text-foreground">{job.score}/100</span>}
                   <RemoteMode mode={job.remote_mode} />
                   {job.salary && <Salary salary={job.salary} />}
+                  <OriginLabel job={job} />
                   {closedView && job.closed_at ? (
                     <time dateTime={job.closed_at}>{t('closedWhen', { when: formatRelative(job.closed_at) })}</time>
                   ) : (
-                    <time dateTime={job.first_seen_at}>{formatRelative(job.first_seen_at)}</time>
+                    <PublishedDate job={job} />
                   )}
                   {reasonView && job.close_reason && <span>{t(`closeReason.${job.close_reason}`)}</span>}
                 </p>
@@ -761,6 +793,19 @@ function JobTable({
         ))}
       </ul>
     </>
+  )
+}
+
+/** Debajo de la lista: cuántas deja fuera «Ocultar las de más de N días», con «Ver todas». */
+function HiddenByAge({ count, days, onShowAll }: { count: number; days: number | undefined; onShowAll: () => void }) {
+  const { t } = useTranslation('inbox')
+  return (
+    <p role="status" className="border-t px-4 py-2.5 text-xs text-muted-foreground">
+      {t('origin.hiddenByAge', { count, days })}{' '}
+      <button type="button" onClick={onShowAll} className="text-primary underline underline-offset-4 hover:text-primary/80">
+        {t('origin.showAll')}
+      </button>
+    </p>
   )
 }
 
@@ -914,7 +959,22 @@ export function InboxPage() {
   }
 
   const total = data?.total ?? 0
-  const filtered = Boolean(stage || stages || q || filters.mode || filters.salary || filters.fit || filters.reason)
+  const hiddenByAge = data?.hidden_by_age ?? 0
+
+  // Los portales y métodos van repetidos en la URL (`?portal=LinkedIn&portal=company`).
+  const setOrigin = ({ portals, methods }: { portals: string[]; methods: JobMethod[] }) => {
+    const next = new URLSearchParams(params)
+    next.delete('portal')
+    next.delete('method')
+    next.delete('page')
+    for (const portal of portals) next.append('portal', portal)
+    for (const method of methods) next.append('method', method)
+    setParams(next)
+  }
+  const originFilter = (
+    <OriginFilter stage={stage} stages={stages} portals={filters.portals} methods={filters.methods} onChange={setOrigin} />
+  )
+  const filtered = Boolean(stage || stages || q || hasFilters(filters))
   const visible = (data?.items ?? []).filter((job) => !hidden.has(job.id))
   const picked = visible.filter((job) => selected.has(job.id))
   const pageAll = visible.length > 0 && picked.length === visible.length
@@ -1003,7 +1063,11 @@ export function InboxPage() {
         stage={stage}
         stages={stages}
         onChange={(changes) => update(changes)}
-        onClear={() => update({ mode: null, salary: null, fit: null, reason: null, stages: null, page: null })}
+        onClear={() => {
+          const next = new URLSearchParams(params)
+          for (const key of ['mode', 'salary', 'fit', 'reason', 'stages', 'page', 'portal', 'method', 'age']) next.delete(key)
+          setParams(next)
+        }}
       />
 
       <div className="mb-4 space-y-3 empty:hidden">
@@ -1102,7 +1166,9 @@ export function InboxPage() {
               closedView={stage === 'closed'}
               reasonView={showsReason(stage)}
               actions={actions}
+              originFilter={originFilter}
             />
+            {hiddenByAge > 0 && <HiddenByAge count={hiddenByAge} days={filters.age} onShowAll={() => update({ age: null, page: null })} />}
           </div>
         )}
       </section>

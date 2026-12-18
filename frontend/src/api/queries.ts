@@ -125,6 +125,11 @@ export interface JobsParams {
   close_reason?: JobsQuery['close_reason']
   /** Solo estas ofertas (fase 54.2: un grupo del resumen de una valoración). */
   ids?: number[]
+  /** Origen (fase 56.2): portales (`company`: la web de la empresa) y cómo llegaron. */
+  portal?: string[]
+  method?: JobsQuery['method']
+  /** Publicadas (o, sin fecha, vistas) hace como mucho N días. */
+  max_age_days?: number
 }
 
 export function useStatus() {
@@ -159,6 +164,9 @@ export function useJobs(params: JobsParams, options: { refetchInterval?: number;
               stages: params.stages,
               close_reason: params.close_reason,
               ids: params.ids,
+              portal: params.portal,
+              method: params.method,
+              max_age_days: params.max_age_days,
             },
           },
         }),
@@ -347,6 +355,15 @@ export function useConfirmJobOpen() {
         client.invalidateQueries({ queryKey: keys.job(jobId) }),
         client.invalidateQueries({ queryKey: keys.allJobs }),
       ]),
+  })
+}
+
+/** Fase 56.2: portales y métodos de las ofertas de una etapa, para el filtro «Origen». */
+export function useJobOrigins(params: { stage?: Stage; stages?: Stage[] }, enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: [...keys.allJobs, 'origins', params] as const,
+    queryFn: () => unwrap(api.GET('/jobs/origins', { params: { query: params } })),
   })
 }
 

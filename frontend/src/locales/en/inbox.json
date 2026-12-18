@@ -1,8 +1,8 @@
 {
   "title": "Job inbox",
   "sort": {
-    "dateDesc": "Newest",
-    "dateAsc": "Oldest",
+    "postedDesc": "Most recently posted",
+    "postedAsc": "Posted longest ago",
     "scoreDesc": "Best fit",
     "scoreAsc": "Worst fit",
     "salaryDesc": "Highest salary",
@@ -16,11 +16,12 @@
   "noSalary": "Not stated",
   "columns": {
     "job": "Job",
+    "origin": "Source",
     "mode": "Work mode",
     "salary": "Salary",
     "fit": "Fit",
     "stage": "Stage",
-    "added": "Added",
+    "posted": "Posted",
     "closed": "Closed",
     "actions": "Actions",
     "reason": "Reason"
@@ -220,5 +221,36 @@
       "conflict": "Its history does not allow it",
       "closed": "It is closed; reopen it from its own menu"
     }
+  },
+  "origin": {
+    "company": "Company website",
+    "unknownPortal": "—",
+    "method": {
+      "agent": "Agent search",
+      "email": "Email alert",
+      "manual": "Added by hand",
+      "company": "Company job board",
+      "connector": "Automatic search"
+    },
+    "seenAgo": "seen {{when}}",
+    "seenOn": "Detected on {{date}}.",
+    "noPostedDate": "The posting date is not known.",
+    "postedOn": "Posted on {{date}}",
+    "postedOnApprox": "Posted around {{date}} (approximate)",
+    "approx": "approximately",
+    "filter": "Filter by source",
+    "filterActive_one": "Filter by source ({{count}} active filter)",
+    "filterActive_other": "Filter by source ({{count}} active filters)",
+    "portals": "Job board",
+    "methods": "How it arrived",
+    "noPortals": "No jobs with a known job board.",
+    "clear": "Clear the source filter",
+    "hideOld": "Hide jobs older than {{days}} days",
+    "hideOldBefore": "Hide jobs older than",
+    "hideOldAfter": "days",
+    "ageDays": "Days",
+    "hiddenByAge_one": "{{count}} job posted more than {{days}} days ago is hidden.",
+    "hiddenByAge_other": "{{count}} jobs posted more than {{days}} days ago are hidden.",
+    "showAll": "Show all"
   }
 }

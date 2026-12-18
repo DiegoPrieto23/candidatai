@@ -22,11 +22,23 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - **Mover muchas ofertas a la vez.** Casillas en todas las etapas de la Bandeja, «Seleccionar las N
   que cumplen el filtro» y una barra con «Mover a…» y «Descartar». Cada cambio sale en un aviso con
   «Deshacer» y el porqué de las que no se podían mover.
+- **De dónde viene cada oferta, en la Bandeja.** Columna «Origen» con el portal (LinkedIn,
+  InfoJobs, «Web de la empresa»…) y un icono que dice al pasar el ratón cómo llegó: búsqueda del
+  agente, alerta de correo, añadida a mano, portal de la empresa o búsqueda automática. Su cabecera
+  tiene un filtro por portal y por cómo llegó.
+- **Ocultar las ofertas antiguas.** Interruptor «Ocultar las de más de N días» (7 a 90, se
+  recuerda) en la Bandeja, que dice cuántas deja fuera y tiene «Ver todas».
+- La búsqueda del agente guarda la fecha de publicación que enseña el portal, y las alertas, el
+  botón del navegador y el texto pegado la sacan de la página o de un «hace 3 días» del texto.
 
 ### Cambiado
 
 - «Descartar» de la Bandeja guarda todas las ofertas elegidas de una vez y «Deshacer» las devuelve
   tal como estaban.
+- La Bandeja enseña y ordena por la **fecha de publicación** («hace 3 días», con «~» si es
+  aproximada) en vez de la de alta; si no se sabe cuándo se publicó, sale cuándo la vio la app. Las
+  ofertas que ya había se completan solas al actualizar, sin gastar agente: el portal sale del
+  enlace y la fecha, de un «hace N días» del texto si lo hay.
 
 ## [1.0.0] - 2026-12-14
 

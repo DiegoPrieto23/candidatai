@@ -226,7 +226,7 @@
           "jobs"
         ],
         "summary": "List Jobs",
-        "description": "Bandeja: filtrada por etapa (una o varias), texto (título o empresa), modalidad, salario,\nencaje y motivo de cierre, ordenada por fecha de alta, score o salario anualizado (por\ndefecto, las más recientes primero; sin el dato, al final).",
+        "description": "Bandeja: filtrada por etapa (una o varias), texto (título o empresa), modalidad, salario,\nencaje, motivo de cierre, portal, método y antigüedad, ordenada por fecha de alta, de\npublicación, score o salario anualizado (por defecto, las más recientes primero; sin el dato,\nal final).",
         "operationId": "list_jobs",
         "parameters": [
           {
@@ -292,6 +292,7 @@
             "schema": {
               "enum": [
                 "date",
+                "posted",
                 "score",
                 "salary",
                 "closed"
@@ -482,6 +483,76 @@
               "title": "Ids"
             },
             "description": "Solo estas ofertas (`?ids=3&ids=7`)."
+          },
+          {
+            "name": "portal",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Portal de origen (`LinkedIn`, `company`…), uno o más.",
+              "title": "Portal"
+            },
+            "description": "Portal de origen (`LinkedIn`, `company`…), uno o más."
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "agent",
+                      "email",
+                      "manual",
+                      "company",
+                      "connector"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Cómo llegó: uno o varios.",
+              "title": "Method"
+            },
+            "description": "Cómo llegó: uno o varios."
+          },
+          {
+            "name": "max_age_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 3650,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Publicadas (o, sin fecha de publicación, vistas) hace como mucho N días.",
+              "title": "Max Age Days"
+            },
+            "description": "Publicadas (o, sin fecha de publicación, vistas) hace como mucho N días."
           }
         ],
         "responses": {
@@ -491,6 +562,145 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/JobPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/jobs/origins": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "List Job Origins",
+        "description": "Portales y métodos de las ofertas de la etapa, con cuántas hay: el filtro «Origen». Solo\nmira la etapa (o etapas): los demás filtros de la Bandeja no cambian estos recuentos.",
+        "operationId": "list_job_origins",
+        "parameters": [
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Stage"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "name": "stages",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Stage"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stages"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOrigins"
                 }
               }
             }
@@ -35380,6 +35590,56 @@
               }
             ],
             "title": "Close Reason"
+          },
+          "portal": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portal"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "agent",
+                    "email",
+                    "manual",
+                    "company",
+                    "connector"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "max_age_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3650.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Age Days"
           }
         },
         "additionalProperties": false,
@@ -36175,6 +36435,36 @@
         ],
         "title": "JobNetwork"
       },
+      "JobOrigins": {
+        "properties": {
+          "portals": {
+            "items": {
+              "$ref": "#/components/schemas/PortalCount"
+            },
+            "type": "array",
+            "title": "Portals"
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/MethodCount"
+            },
+            "type": "array",
+            "title": "Methods"
+          },
+          "without_portal": {
+            "type": "integer",
+            "title": "Without Portal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portals",
+          "methods",
+          "without_portal"
+        ],
+        "title": "JobOrigins",
+        "description": "De dónde vienen las ofertas de una vista de la Bandeja, para su filtro de origen."
+      },
       "JobPackage": {
         "properties": {
           "job_id": {
@@ -36250,6 +36540,11 @@
           "offset": {
             "type": "integer",
             "title": "Offset"
+          },
+          "hidden_by_age": {
+            "type": "integer",
+            "title": "Hidden By Age",
+            "default": 0
           }
         },
         "type": "object",
@@ -36498,6 +36793,52 @@
               }
             ],
             "title": "Close Reason"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
+          },
+          "posted_approx": {
+            "type": "boolean",
+            "title": "Posted Approx",
+            "default": false
+          },
+          "portal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portal"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "email",
+                  "manual",
+                  "company",
+                  "connector"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
           },
           "site": {
             "anyOf": [
@@ -36846,6 +37187,40 @@
               }
             ],
             "title": "Posted At"
+          },
+          "posted_approx": {
+            "type": "boolean",
+            "title": "Posted Approx",
+            "default": false
+          },
+          "portal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portal"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "email",
+                  "manual",
+                  "company",
+                  "connector"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
           },
           "raw_text": {
             "type": "string",
@@ -39608,6 +39983,31 @@
         ],
         "title": "MessageDraftOut"
       },
+      "MethodCount": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "email",
+              "manual",
+              "company",
+              "connector"
+            ],
+            "title": "Method"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "count"
+        ],
+        "title": "MethodCount"
+      },
       "MilestoneCreate": {
         "properties": {
           "title": {
@@ -41390,6 +41790,24 @@
           "keyring"
         ],
         "title": "PlaintextSecrets"
+      },
+      "PortalCount": {
+        "properties": {
+          "portal": {
+            "type": "string",
+            "title": "Portal"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portal",
+          "count"
+        ],
+        "title": "PortalCount"
       },
       "PortalSuggestion": {
         "properties": {

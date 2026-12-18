@@ -22,11 +22,23 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - **Move many jobs at once.** Checkboxes at every Inbox stage, **Select all N that match the
   filter** and a bar with **Move to…** and **Discard**. Each change shows a notice with **Undo** and
   why some could not be moved.
+- **Where each job comes from, in the Inbox.** A **Source** column with the job board (LinkedIn,
+  InfoJobs, **Company website**…) and an icon that says on hover how it arrived: agent search,
+  email alert, added by hand, company job board or automatic search. Its header has a filter by job
+  board and by how it arrived.
+- **Hide old jobs.** A **Hide jobs older than N days** switch (7 to 90, remembered) in the Inbox,
+  which says how many it leaves out and has **Show all**.
+- The agent's search saves the posting date the job board shows, and email alerts, the browser
+  button and pasted text take it from the page or from a "3 days ago" in the text.
 
 ### Changed
 
 - **Discard** in the Inbox saves all the chosen jobs at once and **Undo** puts them back exactly as
   they were.
+- The Inbox shows and sorts by the **posting date** ("3 days ago", with "~" when approximate)
+  instead of the date added; when the posting date is unknown, it shows when the app saw the job.
+  Jobs you already had are filled in on update without using your agent: the job board comes from
+  the link and the date from a "N days ago" in the text, if there is one.
 
 ## [1.0.0] - 2026-12-14
 

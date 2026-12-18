@@ -47,6 +47,7 @@ from app.services import (
     events,
     extractions,
     ingest,
+    listing_fields,
     network,
     pipeline,
     process,
@@ -453,6 +454,11 @@ def _sources(session: Session, catalog: dict[str, Any]) -> dict[str, Source]:
     return found
 
 
+# Las URLs de la demo son ficticias (`example.com`): el portal de origen se reparte entre los más
+# usados para que la columna «Origen» de la Bandeja se vea como con ofertas reales.
+_DEMO_PORTALS = ("LinkedIn", "InfoJobs", "Indeed", "LinkedIn", "Tecnoempleo")
+
+
 def _retime(session: Session, job_id: int, found_at: datetime) -> None:
     """Lleva lo automático (alta, extracción, filtros, score) al día del alta."""
     rows = session.scalars(select(Event).where(Event.job_id == job_id).order_by(Event.id)).all()
@@ -464,7 +470,11 @@ def _retime(session: Session, job_id: int, found_at: datetime) -> None:
     job = session.get(Job, job_id)
     assert job is not None
     job.first_seen_at = found_at
-    job.posted_at = found_at - timedelta(days=2)
+    job.posted_at = found_at - timedelta(days=2 + job_id % 4)
+    # Una de cada tres, como si el portal solo dijera «hace N días».
+    job.posted_approx = job_id % 3 == 0
+    if job.portal != listing_fields.COMPANY_PORTAL:
+        job.portal = _DEMO_PORTALS[job_id % len(_DEMO_PORTALS)]
     for model in (JobExtractionRow, Match):
         session.execute(update(model).where(model.job_id == job_id).values(created_at=created))
     session.flush()

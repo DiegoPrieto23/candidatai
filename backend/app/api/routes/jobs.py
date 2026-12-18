@@ -11,6 +11,7 @@ from app.services import (
     events,
     ingest,
     jobs,
+    listing_fields,
     liveness,
     manual_stage,
     reopenings,
@@ -65,6 +66,11 @@ class InboxFilterBody(_Body):
     has_score: bool | None = None
     min_score: int | None = Field(default=None, ge=0, le=100)
     close_reason: jobs.CloseReason | None = None
+    portal: list[Annotated[str, Field(max_length=listing_fields.PORTAL_MAX)]] | None = Field(
+        default=None, max_length=50
+    )
+    method: list[listing_fields.Method] | None = None
+    max_age_days: int | None = Field(default=None, ge=1, le=jobs.MAX_AGE_DAYS)
 
 
 class MoveJobsBody(manual_stage.ManualMove):
@@ -139,10 +145,26 @@ def list_jobs(
         list[int] | None,
         Query(max_length=jobs.MAX_IDS, description="Solo estas ofertas (`?ids=3&ids=7`)."),
     ] = None,
+    portal: Annotated[
+        list[str] | None,
+        Query(max_length=50, description="Portal de origen (`LinkedIn`, `company`…), uno o más."),
+    ] = None,
+    method: Annotated[
+        list[listing_fields.Method] | None, Query(description="Cómo llegó: uno o varios.")
+    ] = None,
+    max_age_days: Annotated[
+        int | None,
+        Query(
+            ge=1,
+            le=jobs.MAX_AGE_DAYS,
+            description="Publicadas (o, sin fecha de publicación, vistas) hace como mucho N días.",
+        ),
+    ] = None,
 ) -> jobs.JobPage:
     """Bandeja: filtrada por etapa (una o varias), texto (título o empresa), modalidad, salario,
-    encaje y motivo de cierre, ordenada por fecha de alta, score o salario anualizado (por
-    defecto, las más recientes primero; sin el dato, al final)."""
+    encaje, motivo de cierre, portal, método y antigüedad, ordenada por fecha de alta, de
+    publicación, score o salario anualizado (por defecto, las más recientes primero; sin el dato,
+    al final)."""
     return jobs.search_jobs(
         session,
         stage=stage.value if stage else None,
@@ -159,6 +181,24 @@ def list_jobs(
         stages=[value.value for value in stages] if stages is not None else None,
         reason=close_reason,
         ids=ids,
+        portals=portal,
+        methods=method,
+        max_age_days=max_age_days,
+    )
+
+
+@router.get("/origins", operation_id="list_job_origins", dependencies=[Depends(require_ui_read)])
+def list_job_origins(
+    session: SessionDep,
+    stage: Stage | None = None,
+    stages: Annotated[list[Stage] | None, Query()] = None,
+) -> jobs.JobOrigins:
+    """Portales y métodos de las ofertas de la etapa, con cuántas hay: el filtro «Origen». Solo
+    mira la etapa (o etapas): los demás filtros de la Bandeja no cambian estos recuentos."""
+    return jobs.job_origins(
+        session,
+        stage=stage.value if stage else None,
+        stages=[value.value for value in stages] if stages is not None else None,
     )
 
 
@@ -210,6 +250,9 @@ def move_jobs(session: SessionDep, body: MoveJobsBody) -> manual_stage.ManualMov
             has_score=f.has_score,
             min_score=f.min_score,
             reason=f.close_reason,
+            portals=f.portal,
+            methods=f.method,
+            max_age_days=f.max_age_days,
         )
     else:
         job_ids = body.job_ids or []

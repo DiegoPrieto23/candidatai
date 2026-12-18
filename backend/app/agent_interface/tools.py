@@ -200,6 +200,14 @@ class AddJobFromTextInput(_Input):
         pattern=r"^[A-Za-z0-9._:-]{1,100}$",
         description="Id de la oferta en la plataforma. Por defecto, se deduce de la URL.",
     )
+    posted: str | None = Field(
+        default=None,
+        max_length=80,
+        description=(
+            "Cuándo se publicó, si el portal lo enseña: `AAAA-MM-DD` o el texto tal cual "
+            "(«hace 3 días», «3 days ago»), que queda como fecha aproximada."
+        ),
+    )
 
 
 class ListSourcesInput(_Input):
@@ -947,6 +955,7 @@ def _add_job_from_text(
         source=source,
         platform=args.platform,
         external_id=args.external_id,
+        posted=args.posted,
     )
 
 

@@ -1,6 +1,6 @@
 """Consultas de ofertas. El texto crudo (no confiable) solo sale por `get_job`, envuelto."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, computed_field
@@ -9,8 +9,9 @@ from sqlalchemy.orm import Session, aliased, defer
 
 from app.models import Application, Company, Event, Job, Match, Source
 from app.models import JobExtraction as JobExtractionRow
+from app.models.base import utcnow
 from app.schemas.llm_io import JobExtraction, Salary
-from app.services import application_archive, extractions, network
+from app.services import application_archive, extractions, listing_fields, network
 from app.services.events import EventOut, JobNotFoundError
 from app.services.job_sites import JobSite, site_of
 from app.services.pipeline import TRANSITIONS, EventType, Reached, Stage, job_events, reached_step
@@ -250,11 +251,17 @@ class JobRow(JobSummary):
     closed_at: datetime | None = None
     closed_by: str | None = None
     close_reason: CloseReason | None = None  # por qué se cerró; None si no está cerrada
+    # Origen y publicación (fase 56.2): ver `services/listing_fields.py`.
+    posted_at: datetime | None = None
+    posted_approx: bool = False
+    portal: str | None = None
+    method: listing_fields.Method | None = None
 
 
 # Orden de la bandeja. Las ofertas sin el dato (sin score, sin salario o sin cerrar) van siempre al
-# final. `closed` es la fecha de cierre: solo tiene sentido en la etapa `closed`.
-JobSort = Literal["date", "score", "salary", "closed"]
+# final. `closed` es la fecha de cierre: solo tiene sentido en la etapa `closed`. `posted`: la fecha
+# de publicación o, si no se sabe, la de alta.
+JobSort = Literal["date", "posted", "score", "salary", "closed"]
 JOB_SORTS: tuple[str, ...] = get_args(JobSort)
 SortDirection = Literal["asc", "desc"]
 
@@ -267,6 +274,17 @@ class JobPage(BaseModel):
     total: int
     limit: int
     offset: int
+    # Con `max_age_days`: cuántas más habría sin ese filtro (fase 56.2).
+    hidden_by_age: int = 0
+
+
+# Antigüedad máxima de la Bandeja, en días: hasta diez años.
+MAX_AGE_DAYS = 3650
+
+
+def published_or_seen():
+    """La fecha de publicación o, si no se sabe, la de alta: ordena y filtra por antigüedad."""
+    return func.coalesce(Job.posted_at, Job.first_seen_at)
 
 
 def _row_salary(data: dict | None) -> Salary | None:
@@ -341,6 +359,9 @@ def _ordering(sort: str, direction: str, salary):
     recent = (Job.first_seen_at.desc(), Job.id.desc())
     if sort == "date":
         return recent if desc else (Job.first_seen_at.asc(), Job.id.asc())
+    if sort == "posted":
+        when = published_or_seen()
+        return (when.desc(), Job.id.desc()) if desc else (when.asc(), Job.id.asc())
     columns = {"score": Match.score, "salary": salary, "closed": Application.closed_at}
     column = columns[sort]
     return ((column.desc() if desc else column.asc()).nulls_last(), *recent)
@@ -358,9 +379,25 @@ def _filters(
     has_score: bool | None,
     min_score: int | None,
     q: str | None,
+    portals: list[str] | None = None,
+    methods: list[str] | None = None,
+    max_age_days: int | None = None,
 ) -> tuple[list, bool]:
     """Las condiciones de la Bandeja y si hay búsqueda por texto (pide unir `companies`)."""
     filters = []
+    if portals:
+        filters.append(Job.portal.in_(portals))
+    if methods:
+        unknown = [method for method in methods if method not in listing_fields.METHODS]
+        if unknown:
+            valid = ", ".join(listing_fields.METHODS)
+            raise InvalidQueryError(f"Método desconocido: «{unknown[0]}». Válidos: {valid}.")
+        kinds = listing_fields.kinds_of(methods)
+        filters.append(Job.source_id.in_(select(Source.id).where(Source.kind.in_(kinds))))
+    if max_age_days is not None:
+        if not 1 <= max_age_days <= MAX_AGE_DAYS:
+            raise InvalidQueryError(f"`max_age_days` debe estar entre 1 y {MAX_AGE_DAYS}.")
+        filters.append(published_or_seen() >= utcnow() - timedelta(days=max_age_days))
     if stage is not None:
         filters.append(Application.stage == parse_stage(stage).value)
     if stages is not None:
@@ -421,6 +458,9 @@ def matching_ids(
     has_score: bool | None = None,
     min_score: int | None = None,
     q: str | None = None,
+    portals: list[str] | None = None,
+    methods: list[str] | None = None,
+    max_age_days: int | None = None,
 ) -> list[int]:
     """Todas las ofertas que cumplen los filtros de la Bandeja, sin paginar (para «Seleccionar
     todas las que cumplen el filtro»), de la más antigua a la más nueva."""
@@ -435,6 +475,9 @@ def matching_ids(
         has_score=has_score,
         min_score=min_score,
         q=q,
+        portals=portals,
+        methods=methods,
+        max_age_days=max_age_days,
     )
     found = session.scalars(
         _ids_query(searching).where(*filters).order_by(Job.id).limit(MAX_BULK + 1)
@@ -462,12 +505,16 @@ def search_jobs(
     stages: list[str] | None = None,
     reason: str | None = None,
     ids: list[int] | None = None,
+    portals: list[str] | None = None,
+    methods: list[str] | None = None,
+    max_age_days: int | None = None,
 ) -> JobPage:
     """Página de ofertas para la bandeja: filtro por etapa (una, `stage`, o varias, `stages`; con
     las dos, las que cumplen ambas), búsqueda en título y empresa, modalidad, con o sin salario,
     con o sin encaje (score), encaje mínimo y motivo de cierre (`reason`: solo cerradas), y orden
-    por fecha de alta, score, salario o fecha de cierre. `ids`: solo esas ofertas (p. ej. las de
-    un grupo del resumen de una valoración)."""
+    por fecha de alta, de publicación, score, salario o fecha de cierre. `ids`: solo esas ofertas
+    (p. ej. las de un grupo del resumen de una valoración). `portals`, `methods` y `max_age_days`:
+    origen y antigüedad (fase 56.2); con este último, `hidden_by_age` dice cuántas deja fuera."""
     if min_score is not None and not 0 <= min_score <= 100:
         raise InvalidQueryError("`min_score` debe estar entre 0 y 100.")
     if not 1 <= limit <= MAX_LIMIT:
@@ -481,20 +528,28 @@ def search_jobs(
     )
     current = aliased(JobExtractionRow)
     ordering = _ordering(sort, direction, _annual_salary(current))
-    filters, searching = _filters(
-        stage=stage,
-        stages=stages,
-        reason=reason,
-        ids=ids,
-        source_kind=source_kind,
-        remote_mode=remote_mode,
-        has_salary=has_salary,
-        has_score=has_score,
-        min_score=min_score,
-        q=q,
-    )
+    common: dict[str, Any] = {
+        "stage": stage,
+        "stages": stages,
+        "reason": reason,
+        "ids": ids,
+        "source_kind": source_kind,
+        "remote_mode": remote_mode,
+        "has_salary": has_salary,
+        "has_score": has_score,
+        "min_score": min_score,
+        "q": q,
+        "portals": portals,
+        "methods": methods,
+    }
+    filters, searching = _filters(**common, max_age_days=max_age_days)
     base = _summary_query(with_text=False).where(*filters)
     total = session.scalar(select(func.count()).select_from(base.subquery())) or 0
+    hidden_by_age = 0
+    if max_age_days is not None:
+        everything, _ = _filters(**common)
+        without_age = _ids_query(searching).where(*everything).subquery()
+        hidden_by_age = (session.scalar(select(func.count()).select_from(without_age)) or 0) - total
     # Dos pasos: primero los ids de la página (`_ids_query`); después, esas filas enteras.
     ids = _ids_query(searching)
     if sort == "salary":
@@ -516,6 +571,13 @@ def search_jobs(
     discards = _discard_reasons(
         session, [job.id for job, *rest in rows if rest[-1] == EventType.DISCARDED]
     )
+    source_ids = {job.source_id for job, *_ in rows}
+    kinds: dict[int, str] = {
+        source_id: kind
+        for source_id, kind in session.execute(
+            select(Source.id, Source.kind).where(Source.id.in_(source_ids))
+        )
+    }
     items = []
     for job, company, job_stage, score, suspected, closed_at, closed_by in rows:
         extraction = latest.get(job.id)
@@ -540,9 +602,78 @@ def search_jobs(
                 closed_at=closed_at,
                 closed_by=closed_by,
                 close_reason=close_reason(closed_by, discards.get(job.id)),
+                posted_at=job.posted_at,
+                posted_approx=job.posted_approx,
+                portal=job.portal,
+                method=listing_fields.method_of(kinds.get(job.source_id)),
             )
         )
-    return JobPage(items=items, total=total, limit=limit, offset=offset)
+    return JobPage(
+        items=items, total=total, limit=limit, offset=offset, hidden_by_age=hidden_by_age
+    )
+
+
+class PortalCount(BaseModel):
+    portal: str  # «LinkedIn», `company`…
+    count: int
+
+
+class MethodCount(BaseModel):
+    method: listing_fields.Method
+    count: int
+
+
+class JobOrigins(BaseModel):
+    """De dónde vienen las ofertas de una vista de la Bandeja, para su filtro de origen."""
+
+    portals: list[PortalCount]  # de más a menos ofertas
+    methods: list[MethodCount]  # en el orden de `listing_fields.METHODS`
+    without_portal: int  # sin portal conocido (p. ej. texto pegado sin enlace)
+
+
+def job_origins(
+    session: Session, *, stage: str | None = None, stages: list[str] | None = None
+) -> JobOrigins:
+    """Portales y métodos de las ofertas de una etapa (o de varias, o de todas), con cuántas hay."""
+    filters, _ = _filters(
+        stage=stage,
+        stages=stages,
+        reason=None,
+        ids=None,
+        source_kind=None,
+        remote_mode=None,
+        has_salary=None,
+        has_score=None,
+        min_score=None,
+        q=None,
+    )
+    scoped = select(Job.id).outerjoin(Application, Application.job_id == Job.id).where(*filters)
+    portal_rows = session.execute(
+        select(Job.portal, func.count())
+        .where(Job.id.in_(scoped))
+        .group_by(Job.portal)
+        .order_by(func.count().desc(), Job.portal)
+    ).all()
+    by_kind = session.execute(
+        select(Source.kind, func.count())
+        .join(Job, Job.source_id == Source.id)
+        .where(Job.id.in_(scoped))
+        .group_by(Source.kind)
+    ).all()
+    per_method: dict[str, int] = {}
+    for kind, count in by_kind:
+        method = listing_fields.method_of(kind)
+        if method is not None:
+            per_method[method] = per_method.get(method, 0) + count
+    return JobOrigins(
+        portals=[PortalCount(portal=p, count=c) for p, c in portal_rows if p is not None],
+        methods=[
+            MethodCount(method=m, count=per_method[m])  # type: ignore[arg-type]
+            for m in listing_fields.METHODS
+            if m in per_method
+        ],
+        without_portal=sum(c for p, c in portal_rows if p is None),
+    )
 
 
 class InjectionReport(BaseModel):
@@ -567,6 +698,9 @@ class ExtractionView(BaseModel):
 
 class JobView(JobSummary):
     posted_at: datetime | None
+    posted_approx: bool = False
+    portal: str | None = None
+    method: listing_fields.Method | None = None
     raw_text: str  # contenido no confiable: se muestra como texto, nunca se interpreta
     extraction: ExtractionView | None
     events: list[EventOut]
@@ -622,6 +756,11 @@ def get_job_view(session: Session, job_id: int) -> JobView:
         score=score,
         injection_suspected=suspected,
         posted_at=job.posted_at,
+        posted_approx=job.posted_approx,
+        portal=job.portal,
+        method=listing_fields.method_of(
+            session.scalar(select(Source.kind).where(Source.id == job.source_id))
+        ),
         raw_text=job.raw_text,
         # Solo mira el disco si se envió (etapa posterior a `applied` o cerrada después).
         archive_folder=(

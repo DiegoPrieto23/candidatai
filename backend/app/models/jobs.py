@@ -26,6 +26,7 @@ class Job(Base):
         # las listas y el embudo sin leerlas. El primero sirve también para buscar por empresa.
         Index("ix_jobs_company_id_first_seen_at", "company_id", "first_seen_at", "source_id"),
         Index("ix_jobs_first_seen_at", "first_seen_at"),
+        Index("ix_jobs_portal", "portal"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -47,7 +48,11 @@ class Job(Base):
     duplicate_of: Mapped[int | None] = mapped_column(ForeignKey("jobs.id"))
     # La misma vacante, cerrada por la empresa o caducada, que ha vuelto a publicarse (fase 45).
     reopening_of: Mapped[int | None] = mapped_column(ForeignKey("jobs.id"), index=True)
+    # Cuándo se publicó, si se sabe; `posted_approx` si sale de un «hace 3 días» (fase 56.2).
     posted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    posted_approx: Mapped[bool] = mapped_column(default=False, server_default="0")
+    # Portal de origen para la Bandeja (`services/listing_fields.py`): «LinkedIn», `company`…
+    portal: Mapped[str | None] = mapped_column(String(64))
     first_seen_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     # Observaciones del código que no son riesgo de inyección (fase 16):
     # `possibly_closed`, `liveness`, `open_confirmed` y `reposted`. Ver `services/liveness.py`.

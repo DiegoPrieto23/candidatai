@@ -133,7 +133,9 @@ paso 4): lo guarda el usuario con «Guardar» en su tarjeta.
      repetidas, ordénalas de la más reciente a la más antigua y abre como mucho N. La UI le dice
      al usuario que entran «las más recientes que encajan»: no elijas otro orden. Copia el texto
      de la descripción y da de alta cada una con `add_job_from_text` (`title`, `company`, `text`,
-     `url`, `location`, `source_id` = el `id` de la plataforma y, si los conoces, `platform` y
+     `url`, `location`, `source_id` = el `id` de la plataforma, `posted` con la fecha de
+     publicación si la viste (`AAAA-MM-DD`, o tal cual la enseña el portal: «hace 3 días»,
+     «3 days ago»; la app la guarda como aproximada) y, si los conoces, `platform` y
      `external_id`; si no, la app los deduce de la URL). Si responde `created: false`, cuéntala en
      `existing`; si no, en `created`. Si la respuesta trae `reopening_of` (entró como reapertura) o
      `reopened: true` (se reabrió la misma), cuéntala además en `reopened`. Si responde `not_allowed`, para esa plataforma: no insistas. Las candidatas que no

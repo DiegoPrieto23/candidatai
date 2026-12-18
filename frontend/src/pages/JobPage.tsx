@@ -69,6 +69,7 @@ import {
 } from '@/lib/labels'
 import { siteTitle, viewLabel } from '@/lib/jobSite'
 import { cn } from '@/lib/utils'
+import { OriginLabel } from '@/components/JobOrigin'
 import { BusyLabel } from '@/components/StableLabel'
 
 /** Lo que deja la pantalla de alta al navegar aquí. */
@@ -876,9 +877,14 @@ export function JobPage() {
                 <span className="text-foreground/90">{job.company}</span>
                 {job.location && <>, {job.location}</>}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('addedOn', { date: formatDate(job.first_seen_at) })}
-                {job.posted_at && t('postedOn', { date: formatDate(job.posted_at) })}
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                <OriginLabel job={job} />
+                <span aria-hidden>·</span>
+                <span>
+                  {t('addedOn', { date: formatDate(job.first_seen_at) })}
+                  {job.posted_at &&
+                    t(job.posted_approx ? 'postedOnApprox' : 'postedOn', { date: formatDate(job.posted_at) })}
+                </span>
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-start gap-3">

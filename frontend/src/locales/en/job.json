@@ -83,6 +83,7 @@
   "invalidId": "That job ID is not valid.",
   "addedOn": "Added on {{date}}",
   "postedOn": ". Posted on {{date}}",
+  "postedOnApprox": ". Posted around {{date}} (approximate)",
   "archive": {
     "pending": "No copy of what you sent yet: it is saved automatically a few seconds after you mark it as sent.",
     "label": "Archived application",

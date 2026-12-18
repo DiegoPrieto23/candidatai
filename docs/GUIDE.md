@@ -482,6 +482,17 @@ read** and **To review** cannot be picked by hand: they mean the agent has alrea
 can still ask the agent to read and assess it later; for a tailored CV, move it to **Approved**
 instead.
 
+**Where each job comes from and when it was posted.** The Inbox **Source** column shows the job
+board (LinkedIn, InfoJobs, **Company website** when it is on the company's own site or ATS…) and,
+with an icon, how it reached the app: agent search, email alert, added by hand, company job board
+or automatic search (the text shows on hover). The funnel in its header filters by job board and
+by how it arrived, several at once. The **Posted** column gives the posting date in relative terms
+(“3 days ago”); with “~” it is approximate (the board only said “3 days ago”), and in italics
+(“seen 2 days ago”) it means the posting date is unknown and it shows when the app detected the
+job. To hide old ones, the **Hide jobs older than N days** switch (7, 14, 30, 60 or 90; remembered)
+leaves out those posted, or seen, earlier, and below the list it says how many are left out, with
+**Show all**.
+
 ## 9. Tracking, replies and results
 
 - **Board:** a kanban by stage. A card only changes column by recording what

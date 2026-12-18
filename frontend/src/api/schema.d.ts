@@ -54,10 +54,32 @@ export interface paths {
         /**
          * List Jobs
          * @description Bandeja: filtrada por etapa (una o varias), texto (título o empresa), modalidad, salario,
-         *     encaje y motivo de cierre, ordenada por fecha de alta, score o salario anualizado (por
-         *     defecto, las más recientes primero; sin el dato, al final).
+         *     encaje, motivo de cierre, portal, método y antigüedad, ordenada por fecha de alta, de
+         *     publicación, score o salario anualizado (por defecto, las más recientes primero; sin el dato,
+         *     al final).
          */
         get: operations["list_jobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/origins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Job Origins
+         * @description Portales y métodos de las ofertas de la etapa, con cuántas hay: el filtro «Origen». Solo
+         *     mira la etapa (o etapas): los demás filtros de la Bandeja no cambian estos recuentos.
+         */
+        get: operations["list_job_origins"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7428,6 +7450,12 @@ export interface components {
             min_score?: number | null;
             /** Close Reason */
             close_reason?: ("discarded" | "filtered_out" | "rejected" | "withdrawn" | "expired" | "closed_by_company" | "duplicate" | "accepted") | null;
+            /** Portal */
+            portal?: string[] | null;
+            /** Method */
+            method?: ("agent" | "email" | "manual" | "company" | "connector")[] | null;
+            /** Max Age Days */
+            max_age_days?: number | null;
         };
         /** InjectionReport */
         InjectionReport: {
@@ -7671,6 +7699,18 @@ export interface components {
             /** People */
             people: components["schemas"]["NetworkPerson"][];
         };
+        /**
+         * JobOrigins
+         * @description De dónde vienen las ofertas de una vista de la Bandeja, para su filtro de origen.
+         */
+        JobOrigins: {
+            /** Portals */
+            portals: components["schemas"]["PortalCount"][];
+            /** Methods */
+            methods: components["schemas"]["MethodCount"][];
+            /** Without Portal */
+            without_portal: number;
+        };
         /** JobPackage */
         JobPackage: {
             /** Job Id */
@@ -7692,6 +7732,11 @@ export interface components {
             limit: number;
             /** Offset */
             offset: number;
+            /**
+             * Hidden By Age
+             * @default 0
+             */
+            hidden_by_age: number;
         };
         /**
          * JobQuestionBody
@@ -7768,6 +7813,17 @@ export interface components {
             closed_by?: string | null;
             /** Close Reason */
             close_reason?: ("discarded" | "filtered_out" | "rejected" | "withdrawn" | "expired" | "closed_by_company" | "duplicate" | "accepted") | null;
+            /** Posted At */
+            posted_at?: string | null;
+            /**
+             * Posted Approx
+             * @default false
+             */
+            posted_approx: boolean;
+            /** Portal */
+            portal?: string | null;
+            /** Method */
+            method?: ("agent" | "email" | "manual" | "company" | "connector") | null;
             /** @description Fase 48.4: en qué web se abre (portal, ATS u otra), por el dominio de la URL. */
             readonly site: components["schemas"]["JobSite"] | null;
         };
@@ -7851,6 +7907,15 @@ export interface components {
             signals: components["schemas"]["JobSignals"];
             /** Posted At */
             posted_at: string | null;
+            /**
+             * Posted Approx
+             * @default false
+             */
+            posted_approx: boolean;
+            /** Portal */
+            portal?: string | null;
+            /** Method */
+            method?: ("agent" | "email" | "manual" | "company" | "connector") | null;
             /** Raw Text */
             raw_text: string;
             extraction: components["schemas"]["ExtractionView"] | null;
@@ -8721,6 +8786,16 @@ export interface components {
             /** Attachments */
             attachments?: string[] | null;
         };
+        /** MethodCount */
+        MethodCount: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "agent" | "email" | "manual" | "company" | "connector";
+            /** Count */
+            count: number;
+        };
         /** MilestoneCreate */
         MilestoneCreate: {
             /**
@@ -9313,6 +9388,13 @@ export interface components {
              * @description Si hay llavero del sistema adonde moverlos.
              */
             keyring: boolean;
+        };
+        /** PortalCount */
+        PortalCount: {
+            /** Portal */
+            portal: string;
+            /** Count */
+            count: number;
         };
         /** PortalSuggestion */
         PortalSuggestion: {
@@ -12185,7 +12267,7 @@ export interface operations {
                 q?: string | null;
                 limit?: number;
                 offset?: number;
-                sort?: "date" | "score" | "salary" | "closed";
+                sort?: "date" | "posted" | "score" | "salary" | "closed";
                 dir?: "asc" | "desc";
                 source_kind?: string | null;
                 /** @description Modalidad de la extracción vigente. */
@@ -12202,6 +12284,12 @@ export interface operations {
                 close_reason?: ("discarded" | "filtered_out" | "rejected" | "withdrawn" | "expired" | "closed_by_company" | "duplicate" | "accepted") | null;
                 /** @description Solo estas ofertas (`?ids=3&ids=7`). */
                 ids?: number[] | null;
+                /** @description Portal de origen (`LinkedIn`, `company`…), uno o más. */
+                portal?: string[] | null;
+                /** @description Cómo llegó: uno o varios. */
+                method?: ("agent" | "email" | "manual" | "company" | "connector")[] | null;
+                /** @description Publicadas (o, sin fecha de publicación, vistas) hace como mucho N días. */
+                max_age_days?: number | null;
             };
             header?: never;
             path?: never;
@@ -12216,6 +12304,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_job_origins: {
+        parameters: {
+            query?: {
+                stage?: components["schemas"]["Stage"] | null;
+                stages?: components["schemas"]["Stage"][] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOrigins"];
                 };
             };
             /** @description Unauthorized */

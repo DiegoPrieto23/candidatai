@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from app.core.policies import get_policies
 from app.models import Application, Company, Event, Job, Source
 from app.models.base import utcnow
-from app.services import platforms, reposts
+from app.services import listing_fields, platforms, reposts
 from app.services.events import record
 from app.services.normalize import fingerprint, normalize_company, normalize_title
 from app.services.pipeline import Actor, EventType, Stage
@@ -528,6 +528,23 @@ def original_of(session: Session, job: Job) -> Job:
     return session.get(Job, job.duplicate_of) or job
 
 
+def posted_from(text: str, html: str | None, now: datetime) -> listing_fields.Posted | None:
+    """La fecha de publicación que no dio la fuente: la del JSON-LD de la página, si la hay, o la
+    de un «hace 3 días» al principio del texto, aproximada (fase 56.2)."""
+    if html:
+        try:
+            posting = find_job_posting(lxml.html.document_fromstring(html))
+        except (ParserError, ValueError):
+            posting = None
+        raw = posting.get("datePosted") if posting else None
+        found = parse_date(raw)
+        if found is not None and isinstance(raw, str) and len(raw.strip()) == 10:
+            found = found.replace(hour=12)  # solo el día: a mediodía, para que no cambie de día
+        if found is not None and found <= now:
+            return listing_fields.Posted(at=found, approx=False)
+    return listing_fields.relative_posted(text, now)
+
+
 def store_job(
     session: Session,
     *,
@@ -542,6 +559,7 @@ def store_job(
     external_id: str | None = None,
     platform: str | None = None,
     detail_level: DetailLevel = "full",
+    posted_approx: bool = False,
 ) -> AddJobResult:
     """Guarda una oferta: huella, duplicados, riesgo y eventos. Lo usan el alta manual, los
     conectores (fase 09) y las alertas por correo (09b). Un duplicado exacto devuelve la existente
@@ -549,7 +567,8 @@ def store_job(
     las reaperturas de la fase 45 (`republication`).
 
     Sin `platform`, se deduce de la URL (`services/platforms.py`) cuando su id coincide con
-    `external_id` o no hay `external_id`. Una oferta `summary` entra en `pending_detail`."""
+    `external_id` o no hay `external_id`. Una oferta `summary` entra en `pending_detail`. Sin
+    `posted_at`, se busca en el JSON-LD de `html` o en un «hace 3 días» del texto (aproximada)."""
     title, company = " ".join(title.split()), " ".join(company.split())
     location = " ".join(location.split()) if location else None
     if not title or not company:
@@ -617,6 +636,10 @@ def store_job(
             return known
 
     risk = assess(text, html)
+    if posted_at is None:
+        posted = posted_from(text, html, now)
+        if posted is not None:
+            posted_at, posted_approx = posted.at, posted.approx
     job = Job(
         source_id=source.id,
         company_id=company_row.id,
@@ -631,6 +654,8 @@ def store_job(
         fingerprint=fp,
         reopening_of=reopening_of,
         posted_at=posted_at,
+        posted_approx=posted_approx if posted_at is not None else False,
+        portal=listing_fields.portal_of(url, source.kind, source.name),
         first_seen_at=now,
     )
     session.add(job)
@@ -727,11 +752,19 @@ def add_from_text(
     source: Source | None = None,
     platform: str | None = None,
     external_id: str | None = None,
+    posted: str | None = None,
 ) -> AddJobResult:
     """Da de alta una oferta a partir de su texto pegado (p. ej. de LinkedIn).
 
     Con `source` (una plataforma `agent_browse`), la oferta queda ligada a ella en vez de al alta
-    manual. Sin `external_id`, se intenta deducir de la URL (`platforms.detect`)."""
+    manual. Sin `external_id`, se intenta deducir de la URL (`platforms.detect`). `posted`: cuándo
+    se publicó, como `AAAA-MM-DD` o tal cual lo enseña el portal («hace 3 días»)."""
+    when: listing_fields.Posted | None = None
+    if posted is not None and posted.strip():
+        try:
+            when = listing_fields.parse_posted(posted, utcnow())
+        except listing_fields.PostedParseError as exc:
+            raise IngestError(str(exc)) from None
     url = (url or "").strip()
     if url:
         parts = urlsplit(url)
@@ -746,7 +779,8 @@ def add_from_text(
         text=clean_text(text),
         url=url,
         location=location,
-        posted_at=None,
+        posted_at=when.at if when else None,
+        posted_approx=when.approx if when else False,
         html=None,
         external_id=external_id,
         platform=platform,
