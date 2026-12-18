@@ -105,7 +105,20 @@ def enqueue(session: Session, job_id: int, event_id: int) -> None:
     tasks.enqueue(session, "archive_application", snapshot(session, job_id, event_id))
 
 
+def _free_name(dest: Path, name: str) -> str:
+    """`name` o, si ya hay un fichero así (un patrón sin `{documento}`), `<nombre>_2.<ext>`."""
+    path = Path(name)
+    candidate, n = name, 2
+    while (dest / candidate).exists():
+        candidate = f"{path.stem}_{n}{path.suffix}"
+        n += 1
+    return candidate
+
+
 def _copy_render(render_id: int | None, session: Session, dest: Path) -> str | None:
+    """Copia el PDF con el nombre de descarga (fase 57.1), el mismo que al bajarlo de la ficha."""
+    from app.services.documents.service import render_download_name
+
     if render_id is None:
         return None
     render = session.get(DocumentRender, render_id)
@@ -114,8 +127,9 @@ def _copy_render(render_id: int | None, session: Session, dest: Path) -> str | N
     source = get_settings().data_dir / render.pdf_path
     if not source.is_file():
         return None
-    shutil.copy2(source, dest / source.name)
-    return source.name
+    name = _free_name(dest, render_download_name(session, render_id, "pdf"))
+    shutil.copy2(source, dest / name)
+    return name
 
 
 def _readme(
@@ -197,13 +211,13 @@ def archive(session: Session, payload: dict[str, Any]) -> ArchiveResult:
             profile_version_id = cv_doc.profile_version_id if cv_doc else None
         letter_id = payload.get("letter_document_id")
         if letter_id is not None and session.get(Document, letter_id) is not None:
-            txt_name = cover_letter.text_file_name(session, letter_id)
+            txt_name = _free_name(tmp, cover_letter.text_file_name(session, letter_id))
             (tmp / txt_name).write_bytes(
                 cover_letter.plain_text(session, letter_id).encode("utf-8")
             )
             files.append(txt_name)
             pdf_name = _copy_render(payload.get("letter_render_id"), session, tmp)
-            if pdf_name and pdf_name not in files:
+            if pdf_name:
                 files.append(pdf_name)
         answers_id = payload.get("answers_document_id")
         answers_doc = session.get(Document, answers_id) if answers_id is not None else None

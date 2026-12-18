@@ -12,6 +12,12 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Added
 
+- **A professional name when downloading the resume and the cover letter.** They download as
+  `First_Last_CV_Company.pdf` («Resume» if the resume is in English; «Carta» or «Cover_Letter» for
+  the letter), without accents or spaces. Change the pattern in **My profile › Documents › CV**
+  with `{name}`, `{surname}`, `{document}`, `{company}`, `{title}` and `{date}`; a live example
+  shows the result. It also applies to resumes already made, the Word file, the TXT letter and the
+  copy of what was sent with each application.
 - **Change the stage by hand, without the agent and without spending tokens.** In the Inbox and on
   the job page, the stage label is a menu that moves the job straight away to **Approved**,
   **Applied** or **In process**, skipping steps (for example, from **To complete** straight to

@@ -460,7 +460,9 @@ The worker runs the automatic sources every day at `connectors.daily_at`
    - **Design:** template, photo, colour and hidden sections, without spending agent time.
 
    Every correction or edit is a new version: the job page shows what changed, section by
-   section, and **Go back to this version** deletes none.
+   section, and **Go back to this version** deletes none. When downloaded, the PDF is named
+   `First_Last_Resume_Company.pdf` (and the letter, `…_Cover_Letter_…`); change the pattern in
+   **My profile › Documents › CV**.
 5. **Cover letter:** **Write letter** on the job page (or `generate-cover-letter 42`), with the same
    drop-down as **Generate CV**. It follows your general instructions (profile) and the job's (job
    page); in the background, if there are none, it uses the defaults. It matches the CV.

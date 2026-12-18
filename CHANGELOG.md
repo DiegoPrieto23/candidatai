@@ -13,6 +13,12 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Añadido
 
+- **Nombre profesional al descargar el CV y la carta.** Se descargan como
+  `Nombre_Apellidos_CV_Empresa.pdf` («Resume» si el CV está en inglés; «Carta» o «Cover_Letter» en
+  la carta), sin tildes ni espacios. El patrón se cambia en «Mi perfil › Documentos › CV» con
+  `{nombre}`, `{apellido}`, `{documento}`, `{empresa}`, `{puesto}` y `{fecha}`, y un ejemplo en vivo
+  enseña cómo quedan. Vale también para los CVs ya hechos, el Word, la carta en TXT y la copia de
+  lo enviado en cada candidatura.
 - **Cambiar la etapa a mano, sin el agente y sin gastar tokens.** En la Bandeja y en la ficha, la
   etiqueta de etapa es un menú que mueve la oferta al instante a «Aprobada», «Enviada» o «En
   proceso», saltándose pasos (p. ej. de «Por completar» directa a «Enviada»), o la cierra. Al

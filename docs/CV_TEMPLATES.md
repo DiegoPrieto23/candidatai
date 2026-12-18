@@ -373,6 +373,28 @@ mismo contenido verificado, sin agente. Puedes ver dos renders lado a lado y mar
 para enviar» el que irá en la candidatura (uno por CV). Si los ficheros de una plantilla cambian
 después de un render, la UI lo marca como «Plantilla cambiada».
 
+## Nombre del fichero al descargar
+
+Los ficheros se guardan en disco con un nombre técnico (`CV-Lucia-Varela.pdf`); al descargarlos, el
+nombre sale del patrón `preferences.cv.file_name` del perfil vigente, así que un cambio vale también
+para los CVs ya generados. Vacío, el de por defecto: `{nombre}_{apellido}_{documento}_{empresa}`
+(`Lucia_Varela_Otero_CV_Acme_Analytics.pdf`).
+
+| Variable | Alias | Valor |
+|---|---|---|
+| `{nombre}` | `{name}` | la primera palabra del nombre del perfil |
+| `{apellido}` | `{surname}` | el resto del nombre |
+| `{documento}` | `{document}` | `CV` o `Resume` y `Carta` o `Cover_Letter`, según el idioma del documento |
+| `{empresa}` | `{company}` | la empresa de la oferta, sin forma jurídica (S.L., Inc.…) |
+| `{puesto}` | `{title}` | el título de la oferta |
+| `{fecha}` | `{date}` | el día del render, `AAAA-MM-DD` |
+
+El resultado es ASCII (sin tildes ni signos que Windows no admite), con `_` en lugar de espacios,
+40 caracteres como mucho por dato y 100 en total. Un dato que falta desaparece con su separador. El
+mismo nombre se usa para el Word, la carta en TXT y la copia en `data/documentos/candidaturas/`
+(ahí, si el CV y la carta coincidieran porque el patrón no lleva `{documento}`, la segunda acaba en
+`_2`). Una variable desconocida no se guarda: el perfil no valida.
+
 ## Plantillas integradas
 
 | id | Motor | Fase | Estilo |

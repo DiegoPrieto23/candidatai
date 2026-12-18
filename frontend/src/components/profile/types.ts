@@ -166,6 +166,7 @@ export interface CvPreferences {
   template_rules?: { when: Record<string, string[]>; use: string }[]
   instructions?: string | null
   avoid?: string[]
+  file_name?: string | null
   [key: string]: unknown
 }
 

@@ -1002,7 +1002,10 @@ def selected_letter(session: Session, job_id: int) -> tuple[Document, DocumentRe
 
 
 def text_file_name(session: Session, document_id: int) -> str:
-    """`Carta-<Nombre>.txt`, en ASCII (va en una cabecera HTTP)."""
+    """`Nombre_Apellido_Carta_Empresa.txt` o lo que diga el patrón (ASCII: va en una cabecera).
+
+    `{fecha}` es la del render seleccionado (la del PDF), para que los dos se llamen igual; sin
+    render, la de la carta."""
     doc = _letter_doc(session, document_id)
-    name = profile_service.get_version(session, doc.profile_version_id).profile.personal.name
-    return service.file_stem(name, FILE_PREFIX) + ".txt"
+    chosen = next((r for r in _renders(session, doc.id) if r.selected), None)
+    return service.download_name(session, doc, "txt", chosen.created_at if chosen else None)

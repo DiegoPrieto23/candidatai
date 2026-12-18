@@ -131,7 +131,11 @@ def test_render_files(client: TestClient, job_with_cv: dict[str, Any]) -> None:
     docx_response = client.get(f"/renders/{render_id}/docx")
     assert docx_response.status_code == 200
     assert docx_response.headers["content-disposition"].startswith("attachment")
-    assert "CV-Lucia-Varela-Otero.docx" in docx_response.headers["content-disposition"]
+    # Fase 57.1: el nombre de descarga sale del patrón, no del fichero en disco.
+    assert (
+        "Lucia_Varela_Otero_CV_Acme_Analytics.docx" in docx_response.headers["content-disposition"]
+    )
+    assert "Lucia_Varela_Otero_CV_Acme_Analytics.pdf" in pdf_response.headers["content-disposition"]
     assert client.get("/renders/999/pdf").status_code == 404
 
 

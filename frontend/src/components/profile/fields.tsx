@@ -63,6 +63,7 @@ export function TextField({
   placeholder,
   type = 'text',
   autoFocus,
+  inputClassName,
   ...props
 }: FieldProps & {
   value: string | null | undefined
@@ -72,6 +73,9 @@ export function TextField({
   placeholder?: string
   type?: 'text' | 'number' | 'url' | 'email'
   autoFocus?: boolean
+  inputClassName?: string
+  /** Lo que va debajo de la pista (p. ej. un ejemplo en vivo). */
+  after?: ReactNode
 }) {
   return (
     <Field {...props}>
@@ -91,6 +95,7 @@ export function TextField({
           <Input
             id={id}
             type={type}
+            className={inputClassName}
             value={value ?? ''}
             placeholder={placeholder}
             autoFocus={autoFocus}

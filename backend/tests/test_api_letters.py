@@ -123,7 +123,7 @@ def test_plain_text_download(client: TestClient) -> None:
     assert response.headers["content-type"] == "text/plain; charset=utf-8"
     assert (
         response.headers["content-disposition"]
-        == 'attachment; filename="Carta-Lucia-Varela-Otero.txt"'
+        == 'attachment; filename="Lucia_Varela_Otero_Carta_Acme_Analytics.txt"'
     )
     text = response.content.decode("utf-8")
     assert "migré" in text and "\r\n" in text and "\n" not in text.replace("\r\n", "")

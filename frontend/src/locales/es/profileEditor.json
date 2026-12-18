@@ -298,6 +298,20 @@
     "instructionsHint": "Énfasis o estilo. Orientan la redacción, pero nunca son un hecho: un dato nuevo va en su sección.",
     "avoid": "Qué no debe decir nunca",
     "avoidHint": "Frases o temas que no deben aparecer.",
+    "fileName": {
+      "label": "Nombre del fichero al descargar",
+      "hint": "Para el CV y la carta. Variables: {nombre}, {apellido}, {documento} (CV o Resume, Carta o Cover_Letter, según el idioma), {empresa}, {puesto} y {fecha}. Vacío, el de por defecto.",
+      "unknown": "Variable desconocida: {{name}}.",
+      "previewLabel": "Así quedan los ficheros",
+      "exampleName": "Nombre Apellido",
+      "exampleCompany": "Acme",
+      "exampleTitle": "Responsable de proyectos",
+      "examples": {
+        "cvEs": "CV en español",
+        "cvEn": "CV en inglés",
+        "letter": "Carta"
+      }
+    },
     "tone": "Tono",
     "maxWords": "Máximo de palabras",
     "maxWordsHint": "Entre 50 y 600. Vacío: el de la app.",
@@ -562,6 +576,7 @@
       "template_rules": "Reglas de plantilla",
       "instructions": "Indicaciones",
       "avoid": "Qué no debe decir nunca",
+      "file_name": "Nombre del fichero al descargar",
       "max_words": "Máximo de palabras",
       "tone": "Tono",
       "sign_off": "Despedida",

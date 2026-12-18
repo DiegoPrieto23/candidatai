@@ -1406,3 +1406,44 @@ describe('Mi perfil para cualquier profesión (fase 55.4)', () => {
     expect(await screen.findByRole('option', { name: 'Diseño y CAD' })).toBeInTheDocument()
   })
 })
+
+describe('Mi perfil: nombre del fichero al descargar (fase 57.1)', () => {
+  async function openCv() {
+    renderApp('/perfil')
+    await openTab('Documentos')
+    const cv = await screen.findByRole('region', { name: 'CV' })
+    await userEvent.click(within(cv).getByRole('button', { name: 'Editar «CV»' }))
+    return cv
+  }
+
+  it('enseña el ejemplo en vivo con el nombre del perfil y guarda el patrón', async () => {
+    const calls = mockApi({ ...BASE, 'PUT /profile/sections/preferences': saved('preferences') })
+    const cv = await openCv()
+    const field = within(cv).getByLabelText('Nombre del fichero al descargar')
+    expect(field).toHaveAttribute('placeholder', '{nombre}_{apellido}_{documento}_{empresa}')
+    const preview = within(cv).getByRole('list', { name: 'Así quedan los ficheros' })
+    expect(within(preview).getByText('Lucia_Varela_CV_Acme.pdf')).toBeInTheDocument()
+    expect(within(preview).getByText('Lucia_Varela_Resume_Acme.pdf')).toBeInTheDocument()
+    expect(within(preview).getByText('Lucia_Varela_Carta_Acme.pdf')).toBeInTheDocument()
+
+    await userEvent.click(field)
+    await userEvent.paste('{documento}-{nombre}-{puesto}')
+    expect(within(preview).getByText('CV-Lucia-Responsable_de_proyectos.pdf')).toBeInTheDocument()
+    await userEvent.click(within(cv).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      const body = calls.find((c) => c.method === 'PUT' && c.path === '/profile/sections/preferences')?.body as {
+        content: { cv: Record<string, unknown> }
+      }
+      expect(body.content.cv.file_name).toBe('{documento}-{nombre}-{puesto}')
+    })
+  })
+
+  it('una variable desconocida se señala y oculta el ejemplo', async () => {
+    mockApi(BASE)
+    const cv = await openCv()
+    await userEvent.click(within(cv).getByLabelText('Nombre del fichero al descargar'))
+    await userEvent.paste('{nombre}_{edad}')
+    expect(within(cv).getByText('Variable desconocida: {edad}.')).toBeInTheDocument()
+    expect(within(cv).queryByRole('list', { name: 'Así quedan los ficheros' })).not.toBeInTheDocument()
+  })
+})

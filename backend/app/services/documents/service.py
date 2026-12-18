@@ -25,7 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.models import Document, DocumentRender, Job, SkillGapMark
+from app.models import Company, Document, DocumentRender, Job, SkillGapMark
 from app.schemas.cv import CvContent, CvRenderOptions, CvVerification, PageSize, SectionName
 from app.schemas.llm_io import JobExtraction
 from app.schemas.profile import CandidateProfile
@@ -34,6 +34,7 @@ from app.services import profile as profile_service
 from app.services.documents import (
     checks,
     context,
+    file_names,
     layout,
     options,
     pdf,
@@ -192,6 +193,47 @@ def file_stem(name: str, prefix: str = "CV") -> str:
     plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
     words = re.findall(r"[A-Za-z0-9]+", plain)
     return "-".join([prefix, *words])
+
+
+def download_name(
+    session: Session, document: Document, extension: str, created: datetime | None = None
+) -> str:
+    """Nombre al descargar (fase 57.1): el patrón del perfil vigente con los datos de la oferta.
+
+    El nombre de la persona sale de la versión del perfil del documento (la que lleva impresa); el
+    patrón, del perfil de ahora, para que un cambio valga también para lo ya generado.
+    """
+    from app.services.process import local_zone
+
+    own = profile_service.get_version(session, document.profile_version_id).profile
+    try:
+        pattern = profile_service.current(session).profile.preferences.cv.file_name
+    except profile_service.ProfileNotFoundError:
+        pattern = own.preferences.cv.file_name
+    job = session.get(Job, document.job_id)
+    company = session.get(Company, job.company_id) if job else None
+    when = created or document.created_at
+    stem = file_names.build_stem(
+        pattern,
+        full_name=own.personal.name,
+        company=company.name if company else None,
+        title=job.title if job else None,
+        day=when.astimezone(local_zone()).date(),
+        kind=document.kind,
+        language=document.language,
+    )
+    return file_names.file_name(stem, extension)
+
+
+def render_download_name(session: Session, render_id: int, kind: Literal["pdf", "docx"]) -> str:
+    """`download_name` del PDF o del DOCX de un render (con la fecha del render)."""
+    row = session.get(DocumentRender, render_id)
+    if row is None:
+        raise RenderNotFoundError(f"No existe el render {render_id}.")
+    document = session.get(Document, row.document_id)
+    if document is None:
+        raise RenderNotFoundError(f"No existe el render {render_id}.")
+    return download_name(session, document, kind, row.created_at)
 
 
 def render_dir(job_id: int, document_id: int, render_id: int) -> Path:

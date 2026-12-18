@@ -458,7 +458,9 @@ El worker ejecuta las fuentes automáticas cada día a la hora de `connectors.da
    - **Diseño:** plantilla, foto, color y secciones ocultas, sin gastar agente.
 
    Cada corrección o edición es una versión nueva: la ficha muestra qué cambió, sección a sección,
-   y «Volver a esta versión» no borra ninguna.
+   y «Volver a esta versión» no borra ninguna. Al descargarlo, el PDF se llama
+   `Nombre_Apellidos_CV_Empresa.pdf` (y la carta, `…_Carta_…`); el patrón se cambia en «Mi perfil ›
+   Documentos › CV».
 5. **Carta:** «Escribir carta» en la ficha (o `generate-cover-letter 42`), con el mismo desplegable
    que «Generar CV». Sigue las indicaciones generales (perfil) y las de la oferta (ficha); en segundo
    plano, si no hay ninguna, usa las de por defecto. Sale a juego con el CV.

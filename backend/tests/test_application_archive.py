@@ -1,9 +1,11 @@
 """Archivo de candidaturas enviadas en `data/documentos/candidaturas/` (fase 13)."""
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from typer.testing import CliRunner
@@ -13,6 +15,7 @@ from app.core.config import get_settings
 from app.models import Document, DocumentRender, Task
 from app.schemas.cover_letter import CoverLetterContent
 from app.services import application_archive, events, worker
+from app.services import profile as profile_service
 from app.services.documents import cover_letter, pdf
 from tests.applier_support import cv_ready_job
 from tests.cv_support import LETTER, demo_content_data, fake_converter
@@ -70,13 +73,16 @@ def test_applied_manually_enqueues_and_worker_archives(session: Session, ready: 
     assert folder.parent == application_archive.archive_root()
     assert folder.name == f"Acme-Analytics-S-L_Data-Engineer_{ready}"
     names = sorted(p.name for p in folder.iterdir())
-    assert "CV-Lucia-Varela.pdf" in names
-    assert "Carta-Lucia-Varela-Otero.txt" in names
-    assert any(n.startswith("Carta-") and n.endswith(".pdf") for n in names)
+    # Fase 57.1: con el nombre de descarga, el mismo que al bajarlos de la ficha.
+    assert "Lucia_Varela_Otero_CV_Acme_Analytics.pdf" in names
+    assert "Lucia_Varela_Otero_Carta_Acme_Analytics.txt" in names
+    assert "Lucia_Varela_Otero_Carta_Acme_Analytics.pdf" in names
     assert "respuestas.json" in names and "README.md" in names
     assert sorted(result["files"]) == names
 
-    letter_txt = (folder / "Carta-Lucia-Varela-Otero.txt").read_text(encoding="utf-8")
+    letter_txt = (folder / "Lucia_Varela_Otero_Carta_Acme_Analytics.txt").read_text(
+        encoding="utf-8"
+    )
     assert "Hola, equipo de Acme:" in letter_txt
     answers = json.loads((folder / "respuestas.json").read_text(encoding="utf-8"))
     assert answers["answers"]
@@ -128,7 +134,7 @@ def test_missing_pdf_is_skipped(session: Session, ready: int) -> None:
     assert render is not None and render.pdf_path
     (get_settings().data_dir / render.pdf_path).unlink()
     result = application_archive.archive(session, payload)
-    assert "CV-Lucia-Varela.pdf" not in result.files
+    assert "Lucia_Varela_Otero_CV_Acme_Analytics.pdf" not in result.files
 
 
 def test_failed_archive_leaves_no_partial_folder(
@@ -236,3 +242,23 @@ def test_job_view_skips_disk_before_sending(
 
     monkeypatch.setattr(application_archive, "relative_folder", boom)
     assert jobs.get_job_view(session, ready).archive_folder is None
+
+
+def _set_file_name_pattern(session: Session, tmp_path: Path, pattern: str) -> None:
+    data = yaml.safe_load(profile_service.EXAMPLE_PATH.read_text(encoding="utf-8"))
+    data["preferences"]["cv"]["file_name"] = pattern
+    path = tmp_path / "profile.yaml"
+    path.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    profile_service.import_profile(session, path)
+
+
+def test_pattern_without_document_does_not_overwrite(
+    session: Session, ready: int, tmp_path: Path
+) -> None:
+    """Sin `{documento}`, el CV y la carta en PDF se llamarían igual: la segunda lleva `_2`."""
+    _set_file_name_pattern(session, tmp_path, "{nombre}_{empresa}")
+    events.add_user_event(session, ready, "applied_manually")
+    result = application_archive.archive(session, _payload(session))
+    assert "Lucia_Acme_Analytics.pdf" in result.files
+    assert "Lucia_Acme_Analytics_2.pdf" in result.files
+    assert "Lucia_Acme_Analytics.txt" in result.files

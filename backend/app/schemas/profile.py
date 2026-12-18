@@ -22,6 +22,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.schemas.file_name_pattern import MAX_PATTERN, unknown_variables
+
 PROFILE_SCHEMA_VERSION = 1
 
 SkillLevel = Literal["F", "C+", "C", "B"]
@@ -413,6 +415,20 @@ class TemplateRule(_Strict):
     use: Id  # id de plantilla; su existencia se comprueba al renderizar (fase 08)
 
 
+def _file_name_pattern(value: str) -> str | None:
+    value = value.strip()
+    if len(value) > MAX_PATTERN:
+        raise ValueError(f"El patrón admite {MAX_PATTERN} caracteres como mucho.")
+    unknown = unknown_variables(value)
+    if unknown:
+        raise ValueError(
+            f"Variable desconocida: {{{unknown[0]}}}. Se admiten {{nombre}}, {{apellido}}, "
+            "{documento}, {empresa}, {puesto} y {fecha} (o en inglés: {name}, {surname}, "
+            "{document}, {company}, {title} y {date})."
+        )
+    return value or None
+
+
 class CvPreferences(_Strict):
     default_template: Id | None = None  # id de plantilla; ver docs/CV_TEMPLATES.md
     photo_file: DataRelativePath = "photo.jpg"
@@ -423,6 +439,11 @@ class CvPreferences(_Strict):
     # Indicaciones generales de redacción (énfasis, estilo). Orientan; nunca respaldan hechos.
     instructions: str | None = None
     avoid: list[Text] = []  # lo que no quieres que diga ningún CV
+    # Fase 57.1: patrón del nombre al descargar el CV y la carta (`{nombre}_{apellido}_…`). Vacío,
+    # el de por defecto; no se vuelca, así que no cambia el hash de los perfiles que no lo usan.
+    file_name: Annotated[str, AfterValidator(_file_name_pattern)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 MAX_LETTER_WORDS = 600

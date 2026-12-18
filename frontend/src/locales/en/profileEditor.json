@@ -298,6 +298,20 @@
     "instructionsHint": "Emphasis or style. They guide the writing but are never a fact: new information goes in its own section.",
     "avoid": "What it must never say",
     "avoidHint": "Phrases or topics you do not want to see.",
+    "fileName": {
+      "label": "File name when downloading",
+      "hint": "For the resume and the cover letter. Variables: {name}, {surname}, {document} (CV or Resume, Carta or Cover_Letter, depending on the language), {company}, {title} and {date}. Empty, the default one.",
+      "unknown": "Unknown variable: {{name}}.",
+      "previewLabel": "How the files will be named",
+      "exampleName": "First Last",
+      "exampleCompany": "Acme",
+      "exampleTitle": "Project Manager",
+      "examples": {
+        "cvEs": "Resume in Spanish",
+        "cvEn": "Resume in English",
+        "letter": "Cover letter"
+      }
+    },
     "tone": "Tone",
     "maxWords": "Maximum words",
     "maxWordsHint": "Between 50 and 600. Empty: the app's default.",
@@ -562,6 +576,7 @@
       "template_rules": "Template rules",
       "instructions": "Instructions",
       "avoid": "What it must never say",
+      "file_name": "File name when downloading",
       "max_words": "Maximum words",
       "tone": "Tone",
       "sign_off": "Sign-off",

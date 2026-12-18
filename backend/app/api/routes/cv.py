@@ -240,7 +240,7 @@ def _render_file(session: SessionDep, render_id: int, kind: Literal["pdf", "docx
     return FileResponse(
         path,
         media_type=_MEDIA_TYPES[kind],
-        filename=path.name,
+        filename=service.render_download_name(session, render_id, kind),
         content_disposition_type="inline" if kind == "pdf" else "attachment",
     )
 
