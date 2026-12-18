@@ -54,6 +54,7 @@ from app.services.mail_sources import (
     MailSourceNotAllowedError,
     MailSourceNotFoundError,
 )
+from app.services.manual_stage import ChangeNotFoundError
 from app.services.matching.service import AssessmentContentError
 from app.services.network import NetworkContactNotFoundError
 from app.services.pipeline import InvalidTransitionError
@@ -102,6 +103,7 @@ _ERROR_TYPES: tuple[tuple[type[Exception], str], ...] = (
     (BrowsingNotAllowedError, "not_allowed"),
     (PriorityConflictError, "conflict"),
     (MilestoneNotFoundError, "not_found"),
+    (ChangeNotFoundError, "not_found"),
     (InterviewNotAllowedError, "not_allowed"),
     (ContactNotFoundError, "not_found"),
     (ReceivedOfferNotFoundError, "not_found"),

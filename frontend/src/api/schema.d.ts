@@ -128,6 +128,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Jobs
+         * @description Cambio manual de etapa (fase 56), sin el agente: mueve las ofertas elegidas, o todas las
+         *     que cumplen el filtro, a «Aprobada», «Enviada», «En proceso» o las cierra. Las que no se
+         *     pueden mover salen en `skipped` con el motivo.
+         */
+        post: operations["move_jobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/stage/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Move Jobs
+         * @description «Deshacer» un cambio manual de etapa: quita sus eventos de cada oferta que quede bien sin
+         *     ellos.
+         */
+        post: operations["undo_move_jobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/duplicates": {
         parameters: {
             query?: never;
@@ -7362,6 +7405,30 @@ export interface components {
             /** Message */
             message: string;
         };
+        /**
+         * InboxFilterBody
+         * @description Los filtros de la Bandeja, los mismos de `GET /jobs`, para actuar sobre todas las ofertas
+         *     que los cumplen y no solo sobre las de la página.
+         */
+        InboxFilterBody: {
+            stage?: components["schemas"]["Stage"] | null;
+            /** Stages */
+            stages?: components["schemas"]["Stage"][] | null;
+            /** Q */
+            q?: string | null;
+            /** Source Kind */
+            source_kind?: string | null;
+            /** Remote Mode */
+            remote_mode?: ("onsite" | "hybrid" | "remote" | "unknown") | null;
+            /** Has Salary */
+            has_salary?: boolean | null;
+            /** Has Score */
+            has_score?: boolean | null;
+            /** Min Score */
+            min_score?: number | null;
+            /** Close Reason */
+            close_reason?: ("discarded" | "filtered_out" | "rejected" | "withdrawn" | "expired" | "closed_by_company" | "duplicate" | "accepted") | null;
+        };
         /** InjectionReport */
         InjectionReport: {
             /** Source */
@@ -8470,6 +8537,49 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** ManualMoveResult */
+        ManualMoveResult: {
+            /** Change Id */
+            change_id: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "approved" | "applied" | "in_process" | "discarded" | "rejected" | "withdrawn";
+            /** Moved */
+            moved: number[];
+            /** Skipped */
+            skipped: components["schemas"]["ManualSkip"][];
+            /**
+             * Adjusted
+             * @default []
+             */
+            adjusted: number[];
+        };
+        /** ManualSkip */
+        ManualSkip: {
+            /** Job Id */
+            job_id: number;
+            /** Title */
+            title: string | null;
+            stage: components["schemas"]["Stage"] | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "already_there" | "backwards" | "not_allowed" | "not_found" | "conflict" | "closed";
+            /** Message */
+            message: string;
+        };
+        /** ManualUndoResult */
+        ManualUndoResult: {
+            /** Change Id */
+            change_id: string;
+            /** Restored */
+            restored: number[];
+            /** Kept */
+            kept: components["schemas"]["ManualSkip"][];
+        };
         /** MarkBody */
         MarkBody: {
             /** Skill */
@@ -8841,6 +8951,34 @@ export interface components {
             model?: string | null;
             /** Preset */
             preset?: string | null;
+        };
+        /** MoveJobsBody */
+        MoveJobsBody: {
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "approved" | "applied" | "in_process" | "discarded" | "rejected" | "withdrawn";
+            /**
+             * Reopen
+             * @default false
+             */
+            reopen: boolean;
+            /** Sent On */
+            sent_on?: string | null;
+            /** Channel */
+            channel?: ("ats_form" | "email" | "linkedin_manual" | "portal_manual") | null;
+            /** Reason */
+            reason?: ("seniority" | "skills" | "location" | "salary" | "company" | "closed" | "not_interested" | "other") | null;
+            /** Note */
+            note?: string | null;
+            /**
+             * Job Ids
+             * @description Las ofertas elegidas.
+             */
+            job_ids?: number[] | null;
+            /** @description En lugar de `job_ids`: todas las que cumplen estos filtros de la Bandeja. */
+            filter?: components["schemas"]["InboxFilterBody"] | null;
         };
         /** MoveSecretsInput */
         MoveSecretsInput: {
@@ -11637,6 +11775,11 @@ export interface components {
             /** File Hash */
             file_hash: string | null;
         };
+        /** UndoChangeBody */
+        UndoChangeBody: {
+            /** Change Id */
+            change_id: string;
+        };
         /** UndoResult */
         UndoResult: {
             /** Restored From */
@@ -12353,6 +12496,198 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RefreshResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    move_jobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveJobsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualMoveResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    undo_move_jobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoChangeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualUndoResult"];
                 };
             };
             /** @description Unauthorized */

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { rememberInboxView } from '@/lib/inboxReturn'
 import {
   ArrowDownIcon,
+  ArrowRightIcon,
   ArrowSquareOutIcon,
   ArrowsDownUpIcon,
   ArrowUpIcon,
@@ -16,15 +17,18 @@ import {
   XIcon,
 } from '@phosphor-icons/react'
 import { Trans, useTranslation } from 'react-i18next'
-import type { DiscardReason, JobRow, Stage } from '@/api/client'
-import { type JobSort, PAGE_SIZE, type SortDirection, useEditableProfile, useJobEvent, useJobs, useStatus } from '@/api/queries'
-import { DiscardDialog, type DiscardChoice } from '@/components/DiscardDialog'
+import type { DiscardReason, InboxFilter, JobRow, ManualTarget, Stage } from '@/api/client'
+import { type JobSort, PAGE_SIZE, type SortDirection, useEditableProfile, useJobs, useStatus } from '@/api/queries'
+import { DiscardDialog } from '@/components/DiscardDialog'
 import { Hint } from '@/components/Hint'
 import { SignalBadges } from '@/components/JobSignals'
 import { ClosureBanner } from '@/components/ClosureBanner'
 import { DuplicatesBanner } from '@/components/Duplicates'
 import { ReopenedBadge, RepublishedBanner } from '@/components/Reopenings'
 import { KnownBadge } from '@/components/KnownBadge'
+import { type CloseTarget, StageMenu } from '@/components/ManualStage'
+import { type MoveScope, targetsFor, useTargetLabel } from '@/lib/manualStage'
+import { useManualStage } from '@/lib/useManualStage'
 import { Pager } from '@/components/Pager'
 import { ScoreBadge } from '@/components/MatchDetails'
 import { StageBadge } from '@/components/StageBadge'
@@ -43,9 +47,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { errorMessage } from '@/lib/errors'
 import {
-  discardReasonLabel,
   eventLabel,
   formatDate,
   formatRelative,
@@ -327,6 +329,7 @@ const SORT_OPTIONS = [
 /** Etapas en las que se descarta desde la propia Bandeja: completar o extraer cuesta. */
 const QUICK_DISCARD: readonly Stage[] = ['pending_detail', 'pending_extraction']
 const QUICK_REASON: DiscardReason = 'not_interested'
+const EMPTY_SELECTION: Set<number> = new Set()
 
 function without(set: Set<number>, ids: number[]): Set<number> {
   const next = new Set(set)
@@ -451,8 +454,10 @@ function ClosedDate({ job }: { job: JobRow }) {
   )
 }
 
-/** Lo que hace falta para descartar desde la tabla («Por completar» y «Por leer»). */
+/** Lo que hace falta para seleccionar y mover ofertas desde la tabla. */
 interface QuickActions {
+  /** Botones de la fila (Abrir y Descartar): solo en «Por completar» y «Por leer». */
+  rowButtons: boolean
   /** En «Por completar» se decide en el portal: «Abrir» lleva allí. */
   openable: boolean
   selected: Set<number>
@@ -460,6 +465,7 @@ interface QuickActions {
   onToggleAll: () => void
   onDiscard: (job: JobRow) => void
   onDiscardWith: (job: JobRow) => void
+  onMove: (job: JobRow, target: ManualTarget) => void
 }
 
 function SelectBox({ job, actions }: { job: JobRow; actions: QuickActions }) {
@@ -526,6 +532,38 @@ function RowActions({ job, actions }: { job: JobRow; actions: QuickActions }) {
   )
 }
 
+/** «Mover a…» de la barra de selección: todos los destinos; las que no puedan, se saltan. */
+function BulkMoveMenu({ onMove, disabled }: { onMove: (target: ManualTarget) => void; disabled: boolean }) {
+  const { t } = useTranslation('inbox')
+  const label = useTargetLabel()
+  const { forward } = targetsFor('pending_detail')
+  const closing: CloseTarget[] = ['rejected', 'withdrawn']
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm" className="rounded-full" disabled={disabled} aria-label={t('manual.bulkMoveLabel')}>
+          <ArrowRightIcon />
+          {t('manual.bulkMove')}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center" side="top" className="min-w-52">
+        {forward.map((target) => (
+          <DropdownMenuItem key={target} onSelect={() => onMove(target)}>
+            {label(target)}
+            {target !== 'approved' && <span className="ml-auto text-xs text-muted-foreground">{t('manual.asksDate')}</span>}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        {closing.map((target) => (
+          <DropdownMenuItem key={target} onSelect={() => onMove(target)}>
+            {t(`manual.close.${target}`)}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
 function JobTable({
   jobs,
   sort,
@@ -579,7 +617,7 @@ function JobTable({
               field="date"
               current={sort}
               onSort={onSort}
-              className={cn('text-right', closedView || actions ? 'pr-6' : 'pr-4')}
+              className={cn('text-right', closedView || actions?.rowButtons ? 'pr-6' : 'pr-4')}
             >
               {t('columns.added')}
             </SortHeader>
@@ -588,7 +626,7 @@ function JobTable({
                 {t('columns.closed')}
               </SortHeader>
             )}
-            {actions && (
+            {actions?.rowButtons && (
               <th className="pb-3 pr-4 text-right font-medium">
                 <span className="sr-only">{t('columns.actions')}</span>
               </th>
@@ -636,7 +674,11 @@ function JobTable({
                 {job.score == null ? <NoScore job={job} profileMissing={profileMissing} /> : <ScoreBadge score={job.score} />}
               </td>
               <td className="py-3.5 pr-6">
-                <StageBadge stage={job.stage} />
+                {actions ? (
+                  <StageMenu stage={job.stage} title={job.title} onMove={(target) => actions.onMove(job, target)} />
+                ) : (
+                  <StageBadge stage={job.stage} />
+                )}
               </td>
               {reasonView && (
                 <td className="py-3.5 pr-6 whitespace-nowrap text-muted-foreground">
@@ -646,7 +688,7 @@ function JobTable({
               <td
                 className={cn(
                   'py-3.5 text-right whitespace-nowrap text-muted-foreground',
-                  closedView || actions ? 'pr-6' : 'pr-4',
+                  closedView || actions?.rowButtons ? 'pr-6' : 'pr-4',
                 )}
               >
                 <time dateTime={job.first_seen_at} title={formatDate(job.first_seen_at)}>
@@ -658,7 +700,7 @@ function JobTable({
                   <ClosedDate job={job} />
                 </td>
               )}
-              {actions && (
+              {actions?.rowButtons && (
                 <td className="py-3.5 pr-4">
                   <RowActions job={job} actions={actions} />
                 </td>
@@ -709,7 +751,7 @@ function JobTable({
                   {reasonView && job.close_reason && <span>{t(`closeReason.${job.close_reason}`)}</span>}
                 </p>
               </Link>
-              {actions && (
+              {actions?.rowButtons && (
                 <div className="pr-4 pb-3">
                   <RowActions job={job} actions={actions} />
                 </div>
@@ -807,14 +849,35 @@ export function InboxPage() {
   const ids = parseIds(params)
   const noStages = stages?.length === 0
   const quick = stage !== undefined && QUICK_DISCARD.includes(stage)
-  const event = useJobEvent()
-  // Ofertas descartadas que se ocultan ya, antes de que la API responda.
-  const [hidden, setHidden] = useState<Set<number>>(() => new Set())
-  const [selected, setSelected] = useState<Set<number>>(() => new Set())
-  // Descartes que «Deshacer» puede devolver; se acumulan si descartas otra antes de cerrar el aviso.
-  const [done, setDone] = useState<{ id: number; title: string; reason: DiscardReason }[]>([])
-  const [actionError, setActionError] = useState<string | null>(null)
+  // La selección es de una vista (filtro, etapa, búsqueda y página): al cambiar, no se arrastra.
+  // «Seleccionar las N que cumplen el filtro» (`all`): la acción va con el filtro, no con los ids.
+  const viewKey = params.toString()
+  const [selection, setSelection] = useState<{ view: string; ids: Set<number>; all: boolean }>(() => ({
+    view: viewKey,
+    ids: new Set(),
+    all: false,
+  }))
+  const current = selection.view === viewKey
+  const selected = current ? selection.ids : EMPTY_SELECTION
+  const allMatching = current && selection.all
+  const setSelected = (next: Set<number> | ((prev: Set<number>) => Set<number>)) =>
+    setSelection((prev) => {
+      const base = prev.view === viewKey ? prev.ids : EMPTY_SELECTION
+      return { view: viewKey, ids: typeof next === 'function' ? next(base) : next, all: false }
+    })
+  const setAllMatching = (all: boolean) =>
+    setSelection((prev) => ({ view: viewKey, ids: prev.view === viewKey ? prev.ids : EMPTY_SELECTION, all }))
   const [dialogJob, setDialogJob] = useState<JobRow | null>(null)
+  // Con una etapa elegida, las que se mueven dejan de ser suyas: se ocultan ya, sin esperar a
+  // que la lista se recargue. «Deshacer» las devuelve.
+  const [hidden, setHidden] = useState<Set<number>>(() => new Set())
+  const manual = useManualStage({
+    onMoved: (result) => {
+      setSelected((prev) => without(prev, result.moved))
+      if (stage) setHidden((prev) => new Set([...prev, ...result.moved]))
+    },
+    onUndone: (ids) => setHidden((prev) => without(prev, ids)),
+  })
   const [search, setSearch] = useState(params.get('q') ?? '')
   const q = useDebounced(search.trim())
 
@@ -853,66 +916,39 @@ export function InboxPage() {
   const total = data?.total ?? 0
   const filtered = Boolean(stage || stages || q || filters.mode || filters.salary || filters.fit || filters.reason)
   const visible = (data?.items ?? []).filter((job) => !hidden.has(job.id))
-  const picked = quick ? visible.filter((job) => selected.has(job.id)) : []
+  const picked = visible.filter((job) => selected.has(job.id))
+  const pageAll = visible.length > 0 && picked.length === visible.length
+  const selectedCount = allMatching ? total : picked.length
 
-  /**
-   * Oculta las ofertas ya y las descarta una a una (SQLite no agradece escrituras a la vez). Las
-   * que fallan vuelven a la tabla con un aviso; las demás se pueden deshacer.
-   */
-  const discard = async (targets: JobRow[], choice: DiscardChoice) => {
-    const ids = targets.map((job) => job.id)
-    setHidden((prev) => new Set([...prev, ...ids]))
-    setSelected((prev) => without(prev, ids))
-    setActionError(null)
-    const discarded: JobRow[] = []
-    let failure: unknown = null
-    for (const job of targets) {
-      try {
-        await event.mutateAsync({
-          jobId: job.id,
-          body: { type: 'discarded', reason: choice.reason, note: choice.note },
-        })
-        discarded.push(job)
-      } catch (err) {
-        failure = err
-        setHidden((prev) => without(prev, [job.id]))
-      }
-    }
-    if (failure) setActionError(errorMessage(failure))
-    if (discarded.length) {
-      const added = discarded.map(({ id, title }) => ({ id, title, reason: choice.reason }))
-      setDone((prev) => [...prev, ...added])
-    }
+  const filterBody = (): InboxFilter => {
+    const body: InboxFilter = { stage, stages, q: q || undefined, ...filterQuery(filters) }
+    return Object.fromEntries(Object.entries(body).filter(([, value]) => value !== undefined)) as InboxFilter
   }
 
-  /** Reabre lo descartado; las que fallan siguen en el aviso para reintentarlo. */
-  const undo = async () => {
-    const pending = done
-    setActionError(null)
-    for (const item of pending) {
-      try {
-        await event.mutateAsync({ jobId: item.id, body: { type: 'reopened' } })
-        setHidden((prev) => without(prev, [item.id]))
-        setDone((prev) => prev.filter((d) => d.id !== item.id))
-      } catch (err) {
-        setActionError(errorMessage(err))
-      }
-    }
+  /** A qué ofertas se aplica una acción de la barra: las marcadas o todas las del filtro. */
+  const selectionScope = (): MoveScope => {
+    if (allMatching) return ids ? { jobIds: ids } : { filter: filterBody(), count: total }
+    return picked.length === 1 ? { jobIds: [picked[0].id], title: picked[0].title } : { jobIds: picked.map((job) => job.id) }
   }
-  const doneReasons = new Set(done.map((d) => d.reason))
 
-  const actions: QuickActions | undefined = quick
-    ? {
-        openable: stage === 'pending_detail',
-        selected,
-        onToggle: (id) =>
-          setSelected((prev) => (prev.has(id) ? without(prev, [id]) : new Set(prev).add(id))),
-        onToggleAll: () =>
-          setSelected(picked.length === visible.length ? new Set() : new Set(visible.map((job) => job.id))),
-        onDiscard: (job) => void discard([job], { reason: QUICK_REASON }),
-        onDiscardWith: setDialogJob,
-      }
-    : undefined
+  const one = (job: JobRow): MoveScope => ({ jobIds: [job.id], title: job.title })
+  const actions: QuickActions = {
+    rowButtons: quick,
+    openable: stage === 'pending_detail',
+    selected,
+    onToggle: (id) => {
+      setAllMatching(false)
+      setSelected((prev) => (prev.has(id) ? without(prev, [id]) : new Set(prev).add(id)))
+    },
+    onToggleAll: () => {
+      setAllMatching(false)
+      setSelected(pageAll ? new Set() : new Set(visible.map((job) => job.id)))
+    },
+    onDiscard: (job) => manual.move('discarded', one(job), { reason: QUICK_REASON }),
+    onDiscardWith: setDialogJob,
+    onMove: (job, target) =>
+      manual.move(target, one(job), { reopen: job.stage === 'closed', ...(target === 'discarded' ? { reason: QUICK_REASON } : {}) }),
+  }
 
   return (
     <div className="animate-in fade-in duration-300">
@@ -983,38 +1019,23 @@ export function InboxPage() {
         <ClosureBanner />
         <RepublishedBanner />
         <DuplicatesBanner />
-        {done.length > 0 && (
-          <div role="status" className="flex items-center gap-3 rounded-xl border bg-card px-4 py-2.5 text-sm animate-in fade-in slide-in-from-top-1">
-            <ProhibitIcon className="size-[18px] shrink-0 text-muted-foreground" />
-            <p className="min-w-0 flex-1 truncate">
-              {done.length === 1 ? (
-                <>
-                  {t('quick.discarded')} <span className="font-medium">{done[0].title}</span>
-                </>
-              ) : (
-                t('quick.discardedMany', { count: done.length })
-              )}
-              {doneReasons.size === 1 && (
-                <span className="text-muted-foreground"> · {discardReasonLabel(done[0].reason)}</span>
-              )}
+        {pageAll && total > visible.length && !ids && (
+          <div role="status" className="flex items-center gap-3 rounded-xl border bg-card px-4 py-2.5 text-sm">
+            <p className="min-w-0 flex-1">
+              {allMatching
+                ? t('manual.allMatchingSelected', { count: total })
+                : t('manual.pageSelected', { count: visible.length })}
             </p>
-            <Button variant="ghost" size="xs" onClick={() => void undo()}>
-              {t('quick.undo')}
-            </Button>
-            <button
-              type="button"
-              onClick={() => setDone([])}
-              className="text-muted-foreground hover:text-foreground"
-              aria-label={t('quick.closeNotice')}
-            >
-              <XIcon className="size-4" />
-            </button>
+            {allMatching ? (
+              <Button size="sm" variant="ghost" onClick={() => setAllMatching(false)}>
+                {t('quick.clearSelection')}
+              </Button>
+            ) : (
+              <Button size="sm" variant="outline" onClick={() => setAllMatching(true)}>
+                {t('manual.selectAllMatching', { count: total })}
+              </Button>
+            )}
           </div>
-        )}
-        {actionError && (
-          <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm">
-            {t('quick.failed', { error: actionError })}
-          </p>
         )}
       </div>
 
@@ -1087,29 +1108,47 @@ export function InboxPage() {
       </section>
 
       {/* Flota sobre la lista (alto 0): marcar ofertas no mueve la cabecera ni la tabla. */}
-      {picked.length > 0 && (
+      {selectedCount > 0 && (
         <div className="pointer-events-none sticky bottom-6 z-30 h-0">
           <div className="absolute inset-x-0 bottom-0 flex justify-center">
-            <div className="pointer-events-auto flex items-center gap-3 rounded-full border bg-card py-1.5 pl-5 pr-1.5 text-sm shadow-lg animate-in fade-in slide-in-from-bottom-2">
-              <p className="tabular">{t('quick.selectedCount', { count: picked.length })}</p>
-              <Button variant="ghost" size="sm" className="rounded-full" onClick={() => setSelected(new Set())}>
+            <div className="pointer-events-auto flex items-center gap-2 rounded-full border bg-card py-1.5 pl-5 pr-1.5 text-sm shadow-lg animate-in fade-in slide-in-from-bottom-2">
+              <p className="tabular mr-1">{t('quick.selectedCount', { count: selectedCount })}</p>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-full"
+                onClick={() => {
+                  setSelected(new Set())
+                  setAllMatching(false)
+                }}
+              >
                 {t('quick.clearSelection')}
               </Button>
-              <Button size="sm" className="rounded-full" onClick={() => void discard(picked, { reason: QUICK_REASON })}>
+              <BulkMoveMenu disabled={manual.busy} onMove={(target) => manual.move(target, selectionScope(), target === 'discarded' ? { reason: QUICK_REASON } : {})} />
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-full"
+                disabled={manual.busy}
+                onClick={() => manual.move('discarded', selectionScope(), { reason: QUICK_REASON })}
+              >
                 <ProhibitIcon />
-                {t('quick.discardMany', { count: picked.length })}
+                {t('quick.discardMany', { count: selectedCount })}
               </Button>
             </div>
           </div>
         </div>
       )}
 
+      {manual.dialog}
+      {manual.notice}
+
       <DiscardDialog
         open={dialogJob !== null}
         onOpenChange={(open) => !open && setDialogJob(null)}
         jobTitle={dialogJob?.title ?? ''}
         onConfirm={(choice) => {
-          if (dialogJob) void discard([dialogJob], choice)
+          if (dialogJob) manual.move('discarded', one(dialogJob), choice)
           setDialogJob(null)
         }}
       />

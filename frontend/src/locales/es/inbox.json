@@ -161,5 +161,64 @@
     "summaryNone": "Ninguna etapa",
     "emptyTitle": "Ninguna etapa marcada",
     "emptyBody": "Para ver ofertas, hay que marcar al menos una etapa en «Etapas»."
+  },
+  "manual": {
+    "changeStage": "Cambiar la etapa de {{title}}",
+    "moveTo": "Mover a",
+    "asksDate": "pide la fecha",
+    "agentStages": "«Por leer» y «Por revisar» las pone el agente al leer la oferta.",
+    "close": {
+      "rejected": "Rechazada por la empresa",
+      "withdrawn": "Retirada"
+    },
+    "bulkMove": "Mover a…",
+    "bulkMoveLabel": "Mover las seleccionadas a otra etapa",
+    "pageSelected_one": "La oferta de esta página está seleccionada.",
+    "pageSelected_other": "Las {{count}} ofertas de esta página están seleccionadas.",
+    "selectAllMatching_one": "Seleccionar la {{count}} que cumple el filtro",
+    "selectAllMatching_other": "Seleccionar las {{count}} que cumplen el filtro",
+    "allMatchingSelected_one": "Seleccionada la {{count}} oferta que cumple el filtro.",
+    "allMatchingSelected_other": "Seleccionadas las {{count}} ofertas que cumplen el filtro.",
+    "sent": {
+      "title": {
+        "applied": "Marcar como enviada",
+        "in_process": "Marcar como en proceso"
+      },
+      "body_one": "Enviada por cuenta propia, fuera de la app.",
+      "body_other": "{{count}} ofertas enviadas por cuenta propia, fuera de la app.",
+      "date": "Fecha de envío",
+      "future": "La fecha de envío no puede ser futura.",
+      "channel": "Por dónde",
+      "optional": "(opcional)",
+      "noChannel": "Sin indicar",
+      "outside": "Se anota sin CV de la app. Después se puede pedir que el agente lea y valore la oferta.",
+      "confirm_one": "Guardar",
+      "confirm_other": "Mover {{count}}",
+      "cancel": "Cancelar",
+      "saving": "Guardando…"
+    },
+    "notice": {
+      "movedOne": "pasa a {{target}}.",
+      "moved_one": "{{count}} oferta pasa a {{target}}.",
+      "moved_other": "{{count}} ofertas pasan a {{target}}.",
+      "none": "No se movió ninguna oferta.",
+      "skipped_one": "{{count}} no se podía mover.",
+      "skipped_other": "{{count}} no se podían mover.",
+      "why": "Ver por qué",
+      "hideWhy": "Ocultar",
+      "adjusted_one": "Una se envió antes de que la app la encontrara: se guarda el día indicado.",
+      "adjusted_other": "{{count}} se enviaron antes de que la app las encontrara: se guarda el día indicado.",
+      "undone": "Cambio deshecho.",
+      "undonePartly_one": "Cambio deshecho, salvo en una oferta con algo anotado después que depende de él.",
+      "undonePartly_other": "Cambio deshecho, salvo en {{count}} ofertas con algo anotado después que depende de él."
+    },
+    "skip": {
+      "already_there": "Ya estaba ahí",
+      "backwards": "Ya está más adelante",
+      "not_allowed": "No se puede desde su etapa",
+      "not_found": "Ya no existe",
+      "conflict": "Lo anotado no lo deja",
+      "closed": "Está cerrada; se reabre desde su propio menú"
+    }
   }
 }

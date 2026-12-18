@@ -346,6 +346,106 @@ def _ordering(sort: str, direction: str, salary):
     return ((column.desc() if desc else column.asc()).nulls_last(), *recent)
 
 
+def _filters(
+    *,
+    stage: str | None,
+    stages: list[str] | None,
+    reason: str | None,
+    ids: list[int] | None,
+    source_kind: str | None,
+    remote_mode: RemoteMode | None,
+    has_salary: bool | None,
+    has_score: bool | None,
+    min_score: int | None,
+    q: str | None,
+) -> tuple[list, bool]:
+    """Las condiciones de la Bandeja y si hay búsqueda por texto (pide unir `companies`)."""
+    filters = []
+    if stage is not None:
+        filters.append(Application.stage == parse_stage(stage).value)
+    if stages is not None:
+        filters.append(Application.stage.in_([parse_stage(value).value for value in stages]))
+    if reason is not None:
+        filters.extend(_close_reason_filter(reason))
+    if ids is not None:
+        if len(ids) > MAX_IDS:
+            raise InvalidQueryError(f"Como mucho {MAX_IDS} ofertas en `ids`.")
+        filters.append(Job.id.in_(ids))
+    if source_kind is not None:
+        filters.append(Job.source_id.in_(select(Source.id).where(Source.kind == source_kind)))
+    filters.extend(_extraction_filters(remote_mode, has_salary))
+    if has_score is not None:
+        filters.append(Match.score.is_not(None) if has_score else Match.score.is_(None))
+    if min_score is not None:
+        filters.append(Match.score >= min_score)
+    searching = q is not None and bool(q.strip())
+    if q is not None and searching:
+        pattern = f"%{_escape_like(q.strip())}%"
+        filters.append(
+            or_(
+                Job.title.ilike(pattern, escape="!"),
+                Company.name.ilike(pattern, escape="!"),
+            )
+        )
+    return filters, searching
+
+
+def _ids_query(searching: bool):
+    """Los ids de las ofertas, con columnas cortas: un índice de `jobs` basta y no se leen las
+    filas, largas por el texto de la oferta. Toda oferta tiene empresa (clave foránea), y unir
+    `companies` sin necesidad hace que SQLite recorra `jobs` por otro índice."""
+    last = last_match_subquery()
+    query = (
+        select(Job.id)
+        .outerjoin(Application, Application.job_id == Job.id)
+        .outerjoin(last, last.c.job_id == Job.id)
+        .outerjoin(Match, Match.id == last.c.match_id)
+    )
+    return query.join(Company, Company.id == Job.company_id) if searching else query
+
+
+# Tope de «todas las que cumplen el filtro» en una acción en lote de la Bandeja (fase 56).
+MAX_BULK = 5000
+
+
+def matching_ids(
+    session: Session,
+    *,
+    stage: str | None = None,
+    stages: list[str] | None = None,
+    reason: str | None = None,
+    ids: list[int] | None = None,
+    source_kind: str | None = None,
+    remote_mode: RemoteMode | None = None,
+    has_salary: bool | None = None,
+    has_score: bool | None = None,
+    min_score: int | None = None,
+    q: str | None = None,
+) -> list[int]:
+    """Todas las ofertas que cumplen los filtros de la Bandeja, sin paginar (para «Seleccionar
+    todas las que cumplen el filtro»), de la más antigua a la más nueva."""
+    filters, searching = _filters(
+        stage=stage,
+        stages=stages,
+        reason=reason,
+        ids=ids,
+        source_kind=source_kind,
+        remote_mode=remote_mode,
+        has_salary=has_salary,
+        has_score=has_score,
+        min_score=min_score,
+        q=q,
+    )
+    found = session.scalars(
+        _ids_query(searching).where(*filters).order_by(Job.id).limit(MAX_BULK + 1)
+    ).all()
+    if len(found) > MAX_BULK:
+        raise InvalidQueryError(
+            f"Son más de {MAX_BULK} ofertas: conviene acotar el filtro y repetirlo por partes."
+        )
+    return list(found)
+
+
 def search_jobs(
     session: Session,
     stage: str | None = None,
@@ -381,48 +481,22 @@ def search_jobs(
     )
     current = aliased(JobExtractionRow)
     ordering = _ordering(sort, direction, _annual_salary(current))
-    filters = []
-    if stage is not None:
-        filters.append(Application.stage == parse_stage(stage).value)
-    if stages is not None:
-        filters.append(Application.stage.in_([parse_stage(value).value for value in stages]))
-    if reason is not None:
-        filters.extend(_close_reason_filter(reason))
-    if ids is not None:
-        if len(ids) > MAX_IDS:
-            raise InvalidQueryError(f"Como mucho {MAX_IDS} ofertas en `ids`.")
-        filters.append(Job.id.in_(ids))
-    if source_kind is not None:
-        filters.append(Job.source_id.in_(select(Source.id).where(Source.kind == source_kind)))
-    filters.extend(_extraction_filters(remote_mode, has_salary))
-    if has_score is not None:
-        filters.append(Match.score.is_not(None) if has_score else Match.score.is_(None))
-    if min_score is not None:
-        filters.append(Match.score >= min_score)
-    searching = q is not None and bool(q.strip())
-    if q is not None and searching:
-        pattern = f"%{_escape_like(q.strip())}%"
-        filters.append(
-            or_(
-                Job.title.ilike(pattern, escape="!"),
-                Company.name.ilike(pattern, escape="!"),
-            )
-        )
+    filters, searching = _filters(
+        stage=stage,
+        stages=stages,
+        reason=reason,
+        ids=ids,
+        source_kind=source_kind,
+        remote_mode=remote_mode,
+        has_salary=has_salary,
+        has_score=has_score,
+        min_score=min_score,
+        q=q,
+    )
     base = _summary_query(with_text=False).where(*filters)
     total = session.scalar(select(func.count()).select_from(base.subquery())) or 0
-    # Dos pasos: primero los ids de la página, con columnas cortas (un índice de `jobs` basta y
-    # no se leen las filas, largas por el texto de la oferta); después, esas filas enteras. En el
-    # primero, solo lo que filtra u ordena: toda oferta tiene empresa (clave foránea), y unir
-    # `companies` sin necesidad hace que SQLite recorra `jobs` por otro índice.
-    last = last_match_subquery()
-    ids = (
-        select(Job.id)
-        .outerjoin(Application, Application.job_id == Job.id)
-        .outerjoin(last, last.c.job_id == Job.id)
-        .outerjoin(Match, Match.id == last.c.match_id)
-    )
-    if searching:
-        ids = ids.join(Company, Company.id == Job.company_id)
+    # Dos pasos: primero los ids de la página (`_ids_query`); después, esas filas enteras.
+    ids = _ids_query(searching)
     if sort == "salary":
         ids = ids.outerjoin(last_extraction, last_extraction.c.job_id == Job.id).outerjoin(
             current, current.id == last_extraction.c.id

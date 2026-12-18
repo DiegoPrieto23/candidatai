@@ -12,6 +12,7 @@ from app.services import (
     ingest,
     jobs,
     liveness,
+    manual_stage,
     reopenings,
 )
 from app.services.matching import requirements as job_requirements
@@ -49,6 +50,37 @@ class EraseDuplicatesBody(_Body):
 
 class CheckOpenBody(_Body):
     force: bool = Field(default=False, description="Repetir aunque haya una comprobación reciente.")
+
+
+class InboxFilterBody(_Body):
+    """Los filtros de la Bandeja, los mismos de `GET /jobs`, para actuar sobre todas las ofertas
+    que los cumplen y no solo sobre las de la página."""
+
+    stage: Stage | None = None
+    stages: list[Stage] | None = None
+    q: str | None = Field(default=None, max_length=200)
+    source_kind: str | None = Field(default=None, max_length=32)
+    remote_mode: jobs.RemoteMode | None = None
+    has_salary: bool | None = None
+    has_score: bool | None = None
+    min_score: int | None = Field(default=None, ge=0, le=100)
+    close_reason: jobs.CloseReason | None = None
+
+
+class MoveJobsBody(manual_stage.ManualMove):
+    model_config = ConfigDict(extra="forbid")
+
+    job_ids: list[int] | None = Field(
+        default=None, max_length=manual_stage.MAX_JOBS, description="Las ofertas elegidas."
+    )
+    filter: InboxFilterBody | None = Field(
+        default=None,
+        description="En lugar de `job_ids`: todas las que cumplen estos filtros de la Bandeja.",
+    )
+
+
+class UndoChangeBody(_Body):
+    change_id: str = Field(min_length=1, max_length=64)
 
 
 class AddUserEventBody(_Body):
@@ -156,6 +188,42 @@ def check_open_jobs(session: SessionDep, body: EmptyBody) -> liveness.RefreshRes
     """«Comprobar ahora»: marca las antiguas y deja en la cola del worker una comprobación de cada
     oferta abierta antes de enviar sin comprobación reciente."""
     return liveness.refresh(session)
+
+
+@router.post("/stage", operation_id="move_jobs", dependencies=[Depends(require_ui)])
+def move_jobs(session: SessionDep, body: MoveJobsBody) -> manual_stage.ManualMoveResult:
+    """Cambio manual de etapa (fase 56), sin el agente: mueve las ofertas elegidas, o todas las
+    que cumplen el filtro, a «Aprobada», «Enviada», «En proceso» o las cierra. Las que no se
+    pueden mover salen en `skipped` con el motivo."""
+    if (body.job_ids is None) == (body.filter is None):
+        raise ValueError("Indica las ofertas (`job_ids`) o un filtro (`filter`), no las dos cosas.")
+    if body.filter is not None:
+        f = body.filter
+        job_ids = jobs.matching_ids(
+            session,
+            stage=f.stage.value if f.stage else None,
+            stages=[value.value for value in f.stages] if f.stages is not None else None,
+            q=f.q,
+            source_kind=f.source_kind,
+            remote_mode=f.remote_mode,
+            has_salary=f.has_salary,
+            has_score=f.has_score,
+            min_score=f.min_score,
+            reason=f.close_reason,
+        )
+    else:
+        job_ids = body.job_ids or []
+    move = manual_stage.ManualMove.model_validate(
+        body.model_dump(include={"target", "sent_on", "channel", "reason", "note"})
+    )
+    return manual_stage.move_jobs(session, job_ids, move)
+
+
+@router.post("/stage/undo", operation_id="undo_move_jobs", dependencies=[Depends(require_ui)])
+def undo_move_jobs(session: SessionDep, body: UndoChangeBody) -> manual_stage.ManualUndoResult:
+    """«Deshacer» un cambio manual de etapa: quita sus eventos de cada oferta que quede bien sin
+    ellos."""
+    return manual_stage.undo_change(session, body.change_id)
 
 
 @router.get("/duplicates", operation_id="list_duplicates")

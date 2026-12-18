@@ -202,6 +202,12 @@ Las que llegaron de una alerta solo con el título y el enlace. Para completarla
 
 Dónde: «Por completar».
 
+### ¿Cómo se marca como enviada una oferta que ya se envió por otro lado?
+
+En la Bandeja o en la ficha, la etiqueta de etapa es un menú: «Enviada» pide el día del envío y la mueve al instante, sin el agente, aunque esté en «Por completar». Con las casillas se mueven muchas a la vez (también todas las que cumplen el filtro), y el aviso de después tiene «Deshacer».
+
+Dónde: «Bandeja de ofertas».
+
 ## CV, carta y candidatura
 
 ### ¿Cómo se consigue un CV para una oferta?

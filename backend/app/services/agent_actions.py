@@ -335,8 +335,9 @@ ACTIONS: dict[ActionId, Action] = {
         "Usa el skill process-jobs de CandidatAI para volver a leer la oferta {job_id}: delega "
         "en el rol extractor solo esa oferta y no la valores.",
         needs_job=True,
-        stages=CV_STAGES,
-        wrong_stage="Solo se vuelve a leer una oferta aprobada.",
+        # También enviada o en proceso (fase 56): movida a mano sin que el agente la leyera.
+        stages=CV_STAGES | SENT_STAGES,
+        wrong_stage="Solo se lee así una oferta aprobada, enviada o en proceso.",
         background=("get_job", "save_extraction"),
         skill="process-jobs",
         roles=("extractor",),

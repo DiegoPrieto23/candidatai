@@ -202,6 +202,12 @@ The ones that arrived from an alert with only the title and the link. Open them 
 
 Where: “To complete”.
 
+### How do I mark as applied a job I already applied to some other way?
+
+In the Inbox or on the job page, the stage label is a menu: “Applied” asks for the day you applied and moves it straight away, without the agent, even from “To complete”. Use the checkboxes to move many at once (also every job that matches the filter), and the notice afterwards has “Undo”.
+
+Where: “Job inbox”.
+
 ## CV, letter and application
 
 ### How do I get a CV for a job?

@@ -465,6 +465,21 @@ El worker ejecuta las fuentes automáticas cada día a la hora de `connectors.da
    captcha o un login, se para y deja la pestaña para seguir a mano. Si se envía por otro lado, se
    marca como enviada a mano.
 
+**Cambiar la etapa a mano, sin el agente.** No hace falta pasar por los pasos de arriba si una
+oferta ya se envió por otro lado o si se sabe qué hacer con ella: la etiqueta de etapa de cada fila
+de la Bandeja (y la de la cabecera de la ficha) es un menú que la mueve al instante a «Aprobada»,
+«Enviada» o «En proceso», saltándose los pasos intermedios, o la cierra (descartada, rechazada por
+la empresa o retirada). No gasta agente. Al moverla a «Enviada» o «En proceso» se pide el día del
+envío (hoy por defecto) y, si se quiere, por dónde se envió; queda anotada como enviada por cuenta
+propia, sin CV de la app. Con las casillas se mueven muchas a la vez: «Seleccionar todas» marca las
+de la página y, después, «Seleccionar las N que cumplen el filtro», todas las de la vista actual; la
+barra de abajo tiene «Mover a…» y «Descartar». Tras cada cambio sale un aviso con «Deshacer» y, si
+alguna no se podía mover (p. ej. ya estaba más adelante), el porqué. En el historial de la oferta
+el cambio sale marcado como «Cambio manual», y en Resultados cuenta como cualquier otro envío. Una
+oferta movida a mano no vuelve a «Por completar» si aparece en otra búsqueda. «Por leer» y «Por
+revisar» no se eligen a mano: significan que el agente ya leyó la oferta. Después se puede pedir
+igualmente que la lea y la valore; para tener un CV a medida, mejor moverla a «Aprobada».
+
 ## 9. Seguimiento, respuestas y resultados
 
 - **Tablero:** kanban por etapas. Una tarjeta solo cambia de columna registrando lo que pasó

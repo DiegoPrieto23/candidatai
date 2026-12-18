@@ -10,6 +10,24 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Added
+
+- **Change the stage by hand, without the agent and without spending tokens.** In the Inbox and on
+  the job page, the stage label is a menu that moves the job straight away to **Approved**,
+  **Applied** or **In process**, skipping steps (for example, from **To complete** straight to
+  **Applied**), or closes it. Moving it to **Applied** asks for the day you applied (today by
+  default) and records it as applied on your own, without a CV from the app; you can still ask the
+  agent to read and assess it later. The history marks it as a **Manual change** and Results count it
+  like any other application.
+- **Move many jobs at once.** Checkboxes at every Inbox stage, **Select all N that match the
+  filter** and a bar with **Move to…** and **Discard**. Each change shows a notice with **Undo** and
+  why some could not be moved.
+
+### Changed
+
+- **Discard** in the Inbox saves all the chosen jobs at once and **Undo** puts them back exactly as
+  they were.
+
 ## [1.0.0] - 2026-12-14
 
 First version of CandidatAI: a local app to run a job search from start to finish (jobs, review

@@ -316,13 +316,13 @@ ejecuciones a la vez.
 | `found` | system | `pending_extraction`, o `pending_detail` si `payload.detail_level = summary` (fase 09b) |
 | `detail_captured` | user / system | `pending_extraction` (fase 09b) |
 | `duplicate_detected` | system | `closed` |
-| `extracted` | agent | `pending_triage` (si pasa filtros duros); en `approved` o `cv_ready` es volver a leer la oferta y se queda en su etapa |
+| `extracted` | agent | `pending_triage` (si pasa filtros duros); en `approved`, `cv_ready`, `applied` o `in_process` es leer o volver a leer la oferta y se queda en su etapa (en las dos últimas, la que se movió a mano sin que el agente la leyera, fase 56) |
 | `hard_filter_failed` | system | `closed` (reabrible); `payload.failures` |
 | `extraction_failed` | agent | se queda en `pending_extraction` |
 | `injection_suspected` | system / agent | sin cambio; aviso visible en la UI |
 | `closure_suspected` | system | sin cambio; la primera vez que una comprobación dice que la oferta puede estar cerrada (fase 16). `payload`: `reason`, `detail`. Nunca cierra la oferta |
 | `scored` / `fit_assessed` | system / agent | sin cambio; `payload`: `match_id` y `score`/`passed` o `verdict` |
-| `approved` | user | `approved` |
+| `approved` | user | `approved`; desde `pending_triage` y, con el cambio manual de etapa (fase 56), también desde `pending_detail` y `pending_extraction` |
 | `discarded` | user | `closed`; desde la UI, `payload.reason` (`skills`, `seniority`, `location`, `salary`, `company`, `closed` (ya no está publicada, fase 16), `not_interested` (descarte rápido de la Bandeja antes de completar o extraer, por el título o la empresa, fase 27.6), `other`) y `note` opcional (obligatoria con `other`) |
 | `cv_generated` | agent / user | sin cambio; `payload.document_id` y, si lo editó el usuario, `edited_by_user` |
 | `cv_rendered` | system / user / agent | `cv_ready` si el render no es `too_long` y su documento ya está verificado con `passed`; si no, sin cambio. `payload`: `document_id`, `render_id`, `template_id`, `too_long`. Solo lo registra el servicio de render |
@@ -332,13 +332,31 @@ ejecuciones a la vez.
 | `cover_letter_verified` | agent | sin cambio; `payload`: `document_id`, `passed`, `blockers` (fase 08c) |
 | `application_prepared` | agent / user | sin cambio; `payload`: `document_id` (las respuestas, `kind = answers`) y `edited_by_user`. Solo en `approved` o `cv_ready` (fase 10.3) |
 | `application_filled` | system | sin cambio; solo en `cv_ready`. Lo registra el worker al rellenar un formulario (fase 11); `payload`: `attempt_id`, `platform`, `status` (`ready` o `needs_user`), `filled` y `missing_required` |
-| `applied` / `applied_manually` | user | `applied`; `payload.render_id` (el CV enviado: el render seleccionado del último CV, lo pone el código) y `channel` (`ats_form`, `email`, `linkedin_manual`, `portal_manual`; opcional). Desde la fase 11, el envío asistido lo registra el worker tras tu confirmación, con `channel: ats_form`, `attempt_id` y `evidence` (la captura de la página de confirmación, relativa a `data/`) |
+| `applied` / `applied_manually` | user | `applied` (`applied_manually` también desde `pending_detail`, fase 56); `payload.render_id` (el CV enviado: el render seleccionado del último CV, lo pone el código) y `channel` (`ats_form`, `email`, `linkedin_manual`, `portal_manual`; opcional). Desde la fase 11, el envío asistido lo registra el worker tras tu confirmación, con `channel: ats_form`, `attempt_id` y `evidence` (la captura de la página de confirmación, relativa a `data/`) |
 | `reply_received`, `interview_scheduled`, `interview_done`, `test_assigned` | user | `in_process`. Desde la fase 10, los registra la ficha de proceso al crear una entrevista o una prueba (`payload.milestone_id`, `title`, `starts_at`) o al marcar una entrevista como hecha |
 | `followup_sent` | user | sin cambio |
 | `offer_received` | user | `in_process` |
 | `rejected`, `withdrawn`, `expired`, `accepted` | user/system | `closed` |
 | `reopened` | user | la etapa previa al cierre |
 | `note` | cualquiera | sin cambio. Reprogramar o cancelar una entrevista o una prueba deja una `note` con `payload.milestone_id` (fase 10) |
+
+**Cambio manual de etapa** (fase 56, `services/manual_stage.py`, `POST /jobs/stage` y
+`POST /jobs/stage/undo`, solo desde la UI). Mueve una o muchas ofertas (los ids o todas las que
+cumplen un filtro de la Bandeja) a `approved`, `applied` o `in_process`, o las cierra (`discarded`,
+`rejected`, `withdrawn`), saltándose pasos: registra la cadena mínima de eventos del usuario (p. ej.
+`applied_manually` y `reply_received` para `in_process`). Una cerrada solo se reabre (`reopened`
+antes de la cadena) si se pide con `reopen`, lo que hace el menú de esa oferta y nunca un lote; si
+el destino es la etapa que tenía al cerrarse, basta con `reopened`. No hay etapas nuevas. Cada evento lleva `payload.manual = true` y el `change_id` del cambio;
+`applied_manually` lleva además `sent_on` (el día que dijo el usuario, `YYYY-MM-DD`) y
+`outside_app = true`, y `render_id` solo si había un CV seleccionado (y solo entonces se archiva). Un
+envío con fecha pasada se anota ese día a mediodía si cae después de todo lo anotado que cambia la
+etapa (los avisos, el encaje y las notas no cuentan: caben después de un envío); si no (p. ej.
+se envió antes de que la app encontrara la oferta), se anota ahora y `sent_on` guarda el día. Lo que
+no se puede mover se salta con un motivo (`already_there`, `backwards`, `not_allowed`, `not_found`,
+`conflict`). «Deshacer» borra los eventos de ese `change_id` de cada oferta que siga siendo válida
+sin ellos, recalcula su proyección y quita de la cola el archivo de ese envío (si ya se archivó, la
+copia se queda); si después se anotó algo que depende del cambio, u otro cambio manual, esa oferta
+se queda como está. Es una de las pocas excepciones a que los eventos solo se añaden.
 
 La proyección vive en `services/pipeline.py`: `stage_for(events) -> Stage`, con tests que cubren
 cada transición. Una transición no válida (p. ej. `applied` sin `cv_ready` ni `applied_manually`)

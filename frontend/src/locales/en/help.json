@@ -267,6 +267,11 @@
       "a": "The ones that arrived from an alert with only the title and the link. Open them on their job board and send them with the browser button to complete them, or discard the ones that do not interest you.",
       "keywords": "incomplete alerts title link complete"
     },
+    "manualStage": {
+      "q": "How do I mark as applied a job I already applied to some other way?",
+      "a": "In the Inbox or on the job page, the stage label is a menu: “Applied” asks for the day you applied and moves it straight away, without the agent, even from “To complete”. Use the checkboxes to move many at once (also every job that matches the filter), and the notice afterwards has “Undo”.",
+      "keywords": "applied manually move stage change status bulk several select all undo without agent without tokens"
+    },
     "getCv": {
       "q": "How do I get a CV for a job?",
       "a": "Approve the job and open its page: on the “Application” tab, “Generate CV” asks your agent for a tailored CV, written only from the data in your profile and verified afterwards.",

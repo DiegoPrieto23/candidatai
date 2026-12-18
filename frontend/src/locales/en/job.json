@@ -44,13 +44,17 @@
     "reason": "Reason: {{reason}}",
     "score": "Fit {{score}}/100",
     "duplicateOf": "Duplicate of job {{id}}.",
-    "closureSuspected": "{{detail}}. It has not been closed: you decide."
+    "closureSuspected": "{{detail}}. It has not been closed: you decide.",
+    "sentOutside": "Applied on {{date}} on your own, without a CV from the app.",
+    "sentOutsideWithCv": "Applied on {{date}} on your own."
   },
   "timeline": {
     "title": "History",
     "more_one": "Show {{count}} more event",
     "more_other": "Show {{count}} more events",
-    "less": "Show less"
+    "less": "Show less",
+    "manual": "Manual change",
+    "manualHint": "Moved by hand from the Inbox or the job page, without the agent."
   },
   "note": {
     "label": "Add a note",

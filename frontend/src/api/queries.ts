@@ -278,6 +278,39 @@ export function useJobEvent() {
   })
 }
 
+/** Todo lo que cambia cuando cambia la etapa de una o muchas ofertas. */
+function invalidateStages(client: ReturnType<typeof useQueryClient>, jobIds: number[]) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: keys.status }),
+    client.invalidateQueries({ queryKey: keys.allJobs }),
+    client.invalidateQueries({ queryKey: keys.triage }),
+    client.invalidateQueries({ queryKey: keys.alerts }),
+    ...invalidateTracking(client),
+    ...jobIds.flatMap((id) => [
+      client.invalidateQueries({ queryKey: keys.job(id) }),
+      client.invalidateQueries({ queryKey: keys.process(id) }),
+    ]),
+  ])
+}
+
+/** Cambio manual de etapa (fase 56), sin el agente: una oferta, varias o todas las del filtro. */
+export function useMoveJobs() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: Schemas['MoveJobsBody']) => unwrap(api.POST('/jobs/stage', { body })),
+    onSuccess: (result) => invalidateStages(client, result.moved),
+  })
+}
+
+/** «Deshacer» un cambio manual de etapa. */
+export function useUndoMoveJobs() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (changeId: string) => unwrap(api.POST('/jobs/stage/undo', { body: { change_id: changeId } })),
+    onSuccess: (result) => invalidateStages(client, result.restored),
+  })
+}
+
 /** Qué anotado después impide registrar un evento con fecha pasada y cómo arreglarlo. No escribe nada. */
 export function useCheckJobEvent() {
   return useMutation({

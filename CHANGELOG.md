@@ -11,6 +11,23 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- **Cambiar la etapa a mano, sin el agente y sin gastar tokens.** En la Bandeja y en la ficha, la
+  etiqueta de etapa es un menú que mueve la oferta al instante a «Aprobada», «Enviada» o «En
+  proceso», saltándose pasos (p. ej. de «Por completar» directa a «Enviada»), o la cierra. Al
+  moverla a «Enviada» se pide el día del envío (hoy por defecto) y queda anotada como enviada por
+  cuenta propia, sin CV de la app; después se puede pedir igualmente que el agente la lea y la
+  valore. El historial lo marca como «Cambio manual» y Resultados la cuenta como cualquier envío.
+- **Mover muchas ofertas a la vez.** Casillas en todas las etapas de la Bandeja, «Seleccionar las N
+  que cumplen el filtro» y una barra con «Mover a…» y «Descartar». Cada cambio sale en un aviso con
+  «Deshacer» y el porqué de las que no se podían mover.
+
+### Cambiado
+
+- «Descartar» de la Bandeja guarda todas las ofertas elegidas de una vez y «Deshacer» las devuelve
+  tal como estaban.
+
 ## [1.0.0] - 2026-12-14
 
 Primera versión de CandidatAI: una app local para llevar la búsqueda de empleo de principio a fin

@@ -44,13 +44,17 @@
     "reason": "Motivo: {{reason}}",
     "score": "Encaje {{score}}/100",
     "duplicateOf": "Duplicado de la oferta {{id}}.",
-    "closureSuspected": "{{detail}}. No se ha cerrado: la decisión es manual."
+    "closureSuspected": "{{detail}}. No se ha cerrado: la decisión es manual.",
+    "sentOutside": "Enviada el {{date}} por cuenta propia, sin CV de la app.",
+    "sentOutsideWithCv": "Enviada el {{date}} por cuenta propia."
   },
   "timeline": {
     "title": "Historial",
     "more_one": "Ver {{count}} evento más",
     "more_other": "Ver {{count}} eventos más",
-    "less": "Ver menos"
+    "less": "Ver menos",
+    "manual": "Cambio manual",
+    "manualHint": "Movida a mano desde la Bandeja o la ficha, sin el agente."
   },
   "note": {
     "label": "Añadir nota",

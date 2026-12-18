@@ -426,3 +426,34 @@ describe('Historial compacto', () => {
     expect(within(history).getByRole('button', { name: 'Ver 3 eventos más' })).toBeInTheDocument()
   })
 })
+
+describe('Cambio manual de etapa en la ficha (fase 56)', () => {
+  it('la etapa de la cabecera abre el menú y el historial marca el cambio manual con el día de envío', async () => {
+    const sent = {
+      id: 90,
+      type: 'applied_manually',
+      actor: 'user',
+      agent_name: null,
+      payload: { manual: true, change_id: 'c1', sent_on: '2026-12-10', outside_app: true },
+      occurred_at: '2026-12-18T10:00:00Z',
+      recorded_at: '2026-12-18T10:00:00Z',
+    }
+    const view = jobView({ stage: 'applied' })
+    const calls = mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': { ...view, events: [...view.events, sent] },
+      'POST /jobs/stage': { change_id: 'c2', target: 'in_process', moved: [1], skipped: [], adjusted: [] },
+    })
+    renderApp('/jobs/1')
+    await userEvent.click(await screen.findByRole('tab', { name: 'Historial y notas' }))
+    expect(await screen.findByText('Cambio manual')).toBeInTheDocument()
+    expect(screen.getByText(/^Enviada el 10 .*2026 por cuenta propia, sin CV de la app\.$/)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cambiar la etapa de Data Engineer' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: /En proceso/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Marcar como en proceso' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(calls.some((c) => c.path === '/jobs/stage')).toBe(true))
+    expect(calls.find((c) => c.path === '/jobs/stage')!.body).toMatchObject({ target: 'in_process', job_ids: [1] })
+  })
+})

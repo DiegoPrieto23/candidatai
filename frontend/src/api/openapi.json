@@ -894,6 +894,230 @@
         }
       }
     },
+    "/jobs/stage": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Move Jobs",
+        "description": "Cambio manual de etapa (fase 56), sin el agente: mueve las ofertas elegidas, o todas las\nque cumplen el filtro, a «Aprobada», «Enviada», «En proceso» o las cierra. Las que no se\npueden mover salen en `skipped` con el motivo.",
+        "operationId": "move_jobs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveJobsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualMoveResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/stage/undo": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Undo Move Jobs",
+        "description": "«Deshacer» un cambio manual de etapa: quita sus eventos de cada oferta que quede bien sin\nellos.",
+        "operationId": "undo_move_jobs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoChangeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualUndoResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/jobs/duplicates": {
       "get": {
         "tags": [
@@ -35034,6 +35258,135 @@
         ],
         "title": "ImportResult"
       },
+      "InboxFilterBody": {
+        "properties": {
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Stage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stages": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Stage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stages"
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q"
+          },
+          "source_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Kind"
+          },
+          "remote_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "onsite",
+                  "hybrid",
+                  "remote",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remote Mode"
+          },
+          "has_salary": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Salary"
+          },
+          "has_score": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Score"
+          },
+          "min_score": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Score"
+          },
+          "close_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "discarded",
+                  "filtered_out",
+                  "rejected",
+                  "withdrawn",
+                  "expired",
+                  "closed_by_company",
+                  "duplicate",
+                  "accepted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InboxFilterBody",
+        "description": "Los filtros de la Bandeja, los mismos de `GET /jobs`, para actuar sobre todas las ofertas\nque los cumplen y no solo sobre las de la página."
+      },
       "InjectionReport": {
         "properties": {
           "source": {
@@ -38667,6 +39020,139 @@
         ],
         "title": "MailTestResult"
       },
+      "ManualMoveResult": {
+        "properties": {
+          "change_id": {
+            "type": "string",
+            "title": "Change Id"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "applied",
+              "in_process",
+              "discarded",
+              "rejected",
+              "withdrawn"
+            ],
+            "title": "Target"
+          },
+          "moved": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Moved"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/ManualSkip"
+            },
+            "type": "array",
+            "title": "Skipped"
+          },
+          "adjusted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Adjusted",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "change_id",
+          "target",
+          "moved",
+          "skipped"
+        ],
+        "title": "ManualMoveResult"
+      },
+      "ManualSkip": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Stage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "already_there",
+              "backwards",
+              "not_allowed",
+              "not_found",
+              "conflict",
+              "closed"
+            ],
+            "title": "Reason"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "title",
+          "stage",
+          "reason",
+          "message"
+        ],
+        "title": "ManualSkip"
+      },
+      "ManualUndoResult": {
+        "properties": {
+          "change_id": {
+            "type": "string",
+            "title": "Change Id"
+          },
+          "restored": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Restored"
+          },
+          "kept": {
+            "items": {
+              "$ref": "#/components/schemas/ManualSkip"
+            },
+            "type": "array",
+            "title": "Kept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "change_id",
+          "restored",
+          "kept"
+        ],
+        "title": "ManualUndoResult"
+      },
       "MarkBody": {
         "properties": {
           "skill": {
@@ -39801,6 +40287,122 @@
         "type": "object",
         "title": "ModelPref",
         "description": "El modelo (por su nombre) o el preset de un agente. Los dos vacíos: el que use el agente."
+      },
+      "MoveJobsBody": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "applied",
+              "in_process",
+              "discarded",
+              "rejected",
+              "withdrawn"
+            ],
+            "title": "Target"
+          },
+          "reopen": {
+            "type": "boolean",
+            "title": "Reopen",
+            "default": false
+          },
+          "sent_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent On"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ats_form",
+                  "email",
+                  "linkedin_manual",
+                  "portal_manual"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "seniority",
+                  "skills",
+                  "location",
+                  "salary",
+                  "company",
+                  "closed",
+                  "not_interested",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "job_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array",
+                "maxItems": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Ids",
+            "description": "Las ofertas elegidas."
+          },
+          "filter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxFilterBody"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "En lugar de `job_ids`: todas las que cumplen estos filtros de la Bandeja."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target"
+        ],
+        "title": "MoveJobsBody"
       },
       "MoveSecretsInput": {
         "properties": {
@@ -47870,6 +48472,22 @@
           "file_hash"
         ],
         "title": "UndoBody"
+      },
+      "UndoChangeBody": {
+        "properties": {
+          "change_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Change Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "change_id"
+        ],
+        "title": "UndoChangeBody"
       },
       "UndoResult": {
         "properties": {

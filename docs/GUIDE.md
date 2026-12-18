@@ -466,6 +466,22 @@ The worker runs the automatic sources every day at `connectors.daily_at`
    type the company name. At a captcha or a login it stops and hands you the tab. If you apply
    some other way, mark it as applied manually.
 
+**Change the stage by hand, without the agent.** You do not need the steps above if you already
+applied some other way or you already know what to do with a job: the stage label on each Inbox row
+(and the one at the top of the job page) is a menu that moves it straight away to **Approved**,
+**Applied** or **In process**, skipping the steps in between, or closes it (discarded, rejected by
+the company or withdrawn). It costs no agent. When you move it to **Applied** or **In process** it
+asks for the day you applied (today by default) and, optionally, where; it is recorded as applied on
+your own, without a CV from the app. Use the checkboxes to move many at once: **Select all** ticks
+the ones on the page and then **Select all N that match the filter** picks every job in the current
+view; the bar at the bottom has **Move to…** and **Discard**. After each change a notice offers
+**Undo** and, if some could not be moved (for example, they were already further along), why. The
+job's history marks it as a **Manual change**, and Results count it like any other application. A
+job moved by hand does not go back to **To complete** when it turns up in another search. **To
+read** and **To review** cannot be picked by hand: they mean the agent has already read the job. You
+can still ask the agent to read and assess it later; for a tailored CV, move it to **Approved**
+instead.
+
 ## 9. Tracking, replies and results
 
 - **Board:** a kanban by stage. A card only changes column by recording what
