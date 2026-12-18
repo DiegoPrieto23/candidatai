@@ -291,13 +291,16 @@ class SalaryGapView(BaseModel):
     en `MatchView`, que lee el agente."""
 
     gap_eur: int | None  # `None` si no hay mínimo, sueldo comparable o no queda por debajo
+    currency: str = "EUR"  # la del mínimo (fase 56.3; el nombre `gap_eur` es de antes)
 
 
 def salary_gap(session: Session, job_id: int) -> SalaryGapView:
     _job(session, job_id)
     ext = JobExtraction.model_validate(_latest_extraction(session, job_id).data)
-    floor = hard_filters.salary_floor(profiles.current(session).profile)
-    return SalaryGapView(gap_eur=hard_filters.salary_gap(ext, floor))
+    profile = profiles.current(session).profile
+    floor = hard_filters.salary_floor(profile)
+    currency = hard_filters.salary_floor_currency(profile)
+    return SalaryGapView(gap_eur=hard_filters.salary_gap(ext, floor, currency), currency=currency)
 
 
 def save_fit_assessment(

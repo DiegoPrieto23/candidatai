@@ -41593,6 +41593,11 @@
             ],
             "title": "Floor Eur"
           },
+          "floor_currency": {
+            "type": "string",
+            "title": "Floor Currency",
+            "default": "EUR"
+          },
           "offers": {
             "items": {
               "$ref": "#/components/schemas/OfferComparison"
@@ -42362,6 +42367,30 @@
             "title": "Remote International",
             "description": "También portales de remoto internacional."
           },
+          "search_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Language",
+            "description": "Idioma de las ofertas del país (ISO 639-1): los puestos se buscan con sus términos (traducidos, o con la palabra de esa variante del español). `null`: país sin catálogo."
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency",
+            "description": "Moneda de los sueldos del país (ISO 4217); `null` sin catálogo."
+          },
           "countries": {
             "items": {
               "type": "string"
@@ -42394,6 +42423,8 @@
           "country",
           "country_other",
           "remote_international",
+          "search_language",
+          "currency",
           "countries",
           "local",
           "country_changed",
@@ -43701,7 +43732,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "maximum": 10000000.0,
+                "maximum": 1000000000.0,
                 "minimum": 0.0
               },
               {
@@ -43715,7 +43746,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "maximum": 10000000.0,
+                "maximum": 1000000000.0,
                 "minimum": 0.0
               },
               {
@@ -46051,6 +46082,11 @@
             ],
             "title": "Salary Floor Eur"
           },
+          "salary_floor_currency": {
+            "type": "string",
+            "title": "Salary Floor Currency",
+            "default": "EUR"
+          },
           "file_hash": {
             "anyOf": [
               {
@@ -46069,7 +46105,7 @@
           "file_hash"
         ],
         "title": "SalaryFloor",
-        "description": "`private.salary_floor_eur` (bruto anual en euros) para la UI. Nunca sale hacia el agente."
+        "description": "`private.salary_floor_eur` (bruto anual) y su moneda para la UI. Nunca sale hacia el\nagente."
       },
       "SalaryFloorBody": {
         "properties": {
@@ -46089,7 +46125,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "maximum": 10000000.0,
+                "maximum": 1000000000.0,
                 "exclusiveMinimum": 0.0
               },
               {
@@ -46097,7 +46133,20 @@
               }
             ],
             "title": "Salary Floor Eur",
-            "description": "Bruto anual en euros; `null` lo quita."
+            "description": "Bruto anual, en su moneda; `null` lo quita."
+          },
+          "salary_floor_currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Floor Currency",
+            "description": "Su moneda (ISO 4217). Sin ella, se conserva la que tenía (euros si no había)."
           }
         },
         "additionalProperties": false,
@@ -46156,6 +46205,11 @@
               }
             ],
             "title": "Gap Eur"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "default": "EUR"
           }
         },
         "type": "object",

@@ -18,6 +18,7 @@ import { SemanticInstalledNotice } from '@/components/SemanticMatching'
 import { SearchRunNotice } from '@/components/SearchRunNotice'
 import { PromptSentNotice, UserPrompts } from '@/components/UserPrompts'
 import { Brand, MobileNav, Sidebar } from '@/components/Sidebar'
+import { useSearchRegion } from '@/components/SearchRegion'
 
 // Modo demo (fase 12.1): la carpeta de datos la creó `cai demo seed`. Fijo en todas las páginas.
 function DemoBanner() {
@@ -98,6 +99,7 @@ export function AppShell() {
   const { t } = useTranslation('nav')
   const { pathname, state } = useLocation()
   useScrollToTop(pathname, state)
+  useSearchRegion()
   return (
     <div data-app-shell className="flex min-h-[100dvh]">
       <BrowserRemindersWatcher />

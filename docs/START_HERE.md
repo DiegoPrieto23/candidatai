@@ -196,6 +196,9 @@ installed (you can change it whenever you like, there or in **Agent**), and your
 hospitality, technology…) from a card. It is optional and you can change it in **My profile**, but
 with it the app shows only what helps in that sector: the search settings, the examples and the
 suggested job boards. If you do not pick one, your agent proposes it when it builds your profile.
+In the same step, choose the **country you search in** (Spain, Mexico, the US…), with the city or
+region if you want and whether you also want remote jobs from any country: it decides the job boards,
+the currency of your minimum salary and the date format. Without one, the search is in Spain.
 
 The easiest way is from the app. Open **My profile**: while you have no profile, it suggests
 starting with your CV. Click **Upload my CV** (PDF or Word) and then **Create my profile from my
@@ -242,7 +245,7 @@ Jobs can come in several ways; start with one or two:
 
 - **Paste a job** you have seen: **New job**, paste its link or its text.
 - **Job boards**: with the set up button in **Getting started**, your agent recommends the ones for
-  your sector (in Spain and in the countries of your locations); you can also add them by hand in
+  your sector (in the country you search in and in the countries of your locations); you can also add them by hand in
   **Where to search → Job boards**. Then it browses them with your browser. Those that do not allow it are listed apart, with how to use them.
   To search (not to choose them), Claude Code uses the browser through the Claude in Chrome
   extension, and the last step of **Getting started** explains how to connect it. With Codex and other

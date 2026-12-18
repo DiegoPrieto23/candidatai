@@ -198,7 +198,11 @@
       "industry": "turnos de noche, ETT, prácticas",
       "hospitality": "fijo discontinuo, extra, prácticas",
       "none": "prácticas, becario, comercial"
-    }
+    },
+    "currencyLabel": "Moneda del sueldo mínimo",
+    "salaryGross": "brutos al año",
+    "currencyMismatch": "El mínimo está en {{currency}} ({{amount}}) y en {{country}} los sueldos se publican en {{countryCurrency}}: las ofertas en {{countryCurrency}} no se comparan con él. Se recomienda escribir de nuevo la cifra en {{countryCurrency}}.",
+    "currencySwitch": "Escribirlo en {{currency}}"
   },
   "run": {
     "seen_one": "{{count}} vista",

@@ -316,7 +316,6 @@
     "yearsHint_other": "Vacío: sin límite. Se admiten {{count}} años de margen por cada lado.",
     "yearsHintExact": "Vacío: sin límite.",
     "salaryFloor": "Sueldo mínimo",
-    "salaryUnit": "€ brutos al año",
     "salaryHint": "Solo lo ve la app, nunca el agente. Descarta las ofertas con un sueldo publicado menor (uno mensual cuenta ×12); si no está publicado, no aplica.",
     "salarySave": "Guardar sueldo",
     "salarySaved": "Sueldo guardado",

@@ -38,7 +38,12 @@ class SalaryFloorBody(BaseModel):
 
     file_hash: str | None = Field(description="El `file_hash` que leyó la UI.")
     salary_floor_eur: int | None = Field(
-        gt=0, le=10_000_000, description="Bruto anual en euros; `null` lo quita."
+        gt=0, le=1_000_000_000, description="Bruto anual, en su moneda; `null` lo quita."
+    )
+    salary_floor_currency: str | None = Field(
+        default=None,
+        pattern=r"^[A-Z]{3}$",
+        description="Su moneda (ISO 4217). Sin ella, se conserva la que tenía (euros si no había).",
     )
 
 
@@ -146,7 +151,9 @@ def save_salary_floor(
     session: SessionDep, body: SalaryFloorBody
 ) -> profile_editor.SalaryFloorResult:
     """Guarda el sueldo mínimo en `private` (sin diff), crea la versión y recalcula los filtros."""
-    return profile_editor.save_salary_floor(session, body.salary_floor_eur, body.file_hash)
+    return profile_editor.save_salary_floor(
+        session, body.salary_floor_eur, body.file_hash, currency=body.salary_floor_currency
+    )
 
 
 class FileHashBody(BaseModel):

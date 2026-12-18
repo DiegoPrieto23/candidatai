@@ -18,7 +18,12 @@ from pydantic import BaseModel
 
 from app.core.policies import HardFilterPolicy
 from app.schemas.llm_io import JobExtraction, Salary
-from app.schemas.profile import SALARY_FLOOR_KEY, CandidateProfile
+from app.schemas.profile import (
+    DEFAULT_SALARY_CURRENCY,
+    SALARY_FLOOR_CURRENCY_KEY,
+    SALARY_FLOOR_KEY,
+    CandidateProfile,
+)
 from app.services.matching.credentials import credential_coverage
 from app.services.normalize import fold, phrase_in_title
 
@@ -54,7 +59,7 @@ EMPLOYMENT_LABEL = {
 EMPLOYER_LABEL = {"consultancy": "una consultora", "agency": "una agencia de selección o ETT"}
 SALARY_REASON = "El sueldo publicado está por debajo del mínimo salarial."
 MONTHS_PER_YEAR = 12  # un sueldo mensual se pasa a anual ×12, no ×14
-SALARY_CURRENCY = "EUR"
+SALARY_CURRENCY = DEFAULT_SALARY_CURRENCY  # la del mínimo si no dice otra
 
 # Nombres de idioma (ya plegados: sin tildes, en minúsculas) -> código ISO 639-1.
 LANGUAGE_NAMES: dict[str, tuple[str, ...]] = {
@@ -163,11 +168,20 @@ def salary_floor(profile: CandidateProfile) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
-def salary_gap(ext: JobExtraction, floor: int | None) -> int | None:
-    """Cuánto queda el tope publicado (anual, en EUR) por debajo del mínimo; `None` si no se puede
-    comparar o no queda por debajo. Solo para la UI: la cifra nunca sale hacia el agente."""
+def salary_floor_currency(profile: CandidateProfile) -> str:
+    """La moneda del mínimo (`private.salary_floor_currency`); sin ella, euros."""
+    value = profile.private.get(SALARY_FLOOR_CURRENCY_KEY)
+    return value.upper() if isinstance(value, str) and value.strip() else SALARY_CURRENCY
+
+
+def salary_gap(
+    ext: JobExtraction, floor: int | None, currency: str = SALARY_CURRENCY
+) -> int | None:
+    """Cuánto queda el tope publicado (anual, en la moneda del mínimo) por debajo de él; `None` si
+    no se puede comparar (sin mínimo, sin sueldo o en otra moneda: no se convierte) o no queda por
+    debajo. Solo para la UI: la cifra nunca sale hacia el agente."""
     salary = ext.salary
-    if floor is None or salary is None or (salary.currency or "").upper() != SALARY_CURRENCY:
+    if floor is None or salary is None or (salary.currency or "").upper() != currency:
         return None
     low, high = published_annual(salary)
     top = high if high is not None else low
@@ -177,7 +191,8 @@ def salary_gap(ext: JobExtraction, floor: int | None) -> int | None:
 
 
 def _salary(ext: JobExtraction, profile: CandidateProfile) -> str | None:
-    return SALARY_REASON if salary_gap(ext, salary_floor(profile)) is not None else None
+    gap = salary_gap(ext, salary_floor(profile), salary_floor_currency(profile))
+    return SALARY_REASON if gap is not None else None
 
 
 def accepted_contracts(profile: CandidateProfile) -> list[str]:

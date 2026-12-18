@@ -176,6 +176,9 @@ stories:                     # historias STAR para entrevistas; cita logros como
 
 preferences:
   sector: technology   # technology, health, engineering, education, business, sales, creative, industry, hospitality u other
+  # search_country: MX          # país donde se busca (ISO: MX, US, GB…; u `other` con search_country_other); sin él, España
+  # search_region: Monterrey    # opcional: ciudad o región
+  # remote_international: true  # también ofertas en remoto de cualquier país
   roles: [Data Engineer, Analytics Engineer, Data Analyst]   # por prioridad
   seniority_target: [junior, mid]   # todos los niveles que aceptas; los demás se descartan
   min_years_required: 1             # opcional; descarta si piden menos años (demasiado junior)
@@ -215,3 +218,4 @@ preferences:
 
 private:                     # nunca sale por la MCP ni en ningún documento
   salary_floor_eur: 30000   # bruto anual en euros; filtra, pero el agente nunca ve la cifra
+  # salary_floor_currency: MXN   # su moneda (ISO 4217) si no es el euro: solo se compara con ofertas en ella

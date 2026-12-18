@@ -22,8 +22,8 @@ from sqlalchemy.orm import Session
 from app.core.policies import CONFIG_DIR
 from app.models import AgentPreference, Source
 from app.schemas.profile import SECTORS, Sector
+from app.services import country_info, sectors
 from app.services import profile as profile_service
-from app.services import sectors
 from app.services.documents.options import detect_countries
 from app.services.normalize import fold
 
@@ -114,6 +114,15 @@ class PortalSuggestions(BaseModel):
     )
     country_other: str | None = Field(description="Con `other`, cuál (sin catálogo).")
     remote_international: bool = Field(description="También portales de remoto internacional.")
+    search_language: str | None = Field(
+        description=(
+            "Idioma de las ofertas del país (ISO 639-1): los puestos se buscan con sus términos "
+            "(traducidos, o con la palabra de esa variante del español). `null`: país sin catálogo."
+        )
+    )
+    currency: str | None = Field(
+        description="Moneda de los sueldos del país (ISO 4217); `null` sin catálogo."
+    )
     countries: list[str] = Field(
         description="El país de búsqueda y los de las ubicaciones del perfil."
     )
@@ -408,6 +417,8 @@ def suggest(session: Session) -> PortalSuggestions:
         country=context.country,
         country_other=context.country_other if context.country == OTHER_COUNTRY else None,
         remote_international=context.remote,
+        search_language=country_info.language_of(context.country),
+        currency=country_info.currency_of(context.country),
         countries=countries,
         local=local,
         country_changed=_has_platforms(session) and _acknowledged(session) != context.country,

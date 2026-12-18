@@ -45,6 +45,13 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   checked (Chiletrabajos, Reed, SAPO Emprego, ITJobs.pt), come with their searches; those that
   forbid it or whose terms could not be checked yet (Computrabajo, Bumeran, OCC Mundial,
   StepStone…) come with their email alerts or the **Send to CandidatAI** button. The app recognizes more Latin American cities in locations.
+- **Your minimum salary, in the country's currency.** In Search jobs → More settings you choose its
+  currency (for a new one, that of the country you search in). It is only compared with salaries in
+  that currency, never converted, in the filters and in the comparison of offers you receive; if the
+  country changes and the minimum is in another currency, a notice suggests entering it in the
+  country's.
+- Your agent searches the job boards with the country's terms (in English in the UK; «Contador» in
+  Mexico), and dates and numbers follow the format of the chosen country (es-MX, en-US).
 
 ### Changed
 

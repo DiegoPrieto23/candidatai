@@ -36,6 +36,12 @@ export function moreCountries(): string[] {
   return [...MORE_COUNTRIES].sort((a, b) => countryName(a).localeCompare(countryName(b), intlLocale()))
 }
 
+/** Monedas del sueldo mínimo: las de los países donde se busca, con las más comunes primero. */
+export const SALARY_CURRENCIES = [
+  'EUR', 'USD', 'GBP', 'MXN', 'ARS', 'COP', 'CLP', 'PEN', 'UYU', 'PYG', 'BOB', 'VES', 'CRC', 'GTQ',
+  'HNL', 'NIO', 'DOP', 'CUP', 'BRL', 'CHF', 'CAD', 'AUD', 'NZD', 'DKK', 'SEK', 'NOK', 'PLN', 'AED',
+] as const
+
 export interface SearchCountry {
   /** ISO de 2 letras, `other` o, sin elegir, `null`. */
   country: string | null

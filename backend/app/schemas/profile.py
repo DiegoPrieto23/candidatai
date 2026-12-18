@@ -58,7 +58,11 @@ SECTORS: tuple[Sector, ...] = (
     "hospitality",
     "other",
 )
-SALARY_FLOOR_KEY = "salary_floor_eur"  # en `private`: bruto anual en euros
+SALARY_FLOOR_KEY = "salary_floor_eur"  # en `private`: bruto anual (el nombre es de antes de 56.3)
+# Fase 56.3: su moneda (ISO 4217); sin ella, euros, como antes.
+SALARY_FLOOR_CURRENCY_KEY = "salary_floor_currency"
+DEFAULT_SALARY_CURRENCY = "EUR"
+_CURRENCY = re.compile(r"^[A-Z]{3}$")
 
 _YEAR_MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 _ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -590,7 +594,13 @@ class CandidateProfile(_Strict):
         if floor is not None and not valid:
             yield ConsistencyIssue(
                 loc=("private", SALARY_FLOOR_KEY),
-                reason="El sueldo mínimo es un número entero de euros mayor que 0.",
+                reason="El sueldo mínimo es un número entero mayor que 0.",
+            )
+        currency = self.private.get(SALARY_FLOOR_CURRENCY_KEY)
+        if currency is not None and not (isinstance(currency, str) and _CURRENCY.match(currency)):
+            yield ConsistencyIssue(
+                loc=("private", SALARY_FLOOR_CURRENCY_KEY),
+                reason="La moneda del sueldo mínimo es un código de 3 letras, como EUR o MXN.",
             )
 
     def _duplicate_ids(self) -> Iterator[ConsistencyIssue]:

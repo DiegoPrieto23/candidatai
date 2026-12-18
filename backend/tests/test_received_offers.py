@@ -164,7 +164,7 @@ def test_compare_skips_what_is_not_comparable(session: Session) -> None:
     _profile(session)
     [offer] = received_offers.compare(session).offers
     assert offer.floor_diff_base is None
-    assert any("euros" in r for r in offer.remarks)
+    assert any("El mínimo está en EUR" in r for r in offer.remarks)
 
 
 def test_null_floor_is_ignored(session: Session) -> None:

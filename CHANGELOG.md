@@ -46,6 +46,12 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   búsquedas; los que lo prohíben o cuyas condiciones aún no se han podido comprobar (Computrabajo,
   Bumeran, OCC Mundial, StepStone…), con sus alertas por correo o el botón «Enviar a CandidatAI». La app reconoce más ciudades de
   Latinoamérica en las ubicaciones.
+- **El sueldo mínimo, en la moneda del país.** En «Buscar ofertas → Más ajustes» se elige su moneda
+  (para uno nuevo, la del país donde se busca). Solo se compara con sueldos en esa moneda, sin
+  convertir nunca, en los filtros y en la comparación de ofertas recibidas; si el país cambia y el
+  mínimo está en otra moneda, un aviso propone escribirlo en la del país.
+- El agente busca en los portales con los términos del país (en Reino Unido, en inglés; «Contador»
+  en México), y las fechas y los números salen con el formato del país elegido (es-MX, en-US).
 
 ### Cambiado
 

@@ -45,6 +45,8 @@ void i18n.use(initReactI18next).init({
   ns: [...NAMESPACES],
   defaultNS: 'common',
   interpolation: { escapeValue: false }, // React ya escapa
+  // `regionChanged`: el país de búsqueda cambia el formato de fechas y números (`setSearchRegion`).
+  react: { bindI18n: 'languageChanged regionChanged' },
   returnNull: false,
   initAsync: false,
 })
@@ -122,9 +124,45 @@ export function useLanguage() {
   return { language, setLanguage: change, languages: LANGUAGES }
 }
 
-/** El locale de `Intl` del idioma activo: `es-ES` o `en-GB`. */
+/** Fase 56.3: el país donde se busca, si se eligió; decide la parte regional del locale. */
+let searchRegion: string | null = null
+
+/** La fija la app al leer el perfil (o lo elegido en Primeros pasos). `null`: sin elegir. */
+export function setSearchRegion(country: string | null | undefined): void {
+  const next = country && /^[A-Z]{2}$/.test(country) ? country : null
+  if (next === searchRegion) return
+  searchRegion = next
+  // Lo que ya está pintado se vuelve a pintar con el formato nuevo, como al cambiar de idioma (un
+  // evento propio: `languageChanged` guardaría además el idioma en el servidor).
+  i18n.emit('regionChanged', next)
+}
+
+const supported = new Map<string, boolean>()
+
+function isSupported(locale: string): boolean {
+  let known = supported.get(locale)
+  if (known === undefined) {
+    try {
+      known = Intl.DateTimeFormat.supportedLocalesOf([locale]).length > 0
+    } catch {
+      known = false
+    }
+    supported.set(locale, known)
+  }
+  return known
+}
+
+/**
+ * El locale de `Intl` (fechas y números): el idioma activo con el país donde se busca (`es-MX`,
+ * `en-US`) o, sin país elegido o si el navegador no lo tiene, `es-ES` o `en-GB`.
+ */
 export function intlLocale(): string {
-  return INTL_LOCALE[currentLanguage()] ?? currentLanguage()
+  const language = currentLanguage()
+  if (searchRegion) {
+    const regional = `${language}-${searchRegion}`
+    if (isSupported(regional)) return regional
+  }
+  return INTL_LOCALE[language] ?? language
 }
 
 /** La UI está en el idioma de los mensajes del servidor (español). */

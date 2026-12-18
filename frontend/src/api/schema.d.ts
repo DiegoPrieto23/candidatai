@@ -9250,6 +9250,11 @@ export interface components {
         OfferComparisonView: {
             /** Floor Eur */
             floor_eur: number | null;
+            /**
+             * Floor Currency
+             * @default EUR
+             */
+            floor_currency: string;
             /** Offers */
             offers: components["schemas"]["OfferComparison"][];
         };
@@ -9560,6 +9565,16 @@ export interface components {
              * @description También portales de remoto internacional.
              */
             remote_international: boolean;
+            /**
+             * Search Language
+             * @description Idioma de las ofertas del país (ISO 639-1): los puestos se buscan con sus términos (traducidos, o con la palabra de esa variante del español). `null`: país sin catálogo.
+             */
+            search_language: string | null;
+            /**
+             * Currency
+             * @description Moneda de los sueldos del país (ISO 4217); `null` sin catálogo.
+             */
+            currency: string | null;
             /**
              * Countries
              * @description El país de búsqueda y los de las ubicaciones del perfil.
@@ -10818,11 +10833,17 @@ export interface components {
         };
         /**
          * SalaryFloor
-         * @description `private.salary_floor_eur` (bruto anual en euros) para la UI. Nunca sale hacia el agente.
+         * @description `private.salary_floor_eur` (bruto anual) y su moneda para la UI. Nunca sale hacia el
+         *     agente.
          */
         SalaryFloor: {
             /** Salary Floor Eur */
             salary_floor_eur: number | null;
+            /**
+             * Salary Floor Currency
+             * @default EUR
+             */
+            salary_floor_currency: string;
             /** File Hash */
             file_hash: string | null;
         };
@@ -10835,9 +10856,14 @@ export interface components {
             file_hash: string | null;
             /**
              * Salary Floor Eur
-             * @description Bruto anual en euros; `null` lo quita.
+             * @description Bruto anual, en su moneda; `null` lo quita.
              */
             salary_floor_eur: number | null;
+            /**
+             * Salary Floor Currency
+             * @description Su moneda (ISO 4217). Sin ella, se conserva la que tenía (euros si no había).
+             */
+            salary_floor_currency?: string | null;
         };
         /**
          * SalaryFloorResult
@@ -10861,6 +10887,11 @@ export interface components {
         SalaryGapView: {
             /** Gap Eur */
             gap_eur: number | null;
+            /**
+             * Currency
+             * @default EUR
+             */
+            currency: string;
         };
         /** SalaryRangeSignal */
         SalaryRangeSignal: {

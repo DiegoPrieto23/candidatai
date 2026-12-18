@@ -316,7 +316,6 @@
     "yearsHint_other": "Empty: no limit. {{count}} years of leeway are allowed on each side.",
     "yearsHintExact": "Empty: no limit.",
     "salaryFloor": "Minimum salary",
-    "salaryUnit": "EUR gross per year",
     "salaryHint": "Only the app sees it, never your agent. It discards jobs with a lower published salary (a monthly one counts ×12); if none is published, it does not apply.",
     "salarySave": "Save salary",
     "salarySaved": "Salary saved",

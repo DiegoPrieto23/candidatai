@@ -2085,12 +2085,17 @@ export function useSalaryFloor() {
 export function useSaveSalaryFloor() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: { file_hash: string | null; salary_floor_eur: number | null }) =>
+    mutationFn: (body: { file_hash: string | null; salary_floor_eur: number | null; salary_floor_currency?: string }) =>
       unwrap(api.PUT('/profile/salary-floor', { body })),
     onSuccess: (result, body) => {
       if (!result.changed) return
       // La cifra nueva ya, sin esperar a la recarga (si no, el campo enseña un momento la vieja).
-      client.setQueryData(keys.salaryFloor, { salary_floor_eur: body.salary_floor_eur, file_hash: result.file_hash })
+      const before = client.getQueryData<Schemas['SalaryFloor']>(keys.salaryFloor)
+      client.setQueryData(keys.salaryFloor, {
+        salary_floor_eur: body.salary_floor_eur,
+        salary_floor_currency: body.salary_floor_currency ?? before?.salary_floor_currency ?? 'EUR',
+        file_hash: result.file_hash,
+      })
       void client.invalidateQueries({ queryKey: keys.profile })
     },
   })

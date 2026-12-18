@@ -198,6 +198,9 @@ varios instalados (se cambia cuando se quiera, ahí o en **Agente**), y el **sec
 educación, hostelería, tecnología…) con una tarjeta. Es opcional y se cambia en **Mi perfil**, pero
 con él la app enseña solo lo que sirve en ese sector: los ajustes de la búsqueda, los ejemplos y los
 portales sugeridos. Si no se elige, el agente lo propone al crear el perfil.
+En el mismo paso se elige el **país donde se busca** (España, México, Estados Unidos…), con la ciudad o
+región si se quiere y si también interesan ofertas en remoto de cualquier país: decide los portales,
+la moneda del sueldo mínimo y el formato de las fechas. Sin elegirlo, se busca en España.
 
 Lo más fácil es desde la app. En **Mi perfil**, mientras no hay perfil, se propone empezar por el
 CV: **Subir el CV** (PDF o Word) y luego **Crear el perfil desde un CV**. Con Claude Code, el agente
@@ -243,7 +246,7 @@ Las ofertas pueden entrar de varias formas; conviene empezar con una o dos:
 
 - **Pegar una oferta** ya vista: **Nueva oferta**, con su enlace o su texto.
 - **Portales de empleo**: con **Configurar con el agente**, en **Primeros pasos**, el agente
-  recomienda los del sector (en España y en los países de las ubicaciones del perfil); también se
+  recomienda los del sector (en el país donde se busca y en los de las ubicaciones del perfil); también se
   añaden a mano en **Dónde buscar → Portales de empleo**. Después los recorre con el navegador. Los que no lo permiten salen aparte, con la forma de usarlos. Para
   buscar (no para elegirlos), Claude Code usa el navegador con la extensión Claude in
   Chrome, y el último de los **Primeros pasos** explica cómo conectarla. Con Codex y otros agentes no

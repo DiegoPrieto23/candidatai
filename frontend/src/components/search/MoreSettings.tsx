@@ -1,9 +1,9 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useIsMutating } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CheckIcon, LockIcon } from '@phosphor-icons/react'
+import { CheckIcon, CoinsIcon, LockIcon } from '@phosphor-icons/react'
 import { ApiError } from '@/api/client'
-import { useSalaryFloor, useSaveProfileSection, useSaveSalaryFloor, type EditableProfile } from '@/api/queries'
+import { usePortalSuggestions, useSalaryFloor, useSaveProfileSection, useSaveSalaryFloor, type EditableProfile } from '@/api/queries'
 import { Hint } from '@/components/Hint'
 import { useUnsavedGuard } from '@/components/profile/editor'
 import { CodeTagsField, FieldError, TagsField } from '@/components/profile/fields'
@@ -12,7 +12,10 @@ import { BusyLabel } from '@/components/StableLabel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { countryName, SALARY_CURRENCIES } from '@/lib/countries'
 import { errorMessage } from '@/lib/errors'
+import { formatMoney } from '@/lib/labels'
 import { activeGroups, clearedMore, readMore, type MoreDraft } from '@/lib/moreSettings'
 import { effectiveSector, freshSuggestions, showsConsultancy, showsRequireCredentials } from '@/lib/sectors'
 import { cn } from '@/lib/utils'
@@ -21,7 +24,8 @@ import { ChipChoices } from './ChipChoices'
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const num = (value: string): number | null => (value.trim() === '' ? null : Number(value))
 
-type Snapshot = { more: MoreDraft; salary: number | null }
+type Floor = { value: number | null; currency: string }
+type Snapshot = { more: MoreDraft; salary: Floor }
 type Status = { kind: 'saved'; before: Snapshot } | { kind: 'undone' } | { kind: 'error'; message: string; conflict: boolean }
 
 /**
@@ -55,8 +59,15 @@ export function MoreSettings({
 
   const server = readMore(prefs)
   const serverSalary = floor.data?.salary_floor_eur ?? null
+  const serverCurrency = floor.data?.salary_floor_currency ?? 'EUR'
+  // Fase 56.3: la moneda de los sueldos del país donde se busca (la de un mínimo nuevo).
+  const portals = usePortalSuggestions()
+  // Solo con un país elegido: sin él no se supone ninguna moneda (ni se avisa).
+  const chosen = prefs.search_country && prefs.search_country !== 'other'
+  const countryCurrency = chosen ? (portals.data?.currency ?? null) : null
   const [draft, setDraft] = useState<MoreDraft | null>(null)
   const [salaryText, setSalaryText] = useState<string | null>(null)
+  const [currencyDraft, setCurrencyDraft] = useState<string | null>(null)
   const [errors, setErrors] = useState<ReadonlyMap<string, string>>(new Map())
   const [status, setStatus] = useState<Status | null>(null)
   const [saving, setSaving] = useState(false)
@@ -75,6 +86,7 @@ export function MoreSettings({
   if (waitFor !== null && state.file_hash === waitFor) {
     setDraft(null)
     setSalaryText(null)
+    setCurrencyDraft(null)
     setWaitFor(null)
   }
 
@@ -83,7 +95,11 @@ export function MoreSettings({
   const salary = num(salaryValue)
   const salaryInvalid = salary !== null && (!Number.isInteger(salary) || salary <= 0)
   const moreChanged = draft !== null && !same(draft, server)
-  const salaryChanged = salaryText !== null && salary !== serverSalary
+  const currency = currencyDraft ?? (serverSalary == null && countryCurrency ? countryCurrency : serverCurrency)
+  // Sin cifra, la moneda sola no se guarda.
+  const salaryChanged = (salaryText !== null && salary !== serverSalary) || (salary !== null && currency !== serverCurrency)
+  // El mínimo guardado está en otra moneda que la del país: no se compara con sus ofertas.
+  const mismatch = serverSalary != null && countryCurrency != null && serverCurrency !== countryCurrency && currencyDraft === null
   const dirty = moreChanged || salaryChanged
   // También mientras se guarda otra cosa (la franja): cada guardado parte del fichero que deja el anterior.
   const busy = saving || waitFor !== null || mutating
@@ -97,7 +113,7 @@ export function MoreSettings({
     [...errors].find(([k]) => k === `preferences.${path}` || k.startsWith(`preferences.${path}.`) || k.startsWith(`preferences.${path}[`))?.[1]
 
   /** Guarda lo que cambia (la sección y luego el sueldo, cada uno con el `file_hash` del anterior). */
-  const persist = async (more: MoreDraft | null, floorValue: number | null | undefined): Promise<boolean> => {
+  const persist = async (more: MoreDraft | null, floorValue: Floor | undefined): Promise<boolean> => {
     setSaving(true)
     setErrors(new Map())
     setStatus(null)
@@ -110,7 +126,11 @@ export function MoreSettings({
         changed ||= result.changed
       }
       if (floorValue !== undefined) {
-        const result = await saveSalary.mutateAsync({ file_hash: hash, salary_floor_eur: floorValue })
+        const result = await saveSalary.mutateAsync({
+          file_hash: hash,
+          salary_floor_eur: floorValue.value,
+          salary_floor_currency: floorValue.currency,
+        })
         hash = result.file_hash
         changed ||= result.changed
       }
@@ -118,6 +138,7 @@ export function MoreSettings({
       else {
         setDraft(null)
         setSalaryText(null)
+        setCurrencyDraft(null)
       }
       return true
     } catch (error) {
@@ -136,16 +157,18 @@ export function MoreSettings({
   }
 
   const save = async () => {
-    const before = { more: server, salary: serverSalary }
-    if (await persist(moreChanged ? view : null, salaryChanged ? salary : undefined)) setStatus({ kind: 'saved', before })
+    const before = { more: server, salary: { value: serverSalary, currency: serverCurrency } }
+    if (await persist(moreChanged ? view : null, salaryChanged ? { value: salary, currency } : undefined)) setStatus({ kind: 'saved', before })
   }
   const undo = async (before: Snapshot) => {
     const back = !same(before.more, server) ? before.more : null
-    if (await persist(back, before.salary !== serverSalary ? before.salary : undefined)) setStatus({ kind: 'undone' })
+    const floorBack = before.salary.value !== serverSalary || before.salary.currency !== serverCurrency ? before.salary : undefined
+    if (await persist(back, floorBack)) setStatus({ kind: 'undone' })
   }
   const discard = () => {
     setDraft(null)
     setSalaryText(null)
+    setCurrencyDraft(null)
     setErrors(new Map())
     setStatus(null)
   }
@@ -230,8 +253,58 @@ export function MoreSettings({
                     setSalaryText(e.target.value)
                   }}
                 />
-                <span className="text-muted-foreground">{tp('fields.salaryUnit')}</span>
+                <Select
+                  value={currency}
+                  // Sin cifra, la moneda sola no se guardaría: se elige después de escribirla.
+                  disabled={busy || floor.isLoading || floor.isError || salary === null}
+                  onValueChange={(next) => {
+                    setStatus(null)
+                    setCurrencyDraft(next)
+                  }}
+                >
+                  <SelectTrigger aria-label={t('currencyLabel')} className="h-8 w-24 bg-card">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {[...new Set([currency, ...SALARY_CURRENCIES])].map((code) => (
+                      <SelectItem key={code} value={code}>
+                        {code}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <span className="text-muted-foreground">{t('salaryGross')}</span>
               </div>
+              {mismatch && (
+                <div role="status" className="flex max-w-prose gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
+                  <CoinsIcon className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden />
+                  <div className="grid gap-2">
+                    <p>
+                      {t('currencyMismatch', {
+                        amount: formatMoney(serverSalary, serverCurrency),
+                        currency: serverCurrency,
+                        country: portals.data?.country ? countryName(portals.data.country) : '',
+                        countryCurrency,
+                      })}
+                    </p>
+                    <div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => {
+                          setStatus(null)
+                          setCurrencyDraft(countryCurrency)
+                          setSalaryText('')
+                        }}
+                      >
+                        {t('currencySwitch', { currency: countryCurrency })}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
               <p id={`${ids}-salary-note`} className="flex items-center gap-1 text-xs text-muted-foreground">
                 <LockIcon className="size-3" aria-hidden />
                 {t('salaryPrivate')} <Hint text={tp('fields.salaryHint')} label={t('salaryHintLabel')} />
