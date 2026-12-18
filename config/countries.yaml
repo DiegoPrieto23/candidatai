@@ -36,7 +36,25 @@ US: [Estados Unidos, EEUU, EE UU, United States, United States of America, USA, 
      New York, NYC, San Francisco, Los Ángeles, Los Angeles, Seattle, Boston, Chicago, Austin,
      Miami, Washington DC]
 CA: [Canadá, Canada, Toronto, Montreal, Vancouver]
-MX: [México, Mexico, Ciudad de México, CDMX, Guadalajara, Monterrey]
-AR: [Argentina, Buenos Aires]
-CO: [Colombia, Bogotá, Bogota, Medellín, Medellin]
-CL: [Chile, Santiago de Chile]
+MX: [México, Mexico, Ciudad de México, CDMX, Guadalajara, Monterrey, Querétaro, Queretaro,
+     Tijuana, Cancún, Cancun, Toluca, Ciudad Juárez, Chihuahua, Hermosillo, Aguascalientes,
+     San Luis Potosí, Saltillo, Morelia, Nuevo León, Jalisco, Estado de México]
+AR: [Argentina, Buenos Aires, CABA, Mar del Plata, La Plata, Tucumán, San Miguel de Tucumán,
+     Neuquén, Bahía Blanca]
+CO: [Colombia, Bogotá, Bogota, Medellín, Medellin, Santiago de Cali, Barranquilla,
+     Cartagena de Indias, Bucaramanga, Manizales, Cúcuta, Cucuta, Antioquia]
+CL: [Chile, Santiago de Chile, Valparaíso, Valparaiso, Viña del Mar, Antofagasta, Temuco,
+     Puerto Montt, La Serena, Rancagua, Iquique]
+PE: [Perú, Peru, Lima, Arequipa, Cusco, Cuzco, Chiclayo, Piura, Iquitos]
+EC: [Ecuador, Quito, Guayaquil, Ambato]
+UY: [Uruguay, Montevideo, Punta del Este]
+PY: [Paraguay, Asunción, Asuncion, Ciudad del Este]
+BO: [Bolivia, Santa Cruz de la Sierra, Cochabamba]
+VE: [Venezuela, Caracas, Maracaibo, Barquisimeto, Maracay]
+CR: [Costa Rica, San José de Costa Rica, Alajuela]
+PA: [Panamá, Panama, Ciudad de Panamá]
+GT: [Guatemala]
+SV: [El Salvador, San Salvador]
+HN: [Honduras, Tegucigalpa, San Pedro Sula]
+DO: [República Dominicana, Republica Dominicana, Dominican Republic, Punta Cana,
+     Santiago de los Caballeros]

@@ -178,3 +178,102 @@ def test_a_broken_catalog_does_not_break_site_recognition(monkeypatch) -> None:
     monkeypatch.setattr(portal_catalog, "CATALOG_PATH", Path("no-existe.yaml"))
     site = job_sites.site_of("https://www.colejobs.es/x")
     assert site is not None and site.kind == "web"
+
+
+# --- Por país (fase 56.3) -------------------------------------------------------------------
+
+
+def _country_profile(session: Session, tmp_path: Path, country: str, **prefs: object) -> None:
+    data = yaml.safe_load(profile.EXAMPLE_PATH.read_text(encoding="utf-8"))
+    data["preferences"].update(search_country=country, locations={"preferred": []}, **prefs)
+    path = tmp_path / f"perfil-{country}.yaml"
+    path.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    profile.import_profile(session, path)
+
+
+def test_catalog_countries_are_known() -> None:
+    known = set(yaml.safe_load((REPO_ROOT / "config" / "countries.yaml").read_text("utf-8")))
+    for key, portal in get_catalog().portals.items():
+        served = known if portal.countries == "all" else set(portal.countries)
+        assert served <= known | {"remote"}, key
+        # Cada sitio por país es de un país donde sirve.
+        assert set(portal.sites) <= served | {"default"}, key
+
+
+def test_each_country_with_catalog_has_its_portals() -> None:
+    portals = get_catalog().portals.values()
+    for country in ("MX", "AR", "CO", "CL", "PE", "EC", "US", "GB", "PT", "DE", "FR", "IE"):
+        own = [p for p in portals if p.countries != "all" and country in p.countries]
+        assert len(own) >= 1, country
+
+
+def test_mexico_gets_mexican_portals_with_their_site(session: Session, tmp_path: Path) -> None:
+    _country_profile(session, tmp_path, "MX")
+    result = {s.id: s for s in portal_catalog.suggest(session).suggestions}
+    assert {"computrabajo", "bumeran", "occ"} <= set(result)
+    assert "infojobs" not in result and "chiletrabajos" not in result
+    assert result["computrabajo"].home == "https://mx.computrabajo.com"
+    assert result["bumeran"].home == "https://www.bumeran.com.mx"
+    # Sin poder leer sus condiciones, no se sugieren para el agente.
+    assert result["computrabajo"].agent is False and result["computrabajo"].use
+
+
+def test_colombia_gets_its_own_computrabajo(session: Session, tmp_path: Path) -> None:
+    _country_profile(session, tmp_path, "CO")
+    result = {s.id: s for s in portal_catalog.suggest(session).suggestions}
+    assert result["computrabajo"].home == "https://co.computrabajo.com"
+    assert "bumeran" not in result
+
+
+def test_united_states_with_remote(session: Session, tmp_path: Path) -> None:
+    _country_profile(session, tmp_path, "US", remote_international=True)
+    result = {s.id: s for s in portal_catalog.suggest(session).suggestions}
+    assert {"usajobs", "remotive", "weworkremotely"} <= set(result)
+    assert "dice" in result  # tecnología: el perfil de ejemplo es de datos
+    _country_profile(session, tmp_path, "US")
+    assert "remotive" not in {s.id for s in portal_catalog.suggest(session).suggestions}
+
+
+def test_searches_in_the_new_portals() -> None:
+    assert build_searches(_portal("reed"), ["Data Analyst"], ["Londres"], ["GB"]) == [
+        "https://www.reed.co.uk/jobs/data-analyst-jobs-in-londres?keywords=Data+Analyst&locationName=Londres"
+    ]
+    # Sin una búsqueda por lugar comprobada, la página de todas las ofertas.
+    assert build_searches(_portal("chiletrabajos"), ["Contador"], ["Valparaíso"], ["CL"]) == [
+        "https://www.chiletrabajos.cl/encuentra-un-empleo"
+    ]
+    assert build_searches(_portal("sapoemprego"), ["Contabilista"], [], ["PT"]) == [
+        "https://emprego.sapo.pt/offers"
+    ]
+
+
+def test_new_domains_are_recognized_as_portals() -> None:
+    site = job_sites.site_of("https://mx.computrabajo.com/ofertas-de-trabajo/oferta-x-123")
+    assert site is not None and site.kind == "portal" and site.name == "Computrabajo"
+    site = job_sites.site_of("https://www.reed.co.uk/jobs/data-analyst/123")
+    assert site is not None and site.name == "Reed"
+
+
+def test_home_of_falls_back_to_default_and_first_domain() -> None:
+    computrabajo = _portal("computrabajo")
+    assert portal_catalog.home_of(computrabajo, ["ES", "PE"]) == "https://pe.computrabajo.com"
+    assert portal_catalog.home_of(computrabajo, ["ES"]) == "https://www.computrabajo.com"
+    assert portal_catalog.home_of(_portal("reed"), ["GB"]) == "https://reed.co.uk"
+
+
+def test_latin_american_places_give_their_country_and_spanish_ones_do_not() -> None:
+    from app.services.documents.options import detect_countries
+
+    assert detect_countries(["Medellín", "Viña del Mar", "Montevideo", "Arequipa"]) == [
+        "CO",
+        "CL",
+        "UY",
+        "PE",
+    ]
+    # Nombres que también son de España: no se toman como de otro país.
+    for place in (
+        "Puebla de Sanabria",
+        "Santa Marta de Tormes",
+        "Región Metropolitana de Barcelona",
+    ):
+        assert detect_countries([place]) in ([], ["ES"]), place

@@ -39,6 +39,12 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   job boards for the new country; the ones from before stay. Each platform is marked **Tested** (a
   checked job board) or **Generic** (your agent browses it generically), and with a country that has
   no tested job boards you are told to add them by hand.
+- **Job boards for more countries.** The suggestions now include those of Mexico, Argentina,
+  Colombia, Chile, Peru, Ecuador, Uruguay, Costa Rica, the Dominican Republic, Venezuela, the US, the
+  UK, Ireland, Portugal, Germany and France, plus remote job boards. The ones your agent can browse,
+  checked (Chiletrabajos, Reed, SAPO Emprego, ITJobs.pt), come with their searches; those that
+  forbid it or whose terms could not be checked yet (Computrabajo, Bumeran, OCC Mundial,
+  StepStone…) come with their email alerts or the **Send to CandidatAI** button. The app recognizes more Latin American cities in locations.
 
 ### Changed
 

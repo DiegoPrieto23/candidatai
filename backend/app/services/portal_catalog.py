@@ -234,6 +234,16 @@ def build_searches(
     return urls[:MAX_SEARCHES]
 
 
+def home_of(portal: Portal, countries: list[str]) -> str:
+    """Su página de inicio: la del sitio del primer país de la búsqueda donde sirve (Computrabajo
+    México y no el de Colombia) o, sin sitios por país, la de su primer dominio."""
+    if not portal.sites:
+        return f"https://{portal.domains[0]}"
+    country = next((c for c in countries if c in portal.sites), "default")
+    site = portal.sites.get(country) or portal.sites.get("default") or portal.domains[0]
+    return f"https://{site}"
+
+
 def _host_in(url: str, domains: list[str]) -> bool:
     host = (urlsplit(url).hostname or "").lower()
     return any(host == d or host.endswith("." + d) for d in domains)
@@ -382,7 +392,7 @@ def suggest(session: Session) -> PortalSuggestions:
             PortalSuggestion(
                 id=key,
                 name=portal.name,
-                home=f"https://{portal.domains[0]}",
+                home=home_of(portal, countries),
                 why=portal.why,
                 general=general,
                 agent=portal.agent,

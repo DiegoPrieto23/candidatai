@@ -39,6 +39,13 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   país nuevo; las de antes se quedan. Cada plataforma lleva «Probado» (un portal comprobado) o
   «Genérico» (el agente la recorre de forma genérica), y con un país sin portales probados se
   explica que se añaden a mano.
+- **Portales de más países.** Los sugeridos incluyen ahora los de México, Argentina, Colombia,
+  Chile, Perú, Ecuador, Uruguay, Costa Rica, República Dominicana, Venezuela, Estados Unidos, Reino
+  Unido, Irlanda, Portugal, Alemania y Francia, y los de ofertas en remoto. Los que el agente
+  puede recorrer, comprobados (Chiletrabajos, Reed, SAPO Emprego, ITJobs.pt), salen con sus
+  búsquedas; los que lo prohíben o cuyas condiciones aún no se han podido comprobar (Computrabajo,
+  Bumeran, OCC Mundial, StepStone…), con sus alertas por correo o el botón «Enviar a CandidatAI». La app reconoce más ciudades de
+  Latinoamérica en las ubicaciones.
 
 ### Cambiado
 
