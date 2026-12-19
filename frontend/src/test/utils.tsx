@@ -149,6 +149,7 @@ export function jobRow(changes: Partial<JobRow> = {}): JobRow {
     salary: null,
     score: null,
     known_contacts: 0,
+    company_active: 0,
     site: null,
     ...changes,
   }

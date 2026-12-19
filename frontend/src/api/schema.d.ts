@@ -295,6 +295,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/{job_id}/company-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Company Applications
+         * @description Otras candidaturas en la misma empresa: en curso y cerradas tras enviarlas (fase 57.2).
+         */
+        get: operations["get_company_applications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/{job_id}/match": {
         parameters: {
             query?: never;
@@ -304,7 +324,8 @@ export interface paths {
         };
         /**
          * Get Job Match
-         * @description Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados).
+         * @description Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados). Sin las
+         *     candidaturas en la empresa: la UI las pide en `/company-applications`.
          */
         get: operations["get_job_match"];
         put?: never;
@@ -5817,6 +5838,30 @@ export interface components {
             /** Items */
             items: components["schemas"]["ClosureSuspect"][];
         };
+        /** CompanyApplication */
+        CompanyApplication: {
+            /** Job Id */
+            job_id: number;
+            /** Title */
+            title: string;
+            stage: components["schemas"]["Stage"];
+            /** Applied At */
+            applied_at: string | null;
+            /** Closed By */
+            closed_by: string | null;
+        };
+        /**
+         * CompanyApplications
+         * @description Las otras candidaturas en la empresa de una oferta: en curso y cerradas tras enviarlas.
+         */
+        CompanyApplications: {
+            /** Company */
+            company: string;
+            /** Active */
+            active: components["schemas"]["CompanyApplication"][];
+            /** Closed */
+            closed: components["schemas"]["CompanyApplication"][];
+        };
         /**
          * CompanyResearchContent
          * @description El dosier. Cada apartado con texto cita sus fuentes con `[n]` (1 = la primera).
@@ -7859,6 +7904,11 @@ export interface components {
              * @default 0
              */
             known_contacts: number;
+            /**
+             * Company Active
+             * @default 0
+             */
+            company_active: number;
             /** Closed At */
             closed_at?: string | null;
             /** Closed By */
@@ -8753,6 +8803,7 @@ export interface components {
              * @default []
              */
             answered_questions: components["schemas"]["AnsweredQuestion"][];
+            company_applications?: components["schemas"]["CompanyApplications"] | null;
         };
         /** MatchingExtraStatus */
         MatchingExtraStatus: {
@@ -13492,6 +13543,100 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobCost"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_company_applications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyApplications"];
                 };
             };
             /** @description Unauthorized */

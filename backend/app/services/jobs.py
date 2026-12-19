@@ -11,7 +11,13 @@ from app.models import Application, Company, Event, Job, Match, Source
 from app.models import JobExtraction as JobExtractionRow
 from app.models.base import utcnow
 from app.schemas.llm_io import JobExtraction, Salary
-from app.services import application_archive, extractions, listing_fields, network
+from app.services import (
+    application_archive,
+    company_applications,
+    extractions,
+    listing_fields,
+    network,
+)
 from app.services.events import EventOut, JobNotFoundError
 from app.services.job_sites import JobSite, site_of
 from app.services.pipeline import TRANSITIONS, EventType, Reached, Stage, job_events, reached_step
@@ -247,6 +253,8 @@ class JobRow(JobSummary):
     remote_mode: RemoteMode | None  # de la extracción vigente; None si aún no hay
     salary: Salary | None  # de la extracción vigente; None si no lo indica o aún no hay
     known_contacts: int = 0  # personas de tu red de LinkedIn en la empresa (fase 18)
+    # Otras candidaturas en curso en la misma empresa (fase 57.2); el detalle, aparte.
+    company_active: int = 0
     # Cuándo y con qué evento se cerró (fase 27.6); None si no está cerrada.
     closed_at: datetime | None = None
     closed_by: str | None = None
@@ -568,6 +576,7 @@ def search_jobs(
     rows = [by_id[job_id] for job_id in page if job_id in by_id]
     latest = extractions.latest_rows(session, [job.id for job, *_ in rows])
     known = network.known_counts(session, [job.id for job, *_ in rows])
+    in_company = company_applications.active_counts(session, [job.id for job, *_ in rows])
     discards = _discard_reasons(
         session, [job.id for job, *rest in rows if rest[-1] == EventType.DISCARDED]
     )
@@ -599,6 +608,7 @@ def search_jobs(
                 remote_mode=extraction.data.get("remote_mode") if extraction else None,
                 salary=_row_salary(extraction.data if extraction else None),
                 known_contacts=known.get(job.id, 0),
+                company_active=in_company.get(job.id, 0),
                 closed_at=closed_at,
                 closed_by=closed_by,
                 close_reason=close_reason(closed_by, discards.get(job.id)),

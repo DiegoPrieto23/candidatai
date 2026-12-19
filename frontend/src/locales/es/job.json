@@ -1,4 +1,14 @@
 {
+  "companyApps": {
+    "active_one": "Ya hay 1 candidatura en {{company}}:",
+    "active_other": "Ya hay {{count}} candidaturas en {{company}}:",
+    "showClosed_one": "y 1 cerrada",
+    "showClosed_other": "y {{count}} cerradas",
+    "closedLabel_one": "· y 1 cerrada:",
+    "closedLabel_other": "· y {{count}} cerradas:",
+    "badgeTitle_one": "1 candidatura en curso en {{company}}",
+    "badgeTitle_other": "{{count}} candidaturas en curso en {{company}}"
+  },
   "added": {
     "exists": "Esta oferta ya estaba dada de alta. No se ha cambiado nada.",
     "duplicate": "Dada de alta, pero parece un duplicado de la <to>oferta {{id}}</to>, así que queda cerrada.",

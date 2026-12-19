@@ -22,6 +22,8 @@ export const keys = {
   prompts: ['prompts'] as const,
   jobs: (params: JobsParams) => ['jobs', params] as const,
   allJobs: ['jobs'] as const,
+  // Fase 57.2: bajo `jobs`, para que cualquier cambio de etapa (que invalida `allJobs`) la refresque.
+  companyApplications: (id: number) => ['jobs', 'company-applications', id] as const,
   job: (id: number) => ['job', id] as const,
   match: (id: number) => ['match', id] as const,
   requirements: (id: number) => ['requirements', id] as const,
@@ -2525,6 +2527,15 @@ export function useJobNetwork(jobId: number, enabled = true) {
   return useQuery({
     queryKey: keys.jobNetwork(jobId),
     queryFn: () => unwrap(api.GET('/jobs/{job_id}/network', { params: { path: { job_id: jobId } } })),
+    enabled: enabled && Number.isInteger(jobId) && jobId > 0,
+  })
+}
+
+/** Otras candidaturas en la empresa de una oferta (fase 57.2): en curso y cerradas tras enviarlas. */
+export function useCompanyApplications(jobId: number, enabled = true) {
+  return useQuery({
+    queryKey: keys.companyApplications(jobId),
+    queryFn: () => unwrap(api.GET('/jobs/{job_id}/company-applications', { params: { path: { job_id: jobId } } })),
     enabled: enabled && Number.isInteger(jobId) && jobId > 0,
   })
 }

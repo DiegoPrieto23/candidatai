@@ -13,6 +13,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Añadido
 
+- **«Ya hay candidaturas en esta empresa».** Al revisar una oferta, en la revisión rápida y en la
+  ficha, una línea bajo la cabecera enlaza las otras candidaturas en curso en la misma empresa
+  (preparándose, enviadas o en proceso) con su etapa; las cerradas tras enviarlas salen en «y N
+  cerradas». En la Bandeja, un número junto a la empresa. Reconoce la empresa aunque se escriba
+  distinto (S.L., S.A., Inc., mayúsculas), y el agente lo menciona al valorar la oferta.
 - **Nombre profesional al descargar el CV y la carta.** Se descargan como
   `Nombre_Apellidos_CV_Empresa.pdf` («Resume» si el CV está en inglés; «Carta» o «Cover_Letter» en
   la carta), sin tildes ni espacios. El patrón se cambia en «Mi perfil › Documentos › CV» con

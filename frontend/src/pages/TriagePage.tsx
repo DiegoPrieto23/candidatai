@@ -16,6 +16,7 @@ import { DiscardDialog, type DiscardChoice } from '@/components/DiscardDialog'
 import { SignalBadges } from '@/components/JobSignals'
 import { KnownBadge } from '@/components/KnownBadge'
 import { KnownPeople } from '@/components/NetworkPanel'
+import { CompanyApplicationsLine, CompanyAppsBadge } from '@/components/CompanyApplications'
 import { Kbd } from '@/components/Kbd'
 import { MatchDetails, ScoreBadge } from '@/components/MatchDetails'
 import { EmptyState, ErrorState } from '@/components/States'
@@ -66,7 +67,10 @@ function QueueRow({
           <SignalBadges signals={item.job.signals} />
           <KnownBadge count={item.job.known_contacts} />
         </p>
-        <p className="truncate text-xs text-muted-foreground">{item.job.company}</p>
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="truncate">{item.job.company}</span>
+          <CompanyAppsBadge count={item.job.company_active} company={item.job.company} />
+        </p>
       </div>
       <ScoreBadge score={item.match?.score} threshold={threshold} />
     </li>
@@ -126,6 +130,7 @@ function Detail({
           </p>
           <Facts item={item} />
           <KnownPeople jobId={item.job.id} count={item.job.known_contacts} />
+          <CompanyApplicationsLine jobId={item.job.id} count={item.job.company_active} />
         </div>
         <ScoreBadge score={item.match?.score} threshold={threshold} size="lg" className="shrink-0" />
       </header>

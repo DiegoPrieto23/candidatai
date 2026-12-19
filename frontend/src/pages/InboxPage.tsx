@@ -26,6 +26,7 @@ import { ClosureBanner } from '@/components/ClosureBanner'
 import { DuplicatesBanner } from '@/components/Duplicates'
 import { ReopenedBadge, RepublishedBanner } from '@/components/Reopenings'
 import { KnownBadge } from '@/components/KnownBadge'
+import { CompanyAppsBadge } from '@/components/CompanyApplications'
 import { AgeSwitch, OriginFilter, OriginLabel, PublishedDate } from '@/components/JobOrigin'
 import { METHODS, parseAge } from '@/lib/jobOrigin'
 import { type CloseTarget, StageMenu } from '@/components/ManualStage'
@@ -691,6 +692,7 @@ function JobTable({
                 </div>
                 <div className="mt-0.5 text-muted-foreground">
                   {job.company}
+                  <CompanyAppsBadge count={job.company_active} company={job.company} className="ml-1.5 align-[1px]" />
                   {job.location && <span className="text-muted-foreground/70">, {job.location}</span>}
                 </div>
               </td>
@@ -766,7 +768,10 @@ function JobTable({
                   <SignalBadges signals={job.signals} />
                     <KnownBadge count={job.known_contacts} />
                     </p>
-                    <p className="truncate text-sm text-muted-foreground">{job.company}</p>
+                    <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                      <span className="truncate">{job.company}</span>
+                      <CompanyAppsBadge count={job.company_active} company={job.company} />
+                    </p>
                   </div>
                   <StageBadge stage={job.stage} />
                 </div>

@@ -6,6 +6,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from app.api.deps import EmptyBody, SessionDep, require_ui, require_ui_read
 from app.services import (
     agent_costs,
+    company_applications,
     duplicates,
     erase,
     events,
@@ -311,10 +312,19 @@ def get_job_costs(session: SessionDep, job_id: int) -> agent_costs.JobCost:
     return agent_costs.job_cost(session, job_id)
 
 
+@router.get("/{job_id}/company-applications", operation_id="get_company_applications")
+def get_company_applications(
+    session: SessionDep, job_id: int
+) -> company_applications.CompanyApplications:
+    """Otras candidaturas en la misma empresa: en curso y cerradas tras enviarlas (fase 57.2)."""
+    return company_applications.for_job(session, job_id)
+
+
 @router.get("/{job_id}/match", operation_id="get_job_match")
 def get_job_match(session: SessionDep, job_id: int) -> matching.MatchView:
-    """Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados)."""
-    return matching.get_match(session, job_id)
+    """Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados). Sin las
+    candidaturas en la empresa: la UI las pide en `/company-applications`."""
+    return matching.get_match(session, job_id, with_company=False)
 
 
 @router.get("/{job_id}/requirements", operation_id="get_job_requirements")

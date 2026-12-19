@@ -441,7 +441,8 @@ El worker ejecuta las fuentes automáticas cada día a la hora de `connectors.da
    la Bandeja con solo esas ofertas.
 3. **Revisar:** en la Bandeja, pestaña «Revisión rápida», las flechas `↑`/`↓` para moverse, `A` para aprobar,
    `D` para descartar (con motivo) y `O` para abrir la ficha. Un descarte se deshace en el aviso;
-   una aprobación, con «Reabrir» en la ficha.
+   una aprobación, con «Reabrir» en la ficha. Si ya hay candidaturas en curso en la misma empresa,
+   una línea bajo la cabecera las enlaza con su etapa (y las cerradas, en «y N cerradas»).
 4. **CV:** `generate-cv 42` redacta el contenido, el código lo valida y lo genera y el rol
    `verifier` lo revisa. Antes de redactar pregunta de una vez por lo que pide la oferta y el perfil
    no respalda. El CV cubre cada requisito que el perfil prueba (la sección CV dice «Cubre 9 de 11

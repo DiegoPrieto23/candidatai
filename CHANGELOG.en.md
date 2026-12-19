@@ -12,6 +12,12 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Added
 
+- **"You already have applications at this company".** When reviewing a job, in quick review and
+  on the job page, a line under the header links your other applications in progress at the same
+  company (being prepared, sent or in process) with their stage; the ones closed after sending
+  appear under "and N closed". In the Inbox, a number next to the company. It recognises the
+  company even if it is written differently (S.L., S.A., Inc., capitals), and your agent mentions
+  it when assessing the job.
 - **A professional name when downloading the resume and the cover letter.** They download as
   `First_Last_CV_Company.pdf` («Resume» if the resume is in English; «Carta» or «Cover_Letter» for
   the letter), without accents or spaces. Change the pattern in **My profile › Documents › CV**

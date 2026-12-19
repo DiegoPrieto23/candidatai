@@ -1,4 +1,14 @@
 {
+  "companyApps": {
+    "active_one": "You already have 1 application at {{company}}:",
+    "active_other": "You already have {{count}} applications at {{company}}:",
+    "showClosed_one": "and 1 closed",
+    "showClosed_other": "and {{count}} closed",
+    "closedLabel_one": "· and 1 closed:",
+    "closedLabel_other": "· and {{count}} closed:",
+    "badgeTitle_one": "1 application in progress at {{company}}",
+    "badgeTitle_other": "{{count}} applications in progress at {{company}}"
+  },
   "added": {
     "exists": "This job was already added. Nothing has changed.",
     "duplicate": "Added, but it looks like a duplicate of <to>job {{id}}</to>, so it stays closed.",

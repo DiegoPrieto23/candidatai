@@ -1891,13 +1891,126 @@
         }
       }
     },
+    "/jobs/{job_id}/company-applications": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Get Company Applications",
+        "description": "Otras candidaturas en la misma empresa: en curso y cerradas tras enviarlas (fase 57.2).",
+        "operationId": "get_company_applications",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyApplications"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/jobs/{job_id}/match": {
       "get": {
         "tags": [
           "jobs"
         ],
         "summary": "Get Job Match",
-        "description": "Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados).",
+        "description": "Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados). Sin las\ncandidaturas en la empresa: la UI las pide en `/company-applications`.",
         "operationId": "get_job_match",
         "parameters": [
           {
@@ -31330,6 +31443,83 @@
         ],
         "title": "ClosureSuspects"
       },
+      "CompanyApplication": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          },
+          "applied_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied At"
+          },
+          "closed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "title",
+          "stage",
+          "applied_at",
+          "closed_by"
+        ],
+        "title": "CompanyApplication"
+      },
+      "CompanyApplications": {
+        "properties": {
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "active": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyApplication"
+            },
+            "type": "array",
+            "title": "Active"
+          },
+          "closed": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyApplication"
+            },
+            "type": "array",
+            "title": "Closed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company",
+          "active",
+          "closed"
+        ],
+        "title": "CompanyApplications",
+        "description": "Las otras candidaturas en la empresa de una oferta: en curso y cerradas tras enviarlas."
+      },
       "CompanyResearchContent": {
         "properties": {
           "summary": {
@@ -37079,6 +37269,11 @@
             "title": "Known Contacts",
             "default": 0
           },
+          "company_active": {
+            "type": "integer",
+            "title": "Company Active",
+            "default": 0
+          },
           "closed_at": {
             "anyOf": [
               {
@@ -40015,6 +40210,16 @@
             "type": "array",
             "title": "Answered Questions",
             "default": []
+          },
+          "company_applications": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyApplications"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",

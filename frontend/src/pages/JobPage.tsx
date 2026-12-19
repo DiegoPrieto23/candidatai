@@ -28,6 +28,7 @@ import { CoverLetterSection } from '@/components/CoverLetterSection'
 import { CompanyResearchSection } from '@/components/CompanyResearchSection'
 import { CvSection } from '@/components/CvSection'
 import { JobReplyNotice } from '@/components/JobReplyNotice'
+import { CompanyApplicationsLine } from '@/components/CompanyApplications'
 import { ClosedNotice, DoubtfulNote, RepostNote } from '@/components/JobSignals'
 import { ReopeningNote, RepublishedNotice } from '@/components/Reopenings'
 import { DiscardDialog } from '@/components/DiscardDialog'
@@ -886,6 +887,7 @@ export function JobPage() {
                     t(job.posted_approx ? 'postedOnApprox' : 'postedOn', { date: formatDate(job.posted_at) })}
                 </span>
               </p>
+              <CompanyApplicationsLine jobId={job.id} />
             </div>
             <div className="flex shrink-0 flex-wrap items-start gap-3">
               <JobStageMenu job={job} />

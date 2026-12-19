@@ -442,7 +442,8 @@ The worker runs the automatic sources every day at `connectors.daily_at`
    and how many could not be read, with a chart and a table; each row opens the inbox with only those jobs.
 3. **Review:** in the Inbox, **Quick review** tab, the `↑`/`↓` arrows to move, `A` to approve, `D` to discard (with a reason)
    and `O` to open the job page. A discard can be undone from the notice; an approval, with
-   **Reopen** on the job page.
+   **Reopen** on the job page. If you already have applications in progress at the same company,
+   a line under the header links them with their stage (and the closed ones, under "and N closed").
 4. **CV:** `generate-cv 42` writes the content, the code validates and renders it, and the
    `verifier` role reviews it. Before writing, it asks at once about what the job asks for and your
    profile does not back. The CV covers every requirement your profile proves (the CV section says
