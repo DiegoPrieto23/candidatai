@@ -751,5 +751,9 @@
     "newerNotes": "Novedades de la nueva versión",
     "repo": "Código en GitHub",
     "license": "Software libre con licencia MIT."
+  },
+  "dailyNote": {
+    "on": "Nota del día: sí",
+    "off": "Nota del día: no"
   }
 }

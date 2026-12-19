@@ -155,5 +155,14 @@
     "opensInChrome": "Once Chrome is installed, CandidatAI always opens in Chrome from the next time on.",
     "download": "Download Chrome",
     "later": "Not now"
+  },
+  "dailyNote": {
+    "label": "Note of the day",
+    "another": "Another",
+    "anotherAria": "Another note",
+    "menu": "Note of the day options",
+    "hideToday": "Hide for today",
+    "turnOff": "Stop showing it",
+    "turnOffHint": "It can be turned back on from the sidebar."
   }
 }

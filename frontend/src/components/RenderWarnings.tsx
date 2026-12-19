@@ -103,7 +103,8 @@ function CopiedPhrases({ warnings }: { warnings: Warning[] }) {
 }
 
 /** Una experiencia o un proyecto que ya no está en el perfil llega sin nombre. */
-function whereKey(location: NonNullable<Warning['location']>): string {
-  const named = location.section === 'experience' || location.section === 'projects'
-  return named && !location.name ? `${location.section}_noname` : location.section
+function whereKey(location: NonNullable<Warning['location']>) {
+  const { section } = location
+  if ((section === 'experience' || section === 'projects') && !location.name) return `${section}_noname` as const
+  return section
 }

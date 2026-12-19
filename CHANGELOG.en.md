@@ -12,6 +12,10 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Added
 
+- **Note of the day on Home.** Next to the date, a short encouraging phrase, different every day
+  and never repeated until the list runs out (about 50, written by hand, in English and Spanish).
+  "Another" changes it up to three times a day and "···" hides it for today or turns it off; it
+  can be turned back on with "Note of the day" at the bottom of the sidebar.
 - **Warning about phrases copied from the job posting.** If the CV or the cover letter copies a
   long phrase from the posting word for word (8 or more words in a row), that version says so:
   "2 phrases copied word for word from the job posting", which expands to show each phrase and where it appears

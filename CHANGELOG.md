@@ -13,6 +13,10 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Añadido
 
+- **Nota del día en Inicio.** Junto a la fecha, una frase breve de ánimo, distinta cada día y sin
+  repetir hasta agotar la lista (unas 50, escritas a mano, en español y en inglés). «Otra» la
+  cambia hasta tres veces al día y «···» la oculta hoy o la apaga; se vuelve a encender con «Nota
+  del día» en el pie de la barra lateral.
 - **Aviso de frases copiadas de la oferta.** Si el CV o la carta copian de la oferta una frase
   larga tal cual (8 o más palabras seguidas), la versión lo avisa: «2 frases copiadas tal cual
   de la oferta», que se despliega con cada frase y dónde sale (el resumen, un logro de una experiencia,

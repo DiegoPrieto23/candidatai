@@ -392,7 +392,9 @@ portales) y **Dónde buscar** (portales, empresas, correo y botón del navegador
 
 Un día normal:
 
-1. **Inicio** muestra lo pendiente (ofertas por revisar, CVs listos, seguimientos vencidos).
+1. **Inicio** muestra lo pendiente (ofertas por revisar, CVs listos, seguimientos vencidos) y,
+   junto a la fecha, una nota de ánimo distinta cada día. «Otra» la cambia hasta tres veces al día y
+   «···» la oculta hoy o la apaga; se vuelve a encender en el pie de la barra lateral.
 2. El agente ejecuta `process-jobs` (lee y valora las nuevas), o se pulsa «Valorar las ofertas
    nuevas» en la UI.
 3. Se aprueba o se descarta en **Revisión rápida**, en la Bandeja de ofertas.

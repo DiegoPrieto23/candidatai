@@ -90,7 +90,7 @@ export function CvPreferencesBlock() {
   )
 }
 
-const EXAMPLES: { key: string; kind: DocKind; language: DocLanguage }[] = [
+const EXAMPLES: { key: 'cvEs' | 'cvEn' | 'letter'; kind: DocKind; language: DocLanguage }[] = [
   { key: 'cvEs', kind: 'cv', language: 'es' },
   { key: 'cvEn', kind: 'cv', language: 'en' },
   { key: 'letter', kind: 'cover_letter', language: 'es' },
