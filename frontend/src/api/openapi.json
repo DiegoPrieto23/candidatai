@@ -24422,6 +24422,231 @@
         }
       }
     },
+    "/skills/project-ideas": {
+      "get": {
+        "tags": [
+          "skills"
+        ],
+        "summary": "Get Project Ideas",
+        "description": "Ideas de proyecto para demostrar las skills que faltan, con su estado (fase 57.5).",
+        "operationId": "get_project_ideas",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectIdeasView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/skills/project-ideas/{idea_id}/status": {
+      "post": {
+        "tags": [
+          "skills"
+        ],
+        "summary": "Set Project Idea Status",
+        "description": "«En marcha», «Terminado», «Descartar» o volver a «Propuesta»: decisiones del usuario.",
+        "operationId": "set_project_idea_status",
+        "parameters": [
+          {
+            "name": "idea_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Idea Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectIdeaStatusBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectIdeaView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/replies": {
       "get": {
         "tags": [
@@ -27147,6 +27372,8 @@
               "generate-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -28332,6 +28559,8 @@
               "generate-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -28631,6 +28860,8 @@
               "generate-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -28990,6 +29221,8 @@
               "generate-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -34338,6 +34571,8 @@
               "generate-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -38073,6 +38308,8 @@
               "generate-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -42719,6 +42956,8 @@
                 "generate-cover-letter",
                 "add-skills",
                 "training-plan",
+                "project-ideas",
+                "add-projects",
                 "review-replies",
                 "draft-follow-ups",
                 "draft-follow-up",
@@ -43187,6 +43426,137 @@
           "text"
         ],
         "title": "ProgressView"
+      },
+      "ProjectIdeaStatusBody": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "in_progress",
+              "done",
+              "dismissed"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ProjectIdeaStatusBody"
+      },
+      "ProjectIdeaView": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "hours": {
+            "type": "integer",
+            "title": "Hours"
+          },
+          "deliverable": {
+            "type": "string",
+            "title": "Deliverable"
+          },
+          "profile_hint": {
+            "type": "string",
+            "title": "Profile Hint"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "in_progress",
+              "done",
+              "in_profile",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "what",
+          "skills",
+          "hours",
+          "deliverable",
+          "profile_hint",
+          "status",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "ProjectIdeaView"
+      },
+      "ProjectIdeasView": {
+        "properties": {
+          "ideas": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectIdeaView"
+            },
+            "type": "array",
+            "title": "Ideas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ideas"
+        ],
+        "title": "ProjectIdeasView"
       },
       "PromptView": {
         "properties": {
@@ -45495,6 +45865,8 @@
               "generate-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -49333,6 +49705,8 @@
                 "generate-cover-letter",
                 "add-skills",
                 "training-plan",
+                "project-ideas",
+                "add-projects",
                 "review-replies",
                 "draft-follow-ups",
                 "draft-follow-up",
@@ -49402,6 +49776,8 @@
                 "generate-cover-letter",
                 "add-skills",
                 "training-plan",
+                "project-ideas",
+                "add-projects",
                 "review-replies",
                 "draft-follow-ups",
                 "draft-follow-up",
@@ -49479,6 +49855,8 @@
                 "generate-cover-letter",
                 "add-skills",
                 "training-plan",
+                "project-ideas",
+                "add-projects",
                 "review-replies",
                 "draft-follow-ups",
                 "draft-follow-up",

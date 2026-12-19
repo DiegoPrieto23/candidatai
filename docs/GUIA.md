@@ -233,7 +233,7 @@ valoración del encaje, carta y respuestas de screening de una oferta, un mensaj
 seguimiento, dos dosieres de empresa (uno con bandera roja), el plan de una entrevista y el repaso
 de dos, los datos de la oferta recibida, tres correos de empresas en «Respuestas» (dos con
 propuesta y uno sin clasificar, con texto oculto para una IA), dos huecos en «Habilidades por
-desarrollar», un encargo pendiente, el contexto, una muestra de estilo y una tabla de salarios.
+desarrollar» con dos ideas de proyecto, un encargo pendiente, el contexto, una muestra de estilo y una tabla de salarios.
 
 ```powershell
 cd backend                                   # instalada: cd $env:LOCALAPPDATA\CandidatAI\app\backend

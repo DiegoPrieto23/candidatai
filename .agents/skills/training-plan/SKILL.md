@@ -3,8 +3,10 @@ name: training-plan
 description: Convierte los huecos reales de skills (los marcados «No la tengo» en la página «Habilidades por desarrollar» de CandidatAI) en un plan de formación con recursos verificados, tiempo estimado y orden, y valora un curso o proyecto concreto frente a esos huecos. Úsalo cuando se pida un plan de formación, qué estudiar o si merece la pena un curso o un proyecto. Antes se llamaba plan-formacion.
 ---
 
-Sigue `docs/POLICIES.md` §1 y §6. Dos modos, según los argumentos:
+Sigue `docs/POLICIES.md` §1 y §6. Tres modos, según los argumentos o la orden:
 - **sin argumentos**: plan de formación con los huecos reales;
+- **«Ideas de proyectos»** (botón «Proponer proyectos» de «Habilidades por desarrollar»): proyectos
+  pequeños y demostrables para esos huecos (sección «Ideas de proyectos»);
 - **con una URL o la descripción de un curso, certificación o proyecto**: valorarlo frente a los
   huecos (sección «Valorar un curso o proyecto»).
 
@@ -39,6 +41,7 @@ Sigue `docs/POLICIES.md` §1 y §6. Dos modos, según los argumentos:
 **Sin ventana (en el portal).** Si la orden dice que estás sin ventana, el usuario te sigue en el panel de la app y no tienes terminal ni puedes leer `data/`:
 - el plan guardado se lee con `get_training_plan` y se guarda con `save_training_plan` (el plan
   entero; la app guarda antes la versión anterior con la fecha);
+- en «Ideas de proyectos» no hace falta la web ni preguntar horas: propón con lo que sepas;
 - lo del paso 5 (horas, presupuesto, plazo, formato), en **una** tanda de `ask_user` con opciones;
 - cada página que abras se pregunta en el portal: abre solo las que vayas a citar.
 
@@ -73,12 +76,39 @@ versión anterior como `data/documentos/plan-formacion-<AAAA-MM-DD>.md`) con:
 3. **Plan**: semanas o fases, con qué recurso toca en cada una.
 4. **Recursos por hueco**: nombre, tipo, URL, nivel, duración (o «estimación»), coste y una línea
    de por qué.
-5. **Proyectos propuestos**: qué haría, qué skills demuestra y cuánto le llevaría.
+5. **Proyectos propuestos**: qué haría, qué skills demuestra y cuánto le llevaría. Guárdalos también
+   con `save_project_ideas`, con las reglas de «Ideas de proyectos», para que salgan en la página.
 6. **Después**: cuando termine algo, que lo añada al perfil con `update-profile` (nivel y dónde
    lo usó; el proyecto, como logro si tiene resultado). Entonces el hueco desaparece solo de la
    página «Habilidades por desarrollar» y el score de sus ofertas sube.
 
 En el chat, enseña el resumen y el plan por semanas, y pregunta si quiere ajustar algo.
+
+## Ideas de proyectos
+Lo que estudiar lo dice el plan; esto propone qué **hacer** para demostrarlo.
+1. Reúne lo de «Reunir» (pasos 1-3) y `get_project_ideas`: no repitas una descartada (`dismissed`)
+   ni una que ya esté en marcha, terminada o en el perfil.
+2. Para cada hueco elegido (por impacto, como en «Priorizar»), 1 o 2 ideas; **como mucho 5 en
+   total**. Una idea puede demostrar dos huecos que van juntos (como mucho 3 skills).
+3. Cada idea, pequeña y terminable (de unas horas a unas semanas, con sus horas por semana si las
+   sabes) y conectada con su experiencia, sector o datos que ya conoce:
+   - `title`: nombre corto;
+   - `what`: qué hacer, concreto (con qué datos, materiales, caso o público);
+   - `skills`: los huecos que demuestra, escritos como en `get_skill_gaps`;
+   - `hours`: horas estimadas en total (es una estimación: dilo en el chat);
+   - `deliverable`: lo que queda para enseñar (repositorio, portfolio, caso escrito, clase grabada,
+     informe, póster, memoria de un proyecto…);
+   - `profile_hint`: cómo se pondría luego en el perfil (en qué sección y qué dato lo hace creíble:
+     el enlace, una cifra, quién lo usó).
+4. **Cualquier profesión**, no solo la técnica: una docente puede diseñar y grabar una unidad
+   didáctica con la metodología que le falta; una enfermera, preparar un protocolo o un caso clínico
+   escrito con la técnica que piden; un arquitecto, modelar un proyecto propio con la herramienta
+   BIM que no domina; alguien de ventas, un análisis de su cartera con la herramienta de CRM.
+5. **Nada inventado**: son propuestas. No digas que lo ha hecho ni que se le da bien, y no cites
+   experiencia que no esté en el perfil. No escribas en el perfil.
+6. Guárdalas con `save_project_ideas` (sustituyen a las propuestas anteriores; las demás se
+   quedan) y, en el chat, enseña la lista en una línea por idea. El usuario las pone «En marcha»
+   y las termina en la página; al terminar una, «Añadir al perfil» la propone en el perfil.
 
 ## Valorar un curso o proyecto
 1. Reúne lo de «Reunir» (pasos 1-3; si no hay huecos marcados, usa también los sin marcar y dilo).

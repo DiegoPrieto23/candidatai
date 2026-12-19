@@ -23,6 +23,8 @@ ActionId = Literal[
     "generate-cover-letter",
     "add-skills",
     "training-plan",
+    "project-ideas",
+    "add-projects",
     "review-replies",
     "draft-follow-ups",
     "draft-follow-up",
@@ -546,8 +548,34 @@ ACTIONS: dict[ActionId, Action] = {
             "get_context",
             "get_training_plan",
             "save_training_plan",
+            # Fase 57.5: el plan guarda también sus proyectos como ideas de la página.
+            "get_project_ideas",
+            "save_project_ideas",
         ),
         web="ask",
+    ),
+    # Fase 57.5: ideas de proyectos para las skills que faltan. Proponer no necesita la web (son
+    # ideas, no recursos) ni toca el perfil; añadir una terminada al perfil pasa por la propuesta.
+    "project-ideas": Action(
+        "Proponer proyectos",
+        "Usa el skill training-plan de CandidatAI en modo «Ideas de proyectos» con los huecos de "
+        "skills que he marcado como «No la tengo».",
+        skill="training-plan",
+        background=(
+            "get_skill_gaps",
+            "get_profile",
+            "get_context",
+            "get_project_ideas",
+            "save_project_ideas",
+        ),
+    ),
+    "add-projects": Action(
+        "Añadir al perfil los proyectos terminados",
+        "Usa el skill update-profile de CandidatAI en modo «Proyecto terminado» para añadir a mi "
+        "perfil los proyectos que he terminado en la página «Habilidades por desarrollar» "
+        "(get_project_ideas, los que están en done).",
+        skill="update-profile",
+        background=("get_project_ideas", "mark_project_idea_in_profile", *PROFILE_PROPOSE),
     ),
     # Inicio y «Respuestas» (fase 15): el agente propone; el usuario acepta en la UI.
     "review-replies": Action(
@@ -856,6 +884,17 @@ ENGLISH: dict[ActionId, tuple[str, str]] = {
     "training-plan": (
         "Training plan",
         "Use the CandidatAI training-plan skill with the skill gaps I marked as “I don't have it”.",
+    ),
+    "project-ideas": (
+        "Suggest projects",
+        "Use the CandidatAI training-plan skill in “Project ideas” mode with the skill gaps I "
+        "marked as “I don't have it”.",
+    ),
+    "add-projects": (
+        "Add finished projects to my profile",
+        "Use the CandidatAI update-profile skill in “Finished project” mode to add to my profile "
+        "the projects I finished on the “Skills to develop” page (get_project_ideas, the ones in "
+        "done).",
     ),
     "review-replies": (
         "Review replies",

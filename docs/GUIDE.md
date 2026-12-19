@@ -235,7 +235,7 @@ It also brings what she and her agent would have left, so no screen is empty: fi
 cover letter and screening answers for one job, a LinkedIn message and a follow-up, two
 company briefs (one with a red flag), the prep plan of one interview and the debrief of two, the details
 of the received offer, three company emails in "Replies" (two with a proposal and one
-unclassified, with text hidden for an AI), two gaps in "Skills to build", a pending request, the context, a
+unclassified, with text hidden for an AI), two gaps in "Skills to build" with two project ideas, a pending request, the context, a
 style sample and a salary table.
 
 ```powershell

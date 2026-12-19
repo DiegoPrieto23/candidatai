@@ -13,6 +13,12 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Añadido
 
+- **Ideas de proyectos para las skills que faltan.** En «Habilidades por desarrollar», «Proponer
+  proyectos» pide al agente 1 o 2 proyectos pequeños y demostrables por cada skill marcada «No la
+  tengo» (como mucho 5), para cualquier profesión: qué hacer, tiempo estimado, qué entregable queda
+  y cómo ponerlo luego en el perfil. Cada idea se pone «En marcha», se termina o se descarta; al
+  terminarla, «Añadir al perfil» pregunta qué se hizo de verdad y lo propone como proyecto, que se
+  guarda solo con confirmación. El plan de formación también las guarda ahí.
 - **Nota del día en Inicio.** Junto a la fecha, una frase breve de ánimo, distinta cada día y sin
   repetir hasta agotar la lista (unas 50, escritas a mano, en español y en inglés). «Otra» la
   cambia hasta tres veces al día y «···» la oculta hoy o la apaga; se vuelve a encender con «Nota

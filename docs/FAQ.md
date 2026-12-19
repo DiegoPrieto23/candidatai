@@ -292,7 +292,7 @@ Where: “Results”.
 
 ### What are the “Skills to build”?
 
-The skills (tools, techniques or know-how of your profession) the jobs you approve ask for that are not in your profile yet. Mark them as yours, as a synonym of one in your profile or for the training plan your agent prepares.
+The skills (tools, techniques or know-how of your profession) the jobs you approve ask for that are not in your profile yet. Mark them as yours, as a synonym of one in your profile or for the training plan your agent prepares. For the ones marked «I do not have it», your agent also suggests small project ideas to demonstrate them; once you finish one, it is added to your profile.
 
 Where: “Skills to build”.
 

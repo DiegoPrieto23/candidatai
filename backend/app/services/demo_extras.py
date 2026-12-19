@@ -41,6 +41,7 @@ from app.services import (
     mail_sources,
     pipeline,
     process,
+    project_ideas,
     received_offers,
     replies,
     skill_gaps,
@@ -126,6 +127,7 @@ def populate(
     agent_requests.create(session, extras["agent_request"], job_id=by_fate["approved"][0].job_id)
     for skill in extras["skill_gaps"]:
         skill_gaps.set_mark(session, skill, "gap")
+    _project_ideas(session, extras.get("project_ideas", []))
 
     # Los correos, de empresas con un solo proceso abierto: así su única candidata es la suya.
     open_companies = [job.company for job in jobs if job.fate in OPEN_FATES]
@@ -163,6 +165,22 @@ def _files(demo_dir: Path, extras: dict[str, Any]) -> None:
     sample = extras["style_sample"]
     style_samples.save_sample(sample["filename"], sample["text"].encode("utf-8"))
     shutil.copyfile(SALARIES, context.documents_dir() / "salarios.csv")
+
+
+def _project_ideas(session: Session, raw: list[dict[str, Any]]) -> None:
+    """Las ideas de proyecto de la demo, cada una en su estado (fase 57.5)."""
+    fields = project_ideas.ProjectIdeaInput.model_fields
+    project_ideas.save_proposed(
+        session,
+        [
+            project_ideas.ProjectIdeaInput(**{k: v for k, v in item.items() if k in fields})
+            for item in raw
+        ],
+    )
+    by_title = {idea.title: idea.id for idea in project_ideas.list_ideas(session).ideas}
+    for item in raw:
+        if item.get("status") == "in_progress":
+            project_ideas.set_status(session, by_title[item["title"]], "in_progress")
 
 
 def _letter_and_answers(

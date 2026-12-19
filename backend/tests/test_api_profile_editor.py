@@ -192,6 +192,8 @@ def test_no_agent_tool_or_command_writes_the_profile() -> None:
         "save_profile_suggestion",
         "propose_profile_create",
         "propose_profile_change",
+        # Fase 57.5: marca una idea de proyecto como ya añadida; no escribe el perfil.
+        "mark_project_idea_in_profile",
     }
     assert not {n for n in names if "profile" in n and not n.startswith("get_")} - proposals
     assert not {n for n in names if n.startswith(("save_context", "save_style", "upload_style"))}

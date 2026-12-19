@@ -61,5 +61,31 @@
   "weightHint": "Cuánto pesa en las ofertas: suma 1 por cada oferta que la pide como obligatoria y 0,5 si es deseable, multiplicado por el encaje de la oferta.",
   "weightHelp": "Qué es el peso",
   "periodHint": "Cuenta las ofertas abiertas y las aprobadas o enviadas en ese periodo. Con menos días se ve lo que se pide ahora; con más, lo que se repite a lo largo de la búsqueda.",
-  "periodHelp": "Qué ofertas cuenta el periodo"
+  "periodHelp": "Qué ofertas cuenta el periodo",
+  "ideas": {
+    "title": "Ideas de proyectos",
+    "intro": "Propuestas para demostrar las skills marcadas «No la tengo». No forman parte del perfil hasta que se hacen y se añaden.",
+    "propose": "Proponer proyectos",
+    "empty": "Aún no hay ideas: el agente propone 1 o 2 proyectos pequeños por cada skill marcada «No la tengo».",
+    "status": {
+      "proposed": "Propuesta",
+      "in_progress": "En marcha",
+      "in_progress_since": "En marcha desde el {{date}}",
+      "done": "Terminada",
+      "in_profile": "En el perfil",
+      "dismissed": "Descartada"
+    },
+    "skillsLabel": "Skills que demuestra",
+    "hours_one": "{{count}} h aprox.",
+    "hours_other": "{{count}} h aprox.",
+    "inProfileHint": "Cómo ponerlo en el perfil: {{hint}}",
+    "start": "En marcha",
+    "finish": "Terminado",
+    "undoStart": "Volver a propuesta",
+    "addToProfile": "Añadir al perfil",
+    "dismiss": "Descartar",
+    "stale": "Sus skills ya no figuran como «No la tengo»: puede descartarse.",
+    "failed": "No se ha podido cambiar: {{message}}",
+    "hide": "Ocultar"
+  }
 }

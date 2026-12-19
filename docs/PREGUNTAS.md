@@ -292,7 +292,7 @@ Dónde: «Resultados».
 
 ### ¿Qué son las «Habilidades por desarrollar»?
 
-Las skills (herramientas, técnicas o conocimientos del oficio) que piden las ofertas aprobadas y que aún no figuran en el perfil. Se marcan como propias, como sinónimo de una del perfil o para el plan de formación que prepara el agente.
+Las skills (herramientas, técnicas o conocimientos del oficio) que piden las ofertas aprobadas y que aún no figuran en el perfil. Se marcan como propias, como sinónimo de una del perfil o para el plan de formación que prepara el agente. Para las marcadas «No la tengo», el agente propone también ideas de proyectos pequeños con los que demostrarlas; al terminar una, se añade al perfil.
 
 Dónde: «Habilidades por desarrollar».
 

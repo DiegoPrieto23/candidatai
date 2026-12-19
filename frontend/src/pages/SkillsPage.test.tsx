@@ -211,3 +211,77 @@ describe('Skills', () => {
     expect(screen.queryByRole('button', { name: /Añadir al perfil/ })).not.toBeInTheDocument()
   })
 })
+
+type Idea = Schemas['ProjectIdeaView']
+
+function idea(changes: Partial<Idea> & Pick<Idea, 'id' | 'title' | 'status'>): Idea {
+  return {
+    what: 'Leer eventos simulados y agregarlos por minuto.',
+    skills: ['Kafka'],
+    hours: 12,
+    deliverable: 'Repositorio con README',
+    profile_hint: 'un proyecto con el enlace al repositorio.',
+    created_at: '2026-12-10T10:00:00Z',
+    started_at: null,
+    finished_at: null,
+    stale: false,
+    ...changes,
+  }
+}
+
+describe('Ideas de proyectos (fase 57.5)', () => {
+  const ideas = {
+    ideas: [
+      idea({ id: 1, title: 'Pipeline con Kafka', status: 'proposed' }),
+      idea({ id: 2, title: 'Data lake con Terraform', status: 'in_progress', started_at: '2026-12-12T10:00:00Z' }),
+      idea({ id: 3, title: 'Caso escrito con dbt', status: 'done' }),
+      idea({ id: 4, title: 'Una descartada', status: 'dismissed' }),
+    ],
+  }
+
+  it('una tarjeta por idea con su detalle y las acciones de su estado; las descartadas no salen', async () => {
+    const user = userEvent.setup()
+    const calls = mockApi({
+      'GET /status': status(),
+      'GET /skills/gaps': view(),
+      'GET /agent': AGENT,
+      'GET /skills/project-ideas': ideas,
+      'POST /skills/project-ideas/1/status': idea({ id: 1, title: 'Pipeline con Kafka', status: 'in_progress' }),
+    })
+    renderApp('/skills')
+
+    const section = await screen.findByRole('region', { name: 'Ideas de proyectos' })
+    const cards = await within(section).findAllByRole('listitem')
+    expect(cards.map((c) => within(c).getByRole('heading').textContent)).toEqual([
+      'Pipeline con Kafka',
+      'Data lake con Terraform',
+      'Caso escrito con dbt',
+    ])
+    expect(within(cards[0]!).getByText('Propuesta')).toBeInTheDocument()
+    expect(within(cards[0]!).getByText('12 h aprox.')).toBeInTheDocument()
+    expect(within(cards[0]!).getByText('Repositorio con README')).toBeInTheDocument()
+    expect(within(cards[0]!).getByText(/Cómo ponerlo en el perfil: un proyecto con el enlace/)).toBeInTheDocument()
+    expect(within(cards[1]!).getByText('En marcha desde el 12 dic')).toBeInTheDocument()
+    expect(within(cards[1]!).getByRole('button', { name: /Terminado/ })).toBeInTheDocument()
+    expect(within(cards[2]!).getByRole('button', { name: /Añadir al perfil/ })).toBeInTheDocument()
+    expect(within(cards[2]!).getByRole('button', { name: 'Ocultar' })).toBeInTheDocument()
+    expect(within(section).getByRole('button', { name: /Proponer proyectos/ })).toBeInTheDocument()
+
+    await user.click(within(cards[0]!).getByRole('button', { name: /En marcha/ }))
+    await waitFor(() => expect(calls.find((c) => c.path === '/skills/project-ideas/1/status')?.body).toEqual({ status: 'in_progress' }))
+  })
+
+  it('sin ideas, lo explica y propone; sin huecos marcados ni ideas, no sale', async () => {
+    mockApi({ 'GET /status': status(), 'GET /skills/gaps': view(), 'GET /agent': AGENT, 'GET /skills/project-ideas': { ideas: [] } })
+    const { unmount } = renderApp('/skills')
+    const section = await screen.findByRole('region', { name: 'Ideas de proyectos' })
+    expect(await within(section).findByText(/Aún no hay ideas/)).toBeInTheDocument()
+    unmount()
+
+    const noGaps = view({ gaps: view().gaps.map((g) => ({ ...g, mark: null })) })
+    mockApi({ 'GET /status': status(), 'GET /skills/gaps': noGaps, 'GET /agent': AGENT, 'GET /skills/project-ideas': { ideas: [] } })
+    renderApp('/skills')
+    await screen.findByRole('table', { name: 'Skills por desarrollar, por frecuencia' })
+    expect(screen.queryByRole('region', { name: 'Ideas de proyectos' })).not.toBeInTheDocument()
+  })
+})

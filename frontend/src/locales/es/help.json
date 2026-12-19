@@ -339,8 +339,8 @@
     },
     "skillGaps": {
       "q": "¿Qué son las «Habilidades por desarrollar»?",
-      "a": "Las skills (herramientas, técnicas o conocimientos del oficio) que piden las ofertas aprobadas y que aún no figuran en el perfil. Se marcan como propias, como sinónimo de una del perfil o para el plan de formación que prepara el agente.",
-      "keywords": "habilidades formación aprender huecos cursos plan"
+      "a": "Las skills (herramientas, técnicas o conocimientos del oficio) que piden las ofertas aprobadas y que aún no figuran en el perfil. Se marcan como propias, como sinónimo de una del perfil o para el plan de formación que prepara el agente. Para las marcadas «No la tengo», el agente propone también ideas de proyectos pequeños con los que demostrarlas; al terminar una, se añade al perfil.",
+      "keywords": "habilidades formación aprender huecos cursos plan proyectos ideas portfolio"
     },
     "dataLeaving": {
       "q": "¿Qué datos salen del equipo?",

@@ -110,3 +110,35 @@ def test_marks(client: TestClient) -> None:
     assert marks == {"kafka": None, "rust": "have"}
     bad = client.post("/skills/marks", json={"skill": "Kafka", "status": "maybe"}, headers=JSON)
     assert bad.status_code == 422
+
+
+def test_project_ideas_list_and_status_from_the_ui(client: TestClient) -> None:
+    """Fase 57.5: las ideas se leen; los cambios de estado, solo desde la UI."""
+    from app.services import project_ideas, skill_gaps
+
+    with session_scope() as session:
+        skill_gaps.set_mark(session, "Kafka", "gap")
+        project_ideas.save_proposed(
+            session,
+            [
+                project_ideas.ProjectIdeaInput(
+                    title="Pipeline con Kafka",
+                    what="Leer eventos y agregarlos.",
+                    skills=["Kafka"],
+                    hours=12,
+                    deliverable="Repositorio",
+                    profile_hint="Un proyecto con el enlace.",
+                )
+            ],
+        )
+    (idea,) = client.get("/skills/project-ideas").json()["ideas"]
+    assert idea["status"] == "proposed"
+    url = f"/skills/project-ideas/{idea['id']}/status"
+    other = {"Origin": "https://evil.example", "Content-Type": "application/json"}
+    assert client.post(url, headers=other, json={"status": "in_progress"}).status_code == 403
+    response = client.post(url, headers=JSON, json={"status": "in_progress"})
+    assert response.status_code == 200 and response.json()["status"] == "in_progress"
+    bad = client.post(url, headers=JSON, json={"status": "in_profile"})
+    assert bad.status_code == 422
+    missing = client.post("/skills/project-ideas/99/status", headers=JSON, json={"status": "done"})
+    assert missing.status_code == 404

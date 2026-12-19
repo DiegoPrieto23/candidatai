@@ -178,3 +178,6 @@ approval_mode = "approve"
 
 [mcp_servers.candidatai.tools.get_training_plan]
 approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.get_project_ideas]
+approval_mode = "approve"

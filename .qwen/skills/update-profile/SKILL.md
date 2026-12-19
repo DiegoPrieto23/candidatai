@@ -120,6 +120,19 @@ preguntar resulta que no la tiene, no la añadas y márcala «No la tengo» con 
 nombre de algo que ya está en el perfil, no la dupliques y sugiere «Es lo mismo que…» en esa
 misma página. Al importar el perfil, desaparece sola de la página «Habilidades por desarrollar».
 
+**Proyecto terminado** (botón «Añadir al perfil» de una idea de proyecto en la página «Habilidades
+por desarrollar»; también en segundo plano): con `get_project_ideas`, las que están en `done`. Cada
+una es lo que el usuario **pensaba** hacer, no lo que hizo: la idea no es un hecho del perfil.
+1. Para cada una, pregunta en un solo bloque qué hizo de verdad (puede no coincidir con la idea), el
+   enlace al entregable si lo hay (repositorio, portfolio, caso, grabación), el resultado o la cifra
+   que lo hace creíble y las skills que usó de verdad. Lo que no te diga no lo escribas.
+2. Propón el proyecto en `projects` con `propose_profile_change` (la sección entera, el nuevo sin
+   `id`), con lo que contó y no con el texto de la idea. Si al preguntar resulta que no la terminó o
+   no la hizo, no la propongas y díselo: puede volver a ponerla «En marcha» en la página.
+3. Solo si la guarda (`saved` en `wait_user_action`), `mark_project_idea_in_profile` con su
+   `idea_id`. Las skills que usó y aún no están en el perfil, propónlas después en `skills` con su
+   nivel, como en «Skills marcadas «La tengo»».
+
 **Formación y certificaciones en los dos idiomas**: el título de cada formación (`title`) y el
 nombre de cada certificación (`name`) salen en el CV tal cual, y el CV no se traduce. Si el candidato
 busca en más de un idioma (`preferences.languages_for_work`), pídele las dos versiones y escríbelas

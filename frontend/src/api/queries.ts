@@ -92,6 +92,7 @@ export const keys = {
   assessThreshold: ['agent', 'assess-threshold'] as const,
   jobCosts: (id: number) => ['jobs', id, 'costs'] as const,
   skillGaps: (days: number) => ['skill-gaps', days] as const,
+  projectIdeas: ['project-ideas'] as const,
   allSkillGaps: ['skill-gaps'] as const,
   replies: (params: RepliesParams) => ['replies', params] as const,
   allReplies: ['replies'] as const,
@@ -2384,6 +2385,29 @@ export function useSetSkillMark() {
     mutationFn: (body: { skill: string; status: SkillMark | null }) =>
       unwrap(api.POST('/skills/marks', { body })),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.allSkillGaps }),
+  })
+}
+
+// --- Ideas de proyectos (fase 57.5) ------------------------------------------------------------
+
+export type ProjectIdea = Schemas['ProjectIdeaView']
+export type ProjectIdeaUserStatus = Schemas['ProjectIdeaStatusBody']['status']
+
+export function useProjectIdeas(enabled = true) {
+  return useQuery({
+    queryKey: keys.projectIdeas,
+    queryFn: () => unwrap(api.GET('/skills/project-ideas')),
+    enabled,
+  })
+}
+
+/** «En marcha», «Terminado», «Descartar» o volver a «Propuesta». */
+export function useSetProjectIdeaStatus() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, status }: { id: number; status: ProjectIdeaUserStatus }) =>
+      unwrap(api.POST('/skills/project-ideas/{idea_id}/status', { params: { path: { idea_id: id } }, body: { status } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.projectIdeas }),
   })
 }
 

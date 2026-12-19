@@ -758,6 +758,29 @@ en el perfil, sí: para su nivel).
   vigentes, el perfil vigente y los alias de ahora (ver `get_skill_gaps` en
   `AGENT_INTERFACE.md`).
 - Ficheros: «Es lo mismo que…» escribe `config/skill_aliases.yaml`, fuera de `data/`.
+
+### `project_ideas` (fase 57.5)
+Las ideas de proyecto que propone el agente (`training-plan`, modo «Ideas de proyectos») para
+demostrar las skills marcadas «No la tengo» (migración 0056). Son propuestas, no datos del perfil: no
+llevan evento ni tocan `data/profile.yaml`.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| id | int PK | |
+| title | str (160) | Nombre corto |
+| what | text | Qué hacer |
+| skills | json | Las skills que demuestra (1-3), como en `get_skill_gaps`; todas marcadas `gap` al guardarla |
+| hours | int | Horas estimadas (1-200) |
+| deliverable | str (200) | Lo que queda para enseñar |
+| profile_hint | text | Cómo ponerlo luego en el perfil |
+| status | str | `proposed`, `in_progress`, `done`, `in_profile` o `dismissed` |
+| created_at / started_at / finished_at | datetime | `started_at` al ponerla «En marcha» (se borra al volver a «Propuesta»); `finished_at` al terminarla |
+
+- `save_project_ideas` sustituye solo las `proposed`; las demás se quedan (las `dismissed`, para que
+  el agente no las vuelva a proponer). Como mucho 5 propuestas y 2 por skill.
+- La UI cambia el estado (`proposed` ↔ `in_progress` → `done`, y `dismissed` desde cualquiera);
+  `in_profile` lo pone el agente con `mark_project_idea_in_profile`, solo de una `done` y después de
+  que el usuario acepte el proyecto en el perfil.
   El skill `training-plan` escribe `data/documentos/training-plan.md` (y guarda la versión
   anterior como `plan-formacion-<AAAA-MM-DD>.md` al sustituirlo).
 

@@ -325,6 +325,14 @@
         "running": "Preparing the training plan…",
         "done": "Training plan ready"
       },
+      "project-ideas": {
+        "running": "Suggesting projects…",
+        "done": "Project ideas ready"
+      },
+      "add-projects": {
+        "running": "Adding projects to the profile…",
+        "done": "Projects reviewed"
+      },
       "draft-follow-ups": {
         "running": "Drafting the follow-ups…",
         "done": "Drafts ready"
@@ -450,7 +458,10 @@
       "get_skill_gaps": "Reading the missing skills",
       "propose_profile_change": "Proposing a profile change",
       "render_cv": "Generating the CV PDF",
-      "propose_source": "Proposing a job board"
+      "propose_source": "Proposing a job board",
+      "get_project_ideas": "Reading the project ideas",
+      "save_project_ideas": "Saving the project ideas",
+      "mark_project_idea_in_profile": "Marking the project as added to the profile"
     },
     "panel": {
       "conversation": "Conversation",

@@ -12,6 +12,12 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Added
 
+- **Project ideas for the skills you are missing.** In "Skills to build", "Suggest projects" asks
+  your agent for 1 or 2 small projects you can show for each skill marked "I do not have it" (5 at
+  most), for any profession: what to do, estimated time, what deliverable is left and how to add it
+  to your profile later. Each idea can be started, finished or dismissed; once finished, "Add to
+  profile" asks what you really did and proposes it as a project, saved only when you confirm. The
+  training plan also saves its ideas there.
 - **Note of the day on Home.** Next to the date, a short encouraging phrase, different every day
   and never repeated until the list runs out (about 50, written by hand, in English and Spanish).
   "Another" changes it up to three times a day and "···" hides it for today or turns it off; it

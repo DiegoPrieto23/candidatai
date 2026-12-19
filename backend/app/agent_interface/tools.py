@@ -61,6 +61,7 @@ from app.services import (
     profile_proposals,
     profile_reset,
     profile_suggestions,
+    project_ideas,
     prompts,
     received_offers,
     replies,
@@ -776,6 +777,20 @@ class ProposeSourceInput(_Input):
     )
 
 
+class SaveProjectIdeasInput(_Input):
+    ideas: list[project_ideas.ProjectIdeaInput] = Field(
+        max_length=project_ideas.MAX_PROPOSED,
+        description=f"Las ideas propuestas, como mucho {project_ideas.MAX_PROPOSED} y "
+        f"{project_ideas.MAX_PER_SKILL} por skill. Sustituyen a las propuestas anteriores; las "
+        "que el usuario puso en marcha, terminó o descartó se quedan. Lista vacía: quita las "
+        "propuestas.",
+    )
+
+
+class ProjectIdeaIdInput(_Input):
+    idea_id: int = Field(ge=1, description="El `id` de la idea, de `get_project_ideas`.")
+
+
 class SaveTrainingPlanInput(_Input):
     text: str = Field(
         min_length=1,
@@ -884,6 +899,24 @@ def _get_training_plan(
     _session: Session, _args: NoInput, _ctx: CallContext
 ) -> user_documents.TrainingPlan:
     return user_documents.get_training_plan()
+
+
+def _get_project_ideas(
+    session: Session, _args: NoInput, _ctx: CallContext
+) -> project_ideas.ProjectIdeasView:
+    return project_ideas.list_ideas(session)
+
+
+def _save_project_ideas(
+    session: Session, args: SaveProjectIdeasInput, _ctx: CallContext
+) -> project_ideas.SaveProjectIdeasResult:
+    return project_ideas.save_proposed(session, args.ideas)
+
+
+def _mark_project_idea_in_profile(
+    session: Session, args: ProjectIdeaIdInput, _ctx: CallContext
+) -> project_ideas.ProjectIdeaView:
+    return project_ideas.mark_in_profile(session, args.idea_id)
 
 
 def _save_training_plan(
@@ -2613,6 +2646,44 @@ TOOLS: tuple[ToolSpec, ...] = (
         output_model=user_documents.SaveTrainingPlanResult,
         handler=_save_training_plan,
         cli=CliSpec(path=("context", "save-training-plan"), file_field="text"),
+    ),
+    ToolSpec(
+        name="get_project_ideas",
+        description=(
+            "Las ideas de proyecto para demostrar las skills que faltan, con su estado: "
+            "`proposed`, `in_progress` (el usuario la está haciendo), `done` (terminada, falta "
+            "añadirla al perfil), `in_profile` o `dismissed` (descartada: no la propongas otra "
+            "vez). Son propuestas, no hechos del perfil."
+        ),
+        input_model=NoInput,
+        output_model=project_ideas.ProjectIdeasView,
+        handler=_get_project_ideas,
+        cli=CliSpec(path=("skills", "project-ideas")),
+    ),
+    ToolSpec(
+        name="save_project_ideas",
+        description=(
+            "Guarda las ideas de proyecto propuestas para las skills marcadas «No la tengo» (1-2 "
+            "por skill, como mucho 5): qué hacer, qué skills demuestra, horas, entregable y cómo "
+            "ponerlo en el perfil. Salen en «Habilidades por desarrollar». Sustituye a las "
+            "propuestas anteriores; no toca las demás ni el perfil."
+        ),
+        input_model=SaveProjectIdeasInput,
+        output_model=project_ideas.SaveProjectIdeasResult,
+        handler=_save_project_ideas,
+        cli=CliSpec(path=("skills", "save-project-ideas"), file_keys=("ideas",)),
+    ),
+    ToolSpec(
+        name="mark_project_idea_in_profile",
+        description=(
+            "Marca una idea terminada (`done`) como ya añadida al perfil. Solo después de que el "
+            "usuario haya aceptado la propuesta de cambio del perfil con ese proyecto."
+        ),
+        input_model=ProjectIdeaIdInput,
+        output_model=project_ideas.ProjectIdeaView,
+        handler=_mark_project_idea_in_profile,
+        cli=CliSpec(path=("skills", "project-idea-in-profile"), arguments=("idea_id",)),
+        audit_fields=("idea_id",),
     ),
 )
 

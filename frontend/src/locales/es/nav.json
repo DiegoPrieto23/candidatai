@@ -325,6 +325,14 @@
         "running": "Preparando el plan de formación…",
         "done": "Plan de formación listo"
       },
+      "project-ideas": {
+        "running": "Proponiendo proyectos…",
+        "done": "Ideas de proyectos listas"
+      },
+      "add-projects": {
+        "running": "Añadiendo proyectos al perfil…",
+        "done": "Proyectos revisados"
+      },
       "draft-follow-ups": {
         "running": "Redactando los seguimientos…",
         "done": "Borradores listos"
@@ -450,7 +458,10 @@
       "get_skill_gaps": "Leyendo las skills que faltan",
       "propose_profile_change": "Proponiendo un cambio del perfil",
       "render_cv": "Generando el PDF del CV",
-      "propose_source": "Proponiendo un portal"
+      "propose_source": "Proponiendo un portal",
+      "get_project_ideas": "Leyendo las ideas de proyectos",
+      "save_project_ideas": "Guardando las ideas de proyectos",
+      "mark_project_idea_in_profile": "Marcando el proyecto como añadido al perfil"
     },
     "panel": {
       "conversation": "Conversación",

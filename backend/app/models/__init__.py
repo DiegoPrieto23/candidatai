@@ -29,7 +29,7 @@ from app.models.process import Contact, Milestone, NetworkContact, ReceivedOffer
 from app.models.profiles import ProfileAction, ProfileEdit, ProfileSuggestion, ProfileVersion
 from app.models.prompts import UserPrompt
 from app.models.replies import MessageDraft, Reply
-from app.models.skills import SkillGapMark
+from app.models.skills import ProjectIdea, SkillGapMark
 from app.models.sources import (
     EmailMessage,
     MailSource,
@@ -76,6 +76,7 @@ __all__ = [
     "ProfileEdit",
     "ProfileSuggestion",
     "ProfileVersion",
+    "ProjectIdea",
     "ReceivedOffer",
     "Reply",
     "SkillGapMark",

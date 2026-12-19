@@ -74,7 +74,8 @@
       "mcp__candidatai__propose_context_change",
       "mcp__candidatai__propose_source",
       "mcp__candidatai__get_market_data",
-      "mcp__candidatai__get_training_plan"
+      "mcp__candidatai__get_training_plan",
+      "mcp__candidatai__get_project_ideas"
     ],
     "ask": [
       "Bash(git commit *)",

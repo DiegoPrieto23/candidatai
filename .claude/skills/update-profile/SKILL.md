@@ -1,7 +1,7 @@
 ---
 name: update-profile
 description: Crea o actualiza data/profile.yaml (la fuente de verdad del candidato) a partir de su CV o de lo que cuente, lo valida y lo versiona. Úsalo cuando se quiera añadir experiencia, skills, logros o historias, o crear el perfil por primera vez. Antes se llamaba actualizar-perfil.
-allowed-tools: Read Bash(uv run --directory backend cai profile *) Bash(uv run --directory backend cai context *) Bash(uv run --directory backend cai skills *) mcp__candidatai__get_profile mcp__candidatai__save_profile_suggestion mcp__candidatai__list_source_documents mcp__candidatai__read_source_document mcp__candidatai__propose_profile_create mcp__candidatai__propose_profile_change mcp__candidatai__propose_context_change mcp__candidatai__get_skill_gaps mcp__candidatai__mark_skill_gap mcp__candidatai__ask_user mcp__candidatai__wait_user_action
+allowed-tools: Read Bash(uv run --directory backend cai profile *) Bash(uv run --directory backend cai context *) Bash(uv run --directory backend cai skills *) mcp__candidatai__get_profile mcp__candidatai__save_profile_suggestion mcp__candidatai__list_source_documents mcp__candidatai__read_source_document mcp__candidatai__propose_profile_create mcp__candidatai__propose_profile_change mcp__candidatai__propose_context_change mcp__candidatai__get_skill_gaps mcp__candidatai__mark_skill_gap mcp__candidatai__get_project_ideas mcp__candidatai__mark_project_idea_in_profile mcp__candidatai__ask_user mcp__candidatai__wait_user_action
 ---
 
 <!-- GENERADO por scripts/sync_agents.py desde .agents/skills/update-profile/SKILL.md. No editar a mano: edita la fuente y regenera. -->
@@ -120,6 +120,19 @@ preguntar resulta que no la tiene, no la añadas y márcala «No la tengo» con 
 (`status: gap`); si es otro
 nombre de algo que ya está en el perfil, no la dupliques y sugiere «Es lo mismo que…» en esa
 misma página. Al importar el perfil, desaparece sola de la página «Habilidades por desarrollar».
+
+**Proyecto terminado** (botón «Añadir al perfil» de una idea de proyecto en la página «Habilidades
+por desarrollar»; también en segundo plano): con `get_project_ideas`, las que están en `done`. Cada
+una es lo que el usuario **pensaba** hacer, no lo que hizo: la idea no es un hecho del perfil.
+1. Para cada una, pregunta en un solo bloque qué hizo de verdad (puede no coincidir con la idea), el
+   enlace al entregable si lo hay (repositorio, portfolio, caso, grabación), el resultado o la cifra
+   que lo hace creíble y las skills que usó de verdad. Lo que no te diga no lo escribas.
+2. Propón el proyecto en `projects` con `propose_profile_change` (la sección entera, el nuevo sin
+   `id`), con lo que contó y no con el texto de la idea. Si al preguntar resulta que no la terminó o
+   no la hizo, no la propongas y díselo: puede volver a ponerla «En marcha» en la página.
+3. Solo si la guarda (`saved` en `wait_user_action`), `mark_project_idea_in_profile` con su
+   `idea_id`. Las skills que usó y aún no están en el perfil, propónlas después en `skills` con su
+   nivel, como en «Skills marcadas «La tengo»».
 
 **Formación y certificaciones en los dos idiomas**: el título de cada formación (`title`) y el
 nombre de cada certificación (`name`) salen en el CV tal cual, y el CV no se traduce. Si el candidato

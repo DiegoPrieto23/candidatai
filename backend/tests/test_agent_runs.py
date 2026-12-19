@@ -146,6 +146,9 @@ def test_only_these_actions_run_in_background() -> None:
         "review-search",
         "broaden-search",
         "training-plan",
+        # Fase 57.5: proponer ideas (sin web) y añadir las terminadas (propone el cambio).
+        "project-ideas",
+        "add-projects",
         "review-replies",
         "draft-follow-ups",
         "draft-follow-up",

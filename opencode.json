@@ -76,6 +76,7 @@
     "candidatai_propose_source": "allow",
     "candidatai_get_market_data": "allow",
     "candidatai_get_training_plan": "allow",
+    "candidatai_get_project_ideas": "allow",
     "read": {
       "*": "allow",
       ".env": "deny",
