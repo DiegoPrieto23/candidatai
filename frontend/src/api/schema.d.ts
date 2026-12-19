@@ -6090,6 +6090,21 @@ export interface components {
             /** Requests */
             requests: components["schemas"]["AssistantView"][];
         };
+        /**
+         * CopiedLocation
+         * @description Dónde sale en el CV o la carta una frase copiada de la oferta (aviso `copied_from_offer`).
+         */
+        CopiedLocation: {
+            /**
+             * Section
+             * @enum {string}
+             */
+            section: "subtitle" | "summary" | "experience" | "projects" | "paragraph";
+            /** Name */
+            name?: string | null;
+            /** Item */
+            item?: number | null;
+        };
         /** CorrectionInput */
         CorrectionInput: {
             /** Instruction */
@@ -10325,6 +10340,9 @@ export interface components {
             page?: number | null;
             /** Fix */
             fix?: ("template" | "content") | null;
+            /** Quote */
+            quote?: string | null;
+            location?: components["schemas"]["CopiedLocation"] | null;
         };
         /**
          * ReopeningOf

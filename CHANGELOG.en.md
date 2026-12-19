@@ -12,6 +12,12 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Added
 
+- **Warning about phrases copied from the job posting.** If the CV or the cover letter copies a
+  long phrase from the posting word for word (8 or more words in a row), that version says so:
+  "2 phrases copied word for word from the job posting", which expands to show each phrase and where it appears
+  (the summary, an achievement in a job, a paragraph of the letter). The job title, tools and
+  degrees do not count. It is a warning, not a block, and your agent rephrases those phrases when
+  writing or correcting.
 - **"You already have applications at this company".** When reviewing a job, in quick review and
   on the job page, a line under the header links your other applications in progress at the same
   company (being prepared, sent or in process) with their stage; the ones closed after sending

@@ -94,7 +94,8 @@
     "nearly_empty_last_page": "Última página casi vacía",
     "text_layer": "Texto del PDF incompleto",
     "underfilled": "Queda hueco en la hoja",
-    "untranslated": "Sin traducir"
+    "untranslated": "Sin traducir",
+    "copied_from_offer": "Frase copiada de la oferta"
   },
   "layout": {
     "page": "Página {{page}}",
@@ -105,6 +106,25 @@
     "fixByCode": {
       "underfilled": "Cabe más: «Generar CV» con el agente amplía con contenido del perfil relevante para la oferta, nunca con relleno. Si el perfil no da para más, puede quedarse así."
     }
+  },
+  "copied": {
+    "summary_one": "1 frase copiada tal cual de la oferta: conviene reformularla, porque se nota.",
+    "summary_other": "{{count}} frases copiadas tal cual de la oferta: conviene reformularlas, porque se nota.",
+    "show": "Ver",
+    "hide": "Ocultar",
+    "where": {
+      "subtitle": "Subtítulo",
+      "summary": "Resumen",
+      "experience": "Experiencia en {{name}}, logro {{item}}",
+      "projects": "Proyecto «{{name}}», logro {{item}}",
+      "paragraph": "Párrafo {{item}}",
+      "experience_noname": "Una experiencia, logro {{item}}",
+      "projects_noname": "Un proyecto, logro {{item}}"
+    },
+    "showAria_one": "Ver la frase copiada",
+    "showAria_other": "Ver las {{count}} frases copiadas",
+    "hideAria_one": "Ocultar la frase copiada",
+    "hideAria_other": "Ocultar las {{count}} frases copiadas"
   },
   "brief": {
     "label": "Indicaciones para este CV (opcional)",

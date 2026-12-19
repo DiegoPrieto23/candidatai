@@ -32168,6 +32168,49 @@
         "title": "ConversationView",
         "description": "Una conversación abierta: sus peticiones, de la más antigua a la más reciente."
       },
+      "CopiedLocation": {
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "subtitle",
+              "summary",
+              "experience",
+              "projects",
+              "paragraph"
+            ],
+            "title": "Section"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          }
+        },
+        "type": "object",
+        "required": [
+          "section"
+        ],
+        "title": "CopiedLocation",
+        "description": "Dónde sale en el CV o la carta una frase copiada de la oferta (aviso `copied_from_offer`)."
+      },
       "CorrectionInput": {
         "properties": {
           "instruction": {
@@ -44500,6 +44543,27 @@
               }
             ],
             "title": "Fix"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CopiedLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",

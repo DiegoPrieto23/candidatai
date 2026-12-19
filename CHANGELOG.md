@@ -13,6 +13,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Añadido
 
+- **Aviso de frases copiadas de la oferta.** Si el CV o la carta copian de la oferta una frase
+  larga tal cual (8 o más palabras seguidas), la versión lo avisa: «2 frases copiadas tal cual
+  de la oferta», que se despliega con cada frase y dónde sale (el resumen, un logro de una experiencia,
+  un párrafo de la carta). No cuentan el título del puesto, las herramientas ni las titulaciones.
+  Es un aviso, no un bloqueo, y el agente reformula esas frases al redactar o corregir.
 - **«Ya hay candidaturas en esta empresa».** Al revisar una oferta, en la revisión rápida y en la
   ficha, una línea bajo la cabecera enlaza las otras candidaturas en curso en la misma empresa
   (preparándose, enviadas o en proceso) con su etapa; las cerradas tras enviarlas salen en «y N

@@ -37,7 +37,16 @@ from app.schemas.llm_io import JobExtraction
 from app.schemas.profile import CandidateProfile, CoverLetterPreferences
 from app.services import events
 from app.services import profile as profile_service
-from app.services.documents import checks, context, options, pdf, photo, service, templates
+from app.services.documents import (
+    checks,
+    context,
+    copied,
+    options,
+    pdf,
+    photo,
+    service,
+    templates,
+)
 from app.services.documents.checks import ContentIssue
 from app.services.documents.options import (
     InvalidRenderOptionsError,
@@ -574,6 +583,7 @@ class _PreparedLetter(BaseModel):
     template_id: str
     template_hash: str
     files: service.PreparedFiles
+    copied: list[RenderWarning] = []  # fase 57.3: frases copiadas tal cual de la oferta
 
 
 def _prepare_letter(
@@ -617,6 +627,7 @@ def _prepare_letter(
             template_id=template.id,
             template_hash=template.file_hash("letter"),
             files=files,
+            copied=copied.letter_warnings(content, profile, job.title, job.raw_text, extraction),
         )
 
     try:
@@ -672,6 +683,7 @@ def _store_render(
             )
         # Fase 25.5: las mismas comprobaciones de maquetación que el CV (sin títulos de sección).
         warnings += files.layout_warnings
+        warnings += prepared.copied
         service.store_files(session, row, docx_file, pdf_file, files.pages, warnings)
     except BaseException:
         service.discard(files)

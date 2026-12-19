@@ -34,6 +34,8 @@ Sigue `docs/POLICIES.md` §1, §3 y §4. Trabajas con la oferta de los argumento
    medir, hasta 5 veces. Deja algo de margen: si sobra una línea, quita dos. Con la CLI, edita el fichero y repite: `check-fit` no lo
    borra, y no hace falta ningún script. Si después de eso no cabe, no guardes:
    `decline_cv_correction` con lo que has probado y lo que tendría que salir para que quepa.
+   Si lo que escribes copia una frase de la oferta (aviso `copied_from_offer`), reformúlala con otras
+   palabras antes de guardar.
    `underfilled` (queda hueco en la última página) no se arregla aquí: solo haces lo pedido, sin
    ampliar por tu cuenta. Guarda y cuéntalo en el resumen («la última página ocupa un 70 %»).
 6. `save_cv_content(job_id, content, correction_id, correction_note)`. La nota dice lo pedido que no

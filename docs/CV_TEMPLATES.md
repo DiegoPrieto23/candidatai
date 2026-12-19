@@ -329,6 +329,7 @@ El render nunca se bloquea en silencio: devuelve avisos que ves en la UI y recib
 | `photo_excluded` | Pediste foto pero la plantilla no la admite o no hay foto |
 | `section_not_supported` | El contenido tiene una sección que la plantilla no muestra |
 | `untranslated` | Una formación o una certificación del CV no tiene versión en su idioma en el perfil y sale con la que hay (el render nunca traduce). Un título sin idioma (un texto) solo avisa si se lee como del otro idioma: dos o más palabras como «de», «en», «datos» en un CV en inglés |
+| `copied_from_offer` | CV y carta: el subtítulo, el resumen, un logro o un párrafo de la carta copian de la oferta 8 o más palabras seguidas (sin contar mayúsculas, tildes ni puntuación). No cuentan para llegar a 8 (aunque salen en la frase) el título del puesto, las skills de la oferta y del perfil (con sus alias) ni las titulaciones y certificaciones del perfil, cada uno de hasta 4 palabras: una «skill» más larga de la extracción es una frase de la oferta y sí cuenta. Como mucho 10 por render. Lleva la frase de la oferta (`quote`) y dónde sale (`location`: `section`, y la empresa o el proyecto y el número de logro o de párrafo); la UI las agrupa en un aviso que se despliega |
 | `font_substituted` | Falta una fuente de la plantilla y el PDF usa otra |
 | `pdf_only` | Motor html: no hay DOCX |
 | `letter_fallback` | Carta: la plantilla elegida no tiene diseño de carta y se usa `carta-simple` con su color |

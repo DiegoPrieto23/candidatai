@@ -32,6 +32,17 @@ from app.services.normalize import fold
 RenderFix = Literal["template", "content"]
 
 
+CopiedSection = Literal["subtitle", "summary", "experience", "projects", "paragraph"]
+
+
+class CopiedLocation(BaseModel):
+    """Dónde sale en el CV o la carta una frase copiada de la oferta (aviso `copied_from_offer`)."""
+
+    section: CopiedSection
+    name: str | None = Field(default=None, exclude_if=lambda v: v is None)  # empresa o proyecto
+    item: int | None = Field(default=None, exclude_if=lambda v: v is None)  # logro o párrafo, de 1
+
+
 class RenderWarning(BaseModel):
     code: str
     message: str
@@ -39,6 +50,9 @@ class RenderWarning(BaseModel):
     # recortar contenido). Las demás no los llevan.
     page: int | None = Field(default=None, exclude_if=lambda v: v is None)
     fix: RenderFix | None = Field(default=None, exclude_if=lambda v: v is None)
+    # Fase 57.3 (`copied_from_offer`): la frase tal como está en la oferta y dónde sale.
+    quote: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    location: CopiedLocation | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class OfferContext(BaseModel):

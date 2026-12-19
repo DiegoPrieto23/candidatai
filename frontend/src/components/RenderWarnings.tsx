@@ -1,10 +1,13 @@
 import { WarningIcon } from '@phosphor-icons/react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Schemas } from '@/api/client'
 import { InlineCode } from '@/components/States'
 import { codeLabel, inSourceLanguage, serverText } from '@/lib/i18n'
 
 type Warning = Schemas['RenderWarning']
+
+const COPIED = 'copied_from_offer'
 
 /** Cómo se arregla: el texto del `fix`, salvo los avisos que lo dicen a su manera (`underfilled`
  * también es `content`, pero se arregla ampliando, no recortando). */
@@ -30,9 +33,12 @@ function warningText(warning: Warning): string {
 export function RenderWarnings({ warnings, className }: { warnings: Warning[]; className?: string }) {
   const { t } = useTranslation('cv', { keyPrefix: 'layout' })
   if (warnings.length === 0) return null
+  const copied = warnings.filter((w) => w.code === COPIED)
+  const others = warnings.filter((w) => w.code !== COPIED)
   return (
     <ul className={className ?? 'mt-3 space-y-1.5'}>
-      {warnings.map((warning, i) => (
+      {copied.length > 0 && <CopiedPhrases warnings={copied} />}
+      {others.map((warning, i) => (
         <li key={i} className="flex items-start gap-2 text-sm text-warning-foreground">
           <WarningIcon className="mt-0.5 size-4 shrink-0" weight="duotone" />
           <span>
@@ -49,4 +55,55 @@ export function RenderWarnings({ warnings, className }: { warnings: Warning[]; c
       ))}
     </ul>
   )
+}
+
+/** Las frases copiadas tal cual de la oferta (fase 57.3), en un solo aviso que se despliega: cada
+ * una con dónde sale en el CV o la carta. */
+function CopiedPhrases({ warnings }: { warnings: Warning[] }) {
+  const { t } = useTranslation('cv', { keyPrefix: 'copied' })
+  const [open, setOpen] = useState(false)
+  const listId = useId()
+  return (
+    <li className="text-sm text-warning-foreground">
+      <span className="flex items-start gap-2">
+        <WarningIcon className="mt-0.5 size-4 shrink-0" weight="duotone" />
+        <span>
+          {t('summary', { count: warnings.length })}{' '}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-label={t(open ? 'hideAria' : 'showAria', { count: warnings.length })}
+            onClick={() => setOpen((v) => !v)}
+            className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+          >
+            {open ? t('hide') : t('show')}
+          </button>
+        </span>
+      </span>
+      {open && (
+        <ul id={listId} className="mt-1.5 ml-6 space-y-1.5 text-foreground">
+          {warnings.map((warning, i) => (
+            <li key={i}>
+              {warning.location && (
+                <span className="block text-xs text-muted-foreground">
+                  {t(`where.${whereKey(warning.location)}`, {
+                    name: warning.location.name ?? '',
+                    item: warning.location.item ?? '',
+                  })}
+                </span>
+              )}
+              <q className="italic">{warning.quote ?? warning.message}</q>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  )
+}
+
+/** Una experiencia o un proyecto que ya no está en el perfil llega sin nombre. */
+function whereKey(location: NonNullable<Warning['location']>): string {
+  const named = location.section === 'experience' || location.section === 'projects'
+  return named && !location.name ? `${location.section}_noname` : location.section
 }

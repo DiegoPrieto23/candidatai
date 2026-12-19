@@ -34,6 +34,7 @@ from app.services import profile as profile_service
 from app.services.documents import (
     checks,
     context,
+    copied,
     file_names,
     layout,
     options,
@@ -442,6 +443,7 @@ class _PreparedRender(BaseModel):
     template_hash: str
     files: PreparedFiles
     untranslated: list[RenderWarning] = []  # fase 49.5: lo que sale del perfil en otro idioma
+    copied: list[RenderWarning] = []  # fase 57.3: frases copiadas tal cual de la oferta
 
 
 def _prepare_render(
@@ -476,6 +478,7 @@ def _prepare_render(
             template_hash=template.file_hash(),
             files=files,
             untranslated=checks.untranslated_warnings(content, profile),
+            copied=copied.cv_warnings(content, profile, job.title, job.raw_text, extraction),
         )
 
     resolved = options.resolve(
@@ -541,6 +544,7 @@ def _store_render(
         warnings += files.layout_warnings
         warnings += fill_warnings(warnings, files.fill)
         warnings += prepared.untranslated
+        warnings += prepared.copied
         coverage = checks.keyword_coverage(files.text, extraction)
         row.keyword_coverage = coverage.model_dump(mode="json")
         too_long = store_files(session, row, docx_file, pdf_file, files.pages, warnings)
@@ -733,6 +737,7 @@ def check_fit(
         warnings += files.layout_warnings
         warnings += fill_warnings(warnings, files.fill)
         warnings += prepared.untranslated
+        warnings += prepared.copied
         return CvFitCheck(
             job_id=job_id,
             fits=files.pages <= prepared.resolved.max_pages,

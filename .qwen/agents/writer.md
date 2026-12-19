@@ -53,6 +53,9 @@ haz un plan breve (no se guarda):
    métrica > deseables > actualidad.
 3. **Vocabulario**: los términos literales de la oferta (skills, requisitos y responsabilidades)
    que el perfil respalda. Usa esa forma exacta, no un sinónimo, para que el ATS los encuentre.
+   Los términos, no las frases: redacta con tus palabras y con lo que hizo el candidato, sin copiar
+   frases enteras de la oferta (se nota). Si `check_cv_fit` o el render traen el aviso
+   `copied_from_offer`, reformula la frase que cita (`quote`) donde dice `location`.
 4. **Matriz de cobertura**: cada requisito de la oferta (los de `get_requirements_coverage`; si la
    extracción no tiene requisitos, cada skill obligatoria y deseable) → los logros, proyectos o
    skills del perfil que lo prueban, o hueco. **Todo requisito con prueba sale en el CV**, en el

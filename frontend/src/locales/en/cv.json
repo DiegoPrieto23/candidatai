@@ -94,7 +94,8 @@
     "nearly_empty_last_page": "Nearly empty last page",
     "text_layer": "Incomplete PDF text",
     "underfilled": "Room left on the page",
-    "untranslated": "Not translated"
+    "untranslated": "Not translated",
+    "copied_from_offer": "Phrase copied from the job posting"
   },
   "layout": {
     "page": "Page {{page}}",
@@ -105,6 +106,25 @@
     "fixByCode": {
       "underfilled": "There is room for more: \"Generate CV\" with your agent adds profile content relevant to the job, never filler. If the profile has nothing more to add, it can stay as it is."
     }
+  },
+  "copied": {
+    "summary_one": "1 phrase copied word for word from the job posting: it is best to rephrase it, as it shows.",
+    "summary_other": "{{count}} phrases copied word for word from the job posting: it is best to rephrase them, as it shows.",
+    "show": "Show",
+    "hide": "Hide",
+    "where": {
+      "subtitle": "Subtitle",
+      "summary": "Summary",
+      "experience": "Experience at {{name}}, achievement {{item}}",
+      "projects": "Project “{{name}}”, achievement {{item}}",
+      "paragraph": "Paragraph {{item}}",
+      "experience_noname": "A job, achievement {{item}}",
+      "projects_noname": "A project, achievement {{item}}"
+    },
+    "showAria_one": "Show the copied phrase",
+    "showAria_other": "Show the {{count}} copied phrases",
+    "hideAria_one": "Hide the copied phrase",
+    "hideAria_other": "Hide the {{count}} copied phrases"
   },
   "brief": {
     "label": "Instructions for this CV (optional)",

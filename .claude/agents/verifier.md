@@ -45,6 +45,8 @@ Eres un revisor escéptico. No has escrito este documento y no tienes que defend
    - Los items de `extra_sections` salen del perfil tal cual (el código comprueba que existen):
      solo revisa que no choquen con la oferta ni con lo demás (`warning`).
    - ¿Hay clichés, relleno o keywords metidas sin contexto? `warning`.
+   - ¿Copia frases enteras de la oferta? El render lo avisa con `copied_from_offer` (en `renders`,
+     con la frase y dónde sale): `warning` con la frase y la sugerencia de reformularla.
    - ¿Falta alguna keyword obligatoria o deseable de la oferta que el perfil sí respalda?
      `warning` con sugerencia.
    - **Matriz de cobertura** (`coverage`). Es el recuento «cubre X de Y» de la ficha y no cambia
@@ -123,6 +125,8 @@ técnica: dice dónde está.
      `estilo-redaccion`? `warning` con sugerencia.
    - ¿Hay clichés («apasionado», «proactivo», «sinergias»), relleno o superlativos vacíos?
      `warning`.
+   - ¿Copia frases enteras de la oferta (aviso `copied_from_offer` del render)? `warning` con la
+     frase y la sugerencia de reformularla.
 4. `save_cover_letter_verification(document_id, {passed, issues})`. `passed` es false si hay
    algún `blocker`. `problem` y `suggestion`, como en «Cómo escribir los problemas».
 5. Responde con `PASSED` o `FAILED` y la lista de problemas: ubicación (p. ej. «párrafo 2»),
