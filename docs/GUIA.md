@@ -450,7 +450,8 @@ El worker ejecuta las fuentes automáticas cada día a la hora de `connectors.da
    no respalda. El CV cubre cada requisito que el perfil prueba (la sección CV dice «Cubre 9 de 11
    requisitos» y cuáles faltan), llena la página sin relleno y va entero en el idioma de la oferta. En la ficha, la pestaña «Candidatura» muestra el CV a tamaño de lectura y,
    a su lado, un panel con:
-   - **Pedir cambios:** se escribe qué cambiar («el resumen más corto», «quita el proyecto X») y el
+   - **Pedir cambios:** se escribe qué cambiar («el resumen más corto», «quita el proyecto X»), o se
+     pulsan sugerencias como «Más corto» o «Que ocupe 1 página», que se combinan y se editan, y el
      agente (`correct-cv`) toca solo eso, sin inventar nada, y lo verifica. Si se pide que ocupe una
      página, una versión que no cabe no se guarda.
    - **Editar texto:** se cambian a mano el resumen y las viñetas, se quitan o reordenan logros con
@@ -466,7 +467,9 @@ El worker ejecuta las fuentes automáticas cada día a la hora de `connectors.da
    Documentos › CV».
 5. **Carta:** «Escribir carta» en la ficha (o `generate-cover-letter 42`), con el mismo desplegable
    que «Generar CV». Sigue las indicaciones generales (perfil) y las de la oferta (ficha); en segundo
-   plano, si no hay ninguna, usa las de por defecto. Sale a juego con el CV.
+   plano, si no hay ninguna, usa las de por defecto. Sale a juego con el CV. Para retocarla, «Qué
+   cambiar en la carta», con sugerencias como «Más corta» o «Más formal»: el agente
+   (`correct-cover-letter`) toca solo lo pedido y verifica la versión nueva.
 6. **Candidatura:** `prepare-application 42` prepara las respuestas de screening. En la ficha,
    «Preparar candidatura» abre un navegador propio (perfil en `data/browser-profile/`), rellena el
    formulario y se para. Tras la revisión, solo envía si se escribe el nombre de la empresa. Ante un

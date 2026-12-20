@@ -71,5 +71,27 @@
   "rewrite": "Rewrite",
   "copyText": "Copy text",
   "downloadTxt": "Download TXT",
-  "edit": "Edit"
+  "edit": "Edit",
+  "correction": {
+    "label": "What to change in the letter",
+    "placeholder": "For example: shorter, or open with the migration project.",
+    "hint": "The agent changes only this, without rewriting the letter, and verifies it. The previous one is kept. Everything comes from the profile and the job posting.",
+    "submit": "Request changes",
+    "pending": "Waiting for the agent:",
+    "cancel": "Cancel",
+    "asked": "Requested changes: {{text}}",
+    "groups": {
+      "length": "Length",
+      "tone": "Tone",
+      "content": "Content"
+    },
+    "suggest": {
+      "shorter": "Shorter",
+      "dropRepeated": "Remove what repeats the CV",
+      "formal": "More formal",
+      "warmer": "Warmer",
+      "figures": "Highlight an achievement with figures",
+      "company": "Say more about this company and the role"
+    }
+  }
 }

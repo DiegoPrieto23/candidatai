@@ -7,7 +7,7 @@ presenta con `CoverLetterRenderOptions`. La verificación reutiliza `CvVerificat
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.cv import CvLanguage, HexColor, PageSize, PhotoMode
 from app.schemas.profile import MAX_LETTER_WORDS, Id
@@ -55,6 +55,24 @@ class CoverLetterRenderOptions(_Strict):
     photo: PhotoMode = "auto"
     accent_color: HexColor | None = None
     page_size: PageSize | None = None
+
+
+MAX_CORRECTION = 2000
+
+
+class LetterCorrectionInput(_Strict):
+    """Lo que el usuario pide cambiar de la carta ya escrita (fase 57.6). Lo lee el agente como
+    dato: dice qué cambiar, nunca respalda un hecho."""
+
+    instruction: str = Field(min_length=1, max_length=MAX_CORRECTION)
+
+    @field_validator("instruction")
+    @classmethod
+    def _strip(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Hay que escribir qué cambiar.")
+        return value
 
 
 class CoverLetterBriefInput(_Strict):

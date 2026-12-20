@@ -1312,6 +1312,32 @@ export function useJobCoverLetter(jobId: number, enabled = true) {
     queryFn: () =>
       unwrap(api.GET('/jobs/{job_id}/cover-letter', { params: { path: { job_id: jobId } } })),
     enabled: enabled && Number.isInteger(jobId) && jobId > 0,
+    // Con cambios pedidos, hasta que el agente guarde la versión nueva (como la corrección del CV).
+    refetchInterval: (query) => (query.state.data?.info.correction ? 5000 : false),
+  })
+}
+
+/** Fase 57.6: qué cambiar de la carta vigente; lo aplica `correct-cover-letter`. */
+export function useRequestLetterCorrection(jobId: number) {
+  const invalidate = useInvalidateLetter(jobId)
+  return useMutation({
+    mutationFn: (instruction: string) =>
+      unwrap(
+        api.POST('/jobs/{job_id}/cover-letter/correction', {
+          params: { path: { job_id: jobId } },
+          body: { instruction },
+        }),
+      ),
+    onSuccess: () => invalidate(),
+  })
+}
+
+export function useCancelLetterCorrection(jobId: number) {
+  const invalidate = useInvalidateLetter(jobId)
+  return useMutation({
+    mutationFn: () =>
+      unwrap(api.POST('/jobs/{job_id}/cover-letter/correction/cancel', { params: { path: { job_id: jobId } } })),
+    onSuccess: () => invalidate(),
   })
 }
 

@@ -192,3 +192,94 @@ def test_letter_in_package_and_process(client: TestClient) -> None:
     assert not package["verified"] and not package["edited_by_user"]
     process = client.get(f"/jobs/{job_id}/process").json()
     assert process["documents"]["cover_letter_document_id"] == doc
+
+
+def test_correction_is_kept_until_the_agent_saves_a_new_version(client: TestClient) -> None:
+    """Fase 57.6: «Qué cambiar» se anota en la carta vigente; una edición a mano no lo atiende y la
+    carta que guarda el agente lo da por atendido, con el mismo diseño."""
+    job_id = approved_job(client)
+    url = f"/jobs/{job_id}/cover-letter/correction"
+    assert client.post(url, json={"instruction": "Más corta"}).status_code == 404  # sin carta
+    first = with_letter(job_id)
+    assert client.post(url, json={"instruction": "   "}).status_code == 422
+    saved = client.post(url, json={"instruction": "  Más corta\nMás formal  "})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["info"]["correction"] == "Más corta\nMás formal"
+    with session_scope() as session:
+        info = cover_letter.get_cover_letter(session, job_id=job_id)  # lo que lee el agente
+        assert info.correction == "Más corta\nMás formal"
+
+    edited = client.post(f"/jobs/{job_id}/cover-letter", json={**LETTER, "greeting": "Hola:"})
+    assert edited.status_code == 201
+    data = client.get(f"/jobs/{job_id}/cover-letter").json()["info"]
+    assert data["correction"] == "Más corta\nMás formal" and data["letter"]["instruction"] is None
+
+    content = CoverLetterContent.model_validate(LETTER)
+    with session_scope() as session:  # una carta redactada de nuevo no los atiende
+        cover_letter.save_cover_letter(session, job_id, content)
+    assert client.get(f"/jobs/{job_id}/cover-letter").json()["info"]["correction"]
+    with session_scope() as session, pytest.raises(cover_letter.LetterCorrectionConflictError):
+        cover_letter.save_cover_letter(session, job_id, content, correction="Más corta")
+
+    # Otro diseño en la vigente: la versión corregida lo repite.
+    current = client.get(f"/jobs/{job_id}/cover-letter").json()["info"]["letter"]
+    other = client.post(
+        f"/cover-letters/{current['document_id']}/renders",
+        json={"template_id": "carta-simple", "accent_color": "#1F6F5C"},
+    ).json()
+    client.post(f"/renders/{other['render_id']}/select")
+    with session_scope() as session:
+        doc_id = cover_letter.save_cover_letter(
+            session, job_id, content, correction="Más corta\nMás formal"
+        ).document_id
+    data = client.get(f"/jobs/{job_id}/cover-letter").json()["info"]
+    assert data["correction"] is None
+    assert data["letter"]["instruction"] == "Más corta\nMás formal"
+    assert data["letter"]["document_id"] == doc_id != first
+    render = data["letter"]["renders"][0]
+    assert render["template_id"] == "carta-simple"
+    assert render["options"]["accent_color"] == "#1F6F5C"
+
+
+def test_correction_can_be_cancelled(client: TestClient) -> None:
+    job_id = approved_job(client)
+    with_letter(job_id)
+    url = f"/jobs/{job_id}/cover-letter/correction"
+    client.post(url, json={"instruction": "Más cercana"})
+    client.post(url, json={"instruction": "Más formal"})  # sustituye a la anterior
+    info = client.get(f"/jobs/{job_id}/cover-letter").json()["info"]
+    assert info["correction"] == "Más formal"
+    cancelled = client.post(f"{url}/cancel")
+    assert cancelled.status_code == 200 and cancelled.json()["info"]["correction"] is None
+    with session_scope() as session, pytest.raises(cover_letter.LetterCorrectionConflictError):
+        content = CoverLetterContent.model_validate(LETTER)
+        cover_letter.save_cover_letter(session, job_id, content, correction="Más formal")
+
+
+def test_correction_only_while_the_letter_can_change(client: TestClient) -> None:
+    from app.services import agent_launch
+
+    job_id = approved_job(client)
+    with_letter(job_id)
+    url = f"/jobs/{job_id}/cover-letter/correction"
+    client.post(url, json={"instruction": "Más corta"})
+    sent = client.post(f"/jobs/{job_id}/events", json={"type": "applied_manually"})
+    assert sent.status_code == 201, sent.text
+    assert client.post(url, json={"instruction": "Más formal"}).status_code in (400, 409)
+    with session_scope() as session, pytest.raises(agent_launch.LaunchError, match="aprobada"):
+        agent_launch.check_target(session, "correct-cover-letter", job_id)
+
+
+def test_correct_letter_needs_a_letter_and_a_correction(client: TestClient) -> None:
+    from app.services import agent_launch
+
+    job_id = approved_job(client)
+    with session_scope() as session, pytest.raises(agent_launch.LaunchError, match="carta"):
+        agent_launch.check_target(session, "correct-cover-letter", job_id)
+    with_letter(job_id)
+    with session_scope() as session, pytest.raises(agent_launch.LaunchError, match="qué cambiar"):
+        agent_launch.check_target(session, "correct-cover-letter", job_id)
+    client.post(f"/jobs/{job_id}/cover-letter/correction", json={"instruction": "Más corta"})
+    with session_scope() as session:
+        prompt, _, _ = agent_launch.check_target(session, "correct-cover-letter", job_id)
+    assert "correct-cover-letter" in prompt and "Más corta" not in prompt

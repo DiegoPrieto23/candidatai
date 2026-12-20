@@ -273,6 +273,10 @@
         "running": "Redactando la carta…",
         "done": "Carta lista"
       },
+      "correct-cover-letter": {
+        "running": "Cambiando la carta…",
+        "done": "Carta actualizada"
+      },
       "research-company": {
         "running": "Investigando la empresa…",
         "done": "Dosier listo"

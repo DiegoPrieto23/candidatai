@@ -273,6 +273,10 @@
         "running": "Writing the letter…",
         "done": "Letter ready"
       },
+      "correct-cover-letter": {
+        "running": "Changing the cover letter…",
+        "done": "Cover letter updated"
+      },
       "research-company": {
         "running": "Researching the company…",
         "done": "Company brief ready"

@@ -444,8 +444,8 @@ portal sigue siendo lo que hacen con la app (las herramientas que llaman).
 
 ### En segundo plano y cola de encargos (fase 19; varios agentes en la 24.5)
 El desplegable de cada botón ofrece **«En segundo plano»** en `process-jobs`, `assess-fit`,
-`generate-cv`, `correct-cv`, `verify-cv`, `generate-cover-letter`, `translate-summary`,
-`research-company` y `prepare-interview` (en Codex, las de su lista `actions`; las dos últimas,
+`generate-cv`, `correct-cv`, `verify-cv`, `generate-cover-letter`, `correct-cover-letter`,
+`translate-summary`, `research-company` y `prepare-interview` (en Codex, las de su lista `actions`; las dos últimas,
 solo con Claude Code): el worker lanza tu agente sin ventana y un aviso
 dice cuándo termina; la sección «Coste» de la página «Agente» suma lo que gasta. Sale de `launch.headless`
 del manifiesto, con el mismo `unset_env`. La garantía es el **techo de herramientas**: la

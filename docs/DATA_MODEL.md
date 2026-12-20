@@ -220,7 +220,7 @@ Contenido de un documento (lo que escribe el agente). La presentación va en `do
 | job_id / profile_version_id | FK | |
 | kind | str | `cv`, `cover_letter` (fase 08c), `answers` |
 | language | str | `es`, `en` |
-| content | JSON | `CvContent`; en las cartas, `{letter: CoverLetterContent, instructions: {brief, preferences, max_words}}` (las indicaciones vigentes al guardar, respaldo de `user`); o `ApplicationAnswers` (`kind = answers`, fase 10.3). Con referencias a evidencias |
+| content | JSON | `CvContent`; en las cartas, `{letter: CoverLetterContent, instructions: {brief, preferences, max_words}}` (las indicaciones vigentes al guardar, respaldo de `user`), más `correction` (fase 57.6: los cambios pedidos a esa carta, aún sin aplicar; una carta nueva que no los aplica, a mano o redactada de nuevo, los arrastra) e `instruction` (los cambios que originaron esa versión). Sin migración; o `ApplicationAnswers` (`kind = answers`, fase 10.3). Con referencias a evidencias |
 | verification | JSON? | `{passed, issues[]}` del verificador |
 | edited_by_user | bool | Editado por el usuario en la UI (respuestas; cartas desde la 08c; CVs desde la 39). Cada edición es un documento nuevo: el anterior se conserva y manda el último |
 | base_document_id | FK documents? | CV: la versión de la que sale (al rehacerlo, corregirlo o editarlo), para decir qué cambió. Vacía en los anteriores a esta columna |

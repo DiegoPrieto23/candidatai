@@ -13620,6 +13620,242 @@
         }
       }
     },
+    "/jobs/{job_id}/cover-letter/correction": {
+      "post": {
+        "tags": [
+          "cover_letter"
+        ],
+        "summary": "Request Letter Correction",
+        "description": "Qué cambiar de la carta vigente; lo aplica el agente con `correct-cover-letter`.",
+        "operationId": "request_letter_correction",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterCorrectionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCoverLetter"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}/cover-letter/correction/cancel": {
+      "post": {
+        "tags": [
+          "cover_letter"
+        ],
+        "summary": "Cancel Letter Correction",
+        "description": "Retira los cambios pedidos que aún no ha aplicado el agente.",
+        "operationId": "cancel_letter_correction",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCoverLetter"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/cover-letters/{document_id}/renders": {
       "post": {
         "tags": [
@@ -27370,6 +27606,7 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
               "project-ideas",
@@ -28557,6 +28794,7 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
               "project-ideas",
@@ -28858,6 +29096,7 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
               "project-ideas",
@@ -29219,6 +29458,7 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
               "project-ideas",
@@ -32908,6 +33148,17 @@
                 "type": "null"
               }
             ]
+          },
+          "correction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction"
           }
         },
         "type": "object",
@@ -33103,6 +33354,17 @@
             },
             "type": "array",
             "title": "Renders"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
           }
         },
         "type": "object",
@@ -34569,6 +34831,7 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
               "project-ideas",
@@ -38306,6 +38569,7 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
               "project-ideas",
@@ -38574,6 +38838,23 @@
           "run_id"
         ],
         "title": "LaunchedRequest"
+      },
+      "LetterCorrectionInput": {
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Instruction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "instruction"
+        ],
+        "title": "LetterCorrectionInput",
+        "description": "Lo que el usuario pide cambiar de la carta ya escrita (fase 57.6). Lo lee el agente como\ndato: dice qué cambiar, nunca respalda un hecho."
       },
       "LetterParagraph": {
         "properties": {
@@ -42954,6 +43235,7 @@
                 "correct-cv",
                 "verify-cv",
                 "generate-cover-letter",
+                "correct-cover-letter",
                 "add-skills",
                 "training-plan",
                 "project-ideas",
@@ -45863,6 +46145,7 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
               "project-ideas",
@@ -49703,6 +49986,7 @@
                 "correct-cv",
                 "verify-cv",
                 "generate-cover-letter",
+                "correct-cover-letter",
                 "add-skills",
                 "training-plan",
                 "project-ideas",
@@ -49774,6 +50058,7 @@
                 "correct-cv",
                 "verify-cv",
                 "generate-cover-letter",
+                "correct-cover-letter",
                 "add-skills",
                 "training-plan",
                 "project-ideas",
@@ -49853,6 +50138,7 @@
                 "correct-cv",
                 "verify-cv",
                 "generate-cover-letter",
+                "correct-cover-letter",
                 "add-skills",
                 "training-plan",
                 "project-ideas",

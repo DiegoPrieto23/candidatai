@@ -9,6 +9,7 @@
   "correct-cv": "Applies only what you asked to correct, without rewriting the CV or adding anything that is not in your profile, and verifies the new version. The previous one is kept.",
   "verify-cv": "Independently checks that this version of the CV has nothing made up. It does not change the text.",
   "generate-cover-letter": "Writes the cover letter for this job following your instructions and using only your profile, and checks that nothing is made up. It is left on the job page, matching your CV.",
+  "correct-cover-letter": "Applies only the requested changes to the letter, without rewriting it or adding anything that is not in the profile, and verifies the new version. The previous one is kept.",
   "add-skills": "Adds to your profile the skills you marked as «I have it». It shows you the changes and asks before saving.",
   "training-plan": "Turns the skills you marked as «I do not have it» into a study plan with verified resources, estimated time and order.",
   "project-ideas": "Suggests 1 or 2 small projects you can show for each skill marked «I do not have it»: what to do, time, deliverable and how to add it to the profile.",

@@ -21,6 +21,7 @@ ActionId = Literal[
     "correct-cv",
     "verify-cv",
     "generate-cover-letter",
+    "correct-cover-letter",
     "add-skills",
     "training-plan",
     "project-ideas",
@@ -115,6 +116,8 @@ class Action:
     needs_cv: bool = False  # solo si la oferta ya tiene CV
     # Solo con una corrección pendiente: la orden no lleva su texto, lo lee el skill.
     needs_correction: bool = False
+    # Fase 57.6: lo mismo con la carta; los cambios pedidos se anotan en la carta vigente.
+    needs_letter_correction: bool = False
     # Fase 19: herramientas MCP (sin prefijo) con las que se puede lanzar en segundo plano. Vacío:
     # la acción solo se abre en una terminal (pregunta, usa tu navegador o la web).
     background: tuple[str, ...] = ()
@@ -454,6 +457,34 @@ ACTIONS: dict[ActionId, Action] = {
         steps=(
             Step("job", ("get_cover_letter", "save_cover_letter_brief", "get_extraction")),
             Step("profile", ("get_profile", "get_cv_content", "get_context")),
+            Step("write", ("save_cover_letter",)),
+            Step("verify", ("save_cover_letter_verification",)),
+            Step("done"),
+        ),
+    ),
+    # Fase 57.6: como `correct-cv`, sin rechazo propio: si no se puede aplicar nada, no guarda y el
+    # usuario cancela la petición en la ficha (como la guía de entrevista).
+    "correct-cover-letter": Action(
+        "Cambiar carta",
+        "Usa el skill correct-cover-letter de CandidatAI para la oferta {job_id}.",
+        needs_job=True,
+        stages=CV_STAGES,
+        wrong_stage="Solo se cambia la carta de una oferta aprobada.",
+        needs_letter_correction=True,
+        background=(
+            "get_cover_letter",
+            "get_extraction",
+            "get_requirements_coverage",  # la usa el rol `verifier`
+            "get_profile",
+            "get_cv_content",
+            "get_context",
+            "save_cover_letter",
+            "save_cover_letter_verification",
+            *ROLE_EXTRAS,
+        ),
+        roles=("verifier",),
+        steps=(
+            Step("read", ("get_cover_letter", "get_extraction", "get_profile")),
             Step("write", ("save_cover_letter",)),
             Step("verify", ("save_cover_letter_verification",)),
             Step("done"),
@@ -836,6 +867,10 @@ ENGLISH: dict[ActionId, tuple[str, str]] = {
     "generate-cover-letter": (
         "Write cover letter",
         "Use the CandidatAI generate-cover-letter skill for job {job_id}.",
+    ),
+    "correct-cover-letter": (
+        "Change cover letter",
+        "Use the CandidatAI correct-cover-letter skill for job {job_id}.",
     ),
     "add-skills": (
         "Add the ones I have to my profile",

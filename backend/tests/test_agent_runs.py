@@ -127,6 +127,7 @@ def test_only_these_actions_run_in_background() -> None:
         "correct-cv",
         "verify-cv",
         "generate-cover-letter",
+        "correct-cover-letter",
         "assistant",
         "translate-summary",
         "research-company",
@@ -294,6 +295,7 @@ CV_SKILLS = (
     "correct-cv",
     "verify-cv",
     "generate-cover-letter",
+    "correct-cover-letter",
     "prepare-application",
 )
 

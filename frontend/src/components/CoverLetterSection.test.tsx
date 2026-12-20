@@ -198,4 +198,89 @@ describe('Sección Carta de presentación', () => {
     expect(within(section).queryByRole('button', { name: 'Volver a redactar' })).not.toBeInTheDocument()
     expect(within(section).queryByRole('form', { name: 'Generar la carta' })).not.toBeInTheDocument()
   })
+
+  describe('Qué cambiar en la carta (fase 57.6)', () => {
+    const agent = {
+      available: true,
+      agent: 'claude',
+      reason: null,
+      background: { available: true, agent: 'claude', reason: null },
+      actions: [{ id: 'correct-cover-letter', label: 'Cambiar carta', needs_job: true, prompt: null, background: true }],
+    }
+
+    it('las sugerencias rellenan la caja y se guarda antes de lanzar el agente', async () => {
+      const calls = mockApi({
+        'GET /status': status(),
+        'GET /jobs/1': jobView({ stage: 'cv_ready' }),
+        'GET /jobs/1/cover-letter': jobCoverLetter(),
+        'GET /agent': agent,
+        'POST /jobs/1/cover-letter/correction': jobCoverLetter(),
+        'POST /agent/runs': { status: 202, body: { id: 1, status: 'queued' } },
+      })
+      renderApp('/jobs/1?tab=application')
+      const section = await screen.findByRole('region', { name: NAME })
+      const box = await within(section).findByLabelText('Qué cambiar en la carta')
+      const submit = within(section).getByRole('button', { name: 'Pedir cambios' })
+      expect(submit).toBeDisabled()
+      const length = within(section).getByRole('group', { name: 'Extensión' })
+      await userEvent.click(within(length).getByRole('button', { name: 'Más corta' }))
+      await userEvent.click(within(section).getByRole('button', { name: 'Más formal' }))
+      expect(box).toHaveValue('Más corta\nMás formal')
+      await userEvent.type(box, '\nEmpezar por la migración')
+
+      const group = submit.closest<HTMLElement>('[data-slot="agent-button"]')!
+      await userEvent.click(within(group).getByRole('button', { name: 'Más formas de lanzarlo' }))
+      await userEvent.click(await screen.findByRole('menuitem', { name: /En segundo plano/ }))
+      const isRun = (c: (typeof calls)[number]) => c.method === 'POST' && c.path === '/agent/runs'
+      await waitFor(() => expect(calls.some(isRun)).toBe(true))
+      const saved = calls.findIndex((c) => c.path === '/jobs/1/cover-letter/correction')
+      const launched = calls.findIndex(isRun)
+      expect(saved).toBeGreaterThanOrEqual(0)
+      expect(saved).toBeLessThan(launched)
+      expect(calls[saved].body).toEqual({ instruction: 'Más corta\nMás formal\nEmpezar por la migración' })
+      expect(calls[launched].body).toEqual({ lang: 'es', action: 'correct-cover-letter', job_id: 1 })
+    })
+
+    it('con cambios pendientes los enseña y se pueden cancelar; en inglés, las sugerencias en inglés', async () => {
+      const pending = jobCoverLetter({}, { content: { ...jobCoverLetter().info.letter!.content, language: 'en' } })
+      pending.info.correction = 'Shorter'
+      const calls = mockApi({
+        'GET /status': status(),
+        'GET /jobs/1': jobView({ stage: 'cv_ready' }),
+        'GET /jobs/1/cover-letter': pending,
+        'POST /jobs/1/cover-letter/correction/cancel': jobCoverLetter(),
+      })
+      renderApp('/jobs/1?tab=application')
+      const section = await screen.findByRole('region', { name: NAME })
+      expect(await within(section).findByText('Esperando al agente:')).toBeInTheDocument()
+      expect(await within(section).findByRole('button', { name: 'Say more about this company and the role' })).toBeInTheDocument()
+      await userEvent.click(within(section).getByRole('button', { name: /Cancelar/ }))
+      await waitFor(() =>
+        expect(calls.some((c) => c.method === 'POST' && c.path === '/jobs/1/cover-letter/correction/cancel')).toBe(true),
+      )
+    })
+
+    it('sin poder editar la carta no aparece', async () => {
+      mockApi({
+        'GET /status': status(),
+        'GET /jobs/1': jobView({ stage: 'applied' }),
+        'GET /jobs/1/cover-letter': jobCoverLetter({ can_edit: false }),
+      })
+      renderApp('/jobs/1?tab=application')
+      const section = await screen.findByRole('region', { name: NAME })
+      await within(section).findByText('Hola, equipo de Acme:')
+      expect(within(section).queryByLabelText('Qué cambiar en la carta')).not.toBeInTheDocument()
+    })
+
+    it('la carta que salió de unos cambios pedidos lo dice', async () => {
+      mockApi({
+        'GET /status': status(),
+        'GET /jobs/1': jobView({ stage: 'cv_ready' }),
+        'GET /jobs/1/cover-letter': jobCoverLetter({}, { instruction: 'Más corta' }),
+      })
+      renderApp('/jobs/1?tab=application')
+      const section = await screen.findByRole('region', { name: NAME })
+      expect(await within(section).findByText('Cambios pedidos: Más corta')).toBeInTheDocument()
+    })
+  })
 })

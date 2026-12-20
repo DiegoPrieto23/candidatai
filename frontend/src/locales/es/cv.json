@@ -142,9 +142,19 @@
     "cancel": "Cancelar",
     "declined": "El agente no ha podido aplicarla:",
     "suggest": {
-      "shorter": "Acorta el resumen",
-      "focus": "Da prioridad a lo que pide la oferta",
-      "keyword": "Menciona {{keyword}}"
+      "shorter": "Más corto",
+      "onePage": "Que ocupe 1 página",
+      "dropLeast": "Quitar lo menos relevante para esta oferta",
+      "formal": "Más formal",
+      "warmer": "Más cercano",
+      "figures": "Destacar los logros con cifras",
+      "focus": "Dar prioridad a lo que pide la oferta",
+      "keyword": "Mencionar {{keyword}}"
+    },
+    "groups": {
+      "length": "Extensión",
+      "tone": "Tono",
+      "content": "Contenido"
     }
   },
   "history": {

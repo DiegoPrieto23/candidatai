@@ -9,6 +9,7 @@
   "correct-cv": "Aplica solo las correcciones pedidas, sin rehacer el CV ni añadir nada que no esté en el perfil, y verifica la versión nueva. La anterior se conserva.",
   "verify-cv": "Comprueba de forma independiente que esta versión del CV no lleva nada inventado. No cambia el texto.",
   "generate-cover-letter": "Redacta la carta de presentación de esta oferta con las indicaciones y solo con datos del perfil, y la verifica para que no lleve nada inventado. Queda en la ficha, a juego con el CV.",
+  "correct-cover-letter": "Aplica solo los cambios pedidos a la carta, sin rehacerla ni añadir nada que no esté en el perfil, y verifica la versión nueva. La anterior se conserva.",
   "add-skills": "Añade al perfil las skills marcadas como «La tengo». Muestra los cambios y pregunta antes de guardar.",
   "training-plan": "Convierte las skills marcadas como «No la tengo» en un plan de estudio con recursos comprobados, tiempo estimado y orden.",
   "project-ideas": "Propone 1 o 2 proyectos pequeños y demostrables por cada skill marcada «No la tengo»: qué hacer, tiempo, entregable y cómo ponerlo en el perfil.",

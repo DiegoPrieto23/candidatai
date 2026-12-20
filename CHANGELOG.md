@@ -13,6 +13,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Añadido
 
+- **Sugerencias rápidas al corregir el CV o la carta.** Junto a «Qué corregir», botones agrupados
+  en extensión, tono y contenido («Más corto», «Que ocupe 1 página», «Destacar los logros con
+  cifras», «Más formal»…) que rellenan la petición en el idioma del documento; se combinan, se
+  quitan con otro clic y se puede añadir texto propio. La carta gana su propio «Qué cambiar en la
+  carta»: el agente toca solo lo pedido, con el mismo diseño, y verifica la versión nueva.
 - **Ideas de proyectos para las skills que faltan.** En «Habilidades por desarrollar», «Proponer
   proyectos» pide al agente 1 o 2 proyectos pequeños y demostrables por cada skill marcada «No la
   tengo» (como mucho 5), para cualquier profesión: qué hacer, tiempo estimado, qué entregable queda

@@ -12,6 +12,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Added
 
+- **Quick suggestions when correcting the CV or the letter.** Next to "What to correct", buttons
+  grouped by length, tone and content ("Shorter", "Fit on 1 page", "Highlight achievements with
+  figures", "More formal"…) fill in the request in the language of the document; combine them,
+  remove one with another click and add your own text. The letter gets its own "What to change in
+  the letter": your agent touches only what you ask, keeps the design and verifies the new version.
 - **Project ideas for the skills you are missing.** In "Skills to build", "Suggest projects" asks
   your agent for 1 or 2 small projects you can show for each skill marked "I do not have it" (5 at
   most), for any profession: what to do, estimated time, what deliverable is left and how to add it

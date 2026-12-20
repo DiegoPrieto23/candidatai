@@ -68,7 +68,9 @@ Argumentos: `job_id` y, opcionalmente, indicaciones para esta carta («máximo 1
    - el contacto, la fecha y el nombre los pone el código: `sign_off` es solo la despedida
      («Un saludo,»), sin tu nombre.
 4. `save_cover_letter(job_id, content)` sin `render_options` salvo que el usuario pida otro diseño
-   (por defecto va a juego con su CV). Si lo rechaza, corrige exactamente lo que dice y reintenta
+   (por defecto va a juego con su CV). Si `get_cover_letter` trae `correction` (cambios pedidos a la
+   carta anterior), no los atiendes tú: siguen pendientes para `correct-cover-letter`; dilo en el
+   resumen. Si lo rechaza, corrige exactamente lo que dice y reintenta
    (máximo 3 veces).
 
 ## 3. Verificar

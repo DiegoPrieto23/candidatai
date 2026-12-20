@@ -219,6 +219,9 @@ targets:
       generate-cover-letter:
         argument-hint: "[job_id] [indicaciones para esta carta]"
         allowed-tools: ["mcp:get_cover_letter", "mcp:get_extraction", "mcp:get_profile", "mcp:get_context", "mcp:get_cv_content"]
+      correct-cover-letter:
+        argument-hint: "[job_id]"
+        allowed-tools: ["mcp:get_cover_letter", "mcp:get_extraction", "mcp:get_profile", "mcp:get_context", "mcp:get_cv_content"]
       prepare-application:
         argument-hint: "[job_id] [preguntas pegadas o 'carta']"
         allowed-tools: ["mcp:get_extraction", "mcp:get_profile", "mcp:get_cv_content"]
@@ -362,6 +365,7 @@ targets:
           - correct-cv
           - verify-cv
           - generate-cover-letter
+          - correct-cover-letter
           # Fase 51.4: las del perfil, las conversacionales y los borradores (sin web: Codex no
           # pregunta cada página; sin `review-replies`: su subagente lee correos y Codex no acota
           # los subagentes, como con `process-jobs`). Sin probar con un modelo real (PENDIENTES).

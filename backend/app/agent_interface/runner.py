@@ -29,7 +29,11 @@ from app.services.documents.corrections import (
     CorrectionNotFoundError,
     CvVersionConflictError,
 )
-from app.services.documents.cover_letter import CoverLetterContentError, LetterNotFoundError
+from app.services.documents.cover_letter import (
+    CoverLetterContentError,
+    LetterCorrectionConflictError,
+    LetterNotFoundError,
+)
 from app.services.documents.importer import TemplateExistsError, TemplateImportError
 from app.services.documents.importer.paths import OutsideDataError
 from app.services.documents.pdf import PdfConversionError, PdfConverterUnavailableError
@@ -116,6 +120,7 @@ _ERROR_TYPES: tuple[tuple[type[Exception], str], ...] = (
     (CvVersionConflictError, "conflict"),
     (CvTooLongError, "too_long"),
     (LetterNotFoundError, "not_found"),
+    (LetterCorrectionConflictError, "conflict"),
     (RenderNotFoundError, "not_found"),
     (FileNotAvailableError, "not_found"),
     (TemplateNotFoundError, "not_found"),

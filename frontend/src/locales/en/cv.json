@@ -142,9 +142,19 @@
     "cancel": "Cancel",
     "declined": "Your agent could not apply it:",
     "suggest": {
-      "shorter": "Shorten the summary",
-      "focus": "Prioritize what the job asks for",
+      "shorter": "Shorter",
+      "onePage": "Fit on 1 page",
+      "dropLeast": "Remove what matters least for this job",
+      "formal": "More formal",
+      "warmer": "Warmer",
+      "figures": "Highlight achievements with figures",
+      "focus": "Prioritise what the job asks for",
       "keyword": "Mention {{keyword}}"
+    },
+    "groups": {
+      "length": "Length",
+      "tone": "Tone",
+      "content": "Content"
     }
   },
   "history": {

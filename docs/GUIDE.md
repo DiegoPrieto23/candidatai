@@ -453,7 +453,8 @@ The worker runs the automatic sources every day at `connectors.daily_at`
    “Covers 9 of 11 requirements” and which ones are missing), fills the page without filler and is
    entirely in the job's language. On the job page, the **Application** tab shows the CV at reading size
    with a panel beside it:
-   - **Ask for changes:** write what to change ("a shorter summary", "drop project X") and your
+   - **Ask for changes:** write what to change ("a shorter summary", "drop project X"), or press
+     suggestions such as **Shorter** or **Fit on 1 page**, which you can combine and edit, and your
      agent (`correct-cv`) changes only that, without inventing anything, and verifies it. If you
      ask for one page, a version that does not fit is not saved.
    - **Edit text:** change the summary and bullets yourself, remove or reorder achievements with
@@ -469,7 +470,10 @@ The worker runs the automatic sources every day at `connectors.daily_at`
    **My profile › Documents › CV**.
 5. **Cover letter:** **Write letter** on the job page (or `generate-cover-letter 42`), with the same
    drop-down as **Generate CV**. It follows your general instructions (profile) and the job's (job
-   page); in the background, if there are none, it uses the defaults. It matches the CV.
+   page); in the background, if there are none, it uses the defaults. It matches the CV. To adjust
+   it, use **What to change in the letter**, with suggestions such as **Shorter** or **More
+   formal**: your agent (`correct-cover-letter`) changes only what you ask and verifies the new
+   version.
 6. **Application:** `prepare-application 42` prepares the screening answers. On the job page,
    **Prepare application** opens a dedicated browser (profile in
    `data/browser-profile/`), fills in the form and stops. You review it, and it only submits if you

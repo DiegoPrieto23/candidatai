@@ -31,6 +31,7 @@ import { CopyButton } from '@/components/CopyButton'
 import { RenderWarnings } from '@/components/RenderWarnings'
 import { Reveal } from '@/components/Reveal'
 import { AgentButton } from '@/components/AgentButton'
+import { LetterCorrection } from '@/components/LetterCorrection'
 import { ErrorState, InlineCode } from '@/components/States'
 import { Button } from '@/components/ui/button'
 import { Choice } from '@/components/ui/choice'
@@ -569,6 +570,14 @@ export function CoverLetterSection({ job }: { job: JobView }) {
             // Con carta, las indicaciones ya cumplieron: quedan plegadas para retocarlas y rehacerla.
             <>
               <Letter data={data} jobId={job.id} />
+              {data.can_edit && (
+                <LetterCorrection
+                  jobId={job.id}
+                  language={data.info.letter.content.language}
+                  pending={data.info.correction ?? null}
+                  asked={data.info.letter.instruction ?? null}
+                />
+              )}
               <Reveal label={t('instructions.title')}>
                 <Instructions key={data.info.brief?.updated_at ?? 'none'} data={data} jobId={job.id} untitled />
               </Reveal>

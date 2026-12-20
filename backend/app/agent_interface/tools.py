@@ -22,6 +22,7 @@ from app.agent_interface.errors import ToolError
 from app.agent_interface.registry import CallContext, CliSpec, ToolSpec
 from app.core.validation import quoted, similar
 from app.schemas.cover_letter import (
+    MAX_CORRECTION,
     MAX_INSTRUCTIONS,
     CoverLetterContent,
     CoverLetterRenderOptions,
@@ -565,6 +566,15 @@ class SaveCoverLetterInput(_Input):
     render_options: CoverLetterRenderOptions | None = Field(
         default=None,
         description="Opciones del primer render; por defecto, a juego con el CV seleccionado.",
+    )
+    correction: str | None = Field(
+        default=None,
+        max_length=MAX_CORRECTION,
+        description=(
+            "Solo `correct-cover-letter`: el `correction` de `get_cover_letter` que aplica esta "
+            "carta, tal cual. Si ya no es el pendiente, no se guarda (`conflict`). Sin él, los "
+            "cambios pedidos siguen pendientes."
+        ),
     )
 
 
@@ -1426,7 +1436,12 @@ def _save_cover_letter(
     session: Session, args: SaveCoverLetterInput, ctx: CallContext
 ) -> letter.SaveLetterResult:
     return letter.save_cover_letter(
-        session, args.job_id, args.content, args.render_options, agent_name=ctx.client_name
+        session,
+        args.job_id,
+        args.content,
+        args.render_options,
+        agent_name=ctx.client_name,
+        correction=args.correction,
     )
 
 
@@ -2138,7 +2153,9 @@ TOOLS: tuple[ToolSpec, ...] = (
         output_model=letter.SaveLetterResult,
         handler=_save_cover_letter,
         cli=CliSpec(
-            path=("letter", "save"), arguments=("job_id",), file_keys=("content", "render_options")
+            path=("letter", "save"),
+            arguments=("job_id",),
+            file_keys=("content", "render_options", "correction"),
         ),
     ),
     ToolSpec(
