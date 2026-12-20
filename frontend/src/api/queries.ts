@@ -599,6 +599,63 @@ export function useRenameTemplate() {
   })
 }
 
+export type TemplateImportPreview = Schemas['ImportPreview']
+
+/** Fase 57.9a: copia una plantilla (de la app o tuya) como plantilla tuya. */
+export function useDuplicateTemplate() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ templateId, name }: { templateId: string; name?: string }) =>
+      unwrap(
+        api.POST('/templates/{template_id}/duplicate', {
+          params: { path: { template_id: templateId } },
+          body: { name: name ?? null },
+        }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.templates }),
+  })
+}
+
+/** Si una plantilla se puede exportar (sin datos personales) y qué imágenes lleva. */
+export function useCheckTemplateExport() {
+  return useMutation({
+    mutationFn: (templateId: string) =>
+      unwrap(api.GET('/templates/{template_id}/export/check', { params: { path: { template_id: templateId } } })),
+  })
+}
+
+/** Abre un `.cai-template`, lo comprueba y genera su vista previa; aún no se añade. */
+export function useStageTemplateImport() {
+  return useMutation({
+    mutationFn: (file: File) =>
+      unwrap(
+        api.POST('/templates/import', {
+          body: { file: file as unknown as string },
+          bodySerializer: () => {
+            const form = new FormData()
+            form.append('file', file)
+            return form
+          },
+        }),
+      ),
+  })
+}
+
+export function useAcceptTemplateImport() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ token, name }: { token: string; name?: string }) =>
+      unwrap(api.POST('/templates/import/{token}/accept', { params: { path: { token } }, body: { name: name ?? null } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.templates }),
+  })
+}
+
+export function useCancelTemplateImport() {
+  return useMutation({
+    mutationFn: (token: string) => unwrap(api.DELETE('/templates/import/{token}', { params: { path: { token } } })),
+  })
+}
+
 /** Las plantillas de la app que eliminaste de tu lista y se pueden restaurar. */
 export function useHiddenTemplates() {
   return useQuery({

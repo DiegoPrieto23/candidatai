@@ -12,6 +12,12 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Added
 
+- **Duplicate, export and import templates.** In "My profile → CV templates", each card's "···"
+  menu duplicates a template (also one of the app's, to tweak it without losing it) and exports it
+  to a `.cai-template` file to pass it on to someone else. Before exporting, the app checks that it
+  carries no personal data (your profile's name, email, phone, links or photo) and shows the images
+  it includes. "Import a template" checks it like a template made from a CV and shows its preview
+  before adding it.
 - **Profile meter.** In "My profile", how complete your profile is (0 to 100) and what to improve
   first: achievements without a figure, jobs without achievements, an empty summary, few STAR
   stories, projects or certifications without a link… The app works it out, with no agent, with

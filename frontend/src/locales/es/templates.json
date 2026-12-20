@@ -100,5 +100,43 @@
     "intro": "Plantillas de la app quitadas de la lista. Siguen en el programa y se pueden restaurar en cualquier momento.",
     "restore": "Restaurar",
     "restoreAria": "Restaurar {{name}}"
+  },
+  "share": {
+    "menu": "Más acciones de «{{name}}»",
+    "duplicate": "Duplicar",
+    "copyName": "{{name}} (copia)",
+    "export": "Exportar a un fichero",
+    "import": "Importar una plantilla",
+    "chooseFile": "Elegir un fichero de plantilla",
+    "checking": "Comprobando…",
+    "blockedTitle": "«{{name}}» no se puede exportar",
+    "blockedBody": "La plantilla lleva datos personales. Hay que quitarlos antes de compartirla (por ejemplo, rehaciéndola desde un CV sin ellos).",
+    "personalData": "Datos personales encontrados",
+    "what": {
+      "name": "El nombre del perfil",
+      "email": "Un correo electrónico",
+      "phone": "Un teléfono",
+      "link": "Un enlace del perfil",
+      "photo": "La foto del perfil"
+    },
+    "imagesTitle": "Revisar las imágenes de «{{name}}»",
+    "imagesBody": "La plantilla lleva estas imágenes. Conviene comprobar que ninguna es personal antes de compartirla.",
+    "images": "Imágenes de la plantilla",
+    "exportAnyway": "Exportar",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "importTitle": "Importar «{{name}}»",
+    "importMeta_one": "{{engine}} · {{count}} columna",
+    "importMeta_other": "{{engine}} · {{count}} columnas",
+    "engineHtml": "Solo PDF",
+    "engineDocx": "PDF y Word",
+    "importPreview": "Vista previa de «{{name}}» con la candidata de ejemplo",
+    "noPreview": "Sin vista previa",
+    "checkTitle": "Comprobación",
+    "valid": "Estructura válida, sin código ni recursos de internet: se puede añadir.",
+    "issues": "Problemas de la plantilla",
+    "nameLabel": "Nombre en la lista",
+    "renamed": "Ya hay una plantilla con este identificador: se añadirá como «{{id}}».",
+    "add": "Añadir la plantilla"
   }
 }

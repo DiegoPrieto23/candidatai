@@ -409,7 +409,7 @@ Desde la 08c, `ats-simple`, `clasica-foto` y `moderna-2col` traen también su `l
 
 ## Renombrar, eliminar y restaurar
 
-En «Mi perfil → Plantillas de CV», todas las plantillas tienen «Usar por defecto» y «Eliminar»:
+En «Mi perfil → Plantillas de CV», todas las plantillas tienen «Usar por defecto» y, en su menú «···», «Eliminar»:
 
 - **Las tuyas** (`data/templates/`) se renombran con el lápiz (solo cambia el nombre que se ve: el
   `id` sigue igual, porque los CVs ya hechos lo usan) y se eliminan de verdad, junto con el CV que
@@ -421,6 +421,46 @@ En «Mi perfil → Plantillas de CV», todas las plantillas tienen «Usar por de
 - Si la eliminada era tu plantilla por defecto, deja de serlo y la elige la app. Las reglas de
   `template_rules` no se tocan: si piden una plantilla que falta, la app avisa y sigue con la
   siguiente opción.
+
+## Duplicar, exportar e importar
+
+En el menú «···» de cada tarjeta de «Mi perfil → Plantillas de CV»:
+
+- **Duplicar** copia la carpeta de la plantilla (de la app o tuya) a `data/templates/<id>-copia`
+  (o `-copia-2`…) como plantilla tuya, con «(copia)» en el nombre. No copia el CV original del que
+  salió (`source.*`). Así se retoca una de la app sin perderla.
+- **Exportar a un fichero** descarga `<id>.cai-template`. Antes, la app comprueba que no lleva
+  datos personales: ni el nombre, el correo, el teléfono o los enlaces de tu perfil, ni correos o
+  teléfonos con forma de dato real (los de ejemplo, como `@example.com`, no cuentan), ni tu foto
+  (en la carpeta o dentro del Word). Si encuentra alguno, no exporta y dice en qué fichero. Si la
+  plantilla lleva imágenes, las enseña para que compruebes que ninguna es personal. Nunca van el
+  CV original ni las previews, y los Word salen sin autor en sus propiedades. La comprobación busca
+  lo que el perfil tiene ahora (el nombre completo, no solo el de pila) y lo que tiene forma de
+  correo o teléfono: ayuda, pero no sustituye a mirar el fichero antes de compartirlo.
+- **Importar una plantilla** (junto a «Todas las plantillas») abre un `.cai-template` en una
+  carpeta temporal de `data/tmp/` sin fiarse de él: sin rutas fuera de la carpeta, como mucho 80
+  ficheros y 20 MB, solo los tipos de una plantilla (`template.yaml`, `.docx`, `.html`, `.css`,
+  fuentes, PNG o JPG y la licencia de las fuentes en `.txt`; ni SVG ni ejecutables) y Word sin
+  macros, objetos incrustados ni recursos de internet (también con límites de tamaño dentro del
+  Word), y un `template.yaml` sin anclas ni alias de YAML. El CV original y las previews que traiga
+  se descartan. Lo valida igual que una plantilla creada desde un CV (variables
+  del contrato, saneado del motor html y un render con la candidata de ejemplo) y enseña su vista
+  previa. Solo con «Añadir la plantilla» pasa a `data/templates/`; si ya hay una con ese `id`, entra
+  con otro (`<id>-2`).
+
+### El formato `.cai-template`
+
+Un zip con los ficheros de la carpeta de la plantilla, tal cual, y un `cai-template.json`:
+
+```json
+{ "format": 1, "id": "elegante", "name": "Elegante", "engine": "html", "exported_at": "2026-12-20T10:00:00+00:00" }
+```
+
+`format` es la versión del formato (hoy, `1`): un fichero de otra versión no se importa. Al
+importarlo, `id` y `origin` de `template.yaml` se reescriben (`origin: user`) y se quita
+`source_file`. Una carpeta de plantilla comprimida con ese `cai-template.json` es un
+`.cai-template`: es el formato de las plantillas compartidas de `templates/community/` (ver su
+README).
 
 ## Cartas de presentación (fase 08c)
 

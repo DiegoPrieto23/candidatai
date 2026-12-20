@@ -100,5 +100,43 @@
     "intro": "App templates you removed from your list. They are still in the program: restore them any time.",
     "restore": "Restore",
     "restoreAria": "Restore {{name}}"
+  },
+  "share": {
+    "menu": "More actions for «{{name}}»",
+    "duplicate": "Duplicate",
+    "copyName": "{{name}} (copy)",
+    "export": "Export to a file",
+    "import": "Import a template",
+    "chooseFile": "Choose a template file",
+    "checking": "Checking…",
+    "blockedTitle": "«{{name}}» cannot be exported",
+    "blockedBody": "The template contains personal data. It must be removed before sharing it (for example, by recreating it from a CV without it).",
+    "personalData": "Personal data found",
+    "what": {
+      "name": "The profile name",
+      "email": "An email address",
+      "phone": "A phone number",
+      "link": "A profile link",
+      "photo": "The profile photo"
+    },
+    "imagesTitle": "Review the images in «{{name}}»",
+    "imagesBody": "The template includes these images. It is advisable to check that none of them is personal before sharing it.",
+    "images": "Template images",
+    "exportAnyway": "Export",
+    "close": "Close",
+    "cancel": "Cancel",
+    "importTitle": "Import «{{name}}»",
+    "importMeta_one": "{{engine}} · {{count}} column",
+    "importMeta_other": "{{engine}} · {{count}} columns",
+    "engineHtml": "PDF only",
+    "engineDocx": "PDF and Word",
+    "importPreview": "Preview of «{{name}}» with the sample candidate",
+    "noPreview": "No preview",
+    "checkTitle": "Check",
+    "valid": "Valid structure, with no code or internet resources: it can be added.",
+    "issues": "Template problems",
+    "nameLabel": "Name in the list",
+    "renamed": "A template with this identifier already exists: it will be added as «{{id}}».",
+    "add": "Add the template"
   }
 }

@@ -13,6 +13,12 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Añadido
 
+- **Duplicar, exportar e importar plantillas.** En «Mi perfil → Plantillas de CV», el menú «···»
+  de cada tarjeta duplica una plantilla (también una de la app, para retocarla sin perderla) y la
+  exporta a un fichero `.cai-template` para pasársela a otra persona. Antes de exportar, la app
+  comprueba que no lleva datos personales (nombre, correo, teléfono, enlaces o foto del perfil) y
+  enseña las imágenes que lleva. «Importar una plantilla» la comprueba igual que una creada desde un
+  CV y enseña su vista previa antes de añadirla.
 - **Medidor del perfil.** En «Mi perfil», lo completo que está el perfil (de 0 a 100) y qué mejorar
   primero: logros sin cifra, experiencias sin logros, resumen vacío, pocas historias STAR,
   proyectos o certificaciones sin enlace… Lo calcula la app, sin agente, con pesos según el sector

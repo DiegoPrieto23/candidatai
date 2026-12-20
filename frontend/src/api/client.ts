@@ -139,6 +139,10 @@ export const fileUrls = {
   letterText: (documentId: number) => `${API_URL}/cover-letters/${documentId}/text`,
   templatePreview: (templateId: string) =>
     `${API_URL}/templates/${encodeURIComponent(templateId)}/preview.png`,
+  /** La plantilla en un fichero `.cai-template` para compartirla (fase 57.9a). */
+  templateExport: (templateId: string) => `${API_URL}/templates/${encodeURIComponent(templateId)}/export`,
+  /** La vista previa de una plantilla que se está importando. */
+  templateImportPreview: (token: string) => `${API_URL}/templates/import/${encodeURIComponent(token)}/preview.png`,
   /** Primera página del CV original del que se creó la plantilla. */
   templateSource: (templateId: string) =>
     `${API_URL}/templates/${encodeURIComponent(templateId)}/source.png`,

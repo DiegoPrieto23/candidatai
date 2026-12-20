@@ -44,7 +44,7 @@ frontend/         Vite + React + TypeScript
                   (salvo .agents/mcp_config.json, que es generado)
 .claude/ .codex/ .opencode/ .qwen/ .mcp.json opencode.json
                   GENERADOS desde .agents/ con scripts/sync_agents.py
-templates/        plantillas de CV integradas (sin datos personales)
+templates/        plantillas de CV integradas (sin datos personales); community/, formato de las compartidas
 extension/        extensión «Enviar a CandidatAI»
 config/           policies.yaml y listas genéricas (sin datos personales)
 demo/             candidato y ofertas ficticios
