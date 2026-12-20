@@ -1298,6 +1298,49 @@ describe('Mi perfil: sector', () => {
   })
 })
 
+describe('Mi perfil: dónde se busca', () => {
+  it('sin país, se busca en España; elegir uno con ciudad y remoto los escribe en las preferencias', async () => {
+    const calls = mockApi({ ...BASE, 'PUT /profile/sections/preferences': saved('preferences') })
+    renderApp('/perfil')
+    const block = await screen.findByRole('region', { name: 'Dónde se busca' })
+    expect(within(block).getByText('España')).toBeInTheDocument()
+    expect(within(block).getByText('Sin elegir: se busca en España.')).toBeInTheDocument()
+    await userEvent.click(within(block).getByRole('button', { name: 'Cambiar' }))
+    await userEvent.click(within(block).getByRole('button', { name: /México/ }))
+    await userEvent.type(within(block).getByLabelText('Ciudad o región (opcional)'), 'Monterrey')
+    await userEvent.click(within(block).getByRole('checkbox', { name: 'También ofertas en remoto de cualquier país' }))
+    await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      const body = calls.find((c) => c.method === 'PUT' && c.path === '/profile/sections/preferences')?.body as { content: Record<string, unknown> }
+      expect(body.content).toMatchObject({ search_country: 'MX', search_region: 'Monterrey', remote_international: true })
+      expect(body.content).not.toHaveProperty('search_country_other')
+      expect(body.content.roles).toEqual(['Data Engineer'])
+    })
+  })
+
+  it('un país que no está en la lista se escribe a mano', async () => {
+    const calls = mockApi({
+      ...BASE,
+      'GET /profile/editable': { ...EDITABLE, profile: { ...PROFILE, preferences: { ...PROFILE.preferences, search_country: 'MX', remote_international: true } } },
+      'PUT /profile/sections/preferences': saved('preferences'),
+    })
+    renderApp('/perfil')
+    const block = await screen.findByRole('region', { name: 'Dónde se busca' })
+    expect(within(block).getByText('México')).toBeInTheDocument()
+    expect(within(block).getByText('+ remoto internacional')).toBeInTheDocument()
+    await userEvent.click(within(block).getByRole('button', { name: 'Cambiar' }))
+    await userEvent.click(within(block).getByRole('button', { name: /Otro país/ }))
+    await userEvent.click(within(block).getByRole('combobox', { name: 'Otro país' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'No está en la lista' }))
+    await userEvent.type(within(block).getByLabelText('¿Cuál?'), 'Bolivia')
+    await userEvent.click(within(block).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      const body = calls.find((c) => c.method === 'PUT' && c.path === '/profile/sections/preferences')?.body as { content: Record<string, unknown> }
+      expect(body.content).toMatchObject({ search_country: 'other', search_country_other: 'Bolivia', remote_international: true })
+    })
+  })
+})
+
 describe('Mi perfil para cualquier profesión (fase 55.4)', () => {
   const withProfile = (changes: Record<string, unknown>) => ({
     ...BASE,
@@ -1361,5 +1404,113 @@ describe('Mi perfil para cualquier profesión (fase 55.4)', () => {
     const dialog = await screen.findByRole('dialog')
     await userEvent.type(within(dialog).getByRole('combobox', { name: /Categoría/ }), 'cad')
     expect(await screen.findByRole('option', { name: 'Diseño y CAD' })).toBeInTheDocument()
+  })
+})
+
+describe('Mi perfil: nombre del fichero al descargar (fase 57.1)', () => {
+  async function openCv() {
+    renderApp('/perfil')
+    await openTab('Documentos')
+    const cv = await screen.findByRole('region', { name: 'CV' })
+    await userEvent.click(within(cv).getByRole('button', { name: 'Editar «CV»' }))
+    return cv
+  }
+
+  it('enseña el ejemplo en vivo con el nombre del perfil y guarda el patrón', async () => {
+    const calls = mockApi({ ...BASE, 'PUT /profile/sections/preferences': saved('preferences') })
+    const cv = await openCv()
+    const field = within(cv).getByLabelText('Nombre del fichero al descargar')
+    expect(field).toHaveAttribute('placeholder', '{nombre}_{apellido}_{documento}_{empresa}')
+    const preview = within(cv).getByRole('list', { name: 'Así quedan los ficheros' })
+    expect(within(preview).getByText('Lucia_Varela_CV_Acme.pdf')).toBeInTheDocument()
+    expect(within(preview).getByText('Lucia_Varela_Resume_Acme.pdf')).toBeInTheDocument()
+    expect(within(preview).getByText('Lucia_Varela_Carta_Acme.pdf')).toBeInTheDocument()
+
+    await userEvent.click(field)
+    await userEvent.paste('{documento}-{nombre}-{puesto}')
+    expect(within(preview).getByText('CV-Lucia-Responsable_de_proyectos.pdf')).toBeInTheDocument()
+    await userEvent.click(within(cv).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => {
+      const body = calls.find((c) => c.method === 'PUT' && c.path === '/profile/sections/preferences')?.body as {
+        content: { cv: Record<string, unknown> }
+      }
+      expect(body.content.cv.file_name).toBe('{documento}-{nombre}-{puesto}')
+    })
+  })
+
+  it('una variable desconocida se señala y oculta el ejemplo', async () => {
+    mockApi(BASE)
+    const cv = await openCv()
+    await userEvent.click(within(cv).getByLabelText('Nombre del fichero al descargar'))
+    await userEvent.paste('{nombre}_{edad}')
+    expect(within(cv).getByText('Variable desconocida: {edad}.')).toBeInTheDocument()
+    expect(within(cv).queryByRole('list', { name: 'Así quedan los ficheros' })).not.toBeInTheDocument()
+  })
+})
+
+describe('Medidor del perfil (fase 57.7)', () => {
+  const check = (id: string, changes: Record<string, unknown> = {}) => ({
+    id,
+    status: 'todo',
+    weight: 10,
+    done: 0,
+    total: 1,
+    gain: 5,
+    block: 'personal',
+    action: null,
+    missing: [],
+    ...changes,
+  })
+  const meter = (changes: Record<string, unknown> = {}) => ({
+    score: 68,
+    sector: 'technology',
+    checks: [
+      check('achievement_figures', { done: 7, total: 11, gain: 9, block: 'experience', action: 'expand' }),
+      check('stories', { done: 0, total: 3, gain: 8, block: 'stories', action: 'propose-stories' }),
+      check('languages', { status: 'ok', done: 1, gain: 0, block: 'languages' }),
+      check('credential', { status: 'not_applicable', gain: 0, block: 'certifications' }),
+    ],
+    top: ['achievement_figures', 'stories'],
+    not_applicable: 1,
+    counted: 3,
+    ...changes,
+  })
+
+  it('enseña el porcentaje y lo primero que mejorar, lleva a su bloque y marca «No aplica»', async () => {
+    const calls = mockApi({
+      ...BASE,
+      'GET /profile/meter': meter(),
+      'POST /profile/meter/stories/not-applicable': meter({ top: ['achievement_figures'] }),
+      'POST /profile/meter/credential/not-applicable': meter(),
+    })
+    renderApp('/perfil')
+    const card = await screen.findByRole('region', { name: 'Perfil completo' })
+    expect(within(card).getByRole('progressbar', { name: 'Perfil completo al 68 %' })).toBeInTheDocument()
+    expect(within(card).getByText('4 de 11 logros sin cifra')).toBeInTheDocument()
+    expect(within(card).getByText('Sube 9 puntos')).toBeInTheDocument()
+    expect(within(card).getByText('Sin historias STAR')).toBeInTheDocument()
+    expect(within(card).queryByText('Sin idiomas')).not.toBeInTheDocument() // ya está bien
+    expect(within(card).getAllByRole('button', { name: 'Pedir ayuda' })).toHaveLength(2)
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Ir a Historias STAR' }))
+    expect(await screen.findByRole('tab', { name: 'Experiencia y formación', selected: true })).toBeInTheDocument()
+
+    await userEvent.click(within(card).getByRole('button', { name: 'No aplica: Sin historias STAR' }))
+    await waitFor(() =>
+      expect(calls.find((c) => c.path === '/profile/meter/stories/not-applicable')?.body).toEqual({ not_applicable: true }),
+    )
+
+    await userEvent.click(within(card).getByRole('button', { name: '1 punto marcado «No aplica»' }))
+    await userEvent.click(within(card).getByRole('button', { name: 'Volver a contar' }))
+    await waitFor(() =>
+      expect(calls.find((c) => c.path === '/profile/meter/credential/not-applicable')?.body).toEqual({ not_applicable: false }),
+    )
+  })
+
+  it('sin nada pendiente lo dice', async () => {
+    mockApi({ ...BASE, 'GET /profile/meter': meter({ score: 100, top: [], checks: [], not_applicable: 0, counted: 5 }) })
+    renderApp('/perfil')
+    const card = await screen.findByRole('region', { name: 'Perfil completo' })
+    expect(within(card).getByText(/Nada pendiente/)).toBeInTheDocument()
   })
 })

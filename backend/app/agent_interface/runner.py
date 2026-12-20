@@ -29,7 +29,11 @@ from app.services.documents.corrections import (
     CorrectionNotFoundError,
     CvVersionConflictError,
 )
-from app.services.documents.cover_letter import CoverLetterContentError, LetterNotFoundError
+from app.services.documents.cover_letter import (
+    CoverLetterContentError,
+    LetterCorrectionConflictError,
+    LetterNotFoundError,
+)
 from app.services.documents.importer import TemplateExistsError, TemplateImportError
 from app.services.documents.importer.paths import OutsideDataError
 from app.services.documents.pdf import PdfConversionError, PdfConverterUnavailableError
@@ -54,6 +58,7 @@ from app.services.mail_sources import (
     MailSourceNotAllowedError,
     MailSourceNotFoundError,
 )
+from app.services.manual_stage import ChangeNotFoundError
 from app.services.matching.service import AssessmentContentError
 from app.services.network import NetworkContactNotFoundError
 from app.services.pipeline import InvalidTransitionError
@@ -66,6 +71,7 @@ from app.services.profile_editor import (
 )
 from app.services.profile_proposals import SourceDocumentNotFoundError
 from app.services.profile_suggestions import SuggestionClosedError, SuggestionNotFoundError
+from app.services.project_ideas import ProjectIdeaNotFoundError
 from app.services.prompts import PromptNotFoundError
 from app.services.received_offers import ReceivedOfferNotFoundError
 from app.services.replies import ReplyNotFoundError, ReplyResolvedError
@@ -76,6 +82,7 @@ logger = logging.getLogger(__name__)
 _ERROR_TYPES: tuple[tuple[type[Exception], str], ...] = (
     (JobNotFoundError, "not_found"),
     (ExtractionNotFoundError, "not_found"),
+    (ProjectIdeaNotFoundError, "not_found"),
     (ProfileNotFoundError, "not_found"),
     (NothingToUndoError, "not_found"),
     (StyleSampleNotFoundError, "not_found"),
@@ -102,6 +109,7 @@ _ERROR_TYPES: tuple[tuple[type[Exception], str], ...] = (
     (BrowsingNotAllowedError, "not_allowed"),
     (PriorityConflictError, "conflict"),
     (MilestoneNotFoundError, "not_found"),
+    (ChangeNotFoundError, "not_found"),
     (InterviewNotAllowedError, "not_allowed"),
     (ContactNotFoundError, "not_found"),
     (ReceivedOfferNotFoundError, "not_found"),
@@ -112,6 +120,7 @@ _ERROR_TYPES: tuple[tuple[type[Exception], str], ...] = (
     (CvVersionConflictError, "conflict"),
     (CvTooLongError, "too_long"),
     (LetterNotFoundError, "not_found"),
+    (LetterCorrectionConflictError, "conflict"),
     (RenderNotFoundError, "not_found"),
     (FileNotAvailableError, "not_found"),
     (TemplateNotFoundError, "not_found"),

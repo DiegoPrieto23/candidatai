@@ -175,7 +175,13 @@ def writer_reads(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_cv_and_letter_fit_a_config_ceiling_now() -> None:
     """Fase 48.1a: `writer` y `verifier` piden las políticas con `get_policies`: sin leer ficheros,
     el CV y la carta caben en una configuración propia (OpenCode, Codex)."""
-    for action in ("generate-cv", "correct-cv", "verify-cv", "generate-cover-letter"):
+    for action in (
+        "generate-cv",
+        "correct-cv",
+        "verify-cv",
+        "generate-cover-letter",
+        "correct-cover-letter",
+    ):
         assert agent_run_config.ceiling_problem(action) is None
         agent_run_config.build(action, RUN_CONFIG, OC_PREFIX)
 

@@ -12,6 +12,7 @@ const PROFILE_ACTIONS = new Set<string>([
   'improve-profile-item',
   'propose-stories',
   'add-skills',
+  'add-projects',
   'translate-summary',
   'expand',
 ])
@@ -25,7 +26,7 @@ export function resultLink(task: Pick<AgentTaskView, 'action' | 'job_id'>): stri
   if (action === 'configure-platforms') return '/fuentes/plataformas'
   if (PROFILE_ACTIONS.has(action)) return '/perfil'
   // Fase 51.3: sin oferta, lo que hacen se ve en su página.
-  if (action === 'training-plan') return '/perfil/skills'
+  if (action === 'training-plan' || action === 'project-ideas') return '/perfil/skills'
   if (action === 'review-search') return '/resultados'
   if (action === 'broaden-search') return '/buscar'
   if (action === 'draft-follow-ups') return '/procesos'
@@ -69,6 +70,9 @@ const NAMED_TOOLS = new Set([
   'get_market_data',
   'get_training_plan',
   'save_training_plan',
+  'get_project_ideas',
+  'save_project_ideas',
+  'mark_project_idea_in_profile',
   'save_interview_notes',
   'save_message_draft',
   'get_interviews',

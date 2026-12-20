@@ -156,7 +156,7 @@ describe('Mi perfil', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Crear el perfil' }))
     await waitFor(() =>
       expect(calls.find((c) => c.method === 'POST' && c.path === '/profile')?.body).toEqual({
-        name: 'Demo Persona', headline: 'Analista', role: 'Data Analyst', seniority: ['mid'], summary: null, language: 'es',
+        name: 'Demo Persona', headline: 'Analista', role: 'Data Analyst', seniority: ['mid'], summary: null, remote_international: false, language: 'es',
       }),
     )
     // El editor, con sus pestañas.

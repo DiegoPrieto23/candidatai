@@ -32,6 +32,17 @@ from app.services.normalize import fold
 RenderFix = Literal["template", "content"]
 
 
+CopiedSection = Literal["subtitle", "summary", "experience", "projects", "paragraph"]
+
+
+class CopiedLocation(BaseModel):
+    """Dónde sale en el CV o la carta una frase copiada de la oferta (aviso `copied_from_offer`)."""
+
+    section: CopiedSection
+    name: str | None = Field(default=None, exclude_if=lambda v: v is None)  # empresa o proyecto
+    item: int | None = Field(default=None, exclude_if=lambda v: v is None)  # logro o párrafo, de 1
+
+
 class RenderWarning(BaseModel):
     code: str
     message: str
@@ -39,6 +50,9 @@ class RenderWarning(BaseModel):
     # recortar contenido). Las demás no los llevan.
     page: int | None = Field(default=None, exclude_if=lambda v: v is None)
     fix: RenderFix | None = Field(default=None, exclude_if=lambda v: v is None)
+    # Fase 57.3 (`copied_from_offer`): la frase tal como está en la oferta y dónde sale.
+    quote: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    location: CopiedLocation | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class OfferContext(BaseModel):
@@ -284,6 +298,7 @@ def resolve(
             and photo_allowed_by_policy(profile, offer.countries)
         )
 
+    hidden = list(options.hidden_sections) or list(meta.style.hidden_sections)
     return ResolvedOptions(
         template_id=meta.id,
         template_source=source,
@@ -291,7 +306,8 @@ def resolve(
         photo=photo,
         accent_color=accent,
         max_pages=options.max_pages or profile.preferences.cv.max_pages or meta.page.max_pages,
-        hidden_sections=sorted(set(options.hidden_sections), key=options.hidden_sections.index),
+        # Sin secciones pedidas para esta oferta, las que la plantilla oculta por defecto (57.9b).
+        hidden_sections=sorted(set(hidden), key=hidden.index),
         page_size=options.page_size or meta.page.size,
         offer=offer,
         warnings=warnings,

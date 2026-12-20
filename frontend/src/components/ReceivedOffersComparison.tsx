@@ -45,8 +45,8 @@ export function ReceivedOffersComparison() {
   const rows: Row[] = [
     { label: t('rows.annualBase'), cell: (o) => money(o.annual_base, o.offer.currency, o.approximate) },
     { label: t('rows.annualTotal'), cell: (o) => money(o.annual_total, o.offer.currency, o.approximate) },
-    { label: t('rows.baseVsFloor'), cell: (o) => <Diff value={o.floor_diff_base} currency="EUR" /> },
-    { label: t('rows.totalVsFloor'), cell: (o) => <Diff value={o.floor_diff_total} currency="EUR" /> },
+    { label: t('rows.baseVsFloor'), cell: (o) => <Diff value={o.floor_diff_base} currency={data.floor_currency} /> },
+    { label: t('rows.totalVsFloor'), cell: (o) => <Diff value={o.floor_diff_total} currency={data.floor_currency} /> },
     { label: t('rows.published'), cell: (o) => formatSalary(o.published) ?? <span className="text-muted-foreground">{t('notPublished')}</span> },
     {
       label: t('rows.baseVsRange'),
@@ -75,7 +75,7 @@ export function ReceivedOffersComparison() {
         {t('label')}
       </h2>
       <p className="mt-1 mb-4 max-w-[70ch] text-sm text-muted-foreground">
-        {floor != null ? t('floor', { amount: formatMoney(floor) }) : t('noFloor')}
+        {floor != null ? t('floor', { amount: formatMoney(floor, data.floor_currency) }) : t('noFloor')}
         {t('private')}
       </p>
       <div className="overflow-x-auto overflow-y-hidden">

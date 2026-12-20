@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
-import { i18n, loadLanguage } from '@/lib/i18n'
+import { i18n, loadLanguage, setSearchRegion } from '@/lib/i18n'
 import { forgetInboxView } from '@/lib/inboxReturn'
 import { LANGUAGES } from '@/locales'
 
@@ -25,6 +25,9 @@ i18n.options.parseMissingKeyHandler = (key: string, defaultValue?: string) => {
   if (defaultValue === undefined && !/^(history\.fields|levels|seniority|remote)\./.test(key)) rawTexts.add(key)
   return defaultValue ?? key
 }
+// El país de búsqueda de un test no cambia el formato de fechas del siguiente.
+afterEach(() => setSearchRegion(null))
+
 afterEach(() => {
   const found = [...rawTexts]
   rawTexts.clear()

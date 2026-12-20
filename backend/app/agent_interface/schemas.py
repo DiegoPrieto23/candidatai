@@ -62,6 +62,7 @@ CATALOG: tuple[SchemaEntry, ...] = (
     SchemaEntry("known-items", "check_known", "Resultados de un portal que comprobar"),
     SchemaEntry("assistant-answer", "save_assistant_answer", "Respuesta a «Asistente»"),
     SchemaEntry("skill-check", "ask_skills", "Skills y dudas de la tanda antes del CV"),
+    SchemaEntry("project-ideas", "save_project_ideas", "Ideas de proyectos para los huecos"),
     SchemaEntry("user-questions", "ask_user", "Tanda de preguntas al usuario, con opciones"),
     SchemaEntry("profile-create", "propose_profile_create", "Lo mínimo para crear el perfil"),
     SchemaEntry("profile-change", "propose_profile_change", "Una sección del perfil, entera"),

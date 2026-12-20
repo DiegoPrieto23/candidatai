@@ -1,4 +1,14 @@
 {
+  "companyApps": {
+    "active_one": "Ya hay 1 candidatura en {{company}}:",
+    "active_other": "Ya hay {{count}} candidaturas en {{company}}:",
+    "showClosed_one": "y 1 cerrada",
+    "showClosed_other": "y {{count}} cerradas",
+    "closedLabel_one": "· y 1 cerrada:",
+    "closedLabel_other": "· y {{count}} cerradas:",
+    "badgeTitle_one": "1 candidatura en curso en {{company}}",
+    "badgeTitle_other": "{{count}} candidaturas en curso en {{company}}"
+  },
   "added": {
     "exists": "Esta oferta ya estaba dada de alta. No se ha cambiado nada.",
     "duplicate": "Dada de alta, pero parece un duplicado de la <to>oferta {{id}}</to>, así que queda cerrada.",
@@ -44,13 +54,17 @@
     "reason": "Motivo: {{reason}}",
     "score": "Encaje {{score}}/100",
     "duplicateOf": "Duplicado de la oferta {{id}}.",
-    "closureSuspected": "{{detail}}. No se ha cerrado: la decisión es manual."
+    "closureSuspected": "{{detail}}. No se ha cerrado: la decisión es manual.",
+    "sentOutside": "Enviada el {{date}} por cuenta propia, sin CV de la app.",
+    "sentOutsideWithCv": "Enviada el {{date}} por cuenta propia."
   },
   "timeline": {
     "title": "Historial",
     "more_one": "Ver {{count}} evento más",
     "more_other": "Ver {{count}} eventos más",
-    "less": "Ver menos"
+    "less": "Ver menos",
+    "manual": "Cambio manual",
+    "manualHint": "Movida a mano desde la Bandeja o la ficha, sin el agente."
   },
   "note": {
     "label": "Añadir nota",
@@ -79,6 +93,7 @@
   "invalidId": "Ese identificador de oferta no es válido.",
   "addedOn": "Alta el {{date}}",
   "postedOn": ". Publicada el {{date}}",
+  "postedOnApprox": ". Publicada hacia el {{date}} (aproximada)",
   "archive": {
     "pending": "Aún sin copia de lo enviado: se guarda sola unos segundos después de marcarla como enviada.",
     "label": "Candidatura archivada",

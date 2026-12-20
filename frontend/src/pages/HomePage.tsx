@@ -5,6 +5,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import type { JobRow, Stage, UpcomingItem } from '@/api/client'
 import { useAgentLauncher, useFollowups, useJobs, usePlatforms, useReplies, useStatus, useUpcoming } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
+import { DailyNote } from '@/components/DailyNote'
 import { FirstSteps } from '@/components/FirstSteps'
 import { FunnelFlow } from '@/components/FunnelFlow'
 import { GetAnAgent } from '@/components/GetAnAgent'
@@ -100,7 +101,11 @@ function Today() {
 
   return (
     <section aria-labelledby="hoy" className="max-w-3xl">
-      <p className="text-sm text-muted-foreground first-letter:uppercase">{dateFormatter(TODAY).format(now)}</p>
+      {/* La fecha y, en la misma línea, la nota de ánimo del día. */}
+      <div className="flex items-baseline gap-x-2 text-sm text-muted-foreground">
+        <p className="shrink-0 first-letter:uppercase">{dateFormatter(TODAY).format(now)}</p>
+        <DailyNote />
+      </div>
       <h1 id="hoy" className="mt-2 text-2xl leading-snug font-semibold tracking-tight text-balance sm:text-[1.75rem]">
         {status.isPending ? (
           <Skeleton className="h-12 w-full max-w-xl" />

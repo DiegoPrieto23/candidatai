@@ -80,6 +80,7 @@ TRACKED: dict[ActionId, _Track] = {
     "correct-cv": _Track(("save_cv_verification",), stop_tools=("decline_cv_correction",)),
     "verify-cv": _Track(("save_cv_verification",)),
     "generate-cover-letter": _Track(("save_cover_letter_verification",)),
+    "correct-cover-letter": _Track(("save_cover_letter_verification",)),
     "research-company": _Track(("save_company_research",)),
     "prepare-interview": _Track(("save_interview_guide",)),
     "correct-interview-guide": _Track(("save_interview_guide",)),

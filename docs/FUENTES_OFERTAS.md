@@ -323,9 +323,32 @@ hayas aprobado. Skill `search-jobs`.
   correo, el botón «Enviar a CandidatAI» o su API. Las plataformas que ya estaban guardadas no
   cambian. Las sugerencias salen en «Dónde buscar → Portales de empleo»
   mientras no hay ninguno, para el sector del perfil (sin sector o con «otro», solo los
-  generalistas) y en España y los países de sus ubicaciones; «Añadir» abre «Añadir portal» ya
-  relleno con sus búsquedas. El agente las lee con `get_portal_suggestions` en
-  `search-jobs configurar`.
+  generalistas) y en el país donde se busca (sin elegir, España) y los países de sus ubicaciones;
+  «Añadir» abre «Añadir portal» ya relleno con sus búsquedas. El agente las lee con
+  `get_portal_suggestions` en `search-jobs configurar`.
+- **País de búsqueda** (fase 56.3). Se elige en «Primeros pasos» y en «Mi perfil → Dónde se busca»,
+  con la ciudad o región y si también se quieren ofertas en remoto de cualquier país. Decide qué
+  portales se sugieren. Con un país sin catálogo («No está en la lista»), solo los internacionales:
+  los demás se añaden a mano y el agente los recorre de forma genérica. Al cambiarlo con plataformas
+  ya guardadas, «Plataformas» avisa y enseña los del país nuevo; las de antes no se tocan. Cada
+  plataforma lleva «Probado» (un portal del catálogo) o «Genérico».
+- **Portales por país** (fase 56.3, comprobados el 18 de diciembre de 2026). Además de los de
+  España y de los internacionales (Talent.com, Indeed, LinkedIn):
+  - Que el agente puede recorrer: Chiletrabajos (Chile), Reed (Reino Unido) y SAPO Emprego e
+    ITJobs.pt (Portugal, este de tecnología).
+  - Que prohíben el acceso automático o cierran sus búsquedas a los robots, con alertas o el botón
+    del navegador: Trabajando.com (Chile), elempleo.com (Colombia), BuscoJobs (Uruguay, Costa Rica
+    y República Dominicana), Glassdoor, Wellfound y Dice (Estados Unidos), CV-Library (Reino
+    Unido), Net-Empregos (Portugal), Bundesagentur für Arbeit (Alemania), Welcome to the Jungle
+    (Francia) y Remotive (remoto).
+  - Sin agente hasta poder leer sus condiciones, porque sus webs rechazan la lectura automática:
+    Computrabajo (un sitio por país de Latinoamérica), Bumeran (México, Argentina y Perú), OCC
+    Mundial (México), ZonaJobs (Argentina), Laborum (Chile), Multitrabajos (Ecuador), Magneto
+    (Colombia), ZipRecruiter y USAJOBS (Estados Unidos), Totaljobs (Reino Unido), IrishJobs (Irlanda),
+    StepStone y XING (Alemania), APEC y France Travail (Francia), We Work Remotely y Remote OK
+    (remoto). Se usan con sus alertas por correo o con «Enviar a CandidatAI»; también se pueden
+    añadir como plataforma propia, que el agente recorre de forma genérica si quien usa la app lo
+    decide.
 - **Ofertas por portal para todos a la vez.** En la franja de «Buscar», «Hasta N ofertas por
   portal» pone el mismo `max_offers` a todos los portales elegidos en una operación
   (`POST /sources/browse/max-offers`, solo desde la UI) y ese número pasa a ser el de las

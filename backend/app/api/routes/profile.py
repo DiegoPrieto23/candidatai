@@ -17,7 +17,14 @@ from app.agent_interface.errors import ToolError
 from app.api.deps import EmptyBody, SessionDep, require_ui, require_ui_read
 from app.core.config import get_settings
 from app.services import profile as profiles
-from app.services import profile_editor, profile_history, profile_reset, search_titles, sectors
+from app.services import (
+    profile_editor,
+    profile_history,
+    profile_meter,
+    profile_reset,
+    search_titles,
+    sectors,
+)
 from app.services import profile_suggestions as suggestions
 from app.services.documents import photo
 from app.services.profile import ProfileSection
@@ -38,7 +45,12 @@ class SalaryFloorBody(BaseModel):
 
     file_hash: str | None = Field(description="El `file_hash` que leyó la UI.")
     salary_floor_eur: int | None = Field(
-        gt=0, le=10_000_000, description="Bruto anual en euros; `null` lo quita."
+        gt=0, le=1_000_000_000, description="Bruto anual, en su moneda; `null` lo quita."
+    )
+    salary_floor_currency: str | None = Field(
+        default=None,
+        pattern=r"^[A-Z]{3}$",
+        description="Su moneda (ISO 4217). Sin ella, se conserva la que tenía (euros si no había).",
     )
 
 
@@ -87,6 +99,30 @@ def set_pending_sector(session: SessionDep, body: sectors.PendingSector) -> sect
     return sectors.save_pending(session, body)
 
 
+@router.get(
+    "/profile/pending-country",
+    operation_id="get_pending_country",
+    dependencies=[Depends(require_ui_read)],
+)
+def get_pending_country(session: SessionDep) -> sectors.PendingCountry:
+    """El país donde se busca, elegido en Primeros pasos antes de tener perfil (fase 56.3). Con
+    perfil, está en `preferences.search_country`."""
+    return sectors.pending_country(session)
+
+
+@router.put(
+    "/profile/pending-country",
+    operation_id="set_pending_country",
+    dependencies=[Depends(require_ui)],
+)
+def set_pending_country(
+    session: SessionDep, body: sectors.PendingCountry
+) -> sectors.PendingCountry:
+    """Guarda el país elegido sin perfil; pasa al perfil al crearlo. `search_country: null` lo
+    borra."""
+    return sectors.save_pending_country(session, body)
+
+
 @router.put(
     "/profile/sections/{section}",
     operation_id="save_profile_section",
@@ -122,7 +158,9 @@ def save_salary_floor(
     session: SessionDep, body: SalaryFloorBody
 ) -> profile_editor.SalaryFloorResult:
     """Guarda el sueldo mínimo en `private` (sin diff), crea la versión y recalcula los filtros."""
-    return profile_editor.save_salary_floor(session, body.salary_floor_eur, body.file_hash)
+    return profile_editor.save_salary_floor(
+        session, body.salary_floor_eur, body.file_hash, currency=body.salary_floor_currency
+    )
 
 
 class FileHashBody(BaseModel):
@@ -355,3 +393,29 @@ def discard_profile_suggestion(
 ) -> suggestions.PendingSuggestions:
     suggestions.resolve(session, suggestion_id, "discarded")
     return suggestions.pending(session)
+
+
+class NotApplicableBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    not_applicable: bool = Field(description="`true`: deja de contar; `false`: vuelve a contar.")
+
+
+@router.get("/profile/meter", operation_id="get_profile_meter")
+def get_profile_meter(session: SessionDep) -> profile_meter.ProfileMeter:
+    """Fase 57.7: lo completo que está el perfil y qué mejorar primero (sin agente)."""
+    profile_reset.ensure_current(session)
+    return profile_meter.get_meter(session)
+
+
+@router.post(
+    "/profile/meter/{check}/not-applicable",
+    operation_id="set_profile_meter_not_applicable",
+    dependencies=[Depends(require_ui)],
+)
+def set_profile_meter_not_applicable(
+    session: SessionDep, check: profile_meter.CheckId, body: NotApplicableBody
+) -> profile_meter.ProfileMeter:
+    """«No aplica» en una comprobación del medidor, o volver a contarla. Solo el usuario."""
+    profile_meter.set_not_applicable(session, check, body.not_applicable)
+    return profile_meter.get_meter(session)

@@ -185,6 +185,24 @@ replies:
 # «No la tengo» en la página Skills (huecos reales para `training-plan`).
 skill_gaps: [Looker, Databricks]
 
+# Ideas de proyectos para esas dos skills («Habilidades por desarrollar»): una propuesta y otra en
+# marcha. Son propuestas, no hechos del perfil.
+project_ideas:
+  - title: Panel de ventas en Looker Studio con datos abiertos
+    what: Montar un panel con los datos abiertos de comercio minorista del INE que responda tres preguntas de negocio, con filtros por región y mes.
+    skills: [Looker]
+    hours: 10
+    deliverable: Panel público y una nota de una página con lo que se ve
+    profile_hint: un proyecto con el enlace al panel y las preguntas que responde.
+    status: proposed
+  - title: Limpieza y modelo de datos en Databricks Community Edition
+    what: Cargar un dataset público de ventas, limpiarlo con PySpark y dejar una tabla agregada lista para un informe, todo en notebooks.
+    skills: [Databricks]
+    hours: 14
+    deliverable: Notebooks publicados y repositorio con README
+    profile_hint: un proyecto con el enlace al repositorio y el volumen de datos tratado.
+    status: in_progress
+
 # Un encargo «Dejar para la próxima sesión» pendiente: el CV de la primera oferta aprobada sin CV.
 agent_request: generate-cv
 

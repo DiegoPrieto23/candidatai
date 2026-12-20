@@ -27,14 +27,20 @@ from app.schemas.profile import SALARY_FLOOR_KEY
 from app.services import events, extractions
 from app.services import profile as profile_service
 from app.services.events import JobNotFoundError
-from app.services.matching.hard_filters import MONTHS_PER_YEAR, published_annual
+from app.services.matching.hard_filters import (
+    MONTHS_PER_YEAR,
+    SALARY_CURRENCY,
+    published_annual,
+    salary_floor_currency,
+)
 from app.services.pipeline import Actor, EventType
 from app.services.process import offer_received
 
 WorkMode = Literal["remote", "hybrid", "onsite"]
 OfferPeriod = Literal["year", "month"]
-MAX_AMOUNT = 10_000_000
-# Clave del mínimo en `private` del perfil (bruto anual en euros).
+# Mismo tope que el sueldo mínimo: en pesos colombianos un sueldo anual pasa de diez millones.
+MAX_AMOUNT = 1_000_000_000
+# Clave del mínimo en `private` del perfil (bruto anual, en su moneda: euros si no dice otra).
 FLOOR_KEY = SALARY_FLOOR_KEY
 
 FIELD_LABELS = {
@@ -146,8 +152,8 @@ class OfferComparison(BaseModel):
     annual_base: int | None  # fijo anualizado
     annual_total: int | None  # fijo anual + variable (anual); None sin fijo
     approximate: bool  # fijo mensual ×12: no cuenta pagas extra
-    floor_diff_base: int | None  # fijo anual − mínimo (solo en EUR)
-    floor_diff_total: int | None  # total anual − mínimo (solo en EUR)
+    floor_diff_base: int | None  # fijo anual − mínimo (solo en la moneda del mínimo)
+    floor_diff_total: int | None  # total anual − mínimo (solo en la moneda del mínimo)
     published: Salary | None  # rango de la extracción vigente
     published_annual_min: int | None
     published_annual_max: int | None
@@ -158,6 +164,7 @@ class OfferComparison(BaseModel):
 
 class OfferComparisonView(BaseModel):
     floor_eur: int | None  # `private.salary_floor_eur`; None si no está en el perfil
+    floor_currency: str = "EUR"  # su moneda (fase 56.3)
     offers: list[OfferComparison]
 
 
@@ -267,15 +274,17 @@ def agent_view(session: Session, job_id: int) -> ReceivedOfferAgentView:
     )
 
 
-def _floor(session: Session) -> int | None:
+def _floor(session: Session) -> tuple[int | None, str]:
+    """El mínimo y su moneda."""
     try:
         stored = profile_service.current(session)
     except profile_service.ProfileNotFoundError:
-        return None
+        return None, SALARY_CURRENCY
+    currency = salary_floor_currency(stored.profile)
     value: Any = stored.profile.private.get(FLOOR_KEY)
     if isinstance(value, bool) or not isinstance(value, int | float) or value <= 0:
-        return None
-    return int(value)
+        return None, currency
+    return int(value), currency
 
 
 def _annual(amount: int | None, period: str) -> int | None:
@@ -295,6 +304,7 @@ def _compare_one(
     stage: str | None,
     published: Salary | None,
     floor: int | None,
+    floor_currency: str = SALARY_CURRENCY,
 ) -> OfferComparison:
     remarks: list[str] = []
     # `period` es el del fijo; el variable (bonus objetivo) es siempre anual.
@@ -309,8 +319,8 @@ def _compare_one(
     floor_base = floor_total = None
     if floor is None:
         remarks.append(f"Sin mínimo en el perfil (`private.{FLOOR_KEY}`).")
-    elif row.currency != "EUR":
-        remarks.append("El mínimo está en euros y la oferta no: no se compara.")
+    elif row.currency != floor_currency:
+        remarks.append(f"El mínimo está en {floor_currency} y la oferta no: no se compara.")
     else:
         floor_base, floor_total = _diff(annual_base, floor), _diff(annual_total, floor)
 
@@ -361,7 +371,7 @@ def _published(extraction: Any) -> Salary | None:
 
 def compare(session: Session) -> OfferComparisonView:
     """Las ofertas recibidas lado a lado, con las diferencias. Solo para la UI (POLICIES §4)."""
-    floor = _floor(session)
+    floor, floor_currency = _floor(session)
     rows = session.execute(
         select(ReceivedOffer, Job, Company.name, Application.stage)
         .join(Job, Job.id == ReceivedOffer.job_id)
@@ -373,5 +383,7 @@ def compare(session: Session) -> OfferComparisonView:
     offers = []
     for row, job, company, stage in rows:
         extraction = latest.get(job.id)
-        offers.append(_compare_one(row, job, company, stage, _published(extraction), floor))
-    return OfferComparisonView(floor_eur=floor, offers=offers)
+        offers.append(
+            _compare_one(row, job, company, stage, _published(extraction), floor, floor_currency)
+        )
+    return OfferComparisonView(floor_eur=floor, floor_currency=floor_currency, offers=offers)

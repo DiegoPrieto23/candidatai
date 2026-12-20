@@ -30,7 +30,7 @@ function platform(id: number, browse: Partial<AgentBrowseSource>, overrides: Par
     active: true,
     config,
     keys_missing: false,
-    browse: { ...full, last_seen: [] },
+    browse: { tested: false, ...full, last_seen: [] },
     last_run_at: null,
     last_run: null,
     ...overrides,
@@ -339,6 +339,52 @@ describe('Plataformas', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByLabelText('Nombre')).toHaveValue('PortalesMedicos')
     expect(within(dialog).getByLabelText('Búsquedas')).toHaveValue('https://portalesmedicos.example/empleo?q=enfermera')
+  })
+
+  it('tras cambiar de país, avisa con los portales probados y no toca las plataformas', async () => {
+    let changed = true
+    const suggestions = () => ({
+      sector: 'technology', country: 'MX', country_other: null, remote_international: false, countries: ['MX'], local: 3,
+      country_changed: changed,
+      suggestions: [{ id: 'occ', name: 'OCC Mundial', home: 'https://www.occ.com.mx', why: '', general: true, agent: true, use: [], search_urls: [], added: false, checked: '2026-12-10' }],
+    })
+    const calls = mockApi({
+      'GET /status': status(),
+      'GET /sources': { sources: [platform(1, {}, { browse: { ...tecno.browse!, tested: true } }), platform(2, { name: 'Bolsa local', platform: 'bolsa' }, { name: 'Bolsa local' })], agent_browse: LIMITS },
+      'GET /sources/linkedin-public': publicView(),
+      'GET /sources/platforms/suggestions': suggestions,
+      'POST /sources/platforms/suggestions/ack-country': () => {
+        changed = false
+        return suggestions()
+      },
+    })
+    renderApp('/plataformas')
+    // Cada plataforma dice si es un portal probado o si el agente la recorre de forma genérica.
+    expect(await screen.findByText('Probado')).toBeInTheDocument()
+    expect(screen.getByText('Genérico')).toHaveAttribute('title', 'No está entre los portales comprobados: el agente lo recorre de forma genérica.')
+
+    const notice = await screen.findByRole('status', { name: '' })
+    expect(within(notice).getByText('Ahora se busca en México.')).toBeInTheDocument()
+    expect(within(notice).getByText(/Hay 3 portales probados para México y el sector/)).toBeInTheDocument()
+    await userEvent.click(within(notice).getByRole('button', { name: 'Ver los portales de México' }))
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/sources/platforms/suggestions/ack-country')).toBe(true))
+    expect(await screen.findByRole('list', { name: 'Portales sugeridos que recorre el agente' })).toBeInTheDocument()
+    expect(screen.queryByText('Ahora se busca en México.')).not.toBeInTheDocument()
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(false)
+  })
+
+  it('con un país sin catálogo, explica que los portales se añaden a mano', async () => {
+    mockApi({
+      'GET /status': status(),
+      'GET /sources': { sources: [], agent_browse: LIMITS },
+      'GET /sources/platforms/suggestions': {
+        sector: null, country: 'other', country_other: 'Bolivia', remote_international: false, countries: [], local: 0, country_changed: false, suggestions: [],
+      },
+    })
+    renderApp('/plataformas')
+    expect(
+      await screen.findByText('Para Bolivia aún no hay portales probados. Los que se usen se añaden con «Añadir plataforma»: el agente los recorre igual, de forma genérica.'),
+    ).toBeInTheDocument()
   })
 })
 

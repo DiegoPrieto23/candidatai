@@ -68,6 +68,17 @@ def get_portal_suggestions(session: SessionDep) -> portal_catalog.PortalSuggesti
     return portal_catalog.suggest(session)
 
 
+@router.post(
+    "/platforms/suggestions/ack-country",
+    operation_id="ack_portal_country",
+    dependencies=[Depends(require_ui)],
+)
+def ack_portal_country(session: SessionDep, _body: EmptyBody) -> portal_catalog.PortalSuggestions:
+    """Tras cambiar el país de búsqueda: «Ver los portales» o «Ahora no». El aviso no vuelve
+    hasta el próximo cambio; las plataformas guardadas no se tocan."""
+    return portal_catalog.acknowledge_country(session)
+
+
 # --- Búsqueda pública de LinkedIn (fase 22). Antes de las rutas `/{source_id}`. ---------
 
 

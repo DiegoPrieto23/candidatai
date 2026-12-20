@@ -22,6 +22,7 @@ from app.agent_interface.errors import ToolError
 from app.agent_interface.registry import CallContext, CliSpec, ToolSpec
 from app.core.validation import quoted, similar
 from app.schemas.cover_letter import (
+    MAX_CORRECTION,
     MAX_INSTRUCTIONS,
     CoverLetterContent,
     CoverLetterRenderOptions,
@@ -58,9 +59,11 @@ from app.services import (
     portal_catalog,
     portal_pages,
     profile,
+    profile_meter,
     profile_proposals,
     profile_reset,
     profile_suggestions,
+    project_ideas,
     prompts,
     received_offers,
     replies,
@@ -199,6 +202,14 @@ class AddJobFromTextInput(_Input):
         default=None,
         pattern=r"^[A-Za-z0-9._:-]{1,100}$",
         description="Id de la oferta en la plataforma. Por defecto, se deduce de la URL.",
+    )
+    posted: str | None = Field(
+        default=None,
+        max_length=80,
+        description=(
+            "Cuándo se publicó, si el portal lo enseña: `AAAA-MM-DD` o el texto tal cual "
+            "(«hace 3 días», «3 days ago»), que queda como fecha aproximada."
+        ),
     )
 
 
@@ -557,6 +568,15 @@ class SaveCoverLetterInput(_Input):
         default=None,
         description="Opciones del primer render; por defecto, a juego con el CV seleccionado.",
     )
+    correction: str | None = Field(
+        default=None,
+        max_length=MAX_CORRECTION,
+        description=(
+            "Solo `correct-cover-letter`: el `correction` de `get_cover_letter` que aplica esta "
+            "carta, tal cual. Si ya no es el pendiente, no se guarda (`conflict`). Sin él, los "
+            "cambios pedidos siguen pendientes."
+        ),
+    )
 
 
 class RenderCoverLetterInput(_Input):
@@ -768,6 +788,20 @@ class ProposeSourceInput(_Input):
     )
 
 
+class SaveProjectIdeasInput(_Input):
+    ideas: list[project_ideas.ProjectIdeaInput] = Field(
+        max_length=project_ideas.MAX_PROPOSED,
+        description=f"Las ideas propuestas, como mucho {project_ideas.MAX_PROPOSED} y "
+        f"{project_ideas.MAX_PER_SKILL} por skill. Sustituyen a las propuestas anteriores; las "
+        "que el usuario puso en marcha, terminó o descartó se quedan. Lista vacía: quita las "
+        "propuestas.",
+    )
+
+
+class ProjectIdeaIdInput(_Input):
+    idea_id: int = Field(ge=1, description="El `id` de la idea, de `get_project_ideas`.")
+
+
 class SaveTrainingPlanInput(_Input):
     text: str = Field(
         min_length=1,
@@ -878,6 +912,24 @@ def _get_training_plan(
     return user_documents.get_training_plan()
 
 
+def _get_project_ideas(
+    session: Session, _args: NoInput, _ctx: CallContext
+) -> project_ideas.ProjectIdeasView:
+    return project_ideas.list_ideas(session)
+
+
+def _save_project_ideas(
+    session: Session, args: SaveProjectIdeasInput, _ctx: CallContext
+) -> project_ideas.SaveProjectIdeasResult:
+    return project_ideas.save_proposed(session, args.ideas)
+
+
+def _mark_project_idea_in_profile(
+    session: Session, args: ProjectIdeaIdInput, _ctx: CallContext
+) -> project_ideas.ProjectIdeaView:
+    return project_ideas.mark_in_profile(session, args.idea_id)
+
+
 def _save_training_plan(
     _session: Session, args: SaveTrainingPlanInput, _ctx: CallContext
 ) -> user_documents.SaveTrainingPlanResult:
@@ -947,6 +999,7 @@ def _add_job_from_text(
         source=source,
         platform=args.platform,
         external_id=args.external_id,
+        posted=args.posted,
     )
 
 
@@ -1133,6 +1186,13 @@ def _save_fit_assessment(
     return matching.save_fit_assessment(
         session, args.job_id, args.assessment, agent_name=ctx.client_name
     )
+
+
+def _get_profile_meter(
+    session: Session, _args: NoInput, _ctx: CallContext
+) -> profile_meter.ProfileMeter:
+    profile_reset.ensure_current(session)
+    return profile_meter.get_meter(session)
 
 
 def _get_profile(
@@ -1384,7 +1444,12 @@ def _save_cover_letter(
     session: Session, args: SaveCoverLetterInput, ctx: CallContext
 ) -> letter.SaveLetterResult:
     return letter.save_cover_letter(
-        session, args.job_id, args.content, args.render_options, agent_name=ctx.client_name
+        session,
+        args.job_id,
+        args.content,
+        args.render_options,
+        agent_name=ctx.client_name,
+        correction=args.correction,
     )
 
 
@@ -1604,6 +1669,19 @@ TOOLS: tuple[ToolSpec, ...] = (
         handler=_get_profile,
         cli=CliSpec(path=("profile", "show")),
         audit_fields=("sections",),
+    ),
+    ToolSpec(
+        name="get_profile_meter",
+        description=(
+            "Lo completo que está el perfil (0-100) y qué mejorar primero, calculado por la "
+            "app con pesos según el sector: cada comprobación con su `id`, cuántos la cumplen "
+            "de cuántos, lo que sube el porcentaje (`gain`), el bloque donde se arregla y la "
+            "acción que ayuda. Las marcadas «No aplica» no cuentan: no las propongas."
+        ),
+        input_model=NoInput,
+        output_model=profile_meter.ProfileMeter,
+        handler=_get_profile_meter,
+        cli=CliSpec(path=("profile", "meter")),
     ),
     ToolSpec(
         name="get_context",
@@ -2096,7 +2174,9 @@ TOOLS: tuple[ToolSpec, ...] = (
         output_model=letter.SaveLetterResult,
         handler=_save_cover_letter,
         cli=CliSpec(
-            path=("letter", "save"), arguments=("job_id",), file_keys=("content", "render_options")
+            path=("letter", "save"),
+            arguments=("job_id",),
+            file_keys=("content", "render_options", "correction"),
         ),
     ),
     ToolSpec(
@@ -2604,6 +2684,44 @@ TOOLS: tuple[ToolSpec, ...] = (
         output_model=user_documents.SaveTrainingPlanResult,
         handler=_save_training_plan,
         cli=CliSpec(path=("context", "save-training-plan"), file_field="text"),
+    ),
+    ToolSpec(
+        name="get_project_ideas",
+        description=(
+            "Las ideas de proyecto para demostrar las skills que faltan, con su estado: "
+            "`proposed`, `in_progress` (el usuario la está haciendo), `done` (terminada, falta "
+            "añadirla al perfil), `in_profile` o `dismissed` (descartada: no la propongas otra "
+            "vez). Son propuestas, no hechos del perfil."
+        ),
+        input_model=NoInput,
+        output_model=project_ideas.ProjectIdeasView,
+        handler=_get_project_ideas,
+        cli=CliSpec(path=("skills", "project-ideas")),
+    ),
+    ToolSpec(
+        name="save_project_ideas",
+        description=(
+            "Guarda las ideas de proyecto propuestas para las skills marcadas «No la tengo» (1-2 "
+            "por skill, como mucho 5): qué hacer, qué skills demuestra, horas, entregable y cómo "
+            "ponerlo en el perfil. Salen en «Habilidades por desarrollar». Sustituye a las "
+            "propuestas anteriores; no toca las demás ni el perfil."
+        ),
+        input_model=SaveProjectIdeasInput,
+        output_model=project_ideas.SaveProjectIdeasResult,
+        handler=_save_project_ideas,
+        cli=CliSpec(path=("skills", "save-project-ideas"), file_keys=("ideas",)),
+    ),
+    ToolSpec(
+        name="mark_project_idea_in_profile",
+        description=(
+            "Marca una idea terminada (`done`) como ya añadida al perfil. Solo después de que el "
+            "usuario haya aceptado la propuesta de cambio del perfil con ese proyecto."
+        ),
+        input_model=ProjectIdeaIdInput,
+        output_model=project_ideas.ProjectIdeaView,
+        handler=_mark_project_idea_in_profile,
+        cli=CliSpec(path=("skills", "project-idea-in-profile"), arguments=("idea_id",)),
+        audit_fields=("idea_id",),
     ),
 )
 

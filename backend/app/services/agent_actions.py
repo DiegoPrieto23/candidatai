@@ -21,8 +21,11 @@ ActionId = Literal[
     "correct-cv",
     "verify-cv",
     "generate-cover-letter",
+    "correct-cover-letter",
     "add-skills",
     "training-plan",
+    "project-ideas",
+    "add-projects",
     "review-replies",
     "draft-follow-ups",
     "draft-follow-up",
@@ -113,6 +116,8 @@ class Action:
     needs_cv: bool = False  # solo si la oferta ya tiene CV
     # Solo con una corrección pendiente: la orden no lleva su texto, lo lee el skill.
     needs_correction: bool = False
+    # Fase 57.6: lo mismo con la carta; los cambios pedidos se anotan en la carta vigente.
+    needs_letter_correction: bool = False
     # Fase 19: herramientas MCP (sin prefijo) con las que se puede lanzar en segundo plano. Vacío:
     # la acción solo se abre en una terminal (pregunta, usa tu navegador o la web).
     background: tuple[str, ...] = ()
@@ -335,8 +340,9 @@ ACTIONS: dict[ActionId, Action] = {
         "Usa el skill process-jobs de CandidatAI para volver a leer la oferta {job_id}: delega "
         "en el rol extractor solo esa oferta y no la valores.",
         needs_job=True,
-        stages=CV_STAGES,
-        wrong_stage="Solo se vuelve a leer una oferta aprobada.",
+        # También enviada o en proceso (fase 56): movida a mano sin que el agente la leyera.
+        stages=CV_STAGES | SENT_STAGES,
+        wrong_stage="Solo se lee así una oferta aprobada, enviada o en proceso.",
         background=("get_job", "save_extraction"),
         skill="process-jobs",
         roles=("extractor",),
@@ -456,6 +462,34 @@ ACTIONS: dict[ActionId, Action] = {
             Step("done"),
         ),
     ),
+    # Fase 57.6: como `correct-cv`, sin rechazo propio: si no se puede aplicar nada, no guarda y el
+    # usuario cancela la petición en la ficha (como la guía de entrevista).
+    "correct-cover-letter": Action(
+        "Cambiar carta",
+        "Usa el skill correct-cover-letter de CandidatAI para la oferta {job_id}.",
+        needs_job=True,
+        stages=CV_STAGES,
+        wrong_stage="Solo se cambia la carta de una oferta aprobada.",
+        needs_letter_correction=True,
+        background=(
+            "get_cover_letter",
+            "get_extraction",
+            "get_requirements_coverage",  # la usa el rol `verifier`
+            "get_profile",
+            "get_cv_content",
+            "get_context",
+            "save_cover_letter",
+            "save_cover_letter_verification",
+            *ROLE_EXTRAS,
+        ),
+        roles=("verifier",),
+        steps=(
+            Step("read", ("get_cover_letter", "get_extraction", "get_profile")),
+            Step("write", ("save_cover_letter",)),
+            Step("verify", ("save_cover_letter_verification",)),
+            Step("done"),
+        ),
+    ),
     # Página «Skills» (fase 14). Los nombres de las skills salen de las ofertas, así que no van en
     # la orden: el agente los lee de las marcas con `get_skill_gaps`.
     "add-skills": Action(
@@ -474,7 +508,8 @@ ACTIONS: dict[ActionId, Action] = {
         "(logros más concretos, huecos, datos que faltan) y, con los enlaces públicos de mi "
         "perfil, proyectos, skills, logros y certificaciones.",
         # Fase 51.3: cada página de sus enlaces se pregunta en el portal; lo que salga, propuesto.
-        background=("get_context", *PROFILE_PROPOSE),
+        # Fase 57.7: el medidor del perfil, para empezar por lo que más falta.
+        background=("get_context", "get_profile_meter", *PROFILE_PROPOSE),
         web="ask",
     ),
     # «Mi perfil» sin perfil: crearlo desde el CV que se sube ahí (`data/documentos/cv/`).
@@ -545,8 +580,34 @@ ACTIONS: dict[ActionId, Action] = {
             "get_context",
             "get_training_plan",
             "save_training_plan",
+            # Fase 57.5: el plan guarda también sus proyectos como ideas de la página.
+            "get_project_ideas",
+            "save_project_ideas",
         ),
         web="ask",
+    ),
+    # Fase 57.5: ideas de proyectos para las skills que faltan. Proponer no necesita la web (son
+    # ideas, no recursos) ni toca el perfil; añadir una terminada al perfil pasa por la propuesta.
+    "project-ideas": Action(
+        "Proponer proyectos",
+        "Usa el skill training-plan de CandidatAI en modo «Ideas de proyectos» con los huecos de "
+        "skills que he marcado como «No la tengo».",
+        skill="training-plan",
+        background=(
+            "get_skill_gaps",
+            "get_profile",
+            "get_context",
+            "get_project_ideas",
+            "save_project_ideas",
+        ),
+    ),
+    "add-projects": Action(
+        "Añadir al perfil los proyectos terminados",
+        "Usa el skill update-profile de CandidatAI en modo «Proyecto terminado» para añadir a mi "
+        "perfil los proyectos que he terminado en la página «Habilidades por desarrollar» "
+        "(get_project_ideas, los que están en done).",
+        skill="update-profile",
+        background=("get_project_ideas", "mark_project_idea_in_profile", *PROFILE_PROPOSE),
     ),
     # Inicio y «Respuestas» (fase 15): el agente propone; el usuario acepta en la UI.
     "review-replies": Action(
@@ -808,6 +869,10 @@ ENGLISH: dict[ActionId, tuple[str, str]] = {
         "Write cover letter",
         "Use the CandidatAI generate-cover-letter skill for job {job_id}.",
     ),
+    "correct-cover-letter": (
+        "Change cover letter",
+        "Use the CandidatAI correct-cover-letter skill for job {job_id}.",
+    ),
     "add-skills": (
         "Add the ones I have to my profile",
         "Use the CandidatAI update-profile skill to add to my profile the skills I marked as "
@@ -855,6 +920,17 @@ ENGLISH: dict[ActionId, tuple[str, str]] = {
     "training-plan": (
         "Training plan",
         "Use the CandidatAI training-plan skill with the skill gaps I marked as “I don't have it”.",
+    ),
+    "project-ideas": (
+        "Suggest projects",
+        "Use the CandidatAI training-plan skill in “Project ideas” mode with the skill gaps I "
+        "marked as “I don't have it”.",
+    ),
+    "add-projects": (
+        "Add finished projects to my profile",
+        "Use the CandidatAI update-profile skill in “Finished project” mode to add to my profile "
+        "the projects I finished on the “Skills to develop” page (get_project_ideas, the ones in "
+        "done).",
     ),
     "review-replies": (
         "Review replies",

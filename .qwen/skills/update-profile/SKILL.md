@@ -69,6 +69,13 @@ nuevo» en «Mi perfil» (la app guarda una copia) y, cuando ya no esté, sigue 
    `sales`, `creative`, `industry`, `hospitality` u `other` (con `sector_other`, cuál). Propón el
    que se deduzca del CV y de los puestos que busca, y dilo en `reason`. Si ya lo eligió en la app,
    la app guarda su elección; no le preguntes otra vez. Si dudas entre dos, pregunta.
+   El **país donde busca** (`preferences.search_country`, código ISO de 2 letras como `MX` o
+   `US`, u `other` con `search_country_other`; sin él, España) decide qué portales se le
+   recomiendan. Con él van `search_region` (la ciudad o región, opcional) y
+   `remote_international` (también ofertas en remoto de cualquier país). En
+   `propose_profile_create` van con esos mismos nombres. Propón el que se deduzca de lo que
+   cuenta o de dónde vive; si ya lo eligió en la app, la app guarda su elección y no se pregunta
+   otra vez.
 4. Al terminar el perfil, propón el contexto (ver «Contexto»). Es opcional: si no quiere ahora,
    díselo una vez y sigue.
 
@@ -112,6 +119,19 @@ preguntar resulta que no la tiene, no la añadas y márcala «No la tengo» con 
 (`status: gap`); si es otro
 nombre de algo que ya está en el perfil, no la dupliques y sugiere «Es lo mismo que…» en esa
 misma página. Al importar el perfil, desaparece sola de la página «Habilidades por desarrollar».
+
+**Proyecto terminado** (botón «Añadir al perfil» de una idea de proyecto en la página «Habilidades
+por desarrollar»; también en segundo plano): con `get_project_ideas`, las que están en `done`. Cada
+una es lo que el usuario **pensaba** hacer, no lo que hizo: la idea no es un hecho del perfil.
+1. Para cada una, pregunta en un solo bloque qué hizo de verdad (puede no coincidir con la idea), el
+   enlace al entregable si lo hay (repositorio, portfolio, caso, grabación), el resultado o la cifra
+   que lo hace creíble y las skills que usó de verdad. Lo que no te diga no lo escribas.
+2. Propón el proyecto en `projects` con `propose_profile_change` (la sección entera, el nuevo sin
+   `id`), con lo que contó y no con el texto de la idea. Si al preguntar resulta que no la terminó o
+   no la hizo, no la propongas y díselo: puede volver a ponerla «En marcha» en la página.
+3. Solo si la guarda (`saved` en `wait_user_action`), `mark_project_idea_in_profile` con su
+   `idea_id`. Las skills que usó y aún no están en el perfil, propónlas después en `skills` con su
+   nivel, como en «Skills marcadas «La tengo»».
 
 **Formación y certificaciones en los dos idiomas**: el título de cada formación (`title`) y el
 nombre de cada certificación (`name`) salen en el CV tal cual, y el CV no se traduce. Si el candidato

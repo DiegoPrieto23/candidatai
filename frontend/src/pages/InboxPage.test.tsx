@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { jobRow, jobView, mockApi, renderApp, status } from '@/test/utils'
 
 const page = (items = [jobRow()]) => ({ items, total: items.length, limit: 50, offset: 0 })
+const moved = (ids: number[], target: string) => ({ change_id: 'c1', target, moved: ids, skipped: [], adjusted: [] })
+const undone = (ids: number[]) => ({ change_id: 'c1', restored: ids, kept: [] })
 
 describe('Bandeja', () => {
   it('lista las ofertas con empresa, modalidad y etapa', async () => {
@@ -22,7 +24,7 @@ describe('Bandeja', () => {
     expect(within(rows[1]).getByText('Data Engineer')).toBeInTheDocument()
     expect(within(rows[1]).getByText('Híbrido')).toBeInTheDocument()
     expect(within(rows[1]).getByText('Por revisar')).toBeInTheDocument()
-    expect(within(rows[1]).getByText('hoy')).toBeInTheDocument()
+    expect(within(rows[1]).getByText('vista hoy')).toBeInTheDocument() // sin fecha de publicación
     expect(within(rows[2]).getByText('Sin leer')).toBeInTheDocument()
     expect(within(rows[2]).getByLabelText('Posible contenido dirigido a una IA')).toBeInTheDocument()
     expect(within(rows[1]).getByRole('link', { name: 'Data Engineer' })).toHaveAttribute('href', '/jobs/1')
@@ -143,7 +145,7 @@ describe('Bandeja', () => {
     expect(within(rows[1]).getByText(/40\.000\s€ - 50\.000\s€ \/ año/)).toBeInTheDocument()
     expect(within(rows[2]).getByText('No lo indica')).toBeInTheDocument()
     const lastJobsCall = () => calls.filter((c) => c.path === '/jobs').at(-1)!
-    expect(lastJobsCall().search.get('sort')).toBe('date') // por defecto: las más recientes
+    expect(lastJobsCall().search.get('sort')).toBe('posted') // por defecto: las publicadas hace menos
     expect(lastJobsCall().search.get('dir')).toBe('desc')
 
     await userEvent.click(within(table).getByRole('button', { name: 'Salario' }))
@@ -321,7 +323,6 @@ describe('Descartar desde la Bandeja (fase 27.6)', () => {
       jobRow({ id: 1, title: 'Analytics Engineer', stage: 'pending_detail', remote_mode: null, url: 'https://portal.example/1' }),
       jobRow({ id: 2, title: 'BI Developer', stage: 'pending_detail', remote_mode: null }),
     ])
-  const ok = { ok: true, event_id: 9, stage: 'closed' }
 
   it('«Abrir» dice en qué web se abre la oferta (fase 48.4)', async () => {
     mockApi({
@@ -350,19 +351,20 @@ describe('Descartar desde la Bandeja (fase 27.6)', () => {
     expect(screen.queryByRole('button', { name: 'Valorar las ofertas nuevas' })).not.toBeInTheDocument()
   })
 
-  it('solo enseña «Descartar» en «Por completar» y «Por leer»', async () => {
+  it('solo enseña «Descartar» en la fila en «Por completar» y «Por leer»; las casillas, en todas', async () => {
     mockApi({ 'GET /status': status(0, 1), 'GET /jobs': page() })
     renderApp('/bandeja?stage=pending_triage')
     const table = await screen.findByRole('table')
     expect(within(table).queryByRole('button', { name: /^Descartar/ })).not.toBeInTheDocument()
-    expect(within(table).queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(within(table).getByRole('checkbox', { name: 'Seleccionar Data Engineer' })).toBeInTheDocument()
   })
 
   it('descarta en un clic con «No me interesa», sin abrir la ficha, y «Deshacer» la devuelve', async () => {
     const calls = mockApi({
       'GET /status': status(0, 1),
       'GET /jobs': summaries(),
-      'POST /jobs/1/events': ok,
+      'POST /jobs/stage': moved([1], 'discarded'),
+      'POST /jobs/stage/undo': undone([1]),
     })
     renderApp('/bandeja?stage=pending_detail')
     const table = await screen.findByRole('table')
@@ -372,35 +374,35 @@ describe('Descartar desde la Bandeja (fase 27.6)', () => {
     )
 
     await userEvent.click(within(table).getByRole('button', { name: 'Descartar Analytics Engineer' }))
-    expect(within(table).queryByText('Analytics Engineer')).not.toBeInTheDocument()
+    expect(await screen.findByText(/pasa a Descartada/)).toBeInTheDocument()
+    await waitFor(() => expect(within(table).queryByText('Analytics Engineer')).not.toBeInTheDocument())
     expect(within(table).getByText('BI Developer')).toBeInTheDocument()
-    const notice = await screen.findByText(/Descartada:/)
-    expect(notice).toHaveTextContent('Descartada: Analytics Engineer · Sin interés (título o empresa)')
     expect(screen.getByRole('heading', { level: 1, name: 'Por completar' })).toBeInTheDocument() // sigue en la Bandeja
     const posts = calls.filter((c) => c.method === 'POST')
-    expect(posts.map((c) => c.body)).toEqual([{ type: 'discarded', reason: 'not_interested' }])
+    expect(posts.map((c) => c.body)).toEqual([{ target: 'discarded', reason: 'not_interested', job_ids: [1] }])
 
     await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
     await waitFor(() => expect(within(table).getByText('Analytics Engineer')).toBeInTheDocument())
-    expect(calls.filter((c) => c.method === 'POST').at(-1)!.body).toEqual({ type: 'reopened' })
+    expect(calls.filter((c) => c.method === 'POST').at(-1)!.body).toEqual({ change_id: 'c1' })
+    expect(await screen.findByText('Cambio deshecho.')).toBeInTheDocument()
   })
 
-  it('si la API falla, la fila vuelve y avisa', async () => {
+  it('si la API falla, la fila sigue y avisa', async () => {
     mockApi({
       'GET /status': status(1, 0),
       'GET /jobs': page([jobRow({ id: 1, title: 'Analytics Engineer', stage: 'pending_extraction' })]),
-      'POST /jobs/1/events': { status: 409, body: { ok: false, error: { type: 'invalid_transition', message: 'Ya está cerrada.', details: [] } } },
+      'POST /jobs/stage': { status: 400, body: { ok: false, error: { type: 'invalid_request', message: 'No hay ofertas que mover.', details: [] } } },
     })
     renderApp('/bandeja?stage=pending_extraction')
     const table = await screen.findByRole('table')
     expect(within(table).queryByRole('link', { name: /en su portal/ })).not.toBeInTheDocument() // solo en «Por completar»
     await userEvent.click(within(table).getByRole('button', { name: 'Descartar Analytics Engineer' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ya está cerrada.')
+    expect(await screen.findByText(/No hay ofertas que mover/)).toBeInTheDocument()
     expect(within(table).getByText('Analytics Engineer')).toBeInTheDocument()
   })
 
   it('el ▾ abre el diálogo para dar otro motivo', async () => {
-    const calls = mockApi({ 'GET /status': status(0, 1), 'GET /jobs': summaries(), 'POST /jobs/2/events': ok })
+    const calls = mockApi({ 'GET /status': status(0, 1), 'GET /jobs': summaries(), 'POST /jobs/stage': moved([2], 'discarded') })
     renderApp('/bandeja?stage=pending_detail')
     const table = await screen.findByRole('table')
     await userEvent.click(within(table).getByRole('button', { name: 'Descartar BI Developer con otro motivo' }))
@@ -409,51 +411,101 @@ describe('Descartar desde la Bandeja (fase 27.6)', () => {
     await userEvent.click(within(dialog).getByRole('radio', { name: /Ubicación/ }))
     await userEvent.click(within(dialog).getByRole('button', { name: 'Descartar' }))
     await waitFor(() =>
-      expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ type: 'discarded', reason: 'location' }),
+      expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ target: 'discarded', reason: 'location', job_ids: [2] }),
     )
   })
 
-  it('descarta varias seleccionadas de golpe y las deshace todas', async () => {
+  it('descarta varias seleccionadas de golpe en una sola llamada y las deshace todas', async () => {
     const calls = mockApi({
       'GET /status': status(0, 2),
       'GET /jobs': summaries(),
-      'POST /jobs/1/events': ok,
-      'POST /jobs/2/events': ok,
+      'POST /jobs/stage': moved([1, 2], 'discarded'),
+      'POST /jobs/stage/undo': undone([1, 2]),
     })
     renderApp('/bandeja?stage=pending_detail')
     const table = await screen.findByRole('table')
     await userEvent.click(within(table).getByRole('checkbox', { name: 'Seleccionar todas' }))
     await userEvent.click(screen.getByRole('button', { name: 'Descartar 2' }))
-    expect(await screen.findByText(/Descartadas 2 ofertas/)).toBeInTheDocument()
-    expect(within(table).getAllByRole('row')).toHaveLength(1) // solo la cabecera
-    expect(calls.filter((c) => c.method === 'POST').map((c) => c.path)).toEqual(['/jobs/1/events', '/jobs/2/events'])
+    expect(await screen.findByText('2 ofertas pasan a Descartada.')).toBeInTheDocument()
+    await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(1)) // solo la cabecera
+    expect(calls.filter((c) => c.method === 'POST').map((c) => c.path)).toEqual(['/jobs/stage'])
 
     await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
     await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(3))
   })
 })
 
-describe('Descartes seguidos', () => {
-  it('se acumulan en el mismo aviso y «Deshacer» los devuelve todos', async () => {
-    const ok = { ok: true, event_id: 9, stage: 'closed' }
-    mockApi({
-      'GET /status': status(1, 0),
-      'GET /jobs': page([
-        jobRow({ id: 1, title: 'Analytics Engineer', stage: 'pending_extraction' }),
-        jobRow({ id: 2, title: 'BI Developer', stage: 'pending_extraction' }),
-      ]),
-      'POST /jobs/1/events': ok,
-      'POST /jobs/2/events': ok,
+describe('Cambio manual de etapa (fase 56)', () => {
+  it('la etiqueta de etapa mueve una oferta de «Por completar» a «Enviada» con la fecha, sin el agente', async () => {
+    const calls = mockApi({
+      'GET /status': status(0, 1),
+      'GET /jobs': page([jobRow({ id: 1, title: 'Analytics Engineer', stage: 'pending_detail' })]),
+      'POST /jobs/stage': moved([1], 'applied'),
     })
-    renderApp('/bandeja?stage=pending_extraction')
+    renderApp('/bandeja?stage=pending_detail')
     const table = await screen.findByRole('table')
-    await userEvent.click(within(table).getByRole('button', { name: 'Descartar Analytics Engineer' }))
-    await screen.findByText(/Descartada:/)
-    await userEvent.click(within(table).getByRole('button', { name: 'Descartar BI Developer' }))
-    expect(await screen.findByText(/Descartadas 2 ofertas/)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }))
-    await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(3))
-    expect(screen.queryByText(/Descartad/)).not.toBeInTheDocument()
+    await userEvent.click(within(table).getByRole('button', { name: 'Cambiar la etapa de Analytics Engineer' }))
+    expect(screen.getByText('«Por leer» y «Por revisar» las pone el agente al leer la oferta.')).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Enviada/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Marcar como enviada' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(calls.some((c) => c.path === '/jobs/stage')).toBe(true))
+    const body = calls.find((c) => c.path === '/jobs/stage')!.body as Record<string, unknown>
+    expect(body).toMatchObject({ target: 'applied', job_ids: [1] })
+    expect(body.sent_on).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(await screen.findByText(/pasa a Enviada/)).toBeInTheDocument()
+    expect(calls.filter((c) => c.method === 'POST').map((c) => c.path)).toEqual(['/jobs/stage']) // sin el agente
+  })
+
+  it('una enviada solo ofrece «En proceso» y cerrarla', async () => {
+    mockApi({ 'GET /status': status(0, 1), 'GET /jobs': page([jobRow({ id: 1, stage: 'applied' })]) })
+    renderApp('/bandeja')
+    const table = await screen.findByRole('table')
+    await userEvent.click(within(table).getByRole('button', { name: 'Cambiar la etapa de Data Engineer' }))
+    const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
+    expect(items).toEqual(['En procesopide la fecha', 'Rechazada por la empresa', 'Retirada'])
+  })
+
+  it('desde el menú de una cerrada pide reabrirla; el lote nunca lo pide', async () => {
+    const calls = mockApi({
+      'GET /status': status(0, 1),
+      'GET /jobs': page([jobRow({ id: 1, stage: 'closed' })]),
+      'POST /jobs/stage': moved([1], 'approved'),
+    })
+    renderApp('/bandeja')
+    const table = await screen.findByRole('table')
+    await userEvent.click(within(table).getByRole('button', { name: 'Cambiar la etapa de Data Engineer' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Aprobada' }))
+    await waitFor(() => expect(calls.some((c) => c.path === '/jobs/stage')).toBe(true))
+    expect(calls.find((c) => c.path === '/jobs/stage')!.body).toEqual({ target: 'approved', reopen: true, job_ids: [1] })
+  })
+
+  it('«Seleccionar las N que cumplen el filtro» manda el filtro y explica las que se saltan', async () => {
+    const rows = [jobRow({ id: 1, stage: 'pending_detail' }), jobRow({ id: 2, title: 'BI Developer', stage: 'pending_detail' })]
+    const calls = mockApi({
+      'GET /status': status(0, 280),
+      'GET /jobs': { items: rows, total: 280, limit: 50, offset: 0 },
+      'POST /jobs/stage': {
+        ...moved([1], 'approved'),
+        skipped: [{ job_id: 2, title: 'BI Developer', stage: 'applied', reason: 'backwards', message: 'Ya está más adelante.' }],
+      },
+    })
+    renderApp('/bandeja?stage=pending_detail&mode=remote')
+    const table = await screen.findByRole('table')
+    await userEvent.click(within(table).getByRole('checkbox', { name: 'Seleccionar todas' }))
+    expect(screen.getByText('Las 2 ofertas de esta página están seleccionadas.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Seleccionar las 280 que cumplen el filtro' }))
+    expect(screen.getByText('280 seleccionadas')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Mover las seleccionadas a otra etapa' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Aprobada' }))
+    await waitFor(() => expect(calls.some((c) => c.path === '/jobs/stage')).toBe(true))
+    expect(calls.find((c) => c.path === '/jobs/stage')!.body).toEqual({
+      target: 'approved',
+      filter: { stage: 'pending_detail', remote_mode: 'remote' },
+    })
+    expect(await screen.findByText('1 no se podía mover.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver por qué' }))
+    expect(screen.getByText('Ya está más adelante')).toBeInTheDocument()
   })
 })
 
@@ -545,11 +597,11 @@ describe('«Cerrada» con su fecha de cierre', () => {
     })
     renderApp('/bandeja?stage=closed')
     const table = await screen.findByRole('table')
-    expect(within(table).getByRole('columnheader', { name: 'Alta' })).toBeInTheDocument()
-    const time = within(table).getAllByText('hoy')[1]
+    expect(within(table).getByRole('columnheader', { name: 'Publicada' })).toBeInTheDocument()
+    const time = within(table).getByText('hoy')
     expect(time.getAttribute('title')).toMatch(/· Duplicado detectado/)
     const lastJobsCall = () => calls.filter((c) => c.path === '/jobs').at(-1)!
-    expect(lastJobsCall().search.get('sort')).toBe('date') // no cambia el orden por defecto
+    expect(lastJobsCall().search.get('sort')).toBe('posted') // no cambia el orden por defecto
 
     await userEvent.click(within(table).getByRole('button', { name: 'Cerrada' }))
     await waitFor(() => expect(lastJobsCall().search.get('sort')).toBe('closed'))
@@ -561,6 +613,91 @@ describe('«Cerrada» con su fecha de cierre', () => {
     renderApp('/bandeja?stage=approved&sort=closed')
     const table = await screen.findByRole('table')
     expect(within(table).queryByRole('columnheader', { name: 'Cerrada' })).not.toBeInTheDocument()
-    expect(calls.find((c) => c.path === '/jobs')!.search.get('sort')).toBe('date')
+    expect(calls.find((c) => c.path === '/jobs')!.search.get('sort')).toBe('posted')
+  })
+})
+
+describe('Origen y fecha de publicación (fase 56.2)', () => {
+  const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
+  const origins = {
+    portals: [
+      { portal: 'LinkedIn', count: 2 },
+      { portal: 'company', count: 1 },
+    ],
+    methods: [
+      { method: 'agent', count: 2 },
+      { method: 'company', count: 1 },
+    ],
+    without_portal: 0,
+  }
+
+  it('enseña el portal, cómo llegó y la fecha de publicación, con «~» si es aproximada', async () => {
+    mockApi({
+      'GET /status': status(0, 2),
+      'GET /jobs': page([
+        jobRow({ portal: 'LinkedIn', method: 'agent', posted_at: daysAgo(3), posted_approx: true }),
+        jobRow({
+          id: 2,
+          title: 'Analytics Engineer',
+          url: 'https://boards.greenhouse.io/acme/jobs/1',
+          site: { kind: 'ats', name: 'Greenhouse', host: 'boards.greenhouse.io' },
+          portal: 'company',
+          method: 'company',
+          posted_at: daysAgo(12),
+        }),
+      ]),
+    })
+    renderApp('/bandeja')
+    const table = await screen.findByRole('table')
+    expect(within(table).getByRole('columnheader', { name: /Origen/ })).toBeInTheDocument()
+    const rows = within(table).getAllByRole('row')
+    expect(within(rows[1]).getByText('LinkedIn')).toBeInTheDocument()
+    expect(within(rows[1]).getByText('aproximadamente')).toHaveClass('sr-only')
+    expect(within(rows[1]).getByText('hace 3 días')).toBeInTheDocument()
+    await userEvent.hover(within(rows[1]).getByLabelText('Búsqueda del agente'))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Búsqueda del agente')
+    expect(within(rows[2]).getByText('Web de la empresa')).toBeInTheDocument()
+    expect(within(rows[2]).getByLabelText('Portal de la empresa (Greenhouse)')).toBeInTheDocument()
+    expect(within(rows[2]).queryByText('aproximadamente')).not.toBeInTheDocument()
+  })
+
+  it('filtra por portal y método desde la cabecera «Origen»', async () => {
+    const calls = mockApi({ 'GET /status': status(0, 1), 'GET /jobs': page(), 'GET /jobs/origins': origins })
+    renderApp('/bandeja?stage=pending_triage')
+    const table = await screen.findByRole('table')
+    // No se piden los orígenes hasta abrir el menú.
+    expect(calls.some((c) => c.path === '/jobs/origins')).toBe(false)
+    await userEvent.click(within(table).getByRole('button', { name: 'Filtrar por origen' }))
+    const linkedin = await screen.findByRole('menuitemcheckbox', { name: /LinkedIn/ })
+    expect(calls.find((c) => c.path === '/jobs/origins')!.search.get('stage')).toBe('pending_triage')
+    await userEvent.click(linkedin)
+    await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /Portal de la empresa/ }))
+    const last = () => calls.filter((c) => c.path === '/jobs').at(-1)!.search
+    await waitFor(() => expect(last().getAll('method')).toEqual(['company']))
+    expect(last().getAll('portal')).toEqual(['LinkedIn'])
+    expect(screen.getByRole('menuitemcheckbox', { name: /Web de la empresa/ })).toHaveAttribute('aria-checked', 'false')
+    await userEvent.keyboard('{Escape}')
+    expect(within(table).getByRole('button', { name: 'Filtrar por origen (2 filtros activos)' })).toBeInTheDocument()
+  })
+
+  it('oculta las antiguas con el interruptor y dice cuántas quedan fuera', async () => {
+    localStorage.removeItem('cai-inbox-max-age')
+    const calls = mockApi({
+      'GET /status': status(0, 1),
+      'GET /jobs': (_req: Request, url: URL) => ({
+        ...page(),
+        hidden_by_age: url.searchParams.get('max_age_days') ? 37 : 0,
+      }),
+    })
+    renderApp('/bandeja')
+    await screen.findByRole('table')
+    const last = () => calls.filter((c) => c.path === '/jobs').at(-1)!.search
+    expect(last().get('max_age_days')).toBeNull()
+    await userEvent.click(screen.getByRole('switch', { name: 'Ocultar las ofertas de más de 30 días' }))
+    await waitFor(() => expect(last().get('max_age_days')).toBe('30'))
+    expect(await screen.findByText(/Se ocultan 37 ofertas publicadas hace más de 30 días/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver todas' }))
+    await waitFor(() => expect(last().get('max_age_days')).toBeNull())
+    expect(screen.queryByText(/Se ocultan/)).not.toBeInTheDocument()
   })
 })

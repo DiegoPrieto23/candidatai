@@ -562,8 +562,8 @@ describe('Buscar ofertas: «Más ajustes»', () => {
   })
 
   /** Como el servidor: cada guardado (de la sección o del sueldo), un `file_hash` nuevo. */
-  function withProfile(salary: number | null = 30000) {
-    let current = editable(preferences, 'h1')
+  function withProfile(salary: number | null = 30000, extra: Record<string, unknown> = {}, prefs: Record<string, unknown> = {}) {
+    let current = editable({ ...preferences, ...prefs }, 'h1')
     let floor = salary
     let saves = 1
     const next = () => {
@@ -594,6 +594,7 @@ describe('Buscar ofertas: «Más ajustes»', () => {
               current = { ...current, file_hash: hash }
               return { changed: true, file_hash: hash, profile_version_id: 5, rescore_queued: true }
             }),
+        ...extra,
       }),
     )
     return () => calls.filter((c) => c.method === 'PUT') as unknown as { path: string; body: Record<string, unknown> & { file_hash: string } }[]
@@ -693,7 +694,7 @@ describe('Buscar ofertas: «Más ajustes»', () => {
     await waitFor(() => expect(puts()).toHaveLength(4))
     expect(puts()[2].body.file_hash).toBe('h3')
     expect(puts()[2].body.content).toMatchObject({ min_years_required: null, employment_types: [] })
-    expect(puts()[3].body).toEqual({ file_hash: 'h4', salary_floor_eur: 30000 })
+    expect(puts()[3].body).toEqual({ file_hash: 'h4', salary_floor_eur: 30000, salary_floor_currency: 'EUR' })
     expect(await within(more()).findByText('Deshecho: los ajustes vuelven a estar como antes.')).toBeInTheDocument()
   })
 
@@ -734,7 +735,29 @@ describe('Buscar ofertas: «Más ajustes»', () => {
     await userEvent.click(within(more()).getByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(puts()).toHaveLength(2))
     expect(puts()[0].body.content).toMatchObject({ contract_types: [], languages_for_work: [], discard_title_keywords: [], exclude_signals: [] })
-    expect(puts()[1].body).toEqual({ file_hash: 'h2', salary_floor_eur: null })
+    expect(puts()[1].body).toEqual({ file_hash: 'h2', salary_floor_eur: null, salary_floor_currency: 'EUR' })
+  })
+
+  it('un mínimo en euros buscando en México avisa y se puede escribir en pesos', async () => {
+    const puts = withProfile(30000, {
+      'GET /sources/platforms/suggestions': {
+        sector: null, country: 'MX', country_other: null, remote_international: false, search_language: 'es', currency: 'MXN',
+        countries: ['MX'], local: 3, country_changed: false, suggestions: [],
+      },
+    }, { search_country: 'MX' })
+    renderApp('/buscar')
+    await findMore()
+    await userEvent.click(within(strip()).getByRole('button', { name: /Más ajustes/ }))
+    const notice = await within(more()).findByRole('status')
+    expect(notice).toHaveTextContent('El mínimo está en EUR (EUR 30,000) y en México los sueldos se publican en MXN')
+    await userEvent.click(within(notice).getByRole('button', { name: 'Escribirlo en MXN' }))
+    expect(within(more()).getByRole('combobox', { name: 'Moneda del sueldo mínimo' })).toHaveTextContent('MXN')
+    const salary = within(more()).getByRole('spinbutton', { name: 'Sueldo mínimo' })
+    expect(salary).toHaveValue(null)
+    await userEvent.type(salary, '600000')
+    await userEvent.click(within(more()).getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(puts().map((p) => p.path)).toEqual(['/profile/salary-floor']))
+    expect(puts()[0].body).toEqual({ file_hash: 'h1', salary_floor_eur: 600000, salary_floor_currency: 'MXN' })
   })
 
   it('no guarda un sueldo que no es un número entero positivo, y un conflicto ofrece «Recargar»', async () => {

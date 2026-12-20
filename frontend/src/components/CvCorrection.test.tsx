@@ -215,17 +215,33 @@ describe('Panel de cambios', () => {
     const coverage = { present: ['Python'], missing: ['dbt'] }
     const calls = mockApi(routes({ 'GET /jobs/1/cv': jobCv([renderResult(1, { keyword_coverage: coverage })]) }))
     const cv = await section()
-    await userEvent.click(await within(cv).findByRole('button', { name: 'Menciona dbt' }))
+    await userEvent.click(await within(cv).findByRole('button', { name: 'Mencionar dbt' }))
     const box = within(cv).getByLabelText('Qué corregir')
-    expect(box).toHaveValue('Menciona dbt')
-    await userEvent.click(within(cv).getByRole('button', { name: 'Acorta el resumen' }))
-    expect(box).toHaveValue('Menciona dbt\nAcorta el resumen')
+    expect(box).toHaveValue('Mencionar dbt')
+    await userEvent.click(within(cv).getByRole('button', { name: 'Más corto' }))
+    expect(box).toHaveValue('Mencionar dbt\nMás corto')
     expect(calls.some((c) => c.path === '/jobs/1/cv/corrections')).toBe(false)
+    // Agrupadas, y pulsar otra vez quita la línea (fase 57.6).
+    expect(within(cv).getByRole('group', { name: 'Tono' })).toBeInTheDocument()
+    const shorter = within(cv).getByRole('button', { name: 'Más corto' })
+    expect(shorter).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(shorter)
+    expect(box).toHaveValue('Mencionar dbt')
+    await userEvent.click(shorter)
 
     await userEvent.click(within(cv).getByRole('tab', { name: 'Diseño' }))
     expect(box).not.toBeVisible()
     await userEvent.click(within(cv).getByRole('tab', { name: 'Pedir cambios' }))
-    expect(within(cv).getByLabelText('Qué corregir')).toHaveValue('Menciona dbt\nAcorta el resumen')
+    expect(within(cv).getByLabelText('Qué corregir')).toHaveValue('Mencionar dbt\nMás corto')
+  })
+
+  it('las sugerencias van en el idioma del CV, no en el del portal', async () => {
+    const base = jobCv([renderResult(1)])
+    const english = { ...base, cv: { ...base.cv!, content: { ...base.cv!.content, language: 'en' as const } } }
+    mockApi(routes({ 'GET /jobs/1/cv': english }))
+    const cv = await section()
+    expect(await within(cv).findByRole('button', { name: 'Fit on 1 page' })).toBeInTheDocument()
+    expect(within(cv).getByRole('group', { name: 'Extensión' })).toBeInTheDocument() // la etiqueta, del portal
   })
 })
 

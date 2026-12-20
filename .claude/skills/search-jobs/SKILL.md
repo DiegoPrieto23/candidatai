@@ -30,8 +30,18 @@ panel del portal: cada pregunta, con `ask_user` (con opciones cuando las haya, y
 respuesta posible), y cada portal se **propone** con `propose_source` en vez de guardarlo (ver el
 paso 4): lo guarda el usuario con «Guardar» en su tarjeta.
 1. `get_profile()`, `list_sources(kind="agent_browse")` y `get_portal_suggestions()`: los portales
-   del sector del perfil y los generalistas, en España y en los países de sus ubicaciones, ya
-   comprobados, con las búsquedas hechas desde sus puestos y ubicaciones.
+   del sector del perfil y los generalistas, en su país de búsqueda (`country`; `ES` si no lo
+   eligió) y en los de sus ubicaciones, más los de remoto internacional si lo pidió, ya
+   comprobados, con las búsquedas hechas desde sus puestos y ubicaciones. Con `country: other`
+   (un país sin catálogo, `country_other` dice cuál) solo hay generalistas: busca con él portales
+   de ese país y compruébalos como dice el paso 2.
+   **Términos del país** (`search_language`): los portales publican en ese idioma, así que los
+   puestos del perfil se buscan con sus términos. Si el idioma es otro, tradúcelos al título que
+   se usa allí («Contable» → «Accountant» en el Reino Unido); en español, usa la palabra de esa
+   variante («Contador» en México o Argentina, no «Contable»; «Desarrollador» mejor que
+   «Programador» donde sea lo habitual). Rehaz con ellos las `search_urls` que vengan con el término
+   del perfil antes de proponerlas o recorrerlas. Lo que se guarda en la app (puestos del perfil,
+   notas) no cambia de idioma.
 2. Elige qué recomendar, sin preguntar todavía: de 3 a 6 plataformas nuevas, cada una con un motivo
    de una línea ligado a su perfil (sector, zona, idioma, tipo de puesto, remoto…). Empieza por las sugerencias con `agent: true`
    que no tiene (`added: false`), las de su sector primero. Las de `agent: false` no se recorren
@@ -99,6 +109,8 @@ paso 4): lo guarda el usuario con «Guardar» en su tarjeta.
    las mismas reglas y límites, y filtra por esos criterios, no por `preferences` en lo que digan
    distinto. Es solo para esta vez: no cambies las `search_urls` ni el perfil. Una búsqueda
    puntual no tiene `last_seen` (sigue la regla de la primera vez), pero sí anotas su marca de agua.
+   Una búsqueda puntual en un portal de otro idioma (`preferences.search_country`) se escribe con
+   los términos de ese país, como en «configurar».
 2. Para cada plataforma:
    - `access: login`: pide al usuario que inicie sesión en su navegador y espera su confirmación.
      `access: blocked`: sáltala y dilo.
@@ -135,7 +147,9 @@ paso 4): lo guarda el usuario con «Guardar» en su tarjeta.
      repetidas, ordénalas de la más reciente a la más antigua y abre como mucho N. La UI le dice
      al usuario que entran «las más recientes que encajan»: no elijas otro orden. Copia el texto
      de la descripción y da de alta cada una con `add_job_from_text` (`title`, `company`, `text`,
-     `url`, `location`, `source_id` = el `id` de la plataforma y, si los conoces, `platform` y
+     `url`, `location`, `source_id` = el `id` de la plataforma, `posted` con la fecha de
+     publicación si la viste (`AAAA-MM-DD`, o tal cual la enseña el portal: «hace 3 días»,
+     «3 days ago»; la app la guarda como aproximada) y, si los conoces, `platform` y
      `external_id`; si no, la app los deduce de la URL). Si responde `created: false`, cuéntala en
      `existing`; si no, en `created`. Si la respuesta trae `reopening_of` (entró como reapertura) o
      `reopened: true` (se reabrió la misma), cuéntala además en `reopened`. Si responde `not_allowed`, para esa plataforma: no insistas. Las candidatas que no

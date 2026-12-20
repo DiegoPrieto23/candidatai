@@ -22,8 +22,9 @@ from app.core.policies import get_policies, get_skill_aliases, get_title_aliases
 from app.models import Application, Company, Event, Job, Match
 from app.models import JobExtraction as JobExtractionRow
 from app.schemas.llm_io import FitAssessment, JobExtraction
-from app.services import doubtful, events, extractions, job_questions, tasks
+from app.services import company_applications, doubtful, events, extractions, job_questions, tasks
 from app.services import profile as profiles
+from app.services.company_applications import CompanyApplications
 from app.services.documents.checks import ContentIssue
 from app.services.doubtful import SignalNote
 from app.services.events import JobNotFoundError
@@ -56,6 +57,9 @@ class MatchView(BaseModel):
     # Fase 54.4: las «Preguntas pendientes» que el usuario ya contestó desde la ficha. Una nueva
     # valoración no las repite y tiene en cuenta la respuesta. Solo las rellena `get_match`.
     answered_questions: list[AnsweredQuestion] = []
+    # Fase 57.2: otras candidaturas en la misma empresa (en curso y cerradas tras enviarlas), para
+    # mencionarlo en la valoración. Solo las rellena `get_match`.
+    company_applications: CompanyApplications | None = None
 
 
 class AssessmentContentError(ValueError):
@@ -277,13 +281,18 @@ def _view(match: Match, history: Sequence[Match]) -> MatchView:
     )
 
 
-def get_match(session: Session, job_id: int) -> MatchView:
-    """Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados)."""
+def get_match(session: Session, job_id: int, with_company: bool = True) -> MatchView:
+    """Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados).
+
+    `with_company=False` (la ficha, que pide las candidaturas en la empresa aparte) no las busca."""
     match = current_match(session, job_id)
     view = _view(match, _matches(session, job_id))
     notes = doubtful.notes(read_signals(_job(session, job_id)))
     done = job_questions.answered(session, job_id)
-    return view.model_copy(update={"signals": notes, "answered_questions": done})
+    others = company_applications.for_job(session, job_id) if with_company else None
+    return view.model_copy(
+        update={"signals": notes, "answered_questions": done, "company_applications": others}
+    )
 
 
 class SalaryGapView(BaseModel):
@@ -291,13 +300,16 @@ class SalaryGapView(BaseModel):
     en `MatchView`, que lee el agente."""
 
     gap_eur: int | None  # `None` si no hay mínimo, sueldo comparable o no queda por debajo
+    currency: str = "EUR"  # la del mínimo (fase 56.3; el nombre `gap_eur` es de antes)
 
 
 def salary_gap(session: Session, job_id: int) -> SalaryGapView:
     _job(session, job_id)
     ext = JobExtraction.model_validate(_latest_extraction(session, job_id).data)
-    floor = hard_filters.salary_floor(profiles.current(session).profile)
-    return SalaryGapView(gap_eur=hard_filters.salary_gap(ext, floor))
+    profile = profiles.current(session).profile
+    floor = hard_filters.salary_floor(profile)
+    currency = hard_filters.salary_floor_currency(profile)
+    return SalaryGapView(gap_eur=hard_filters.salary_gap(ext, floor, currency), currency=currency)
 
 
 def save_fit_assessment(

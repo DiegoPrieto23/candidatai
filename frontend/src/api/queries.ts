@@ -22,6 +22,8 @@ export const keys = {
   prompts: ['prompts'] as const,
   jobs: (params: JobsParams) => ['jobs', params] as const,
   allJobs: ['jobs'] as const,
+  // Fase 57.2: bajo `jobs`, para que cualquier cambio de etapa (que invalida `allJobs`) la refresque.
+  companyApplications: (id: number) => ['jobs', 'company-applications', id] as const,
   job: (id: number) => ['job', id] as const,
   match: (id: number) => ['match', id] as const,
   requirements: (id: number) => ['requirements', id] as const,
@@ -66,6 +68,7 @@ export const keys = {
   // Fase 27.5: el sueldo mínimo (`private`), solo para la UI. Bajo `profile`: guardar lo refresca.
   salaryFloor: ['profile', 'salary-floor'] as const,
   pendingSector: ['profile', 'pending-sector'] as const,
+  pendingCountry: ['profile', 'pending-country'] as const,
   salaryGap: (id: number) => ['profile', 'salary-gap', id] as const,
   contextDocument: (section: string) => ['context', 'document', section] as const,
   styleSamples: ['context', 'style-samples'] as const,
@@ -89,6 +92,7 @@ export const keys = {
   assessThreshold: ['agent', 'assess-threshold'] as const,
   jobCosts: (id: number) => ['jobs', id, 'costs'] as const,
   skillGaps: (days: number) => ['skill-gaps', days] as const,
+  projectIdeas: ['project-ideas'] as const,
   allSkillGaps: ['skill-gaps'] as const,
   replies: (params: RepliesParams) => ['replies', params] as const,
   allReplies: ['replies'] as const,
@@ -125,6 +129,11 @@ export interface JobsParams {
   close_reason?: JobsQuery['close_reason']
   /** Solo estas ofertas (fase 54.2: un grupo del resumen de una valoración). */
   ids?: number[]
+  /** Origen (fase 56.2): portales (`company`: la web de la empresa) y cómo llegaron. */
+  portal?: string[]
+  method?: JobsQuery['method']
+  /** Publicadas (o, sin fecha, vistas) hace como mucho N días. */
+  max_age_days?: number
 }
 
 export function useStatus() {
@@ -159,6 +168,9 @@ export function useJobs(params: JobsParams, options: { refetchInterval?: number;
               stages: params.stages,
               close_reason: params.close_reason,
               ids: params.ids,
+              portal: params.portal,
+              method: params.method,
+              max_age_days: params.max_age_days,
             },
           },
         }),
@@ -278,6 +290,39 @@ export function useJobEvent() {
   })
 }
 
+/** Todo lo que cambia cuando cambia la etapa de una o muchas ofertas. */
+function invalidateStages(client: ReturnType<typeof useQueryClient>, jobIds: number[]) {
+  return Promise.all([
+    client.invalidateQueries({ queryKey: keys.status }),
+    client.invalidateQueries({ queryKey: keys.allJobs }),
+    client.invalidateQueries({ queryKey: keys.triage }),
+    client.invalidateQueries({ queryKey: keys.alerts }),
+    ...invalidateTracking(client),
+    ...jobIds.flatMap((id) => [
+      client.invalidateQueries({ queryKey: keys.job(id) }),
+      client.invalidateQueries({ queryKey: keys.process(id) }),
+    ]),
+  ])
+}
+
+/** Cambio manual de etapa (fase 56), sin el agente: una oferta, varias o todas las del filtro. */
+export function useMoveJobs() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: Schemas['MoveJobsBody']) => unwrap(api.POST('/jobs/stage', { body })),
+    onSuccess: (result) => invalidateStages(client, result.moved),
+  })
+}
+
+/** «Deshacer» un cambio manual de etapa. */
+export function useUndoMoveJobs() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (changeId: string) => unwrap(api.POST('/jobs/stage/undo', { body: { change_id: changeId } })),
+    onSuccess: (result) => invalidateStages(client, result.restored),
+  })
+}
+
 /** Qué anotado después impide registrar un evento con fecha pasada y cómo arreglarlo. No escribe nada. */
 export function useCheckJobEvent() {
   return useMutation({
@@ -314,6 +359,15 @@ export function useConfirmJobOpen() {
         client.invalidateQueries({ queryKey: keys.job(jobId) }),
         client.invalidateQueries({ queryKey: keys.allJobs }),
       ]),
+  })
+}
+
+/** Fase 56.2: portales y métodos de las ofertas de una etapa, para el filtro «Origen». */
+export function useJobOrigins(params: { stage?: Stage; stages?: Stage[] }, enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: [...keys.allJobs, 'origins', params] as const,
+    queryFn: () => unwrap(api.GET('/jobs/origins', { params: { query: params } })),
   })
 }
 
@@ -545,6 +599,94 @@ export function useRenameTemplate() {
   })
 }
 
+export type TemplateImportPreview = Schemas['ImportPreview']
+
+/** Fase 57.9a: copia una plantilla (de la app o tuya) como plantilla tuya. */
+export function useDuplicateTemplate() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ templateId, name }: { templateId: string; name?: string }) =>
+      unwrap(
+        api.POST('/templates/{template_id}/duplicate', {
+          params: { path: { template_id: templateId } },
+          body: { name: name ?? null },
+        }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.templates }),
+  })
+}
+
+export type TemplateStyleInput = Schemas['StyleInput']
+
+/** Fase 57.9b: lo que se puede ajustar en una plantilla y cómo está ahora. */
+export function useTemplateStyle(templateId: string | null) {
+  return useQuery({
+    queryKey: ['templates', 'style', templateId] as const,
+    queryFn: () => unwrap(api.GET('/templates/{template_id}/style', { params: { path: { template_id: templateId! } } })),
+    enabled: templateId !== null,
+    staleTime: 0,
+  })
+}
+
+/** Renderiza la plantilla con los ajustes del editor, sin guardarlos. */
+export function usePreviewTemplateStyle() {
+  return useMutation({
+    mutationFn: ({ templateId, style }: { templateId: string; style: TemplateStyleInput }) =>
+      unwrap(
+        api.POST('/templates/{template_id}/style/preview', { params: { path: { template_id: templateId } }, body: style }),
+      ),
+  })
+}
+
+export function useSaveTemplateStyle() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ templateId, style }: { templateId: string; style: TemplateStyleInput }) =>
+      unwrap(api.PUT('/templates/{template_id}/style', { params: { path: { template_id: templateId } }, body: style })),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.templates }),
+  })
+}
+
+/** Si una plantilla se puede exportar (sin datos personales) y qué imágenes lleva. */
+export function useCheckTemplateExport() {
+  return useMutation({
+    mutationFn: (templateId: string) =>
+      unwrap(api.GET('/templates/{template_id}/export/check', { params: { path: { template_id: templateId } } })),
+  })
+}
+
+/** Abre un `.cai-template`, lo comprueba y genera su vista previa; aún no se añade. */
+export function useStageTemplateImport() {
+  return useMutation({
+    mutationFn: (file: File) =>
+      unwrap(
+        api.POST('/templates/import', {
+          body: { file: file as unknown as string },
+          bodySerializer: () => {
+            const form = new FormData()
+            form.append('file', file)
+            return form
+          },
+        }),
+      ),
+  })
+}
+
+export function useAcceptTemplateImport() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ token, name }: { token: string; name?: string }) =>
+      unwrap(api.POST('/templates/import/{token}/accept', { params: { path: { token } }, body: { name: name ?? null } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.templates }),
+  })
+}
+
+export function useCancelTemplateImport() {
+  return useMutation({
+    mutationFn: (token: string) => unwrap(api.DELETE('/templates/import/{token}', { params: { path: { token } } })),
+  })
+}
+
 /** Las plantillas de la app que eliminaste de tu lista y se pueden restaurar. */
 export function useHiddenTemplates() {
   return useQuery({
@@ -671,6 +813,15 @@ export function usePortalSuggestions(enabled = true) {
     queryKey: [...keys.sources, 'suggestions'] as const,
     queryFn: () => unwrap(api.GET('/sources/platforms/suggestions')),
     enabled,
+  })
+}
+
+/** Tras cambiar de país: «Ver los portales» o «Ahora no». El aviso no vuelve hasta otro cambio. */
+export function useAckPortalCountry() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/sources/platforms/suggestions/ack-country', { body: {} })),
+    onSuccess: (result) => client.setQueryData([...keys.sources, 'suggestions'], result),
   })
 }
 
@@ -1249,6 +1400,32 @@ export function useJobCoverLetter(jobId: number, enabled = true) {
     queryFn: () =>
       unwrap(api.GET('/jobs/{job_id}/cover-letter', { params: { path: { job_id: jobId } } })),
     enabled: enabled && Number.isInteger(jobId) && jobId > 0,
+    // Con cambios pedidos, hasta que el agente guarde la versión nueva (como la corrección del CV).
+    refetchInterval: (query) => (query.state.data?.info.correction ? 5000 : false),
+  })
+}
+
+/** Fase 57.6: qué cambiar de la carta vigente; lo aplica `correct-cover-letter`. */
+export function useRequestLetterCorrection(jobId: number) {
+  const invalidate = useInvalidateLetter(jobId)
+  return useMutation({
+    mutationFn: (instruction: string) =>
+      unwrap(
+        api.POST('/jobs/{job_id}/cover-letter/correction', {
+          params: { path: { job_id: jobId } },
+          body: { instruction },
+        }),
+      ),
+    onSuccess: () => invalidate(),
+  })
+}
+
+export function useCancelLetterCorrection(jobId: number) {
+  const invalidate = useInvalidateLetter(jobId)
+  return useMutation({
+    mutationFn: () =>
+      unwrap(api.POST('/jobs/{job_id}/cover-letter/correction/cancel', { params: { path: { job_id: jobId } } })),
+    onSuccess: () => invalidate(),
   })
 }
 
@@ -1958,6 +2135,31 @@ export type StyleSample = Schemas['StyleSampleInfo']
 export type SourceDocument = Schemas['SourceDocumentInfo']
 export type SourceDocumentFolder = SourceDocument['folder']
 
+export type ProfileMeter = Schemas['ProfileMeter']
+export type MeterCheck = Schemas['MeterCheck']
+
+/** Fase 57.7: el medidor del perfil. Va con el `file_hash`: cada guardado lo vuelve a pedir. */
+export function useProfileMeter(fileHash: string | null | undefined) {
+  return useQuery({
+    queryKey: ['profile', 'meter', fileHash ?? null] as const,
+    queryFn: () => unwrap(api.GET('/profile/meter')),
+  })
+}
+
+export function useSetMeterNotApplicable() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ check, value }: { check: MeterCheck['id']; value: boolean }) =>
+      unwrap(
+        api.POST('/profile/meter/{check}/not-applicable', {
+          params: { path: { check } },
+          body: { not_applicable: value },
+        }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['profile', 'meter'] }),
+  })
+}
+
 /** El perfil del fichero tal cual (con contacto, sin `private`) y su `file_hash`. */
 export function useEditableProfile() {
   return useQuery({
@@ -2010,6 +2212,8 @@ export function useSaveProfileSection() {
       if (result.dry_run || !result.changed) return
       void client.invalidateQueries({ queryKey: keys.profile })
       void client.invalidateQueries({ queryKey: keys.defaultTemplate })
+      // El sector, el país y los puestos deciden los portales sugeridos (fase 56.3).
+      void client.invalidateQueries({ queryKey: [...keys.sources, 'suggestions'] })
     },
   })
 }
@@ -2023,12 +2227,17 @@ export function useSalaryFloor() {
 export function useSaveSalaryFloor() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: { file_hash: string | null; salary_floor_eur: number | null }) =>
+    mutationFn: (body: { file_hash: string | null; salary_floor_eur: number | null; salary_floor_currency?: string }) =>
       unwrap(api.PUT('/profile/salary-floor', { body })),
     onSuccess: (result, body) => {
       if (!result.changed) return
       // La cifra nueva ya, sin esperar a la recarga (si no, el campo enseña un momento la vieja).
-      client.setQueryData(keys.salaryFloor, { salary_floor_eur: body.salary_floor_eur, file_hash: result.file_hash })
+      const before = client.getQueryData<Schemas['SalaryFloor']>(keys.salaryFloor)
+      client.setQueryData(keys.salaryFloor, {
+        salary_floor_eur: body.salary_floor_eur,
+        salary_floor_currency: body.salary_floor_currency ?? before?.salary_floor_currency ?? 'EUR',
+        file_hash: result.file_hash,
+      })
       void client.invalidateQueries({ queryKey: keys.profile })
     },
   })
@@ -2044,6 +2253,23 @@ export function useSavePendingSector() {
   return useMutation({
     mutationFn: (body: Schemas['PendingSector']) => unwrap(api.PUT('/profile/pending-sector', { body })),
     onSuccess: (result) => client.setQueryData(keys.pendingSector, result),
+  })
+}
+
+/** Fase 56.3: el país donde se busca, elegido en Primeros pasos antes de tener perfil. */
+export function usePendingCountry(enabled = true) {
+  return useQuery({ queryKey: keys.pendingCountry, queryFn: () => unwrap(api.GET('/profile/pending-country')), enabled })
+}
+
+export function useSavePendingCountry() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: Schemas['PendingCountry']) => unwrap(api.PUT('/profile/pending-country', { body })),
+    onSuccess: (result) => {
+      client.setQueryData(keys.pendingCountry, result)
+      // Los portales sugeridos dependen del país.
+      void client.invalidateQueries({ queryKey: [...keys.sources, 'suggestions'] })
+    },
   })
 }
 
@@ -2301,6 +2527,29 @@ export function useSetSkillMark() {
   })
 }
 
+// --- Ideas de proyectos (fase 57.5) ------------------------------------------------------------
+
+export type ProjectIdea = Schemas['ProjectIdeaView']
+export type ProjectIdeaUserStatus = Schemas['ProjectIdeaStatusBody']['status']
+
+export function useProjectIdeas(enabled = true) {
+  return useQuery({
+    queryKey: keys.projectIdeas,
+    queryFn: () => unwrap(api.GET('/skills/project-ideas')),
+    enabled,
+  })
+}
+
+/** «En marcha», «Terminado», «Descartar» o volver a «Propuesta». */
+export function useSetProjectIdeaStatus() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, status }: { id: number; status: ProjectIdeaUserStatus }) =>
+      unwrap(api.POST('/skills/project-ideas/{idea_id}/status', { params: { path: { idea_id: id } }, body: { status } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.projectIdeas }),
+  })
+}
+
 // --- Respuestas de las empresas (fase 15) ----------------------------------------------------
 
 export type ReplyStatus = Schemas['ReplyInboxItem']['status']
@@ -2441,6 +2690,15 @@ export function useJobNetwork(jobId: number, enabled = true) {
   return useQuery({
     queryKey: keys.jobNetwork(jobId),
     queryFn: () => unwrap(api.GET('/jobs/{job_id}/network', { params: { path: { job_id: jobId } } })),
+    enabled: enabled && Number.isInteger(jobId) && jobId > 0,
+  })
+}
+
+/** Otras candidaturas en la empresa de una oferta (fase 57.2): en curso y cerradas tras enviarlas. */
+export function useCompanyApplications(jobId: number, enabled = true) {
+  return useQuery({
+    queryKey: keys.companyApplications(jobId),
+    queryFn: () => unwrap(api.GET('/jobs/{job_id}/company-applications', { params: { path: { job_id: jobId } } })),
     enabled: enabled && Number.isInteger(jobId) && jobId > 0,
   })
 }

@@ -35,7 +35,7 @@ interviews, replies and follow-ups.
 It is for anyone looking for a job, in **any profession**, who wants their search in one place, with
 their data on their own computer: a psychologist, a site manager, a teacher, a salesperson or a cook
 use it just like someone looking in tech. Once you pick your sector, the app shows the settings, the
-synonyms for job titles and skills and the job boards that suit it. The reading and writing is done by an AI agent you already use (Claude Code, Codex,
+synonyms for job titles and skills and the job boards that suit it. And you choose the country you search in: Spain, Latin America, the US, the UK and other European countries have their job boards, and the app uses that country's currency and date format. The reading and writing is done by an AI agent you already use (Claude Code, Codex,
 Antigravity CLI…), which the app does not include. It is a young project with one maintainer, most
 tested on Windows 11 with Claude Code: see the [limits and what is still untested](#limits-and-what-is-still-untested).
 

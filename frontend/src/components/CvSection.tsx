@@ -707,7 +707,7 @@ function EditorPanel({
           ))}
         </TabsList>
         <TabsContent value="ask" forceMount hidden={tab !== 'ask'} className="space-y-5">
-          <CvCorrection jobId={jobId} missingKeywords={missingKeywords} />
+          <CvCorrection jobId={jobId} missingKeywords={missingKeywords} language={cv.content.language} />
           {/* Rehacer el CV con otras indicaciones: plegadas, que el CV ya está hecho. */}
           <div className="space-y-3 border-t pt-4">
             <Reveal label={t('brief.label')}>

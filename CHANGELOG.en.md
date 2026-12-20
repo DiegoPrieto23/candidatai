@@ -10,6 +10,111 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Added
+
+- **Adjust a template's design.** In the "···" menu of one of your templates, "Adjust design"
+  opens a window with an instant preview to change the accent colour, the font, the text size and
+  margins (Word templates), the photo (on or off, and its shape) and the sections shown by
+  default. On the app's own, "Duplicate and adjust" makes your copy first. The changes do not
+  touch the template code and are only kept with "Save".
+- **Duplicate, export and import templates.** In "My profile → CV templates", each card's "···"
+  menu duplicates a template (also one of the app's, to tweak it without losing it) and exports it
+  to a `.cai-template` file to pass it on to someone else. Before exporting, the app checks that it
+  carries no personal data (your profile's name, email, phone, links or photo) and shows the images
+  it includes. "Import a template" checks it like a template made from a CV and shows its preview
+  before adding it.
+- **Profile meter.** In "My profile", how complete your profile is (0 to 100) and what to improve
+  first: achievements without a figure, jobs without achievements, an empty summary, few STAR
+  stories, projects or certifications without a link… The app works it out, with no agent, with
+  weights for your sector (GitHub does not count outside technology; a professional registration,
+  where it is usually required). Each item says how much it adds, takes you to its block and offers
+  your agent's help when there is any; "Does not apply" stops counting it. "Improve my profile"
+  starts there.
+- **Quick suggestions when correcting the CV or the letter.** Next to "What to correct", buttons
+  grouped by length, tone and content ("Shorter", "Fit on 1 page", "Highlight achievements with
+  figures", "More formal"…) fill in the request in the language of the document; combine them,
+  remove one with another click and add your own text. The letter gets its own "What to change in
+  the letter": your agent touches only what you ask, keeps the design and verifies the new version.
+- **Project ideas for the skills you are missing.** In "Skills to build", "Suggest projects" asks
+  your agent for 1 or 2 small projects you can show for each skill marked "I do not have it" (5 at
+  most), for any profession: what to do, estimated time, what deliverable is left and how to add it
+  to your profile later. Each idea can be started, finished or dismissed; once finished, "Add to
+  profile" asks what you really did and proposes it as a project, saved only when you confirm. The
+  training plan also saves its ideas there.
+- **Note of the day on Home.** Next to the date, a short encouraging phrase, different every day
+  and never repeated until the list runs out (about 50, written by hand, in English and Spanish).
+  "Another" changes it up to three times a day and "···" hides it for today or turns it off; it
+  can be turned back on with "Note of the day" at the bottom of the sidebar.
+- **Warning about phrases copied from the job posting.** If the CV or the cover letter copies a
+  long phrase from the posting word for word (8 or more words in a row), that version says so:
+  "2 phrases copied word for word from the job posting", which expands to show each phrase and where it appears
+  (the summary, an achievement in a job, a paragraph of the letter). The job title, tools and
+  degrees do not count. It is a warning, not a block, and your agent rephrases those phrases when
+  writing or correcting.
+- **"You already have applications at this company".** When reviewing a job, in quick review and
+  on the job page, a line under the header links your other applications in progress at the same
+  company (being prepared, sent or in process) with their stage; the ones closed after sending
+  appear under "and N closed". In the Inbox, a number next to the company. It recognises the
+  company even if it is written differently (S.L., S.A., Inc., capitals), and your agent mentions
+  it when assessing the job.
+- **A professional name when downloading the resume and the cover letter.** They download as
+  `First_Last_CV_Company.pdf` («Resume» if the resume is in English; «Carta» or «Cover_Letter» for
+  the letter), without accents or spaces. Change the pattern in **My profile › Documents › CV**
+  with `{name}`, `{surname}`, `{document}`, `{company}`, `{title}` and `{date}`; a live example
+  shows the result. It also applies to resumes already made, the Word file, the TXT letter and the
+  copy of what was sent with each application.
+- **Change the stage by hand, without the agent and without spending tokens.** In the Inbox and on
+  the job page, the stage label is a menu that moves the job straight away to **Approved**,
+  **Applied** or **In process**, skipping steps (for example, from **To complete** straight to
+  **Applied**), or closes it. Moving it to **Applied** asks for the day you applied (today by
+  default) and records it as applied on your own, without a CV from the app; you can still ask the
+  agent to read and assess it later. The history marks it as a **Manual change** and Results count it
+  like any other application.
+- **Move many jobs at once.** Checkboxes at every Inbox stage, **Select all N that match the
+  filter** and a bar with **Move to…** and **Discard**. Each change shows a notice with **Undo** and
+  why some could not be moved.
+- **Where each job comes from, in the Inbox.** A **Source** column with the job board (LinkedIn,
+  InfoJobs, **Company website**…) and an icon that says on hover how it arrived: agent search,
+  email alert, added by hand, company job board or automatic search. Its header has a filter by job
+  board and by how it arrived.
+- **Hide old jobs.** A **Hide jobs older than N days** switch (7 to 90, remembered) in the Inbox,
+  which says how many it leaves out and has **Show all**.
+- The agent's search saves the posting date the job board shows, and email alerts, the browser
+  button and pasted text take it from the page or from a "3 days ago" in the text.
+- **Choose the country you search in.** In **Getting started** (in the sector step) and in **My
+  profile → Where to search**: the common countries as buttons and the rest under **Another
+  country…**, where you can also type one that is not listed; then, if you want, the city or region
+  and **Also remote jobs from any country**. The suggested job boards are the ones for that country
+  instead of Spain's. Existing profiles keep searching in Spain with nothing to change.
+- When you change country with platforms already saved, **Platforms** lets you know with the tested
+  job boards for the new country; the ones from before stay. Each platform is marked **Tested** (a
+  checked job board) or **Generic** (your agent browses it generically), and with a country that has
+  no tested job boards you are told to add them by hand.
+- **Job boards for more countries.** The suggestions now include those of Mexico, Argentina,
+  Colombia, Chile, Peru, Ecuador, Uruguay, Costa Rica, the Dominican Republic, Venezuela, the US, the
+  UK, Ireland, Portugal, Germany and France, plus remote job boards. The ones your agent can browse,
+  checked (Chiletrabajos, Reed, SAPO Emprego, ITJobs.pt), come with their searches; those that
+  forbid it or whose terms could not be checked yet (Computrabajo, Bumeran, OCC Mundial,
+  StepStone…) come with their email alerts or the **Send to CandidatAI** button. The app recognizes more Latin American cities in locations.
+- **Your minimum salary, in the country's currency.** In Search jobs → More settings you choose its
+  currency (for a new one, that of the country you search in). It is only compared with salaries in
+  that currency, never converted, in the filters and in the comparison of offers you receive; if the
+  country changes and the minimum is in another currency, a notice suggests entering it in the
+  country's.
+- Your agent searches the job boards with the country's terms (in English in the UK; «Contador» in
+  Mexico), and dates and numbers follow the format of the chosen country (es-MX, en-US).
+
+### Changed
+
+- **The demo shows the copied-text warning.** The sample CV for the Data Engineer job repeats a
+  sentence from the job post word for word, so the warning can be seen without generating anything.
+- **Discard** in the Inbox saves all the chosen jobs at once and **Undo** puts them back exactly as
+  they were.
+- The Inbox shows and sorts by the **posting date** ("3 days ago", with "~" when approximate)
+  instead of the date added; when the posting date is unknown, it shows when the app saw the job.
+  Jobs you already had are filled in on update without using your agent: the job board comes from
+  the link and the date from a "N days ago" in the text, if there is one.
+
 ## [1.0.0] - 2026-12-14
 
 First version of CandidatAI: a local app to run a job search from start to finish (jobs, review

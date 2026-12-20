@@ -419,7 +419,8 @@ function PendingQuestions({ match, questions }: { match: MatchView; questions: s
 export function FilterFailures({ failures, jobId }: { failures: Schemas['FilterFailure'][]; jobId?: number }) {
   const { t } = useTranslation('match')
   const bySalary = jobId != null && failures.some((f) => f.filter === 'salary')
-  const gap = useSalaryGap(jobId ?? 0, bySalary).data?.gap_eur
+  const gapView = useSalaryGap(jobId ?? 0, bySalary).data
+  const gap = gapView?.gap_eur
   if (!failures.length) return null
   return (
     <div role="note" aria-label={t('failsFilters')} className="rounded-lg border border-foreground/15 bg-muted/60 p-3">
@@ -431,7 +432,7 @@ export function FilterFailures({ failures, jobId }: { failures: Schemas['FilterF
         {failures.map((f) => (
           <li key={f.filter}>
             {serverText(HARD_FILTER_LABEL[f.filter], f.reason)}
-            {f.filter === 'salary' && gap != null && <span className="text-muted-foreground"> {t('salaryGap', { amount: formatMoney(gap) })}</span>}
+            {f.filter === 'salary' && gap != null && <span className="text-muted-foreground"> {t('salaryGap', { amount: formatMoney(gap, gapView?.currency) })}</span>}
           </li>
         ))}
       </ul>

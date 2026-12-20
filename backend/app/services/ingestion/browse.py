@@ -30,7 +30,7 @@ from app.schemas.sources import (
     SourceRunSummary,
     SourceView,
 )
-from app.services import platforms
+from app.services import platforms, portal_catalog
 from app.services.ingestion import max_offers as offers_limit
 from app.services.ingestion.service import SourceNotFoundError, get_source
 
@@ -283,6 +283,8 @@ def save_source(session: Session, data: AgentBrowseSource) -> SaveSourceResult:
     name = " ".join(data.name.split())
 
     if existing is None:
+        if not platforms_in_order(session):
+            portal_catalog.note_first_platform(session)
         source = Source(kind=KIND, name=name, config=config, active=True)
         place(session, source, data.priority, new=True)
         session.add(source)

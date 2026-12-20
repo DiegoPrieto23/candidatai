@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.deps import SessionDep, require_ui
-from app.services import skill_aliases, skill_gaps
+from app.services import project_ideas, skill_aliases, skill_gaps
 
 router = APIRouter(prefix="/skills", tags=["skills"])
 
@@ -47,3 +47,27 @@ class MarkBody(BaseModel):
 def set_skill_mark(body: MarkBody, session: SessionDep) -> skill_gaps.MarkResult:
     """«No la tengo» (`gap`), «La tengo» (`have`) o quitar la marca (`null`)."""
     return skill_gaps.set_mark(session, body.skill, body.status)
+
+
+@router.get("/project-ideas", operation_id="get_project_ideas")
+def get_project_ideas(session: SessionDep) -> project_ideas.ProjectIdeasView:
+    """Ideas de proyecto para demostrar las skills que faltan, con su estado (fase 57.5)."""
+    return project_ideas.list_ideas(session)
+
+
+class ProjectIdeaStatusBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: project_ideas.UserStatus
+
+
+@router.post(
+    "/project-ideas/{idea_id}/status",
+    operation_id="set_project_idea_status",
+    dependencies=[Depends(require_ui)],
+)
+def set_project_idea_status(
+    idea_id: int, body: ProjectIdeaStatusBody, session: SessionDep
+) -> project_ideas.ProjectIdeaView:
+    """«En marcha», «Terminado», «Descartar» o volver a «Propuesta»: decisiones del usuario."""
+    return project_ideas.set_status(session, idea_id, body.status)

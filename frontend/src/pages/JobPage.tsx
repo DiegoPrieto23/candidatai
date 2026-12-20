@@ -28,6 +28,7 @@ import { CoverLetterSection } from '@/components/CoverLetterSection'
 import { CompanyResearchSection } from '@/components/CompanyResearchSection'
 import { CvSection } from '@/components/CvSection'
 import { JobReplyNotice } from '@/components/JobReplyNotice'
+import { CompanyApplicationsLine } from '@/components/CompanyApplications'
 import { ClosedNotice, DoubtfulNote, RepostNote } from '@/components/JobSignals'
 import { ReopeningNote, RepublishedNotice } from '@/components/Reopenings'
 import { DiscardDialog } from '@/components/DiscardDialog'
@@ -41,7 +42,8 @@ import { PackageSection } from '@/components/PackageSection'
 import { ProcessSection } from '@/components/ProcessSection'
 import { ReceivedOfferSection } from '@/components/ReceivedOfferSection'
 import { StatusUpdate } from '@/components/StatusUpdate'
-import { StageBadge } from '@/components/StageBadge'
+import { StageMenu } from '@/components/ManualStage'
+import { useManualStage } from '@/lib/useManualStage'
 import { ErrorState } from '@/components/States'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -68,6 +70,7 @@ import {
 } from '@/lib/labels'
 import { siteTitle, viewLabel } from '@/lib/jobSite'
 import { cn } from '@/lib/utils'
+import { OriginLabel } from '@/components/JobOrigin'
 import { BusyLabel } from '@/components/StableLabel'
 
 /** Lo que deja la pantalla de alta al navegar aquí. */
@@ -340,6 +343,10 @@ function eventDetail(event: EventOut): string | null {
     const note = typeof payload.note === 'string' ? `. ${payload.note}` : ''
     return `${t('reason', { reason: discardReasonLabel(payload.reason) })}${note}`
   }
+  if (event.type === 'applied_manually' && typeof payload.sent_on === 'string') {
+    const date = formatDate(`${payload.sent_on}T12:00:00Z`)
+    return t(payload.render_id ? 'sentOutsideWithCv' : 'sentOutside', { date })
+  }
   if (typeof payload.note === 'string') return payload.note
   if (event.type === 'hard_filter_failed' && Array.isArray(payload.failures))
     return (payload.failures as { filter?: string; reason?: string }[])
@@ -361,7 +368,9 @@ const TIMELINE_COMPACT_FROM = 7
 const TIMELINE_RECENT = 4
 
 function TimelineItem({ event, first, line }: { event: EventOut; first: boolean; line: boolean }) {
+  const { t } = useTranslation('job', { keyPrefix: 'timeline' })
   const detail = eventDetail(event)
+  const manual = (event.payload as Record<string, unknown>).manual === true
   const warning = event.type === 'injection_suspected'
   return (
     <li className="relative flex gap-3.5 pb-5 last:pb-0">
@@ -374,7 +383,17 @@ function TimelineItem({ event, first, line }: { event: EventOut; first: boolean;
         )}
       />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">{eventLabel(event.type)}</p>
+        <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+          {eventLabel(event.type)}
+          {manual && (
+            <span
+              title={t('manualHint')}
+              className="inline-flex h-5 items-center rounded-full border bg-muted px-2 text-[11px] font-medium text-muted-foreground"
+            >
+              {t('manual')}
+            </span>
+          )}
+        </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {actorLabel(event.actor, event.agent_name)}
           <span aria-hidden> · </span>
@@ -799,6 +818,28 @@ function JobSkeleton() {
   )
 }
 
+/** La etapa de la ficha como selector (fase 56): moverla a mano, sin el agente. */
+function JobStageMenu({ job }: { job: JobView }) {
+  const manual = useManualStage()
+  return (
+    <>
+      <StageMenu
+        stage={job.stage}
+        title={job.title}
+        className="mt-1"
+        onMove={(target) =>
+          manual.move(target, { jobIds: [job.id], title: job.title }, {
+            reopen: job.stage === 'closed',
+            ...(target === 'discarded' ? { reason: 'not_interested' } : {}),
+          })
+        }
+      />
+      {manual.dialog}
+      {manual.notice}
+    </>
+  )
+}
+
 export function JobPage() {
   const { t } = useTranslation('job')
   const id = Number(useParams().id)
@@ -837,13 +878,19 @@ export function JobPage() {
                 <span className="text-foreground/90">{job.company}</span>
                 {job.location && <>, {job.location}</>}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('addedOn', { date: formatDate(job.first_seen_at) })}
-                {job.posted_at && t('postedOn', { date: formatDate(job.posted_at) })}
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                <OriginLabel job={job} />
+                <span aria-hidden>·</span>
+                <span>
+                  {t('addedOn', { date: formatDate(job.first_seen_at) })}
+                  {job.posted_at &&
+                    t(job.posted_approx ? 'postedOnApprox' : 'postedOn', { date: formatDate(job.posted_at) })}
+                </span>
               </p>
+              <CompanyApplicationsLine jobId={job.id} />
             </div>
             <div className="flex shrink-0 flex-wrap items-start gap-3">
-              <StageBadge stage={job.stage} className="mt-1" />
+              <JobStageMenu job={job} />
               {job.closed_by && (
                 <span
                   className={cn(

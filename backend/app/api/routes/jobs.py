@@ -6,12 +6,15 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from app.api.deps import EmptyBody, SessionDep, require_ui, require_ui_read
 from app.services import (
     agent_costs,
+    company_applications,
     duplicates,
     erase,
     events,
     ingest,
     jobs,
+    listing_fields,
     liveness,
+    manual_stage,
     reopenings,
 )
 from app.services.matching import requirements as job_requirements
@@ -49,6 +52,42 @@ class EraseDuplicatesBody(_Body):
 
 class CheckOpenBody(_Body):
     force: bool = Field(default=False, description="Repetir aunque haya una comprobación reciente.")
+
+
+class InboxFilterBody(_Body):
+    """Los filtros de la Bandeja, los mismos de `GET /jobs`, para actuar sobre todas las ofertas
+    que los cumplen y no solo sobre las de la página."""
+
+    stage: Stage | None = None
+    stages: list[Stage] | None = None
+    q: str | None = Field(default=None, max_length=200)
+    source_kind: str | None = Field(default=None, max_length=32)
+    remote_mode: jobs.RemoteMode | None = None
+    has_salary: bool | None = None
+    has_score: bool | None = None
+    min_score: int | None = Field(default=None, ge=0, le=100)
+    close_reason: jobs.CloseReason | None = None
+    portal: list[Annotated[str, Field(max_length=listing_fields.PORTAL_MAX)]] | None = Field(
+        default=None, max_length=50
+    )
+    method: list[listing_fields.Method] | None = None
+    max_age_days: int | None = Field(default=None, ge=1, le=jobs.MAX_AGE_DAYS)
+
+
+class MoveJobsBody(manual_stage.ManualMove):
+    model_config = ConfigDict(extra="forbid")
+
+    job_ids: list[int] | None = Field(
+        default=None, max_length=manual_stage.MAX_JOBS, description="Las ofertas elegidas."
+    )
+    filter: InboxFilterBody | None = Field(
+        default=None,
+        description="En lugar de `job_ids`: todas las que cumplen estos filtros de la Bandeja.",
+    )
+
+
+class UndoChangeBody(_Body):
+    change_id: str = Field(min_length=1, max_length=64)
 
 
 class AddUserEventBody(_Body):
@@ -107,10 +146,26 @@ def list_jobs(
         list[int] | None,
         Query(max_length=jobs.MAX_IDS, description="Solo estas ofertas (`?ids=3&ids=7`)."),
     ] = None,
+    portal: Annotated[
+        list[str] | None,
+        Query(max_length=50, description="Portal de origen (`LinkedIn`, `company`…), uno o más."),
+    ] = None,
+    method: Annotated[
+        list[listing_fields.Method] | None, Query(description="Cómo llegó: uno o varios.")
+    ] = None,
+    max_age_days: Annotated[
+        int | None,
+        Query(
+            ge=1,
+            le=jobs.MAX_AGE_DAYS,
+            description="Publicadas (o, sin fecha de publicación, vistas) hace como mucho N días.",
+        ),
+    ] = None,
 ) -> jobs.JobPage:
     """Bandeja: filtrada por etapa (una o varias), texto (título o empresa), modalidad, salario,
-    encaje y motivo de cierre, ordenada por fecha de alta, score o salario anualizado (por
-    defecto, las más recientes primero; sin el dato, al final)."""
+    encaje, motivo de cierre, portal, método y antigüedad, ordenada por fecha de alta, de
+    publicación, score o salario anualizado (por defecto, las más recientes primero; sin el dato,
+    al final)."""
     return jobs.search_jobs(
         session,
         stage=stage.value if stage else None,
@@ -127,6 +182,24 @@ def list_jobs(
         stages=[value.value for value in stages] if stages is not None else None,
         reason=close_reason,
         ids=ids,
+        portals=portal,
+        methods=method,
+        max_age_days=max_age_days,
+    )
+
+
+@router.get("/origins", operation_id="list_job_origins", dependencies=[Depends(require_ui_read)])
+def list_job_origins(
+    session: SessionDep,
+    stage: Stage | None = None,
+    stages: Annotated[list[Stage] | None, Query()] = None,
+) -> jobs.JobOrigins:
+    """Portales y métodos de las ofertas de la etapa, con cuántas hay: el filtro «Origen». Solo
+    mira la etapa (o etapas): los demás filtros de la Bandeja no cambian estos recuentos."""
+    return jobs.job_origins(
+        session,
+        stage=stage.value if stage else None,
+        stages=[value.value for value in stages] if stages is not None else None,
     )
 
 
@@ -156,6 +229,45 @@ def check_open_jobs(session: SessionDep, body: EmptyBody) -> liveness.RefreshRes
     """«Comprobar ahora»: marca las antiguas y deja en la cola del worker una comprobación de cada
     oferta abierta antes de enviar sin comprobación reciente."""
     return liveness.refresh(session)
+
+
+@router.post("/stage", operation_id="move_jobs", dependencies=[Depends(require_ui)])
+def move_jobs(session: SessionDep, body: MoveJobsBody) -> manual_stage.ManualMoveResult:
+    """Cambio manual de etapa (fase 56), sin el agente: mueve las ofertas elegidas, o todas las
+    que cumplen el filtro, a «Aprobada», «Enviada», «En proceso» o las cierra. Las que no se
+    pueden mover salen en `skipped` con el motivo."""
+    if (body.job_ids is None) == (body.filter is None):
+        raise ValueError("Indica las ofertas (`job_ids`) o un filtro (`filter`), no las dos cosas.")
+    if body.filter is not None:
+        f = body.filter
+        job_ids = jobs.matching_ids(
+            session,
+            stage=f.stage.value if f.stage else None,
+            stages=[value.value for value in f.stages] if f.stages is not None else None,
+            q=f.q,
+            source_kind=f.source_kind,
+            remote_mode=f.remote_mode,
+            has_salary=f.has_salary,
+            has_score=f.has_score,
+            min_score=f.min_score,
+            reason=f.close_reason,
+            portals=f.portal,
+            methods=f.method,
+            max_age_days=f.max_age_days,
+        )
+    else:
+        job_ids = body.job_ids or []
+    move = manual_stage.ManualMove.model_validate(
+        body.model_dump(include={"target", "sent_on", "channel", "reason", "note"})
+    )
+    return manual_stage.move_jobs(session, job_ids, move)
+
+
+@router.post("/stage/undo", operation_id="undo_move_jobs", dependencies=[Depends(require_ui)])
+def undo_move_jobs(session: SessionDep, body: UndoChangeBody) -> manual_stage.ManualUndoResult:
+    """«Deshacer» un cambio manual de etapa: quita sus eventos de cada oferta que quede bien sin
+    ellos."""
+    return manual_stage.undo_change(session, body.change_id)
 
 
 @router.get("/duplicates", operation_id="list_duplicates")
@@ -200,10 +312,19 @@ def get_job_costs(session: SessionDep, job_id: int) -> agent_costs.JobCost:
     return agent_costs.job_cost(session, job_id)
 
 
+@router.get("/{job_id}/company-applications", operation_id="get_company_applications")
+def get_company_applications(
+    session: SessionDep, job_id: int
+) -> company_applications.CompanyApplications:
+    """Otras candidaturas en la misma empresa: en curso y cerradas tras enviarlas (fase 57.2)."""
+    return company_applications.for_job(session, job_id)
+
+
 @router.get("/{job_id}/match", operation_id="get_job_match")
 def get_job_match(session: SessionDep, job_id: int) -> matching.MatchView:
-    """Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados)."""
-    return matching.get_match(session, job_id)
+    """Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados). Sin las
+    candidaturas en la empresa: la UI las pide en `/company-applications`."""
+    return matching.get_match(session, job_id, with_company=False)
 
 
 @router.get("/{job_id}/requirements", operation_id="get_job_requirements")

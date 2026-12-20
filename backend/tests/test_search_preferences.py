@@ -288,7 +288,7 @@ def test_salary_floor_from_the_ui_filters_without_leaking(
     reasons = {f.filter: f.reason for f in view.hard_filters.failures}
     assert reasons["salary"] == SALARY_REASON
     gap = client.get(f"/jobs/{job_id}/salary-gap")
-    assert gap.status_code == 200 and gap.json() == {"gap_eur": FLOOR - 42000}
+    assert gap.status_code == 200 and gap.json() == {"gap_eur": FLOOR - 42000, "currency": "EUR"}
 
     # Hacia el agente: ni la cifra ni la diferencia (MCP; la CLI `--json` da lo mismo por la
     # paridad).
@@ -313,7 +313,7 @@ def test_salary_floor_from_the_ui_filters_without_leaking(
     body = {"file_hash": state["file_hash"], "salary_floor_eur": None}
     assert client.put("/profile/salary-floor", json=body, headers=JSON).status_code == 200
     assert _floor(client)["salary_floor_eur"] is None
-    assert client.get(f"/jobs/{job_id}/salary-gap").json() == {"gap_eur": None}
+    assert client.get(f"/jobs/{job_id}/salary-gap").json() == {"gap_eur": None, "currency": "EUR"}
 
 
 def test_salary_floor_routes_are_ui_only(client: TestClient) -> None:

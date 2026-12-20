@@ -1,10 +1,14 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowCounterClockwiseIcon,
   CheckIcon,
   ColumnsIcon,
+  CopyIcon,
+  DotsThreeIcon,
+  DownloadSimpleIcon,
   ImageIcon,
+  SlidersHorizontalIcon,
   PencilSimpleIcon,
   StarIcon,
   TrashIcon,
@@ -13,8 +17,10 @@ import {
 } from '@phosphor-icons/react'
 import { fileUrls, type TemplateInfo } from '@/api/client'
 import {
+  useCheckTemplateExport,
   useDefaultTemplate,
   useDeleteTemplate,
+  useDuplicateTemplate,
   useHiddenTemplates,
   useRenameTemplate,
   useRestoreTemplate,
@@ -33,11 +39,33 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
+import { ExportDialog, ImportTemplateButton } from '@/components/templates/TemplateShare'
+import { TemplateStyleDialog } from '@/components/templates/TemplateStyleDialog'
+import { downloadTemplate } from '@/lib/templateExport'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 import { useTemplateText } from '@/lib/templateText'
+
+/** La plantilla recién creada (duplicada o importada): su tarjeta se ve y abre el renombrado. */
+const FreshTemplate = createContext<{
+  fresh: string | null
+  setFresh: (id: string | null) => void
+  /** Fase 57.9b: abre el editor de ajustes de una plantilla. */
+  setAdjusting: (id: string | null) => void
+}>({
+  fresh: null,
+  setFresh: () => {},
+  setAdjusting: () => {},
+})
 
 function Tag({ children, strong }: { children: ReactNode; strong?: boolean }) {
   return (
@@ -71,7 +99,7 @@ function OriginalAndTemplate({ template }: { template: TemplateInfo }) {
     <div className="grid size-full grid-cols-2 gap-px bg-border" aria-label={t('originalAndRecreation')}>
       {[
         { label: t('original'), src: fileUrls.templateSource(template.id) },
-        { label: recreated, src: template.has_preview ? fileUrls.templatePreview(template.id) : null },
+        { label: recreated, src: template.has_preview ? fileUrls.templatePreview(template.id, template.preview_version) : null },
       ].map(({ label, src }) => (
         <figure key={label} className="relative min-w-0 bg-white">
           {src ? (
@@ -96,7 +124,11 @@ function TemplateName({ template }: { template: TemplateInfo }) {
   const text = useTemplateText()
   const rename = useRenameTemplate()
   const name = text.name(template)
-  const [draft, setDraft] = useState<string | null>(null)
+  const { fresh, setFresh } = useContext(FreshTemplate)
+  const [draft, setDraft] = useState<string | null>(fresh === template.id ? name : null)
+  useEffect(() => {
+    if (fresh === template.id) setFresh(null)
+  }, [fresh, template.id, setFresh])
   const save = (event: FormEvent) => {
     event.preventDefault()
     const value = (draft ?? '').trim()
@@ -159,11 +191,25 @@ function TemplateName({ template }: { template: TemplateInfo }) {
 function TemplateActions({ template, isDefault }: { template: TemplateInfo; isDefault: boolean }) {
   const { t } = useTranslation('templates', { keyPrefix: 'actions' })
   const text = useTemplateText()
+  const { t: ts } = useTranslation('templates', { keyPrefix: 'share' })
   const setDefault = useSetDefaultTemplate()
   const remove = useDeleteTemplate()
+  const duplicate = useDuplicateTemplate()
+  const exportCheck = useCheckTemplateExport()
+  const { setFresh, setAdjusting } = useContext(FreshTemplate)
   const [confirming, setConfirming] = useState(false)
+  const [exportReview, setExportReview] = useState<Parameters<typeof ExportDialog>[0]['check']>(null)
   const conflicts = setDefault.data?.conflicts ?? []
   const name = text.name(template)
+  // Sin datos personales ni imágenes, se descarga sin más; si no, el diálogo dice qué mirar.
+  const exportIt = () =>
+    exportCheck.mutate(template.id, {
+      onSuccess: (check) => {
+        if (check.ok && check.images.length === 0) downloadTemplate(template.id)
+        else setExportReview(check)
+      },
+    })
+  const actionError = duplicate.error ?? exportCheck.error
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -176,10 +222,54 @@ function TemplateActions({ template, isDefault }: { template: TemplateInfo; isDe
             <StarIcon /> <BusyLabel busy={setDefault.isPending} busyText={t('saving')} text={t('useDefault')} />
           </Button>
         )}
-        <Button size="xs" variant="ghost" aria-label={t('deleteAria', { name })} onClick={() => setConfirming(true)}>
-          <TrashIcon /> {t('delete')}
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="icon-sm" variant="ghost" aria-label={ts('menu', { name })}>
+              <DotsThreeIcon weight="bold" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {/* Una de la app se duplica antes de ajustarla: el editor abre la copia. */}
+            <DropdownMenuItem
+              disabled={duplicate.isPending}
+              onSelect={() =>
+                template.editable
+                  ? setAdjusting(template.id)
+                  : duplicate.mutate(
+                      { templateId: template.id, name: ts('copyName', { name }) },
+                      { onSuccess: (result) => setAdjusting(result.template_id) },
+                    )
+              }
+            >
+              <SlidersHorizontalIcon /> {template.editable ? ts('adjust') : ts('duplicateToAdjust')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={duplicate.isPending}
+              onSelect={() =>
+                duplicate.mutate(
+                  { templateId: template.id, name: ts('copyName', { name }) },
+                  { onSuccess: (result) => setFresh(result.template_id) },
+                )
+              }
+            >
+              <CopyIcon /> {ts('duplicate')}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={exportCheck.isPending} onSelect={exportIt}>
+              <DownloadSimpleIcon /> {ts('export')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setConfirming(true)}>
+              <TrashIcon /> {t('delete')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
+      {actionError && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage(actionError)}
+        </p>
+      )}
+      <ExportDialog name={name} check={exportReview} onClose={() => setExportReview(null)} />
       {setDefault.isError && (
         <p role="alert" className="text-sm text-destructive">
           <InlineCode text={errorMessage(setDefault.error)} />
@@ -261,13 +351,18 @@ function TemplateCard({ template, isDefault }: { template: TemplateInfo; isDefau
   const { t } = useTranslation('templates')
   const text = useTemplateText()
   const columns = t('columns', { count: template.columns })
+  const { fresh } = useContext(FreshTemplate)
+  const card = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (fresh === template.id) card.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }, [fresh, template.id])
   return (
-    <article aria-label={text.name(template)} className="flex flex-col overflow-hidden rounded-xl border bg-card">
+    <article ref={card} aria-label={text.name(template)} className="flex flex-col overflow-hidden rounded-xl border bg-card">
       <div className="aspect-[210/297] border-b bg-white">
         {template.has_preview ? (
-          <a href={fileUrls.templatePreview(template.id)} target="_blank" rel="noopener noreferrer">
+          <a href={fileUrls.templatePreview(template.id, template.preview_version)} target="_blank" rel="noopener noreferrer">
             <img
-              src={fileUrls.templatePreview(template.id)}
+              src={fileUrls.templatePreview(template.id, template.preview_version)}
               alt={t('previewOf', { name: text.name(template) })}
               loading="lazy"
               className="size-full object-cover object-top"
@@ -348,7 +443,11 @@ export function TemplatesPage() {
   const { t } = useTranslation('templates')
   const { data, isPending, isError, error, refetch } = useTemplates()
   const defaultTemplate = useDefaultTemplate()
+  const [fresh, setFresh] = useState<string | null>(null)
+  const [adjusting, setAdjusting] = useState<string | null>(null)
   return (
+    <FreshTemplate.Provider value={{ fresh, setFresh, setAdjusting }}>
+    <TemplateStyleDialog templateId={adjusting} onClose={() => setAdjusting(null)} />
     <div className="animate-in fade-in duration-300">
       <header className="mb-8 max-w-[65ch]">
         <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
@@ -359,7 +458,10 @@ export function TemplatesPage() {
 
       <MyCv />
 
-      <h2 className="mb-4 text-lg font-semibold tracking-tight">{t('all')}</h2>
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <h2 className="text-lg font-semibold tracking-tight">{t('all')}</h2>
+        <ImportTemplateButton onAdded={setFresh} />
+      </div>
 
       {isPending ? (
         <div aria-busy="true" aria-label={t('loading')} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 @6xl:grid-cols-4">
@@ -398,5 +500,6 @@ export function TemplatesPage() {
         </div>
       )}
     </div>
+    </FreshTemplate.Provider>
   )
 }

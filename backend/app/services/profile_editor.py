@@ -56,7 +56,12 @@ from sqlalchemy.orm import Session
 from app.core import policies
 from app.core.config import get_settings
 from app.models import Document, Job, ProfileEdit, ProfileVersion
-from app.schemas.profile import SALARY_FLOOR_KEY, CandidateProfile
+from app.schemas.profile import (
+    DEFAULT_SALARY_CURRENCY,
+    SALARY_FLOOR_CURRENCY_KEY,
+    SALARY_FLOOR_KEY,
+    CandidateProfile,
+)
 from app.services import profile as profiles
 from app.services import profile_actions, profile_history, profile_state, sectors
 from app.services.profile import ProfileIssue, ProfileSection, ProfileValidationError
@@ -911,9 +916,12 @@ def restore_version(
 
 
 class SalaryFloor(BaseModel):
-    """`private.salary_floor_eur` (bruto anual en euros) para la UI. Nunca sale hacia el agente."""
+    """`private.salary_floor_eur` (bruto anual) y su moneda para la UI. Nunca sale hacia el
+    agente."""
 
     salary_floor_eur: int | None
+    # Fase 56.3: `private.salary_floor_currency`; sin ella, euros.
+    salary_floor_currency: str = DEFAULT_SALARY_CURRENCY
     file_hash: str | None
 
 
@@ -936,16 +944,29 @@ def get_salary_floor(path: Path | None = None) -> SalaryFloor:
     except pyyaml.YAMLError:
         data = None
     private = data.get("private") if isinstance(data, dict) else None
-    value = private.get(SALARY_FLOOR_KEY) if isinstance(private, dict) else None
+    private = private if isinstance(private, dict) else {}
+    value = private.get(SALARY_FLOOR_KEY)
     valid = isinstance(value, int) and not isinstance(value, bool) and value > 0
-    return SalaryFloor(salary_floor_eur=value if valid else None, file_hash=file_hash(raw))
+    currency = private.get(SALARY_FLOOR_CURRENCY_KEY)
+    return SalaryFloor(
+        salary_floor_eur=value if valid else None,
+        salary_floor_currency=(
+            currency.upper() if isinstance(currency, str) and currency else DEFAULT_SALARY_CURRENCY
+        ),
+        file_hash=file_hash(raw),
+    )
 
 
 def save_salary_floor(
-    session: Session, value: int | None, expected_hash: str | None, path: Path | None = None
+    session: Session,
+    value: int | None,
+    expected_hash: str | None,
+    path: Path | None = None,
+    currency: str | None = None,
 ) -> SalaryFloorResult:
     """Escribe `private.salary_floor_eur` como un guardado de sección (conflicto, copia, versión y
-    recálculo), sin tocar el resto de `private`. `None` lo deja en `null`."""
+    recálculo), sin tocar el resto de `private`. `None` lo deja en `null`. Con `currency`, también
+    su moneda: euros no se escribe (es lo que se supone sin ella); sin `currency`, se conserva."""
     path = path or profiles.default_path()
     with _LOCK:
         raw = _read(path)
@@ -978,6 +999,11 @@ def save_salary_floor(
                 changed=False, file_hash=current, profile_version_id=None, rescore_queued=False
             )
         private[SALARY_FLOOR_KEY] = value
+        if currency is not None:
+            if currency.upper() == DEFAULT_SALARY_CURRENCY:
+                private.pop(SALARY_FLOOR_CURRENCY_KEY, None)
+            else:
+                private[SALARY_FLOOR_CURRENCY_KEY] = currency.upper()
         buffer = io.StringIO()
         yaml.dump(data, buffer)
         new_text = buffer.getvalue()

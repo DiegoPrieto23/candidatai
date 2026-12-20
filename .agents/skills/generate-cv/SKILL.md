@@ -80,6 +80,8 @@ Sigue `docs/POLICIES.md` §1, §3 y §4.
    maquetación (fase 25.5: `orphan_heading`, `large_gap`, `footer_overlap`,
    `nearly_empty_last_page`, `text_layer`) traen la página y un `fix`: con `fix: content`
    (un título huérfano o una última página casi vacía), devuélvelo al `writer` como `too_long`.
+   `copied_from_offer` (una frase copiada tal cual de la oferta) también vuelve al `writer`, en las
+   mismas vueltas, para que la reformule con sus palabras.
    `underfilled` (la última página por debajo del 90 %) también vuelve al `writer`, dentro de las
    mismas 2 vueltas, para que amplíe con contenido del perfil; si en su respuesta dice que el
    perfil no da para más, no insistas y cuéntalo en el resumen;

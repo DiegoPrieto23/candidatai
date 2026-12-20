@@ -288,6 +288,33 @@ class AccentColorOption(_Strict):
         return self
 
 
+# Fuentes de la lista del editor de ajustes (fase 57.9b): las habituales en Windows, con
+# equivalentes métricos en LibreOffice (Carlito, Caladea, Liberation). Una plantilla también puede
+# usar las que declara en `fonts`.
+FONT_CHOICES = ("Calibri", "Arial", "Cambria", "Georgia", "Garamond", "Times New Roman")
+_FONT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 \-]{0,39}$")
+
+
+def _font_name(value: str) -> str:
+    if not _FONT_NAME.match(value):
+        raise ValueError("Nombre de fuente no válido: letras, dígitos, espacios o `-`.")
+    return value
+
+
+class TemplateStyle(_Strict):
+    """Ajustes de diseño de una plantilla propia (fase 57.9b), aplicados al renderizar: no se toca
+    el código de la plantilla. `font_scale` y `margins_mm` solo se aplican en el motor docx."""
+
+    font: Annotated[str, AfterValidator(_font_name)] | None = None
+    font_scale: float | None = Field(default=None, ge=0.85, le=1.2)
+    margins_mm: float | None = Field(default=None, ge=8, le=30)
+    hidden_sections: list[SectionName] = []  # ocultas por defecto, si la oferta no pide otra cosa
+    photo_off: bool = False  # la plantilla tiene hueco de foto, pero se quitó en el editor
+    # Forma elegida en el editor. En HTML, la hoja de la plantilla suele fijar la forma de la foto
+    # (`border-radius`): con esto se añade una regla que la cambia.
+    photo_shape: PhotoShape | None = None
+
+
 class TemplateOptions(_Strict):
     accent_color: AccentColorOption | None = None
 
@@ -326,6 +353,7 @@ class TemplateMeta(_Strict):
     capacity: TemplateCapacity = TemplateCapacity()
     sections: list[SectionName] = []  # al menos una en las de CV
     options: TemplateOptions = TemplateOptions()
+    style: TemplateStyle = TemplateStyle()
     fonts: list[str] = []
     languages: list[CvLanguage] = ["es", "en"]
     letter: TemplateLetter | None = None  # sin él, la carta sale con `carta-simple` (08c)
@@ -336,6 +364,10 @@ class TemplateMeta(_Strict):
             raise ValueError(f"Una plantilla {self.engine} lleva `letter.{self.engine}`.")
         if self.kind == "cv" and not self.sections:
             raise ValueError("Una plantilla de CV necesita al menos una sección en `sections`.")
+        if self.style.font and self.style.font not in (*FONT_CHOICES, *self.fonts):
+            raise ValueError(
+                f"La fuente «{self.style.font}» no está en la lista ni la declara la plantilla."
+            )
         if self.kind == "letter" and self.letter is None:
             raise ValueError("Una plantilla solo de carta (`kind: letter`) necesita `letter`.")
         return self

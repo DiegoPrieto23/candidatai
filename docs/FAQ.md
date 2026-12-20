@@ -202,6 +202,12 @@ The ones that arrived from an alert with only the title and the link. Open them 
 
 Where: “To complete”.
 
+### How do I mark as applied a job I already applied to some other way?
+
+In the Inbox or on the job page, the stage label is a menu: “Applied” asks for the day you applied and moves it straight away, without the agent, even from “To complete”. Use the checkboxes to move many at once (also every job that matches the filter), and the notice afterwards has “Undo”.
+
+Where: “Job inbox”.
+
 ## CV, letter and application
 
 ### How do I get a CV for a job?
@@ -286,7 +292,7 @@ Where: “Results”.
 
 ### What are the “Skills to build”?
 
-The skills (tools, techniques or know-how of your profession) the jobs you approve ask for that are not in your profile yet. Mark them as yours, as a synonym of one in your profile or for the training plan your agent prepares.
+The skills (tools, techniques or know-how of your profession) the jobs you approve ask for that are not in your profile yet. Mark them as yours, as a synonym of one in your profile or for the training plan your agent prepares. For the ones marked «I do not have it», your agent also suggests small project ideas to demonstrate them; once you finish one, it is added to your profile.
 
 Where: “Skills to build”.
 

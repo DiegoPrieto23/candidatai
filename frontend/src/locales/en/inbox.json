@@ -1,8 +1,8 @@
 {
   "title": "Job inbox",
   "sort": {
-    "dateDesc": "Newest",
-    "dateAsc": "Oldest",
+    "postedDesc": "Most recently posted",
+    "postedAsc": "Posted longest ago",
     "scoreDesc": "Best fit",
     "scoreAsc": "Worst fit",
     "salaryDesc": "Highest salary",
@@ -16,11 +16,12 @@
   "noSalary": "Not stated",
   "columns": {
     "job": "Job",
+    "origin": "Source",
     "mode": "Work mode",
     "salary": "Salary",
     "fit": "Fit",
     "stage": "Stage",
-    "added": "Added",
+    "posted": "Posted",
     "closed": "Closed",
     "actions": "Actions",
     "reason": "Reason"
@@ -161,5 +162,95 @@
     "summaryNone": "No stages",
     "emptyTitle": "No stages selected",
     "emptyBody": "Select at least one stage under “Stages” to see jobs."
+  },
+  "manual": {
+    "changeStage": "Change the stage of {{title}}",
+    "moveTo": "Move to",
+    "asksDate": "asks for the date",
+    "agentStages": "“To read” and “To review” are set by the agent when it reads the job.",
+    "close": {
+      "rejected": "Rejected by the company",
+      "withdrawn": "Withdrawn"
+    },
+    "bulkMove": "Move to…",
+    "bulkMoveLabel": "Move the selected jobs to another stage",
+    "pageSelected_one": "The job on this page is selected.",
+    "pageSelected_other": "All {{count}} jobs on this page are selected.",
+    "selectAllMatching_one": "Select the {{count}} job that matches the filter",
+    "selectAllMatching_other": "Select all {{count}} jobs that match the filter",
+    "allMatchingSelected_one": "The {{count}} job that matches the filter is selected.",
+    "allMatchingSelected_other": "All {{count}} jobs that match the filter are selected.",
+    "sent": {
+      "title": {
+        "applied": "Mark as applied",
+        "in_process": "Mark as in process"
+      },
+      "body_one": "Applied on your own, outside the app.",
+      "body_other": "{{count}} jobs applied to on your own, outside the app.",
+      "date": "Application date",
+      "future": "The application date cannot be in the future.",
+      "channel": "Where",
+      "optional": "(optional)",
+      "noChannel": "Not specified",
+      "outside": "It is recorded without a CV from the app. The agent can still be asked to read and assess the job later.",
+      "confirm_one": "Save",
+      "confirm_other": "Move {{count}}",
+      "cancel": "Cancel",
+      "saving": "Saving…"
+    },
+    "notice": {
+      "movedOne": "moves to {{target}}.",
+      "moved_one": "{{count}} job moves to {{target}}.",
+      "moved_other": "{{count}} jobs move to {{target}}.",
+      "none": "No job was moved.",
+      "skipped_one": "{{count}} could not be moved.",
+      "skipped_other": "{{count}} could not be moved.",
+      "why": "See why",
+      "hideWhy": "Hide",
+      "adjusted_one": "One was sent before the app found it: the date given is kept.",
+      "adjusted_other": "{{count}} were sent before the app found them: the date given is kept.",
+      "undone": "Change undone.",
+      "undonePartly_one": "Change undone, except for one job with something recorded later that depends on it.",
+      "undonePartly_other": "Change undone, except for {{count}} jobs with something recorded later that depend on it."
+    },
+    "skip": {
+      "already_there": "Already there",
+      "backwards": "Already further along",
+      "not_allowed": "Not possible from its stage",
+      "not_found": "No longer exists",
+      "conflict": "Its history does not allow it",
+      "closed": "It is closed; reopen it from its own menu"
+    }
+  },
+  "origin": {
+    "company": "Company website",
+    "unknownPortal": "—",
+    "method": {
+      "agent": "Agent search",
+      "email": "Email alert",
+      "manual": "Added by hand",
+      "company": "Company job board",
+      "connector": "Automatic search"
+    },
+    "seenAgo": "seen {{when}}",
+    "seenOn": "Detected on {{date}}.",
+    "noPostedDate": "The posting date is not known.",
+    "postedOn": "Posted on {{date}}",
+    "postedOnApprox": "Posted around {{date}} (approximate)",
+    "approx": "approximately",
+    "filter": "Filter by source",
+    "filterActive_one": "Filter by source ({{count}} active filter)",
+    "filterActive_other": "Filter by source ({{count}} active filters)",
+    "portals": "Job board",
+    "methods": "How it arrived",
+    "noPortals": "No jobs with a known job board.",
+    "clear": "Clear the source filter",
+    "hideOld": "Hide jobs older than {{days}} days",
+    "hideOldBefore": "Hide jobs older than",
+    "hideOldAfter": "days",
+    "ageDays": "Days",
+    "hiddenByAge_one": "{{count}} job posted more than {{days}} days ago is hidden.",
+    "hiddenByAge_other": "{{count}} jobs posted more than {{days}} days ago are hidden.",
+    "showAll": "Show all"
   }
 }

@@ -1,9 +1,11 @@
-# Portales de empleo que la app sugiere según el sector y los países del perfil (fase 55.6).
+# Portales de empleo que la app sugiere según el sector y los países del perfil (fase 55.6; por
+# país desde la 56.3).
 #
 # Cada portal:
 #   name        nombre que se enseña
 #   domains     dominios (también sus subdominios) de sus páginas
-#   countries   códigos de país (los de `countries.yaml`) donde sirve; `all` = cualquiera
+#   countries   códigos de país (los de `countries.yaml`) donde sirve; `all` = cualquiera;
+#               `remote` = ofertas en remoto de cualquier país (para «remoto internacional»)
 #   sectors     claves de sector (las de `preferences.sector`) o `all` (generalista)
 #   agent       true si el agente puede recorrerlo con el navegador del usuario: su robots.txt no
 #               cierra las páginas de búsqueda a los agentes y sus condiciones de uso no prohíben
@@ -12,7 +14,8 @@
 #   use         con `agent: false`, cómo se usa sin agente: `alerts` (alertas por correo),
 #               `capture` (botón «Enviar a CandidatAI») o `api` (conector con clave)
 #   why         una línea para el agente: para quién es
-#   sites       opcional, el dominio de cada país (`{site}` en las búsquedas); `default`, el resto
+#   sites       opcional, el dominio de cada país (`{site}` en las búsquedas y la página de inicio
+#               que se enseña); `default`, el resto
 #   search      búsqueda de un puesto sin lugar; `search_place`, en un lugar. Huecos: `{role}` y
 #               `{place}` (codificados para la URL), `{role_slug}` y `{place_slug}` (minúsculas,
 #               sin tildes, con guiones) y `{site}`. Sin `search`, `listing` es la página con todas
@@ -20,7 +23,9 @@
 #   checked     cuándo se comprobó por última vez
 #
 # Al añadir uno, compruébalo igual: que responde con ofertas sin cuenta ni captcha, su robots.txt
-# (también las reglas para `Claude` y los agentes de IA) y sus condiciones de uso.
+# (también las reglas para `Claude` y los agentes de IA) y sus condiciones de uso. Si no se pueden
+# leer las condiciones (la web rechaza la lectura automática), va con `agent: false` hasta poder
+# comprobarlas.
 
 portals:
   # --- Generalistas que el agente puede recorrer ----------------------------------------------
@@ -139,6 +144,45 @@ portals:
     search_place: "https://hosteleo.com/es/{role_slug}/{place_slug}"
     checked: 2026-12-10
 
+  # --- Por país, que el agente puede recorrer (comprobados el 2026-12-18) -------------------
+  chiletrabajos:
+    name: Chiletrabajos
+    domains: [chiletrabajos.cl]
+    countries: [CL]
+    sectors: all
+    agent: true
+    why: Generalista chileno con decenas de miles de ofertas.
+    listing: "https://www.chiletrabajos.cl/encuentra-un-empleo"
+    checked: 2026-12-18
+  reed:
+    name: Reed
+    domains: [reed.co.uk]
+    countries: [GB]
+    sectors: all
+    agent: true
+    why: Uno de los generalistas británicos más grandes, con búsqueda por puesto y ciudad.
+    search: "https://www.reed.co.uk/jobs/{role_slug}-jobs?keywords={role}"
+    search_place: "https://www.reed.co.uk/jobs/{role_slug}-jobs-in-{place_slug}?keywords={role}&locationName={place}"
+    checked: 2026-12-18
+  sapoemprego:
+    name: SAPO Emprego
+    domains: [emprego.sapo.pt]
+    countries: [PT]
+    sectors: all
+    agent: true
+    why: Generalista portugués.
+    listing: "https://emprego.sapo.pt/offers"
+    checked: 2026-12-18
+  itjobs:
+    name: ITJobs.pt
+    domains: [itjobs.pt]
+    countries: [PT]
+    sectors: [technology]
+    agent: true
+    why: Ofertas de tecnología en Portugal.
+    listing: "https://www.itjobs.pt/"
+    checked: 2026-12-18
+
   # --- Sin agente: prohíben el acceso automático, o no dejan entrar a los agentes de IA -------
   infojobs:
     name: InfoJobs
@@ -239,3 +283,279 @@ portals:
     use: [capture]
     why: Empleo rápido en hostelería, comercio y logística; sus condiciones prohíben los robots.
     checked: 2026-12-10
+  trabajando:
+    name: Trabajando.com
+    domains: [trabajando.cl]
+    countries: [CL]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista chileno; sus condiciones prohíben los robots y agentes inteligentes.
+    checked: 2026-12-18
+  elempleo:
+    name: elempleo.com
+    domains: [elempleo.com]
+    countries: [CO]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista colombiano; prohíbe extraer sus ofertas con medios automáticos o para IA.
+    checked: 2026-12-18
+  buscojobs:
+    name: BuscoJobs
+    domains: [buscojobs.com.uy, buscojobs.cr, buscojobs.do]
+    countries: [UY, CR, DO]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista de Uruguay, Costa Rica y República Dominicana; sus condiciones prohíben los robots.
+    sites:
+      default: www.buscojobs.com.uy
+      UY: www.buscojobs.com.uy
+      CR: www.buscojobs.cr
+      DO: www.buscojobs.do
+    checked: 2026-12-18
+  glassdoor:
+    name: Glassdoor
+    domains: [glassdoor.com]
+    countries: [US]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Ofertas con opiniones y sueldos de las empresas; cierra su web a los agentes de IA.
+    checked: 2026-12-18
+  wellfound:
+    name: Wellfound
+    domains: [wellfound.com]
+    countries: [US, remote]
+    sectors: [technology]
+    agent: false
+    use: [capture]
+    why: Startups, sobre todo de tecnología; sus condiciones prohíben el acceso automático.
+    checked: 2026-12-18
+  dice:
+    name: Dice
+    domains: [dice.com]
+    countries: [US]
+    sectors: [technology]
+    agent: false
+    use: [alerts, capture]
+    why: Ofertas de tecnología en Estados Unidos; sus condiciones prohíben los robots.
+    checked: 2026-12-18
+  cvlibrary:
+    name: CV-Library
+    domains: [cv-library.co.uk]
+    countries: [GB]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista británico; su robots.txt cierra las búsquedas.
+    checked: 2026-12-18
+  netempregos:
+    name: Net-Empregos
+    domains: [net-empregos.com]
+    countries: [PT]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: El generalista portugués con más ofertas; cierra sus búsquedas a los robots.
+    checked: 2026-12-18
+  arbeitsagentur:
+    name: Bundesagentur für Arbeit
+    domains: [arbeitsagentur.de]
+    countries: [DE]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: El servicio público de empleo alemán; sus condiciones prohíben los robots.
+    checked: 2026-12-18
+  welcometothejungle:
+    name: Welcome to the Jungle
+    domains: [welcometothejungle.com]
+    countries: [FR]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Empresas y ofertas sobre todo en Francia; sus condiciones prohíben la extracción automática.
+    checked: 2026-12-18
+  remotive:
+    name: Remotive
+    domains: [remotive.com]
+    countries: [remote]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Ofertas en remoto de todo el mundo; sus condiciones prohíben el acceso automático.
+    checked: 2026-12-18
+
+  # --- Sin agente hasta poder comprobar sus condiciones (rechazan la lectura automática) -----
+  usajobs:
+    name: USAJOBS
+    domains: [usajobs.gov]
+    countries: [US]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: El portal oficial del empleo público federal de Estados Unidos; sus condiciones aún no se han podido leer.
+    checked: 2026-12-18
+  computrabajo:
+    name: Computrabajo
+    domains: [computrabajo.com]
+    countries: [MX, CO, AR, CL, PE, EC, UY, CR, DO, VE]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista con más ofertas en Latinoamérica, con un sitio por país; sus condiciones aún no se han podido comprobar.
+    sites:
+      default: www.computrabajo.com
+      MX: mx.computrabajo.com
+      CO: co.computrabajo.com
+      AR: ar.computrabajo.com
+      CL: cl.computrabajo.com
+      PE: pe.computrabajo.com
+      EC: ec.computrabajo.com
+      UY: uy.computrabajo.com
+      CR: cr.computrabajo.com
+      DO: do.computrabajo.com
+      VE: ve.computrabajo.com
+    checked: 2026-12-18
+  bumeran:
+    name: Bumeran
+    domains: [bumeran.com.mx, bumeran.com.ar, bumeran.com.pe]
+    countries: [MX, AR, PE]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista de México, Argentina y Perú; sus condiciones aún no se han podido comprobar.
+    sites:
+      default: www.bumeran.com.ar
+      MX: www.bumeran.com.mx
+      AR: www.bumeran.com.ar
+      PE: www.bumeran.com.pe
+    checked: 2026-12-18
+  occ:
+    name: OCC Mundial
+    domains: [occ.com.mx]
+    countries: [MX]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: El generalista mexicano más conocido; no deja leer su web de forma automática.
+    checked: 2026-12-18
+  zonajobs:
+    name: ZonaJobs
+    domains: [zonajobs.com.ar]
+    countries: [AR]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista argentino; sus condiciones aún no se han podido comprobar.
+    checked: 2026-12-18
+  laborum:
+    name: Laborum
+    domains: [laborum.cl]
+    countries: [CL]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista chileno; sus condiciones aún no se han podido comprobar.
+    checked: 2026-12-18
+  multitrabajos:
+    name: Multitrabajos
+    domains: [multitrabajos.com]
+    countries: [EC]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista ecuatoriano; sus condiciones aún no se han podido comprobar.
+    checked: 2026-12-18
+  magneto:
+    name: Magneto
+    domains: [magneto365.com]
+    countries: [CO]
+    sectors: all
+    agent: false
+    use: [capture]
+    why: Generalista colombiano con muchas ofertas; sus condiciones aún no se han podido comprobar.
+    checked: 2026-12-18
+  ziprecruiter:
+    name: ZipRecruiter
+    domains: [ziprecruiter.com]
+    countries: [US]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista estadounidense; no deja leer su web de forma automática.
+    checked: 2026-12-18
+  totaljobs:
+    name: Totaljobs
+    domains: [totaljobs.com]
+    countries: [GB]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista británico; sus condiciones aún no se han podido comprobar.
+    checked: 2026-12-18
+  irishjobs:
+    name: IrishJobs
+    domains: [irishjobs.ie]
+    countries: [IE]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Generalista irlandés; sus condiciones aún no se han podido comprobar.
+    checked: 2026-12-18
+  stepstone:
+    name: StepStone
+    domains: [stepstone.de]
+    countries: [DE]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: El generalista alemán más usado; sus condiciones aún no se han podido comprobar.
+    checked: 2026-12-18
+  xing:
+    name: XING
+    domains: [xing.com]
+    countries: [DE, AT, CH]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Red profesional y ofertas en Alemania, Austria y Suiza; no deja leer su web de forma automática.
+    checked: 2026-12-18
+  apec:
+    name: APEC
+    domains: [apec.fr]
+    countries: [FR]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: Ofertas para cuadros y titulados en Francia; no deja leer su web de forma automática.
+    checked: 2026-12-18
+  francetravail:
+    name: France Travail
+    domains: [francetravail.fr]
+    countries: [FR]
+    sectors: all
+    agent: false
+    use: [alerts, capture]
+    why: El servicio público de empleo francés; sus condiciones aún no se han podido comprobar.
+    checked: 2026-12-18
+  weworkremotely:
+    name: We Work Remotely
+    domains: [weworkremotely.com]
+    countries: [remote]
+    sectors: all
+    agent: false
+    use: [capture]
+    why: Ofertas en remoto de todo el mundo; no deja leer su web de forma automática.
+    checked: 2026-12-18
+  remoteok:
+    name: Remote OK
+    domains: [remoteok.com]
+    countries: [remote]
+    sectors: all
+    agent: false
+    use: [capture]
+    why: Ofertas en remoto de todo el mundo; su robots.txt se contradice sobre los agentes de IA.
+    checked: 2026-12-18

@@ -74,11 +74,23 @@
     },
     "whatItDoes": "CandidatAI stores the jobs you are interested in, tells you which ones fit you and prepares a CV for each one. The parts that need AI are done by your agent, the AI program on your computer (Claude Code, Codex…). <agent>What it is and how to install it, in “Agent”</agent>.",
     "sector": {
-      "title": "Which sector is the job search in?",
+      "title": "The sector and where to look for work",
+      "pickLabel": "Which sector is the job search in?",
       "body": "The app then shows only the filters, examples and help that apply. It is optional and can be changed in “My profile”.",
       "doneLink": "Change it in “My profile”",
       "pickInProfile": "Choose it in “My profile”",
       "saveError": "The sector could not be saved: {{error}}"
+    },
+    "country": {
+      "title": "Where is the search?",
+      "defaultHint": "If none is chosen, the search is in {{country}}.",
+      "portals_one": "There is {{count}} tested job board for {{country}}. It can be changed in “My profile”.",
+      "portals_other": "There are {{count}} tested job boards for {{country}}. It can be changed in “My profile”.",
+      "noPortals": "There are no tested job boards for {{country}} yet: they are added by hand in “Where to search” and the agent browses them generically.",
+      "current": "The search is in {{place}}.",
+      "changeInProfile": "Change in “My profile”",
+      "saveError": "The country could not be saved: {{error}}",
+      "loadError": "The chosen country could not be loaded: {{error}}"
     },
     "browser": {
       "title": "Connect your agent to the browser",
@@ -143,5 +155,14 @@
     "opensInChrome": "Once Chrome is installed, CandidatAI always opens in Chrome from the next time on.",
     "download": "Download Chrome",
     "later": "Not now"
+  },
+  "dailyNote": {
+    "label": "Note of the day",
+    "another": "Another",
+    "anotherAria": "Another note",
+    "menu": "Note of the day options",
+    "hideToday": "Hide for today",
+    "turnOff": "Stop showing it",
+    "turnOffHint": "It can be turned back on from the sidebar."
   }
 }

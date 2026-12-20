@@ -199,6 +199,10 @@
     "sector": {
       "title": "Sector",
       "hint": "The sector of the job search. It decides which filters, examples and help are shown; it never appears on a CV."
+    },
+    "searchCountry": {
+      "title": "Where to search",
+      "hint": "The country to look for work in, with the city or region if wanted. It decides which job boards are recommended; it never appears on a CV."
     }
   },
   "fields": {
@@ -294,6 +298,20 @@
     "instructionsHint": "Emphasis or style. They guide the writing but are never a fact: new information goes in its own section.",
     "avoid": "What it must never say",
     "avoidHint": "Phrases or topics you do not want to see.",
+    "fileName": {
+      "label": "File name when downloading",
+      "hint": "For the resume and the cover letter. Variables: {name}, {surname}, {document} (CV or Resume, Carta or Cover_Letter, depending on the language), {company}, {title} and {date}. Empty, the default one.",
+      "unknown": "Unknown variable: {{name}}.",
+      "previewLabel": "How the files will be named",
+      "exampleName": "First Last",
+      "exampleCompany": "Acme",
+      "exampleTitle": "Project Manager",
+      "examples": {
+        "cvEs": "Resume in Spanish",
+        "cvEn": "Resume in English",
+        "letter": "Cover letter"
+      }
+    },
     "tone": "Tone",
     "maxWords": "Maximum words",
     "maxWordsHint": "Between 50 and 600. Empty: the app's default.",
@@ -312,7 +330,6 @@
     "yearsHint_other": "Empty: no limit. {{count}} years of leeway are allowed on each side.",
     "yearsHintExact": "Empty: no limit.",
     "salaryFloor": "Minimum salary",
-    "salaryUnit": "EUR gross per year",
     "salaryHint": "Only the app sees it, never your agent. It discards jobs with a lower published salary (a monthly one counts ×12); if none is published, it does not apply.",
     "salarySave": "Save salary",
     "salarySaved": "Salary saved",
@@ -559,6 +576,7 @@
       "template_rules": "Template rules",
       "instructions": "Instructions",
       "avoid": "What it must never say",
+      "file_name": "File name when downloading",
       "max_words": "Maximum words",
       "tone": "Tone",
       "sign_off": "Sign-off",
@@ -612,6 +630,22 @@
     },
     "saveOther": "Save"
   },
+  "country": {
+    "choose": "Choose the country to search in",
+    "more": "Another country…",
+    "moreLabel": "Another country",
+    "morePlaceholder": "Pick from the list",
+    "notListed": "Not on the list",
+    "otherLabel": "Which one?",
+    "otherPlaceholder": "For example, Bolivia",
+    "otherName": "Another country",
+    "regionLabel": "City or region (optional)",
+    "regionPlaceholder": "For example, Monterrey",
+    "remote": "Also remote jobs from any country",
+    "remoteBadge": "+ international remote",
+    "default": "Not chosen: the search is in Spain.",
+    "seePortals": "See the suggested job boards for {{country}}"
+  },
   "credentialKinds": {
     "certification": "Certification",
     "registration": "Professional registration",
@@ -650,5 +684,81 @@
     "creative": "Design, Creative software, Production, Communication",
     "industry": "Production, Maintenance, Quality, Safety",
     "hospitality": "Customer service, Kitchen, Management, Languages"
+  },
+  "meter": {
+    "title": "Profile complete",
+    "ringLabel": "Profile {{score}}% complete",
+    "first": "What to improve first",
+    "allDone": "Nothing pending: the profile has everything measured here.",
+    "goTo": "Go to {{block}}",
+    "help": "Ask for help",
+    "skip": "Does not apply",
+    "skipLabel": "Does not apply: {{item}}",
+    "unskip": "Count it again",
+    "skipped_one": "{{count}} item marked «Does not apply»",
+    "skipped_other": "{{count}} items marked «Does not apply»",
+    "gain_one": "Adds {{count}} point",
+    "gain_other": "Adds {{count}} points",
+    "languages": {
+      "es": "Spanish",
+      "en": "English"
+    },
+    "checks": {
+      "summary": {
+        "empty": "Empty summary",
+        "missing": "Summary missing in {{languages}}",
+        "hint": "the first thing read in the profile"
+      },
+      "experience_achievements": {
+        "title_one": "{{count}} of {{total}} jobs without achievements",
+        "title_other": "{{count}} of {{total}} jobs without achievements",
+        "hint": "each role, with what was achieved in it"
+      },
+      "achievement_figures": {
+        "title_one": "{{count}} of {{total}} achievements without a figure",
+        "title_other": "{{count}} of {{total}} achievements without a figure",
+        "hint": "a number (%, time, volume) makes an achievement credible"
+      },
+      "skills": {
+        "title_one": "Few skills: {{count}} of {{total}} recommended",
+        "title_other": "Few skills: {{count}} of {{total}} recommended",
+        "hint": "the ones used at work, with their level"
+      },
+      "languages": {
+        "title": "No languages",
+        "hint": "with their level"
+      },
+      "education": {
+        "title": "No education",
+        "hint": "degrees and institutions"
+      },
+      "stories": {
+        "none": "No STAR stories",
+        "few_one": "Only {{count}} STAR story of {{total}} recommended",
+        "few_other": "Only {{count}} STAR stories of {{total}} recommended",
+        "hint": "useful for interviews and letters"
+      },
+      "project_links": {
+        "title_one": "{{count}} of {{total}} projects without a link",
+        "title_other": "{{count}} of {{total}} projects without a link",
+        "hint": "repository, demo or publication"
+      },
+      "certification_links": {
+        "title_one": "{{count}} of {{total}} certifications without a verification link",
+        "title_other": "{{count}} of {{total}} certifications without a verification link",
+        "hint": "the link that proves it"
+      },
+      "public_link": {
+        "technology": "No GitHub or portfolio",
+        "creative": "No portfolio",
+        "other": "No LinkedIn or other professional link",
+        "hint": "a link where the work can be seen"
+      },
+      "credential": {
+        "title": "No professional registration or licence",
+        "hint": "if the profession requires it, with its number"
+      }
+    },
+    "allSkipped": "Everything is marked «Does not apply»: there is nothing left to measure."
   }
 }

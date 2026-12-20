@@ -226,7 +226,7 @@
           "jobs"
         ],
         "summary": "List Jobs",
-        "description": "Bandeja: filtrada por etapa (una o varias), texto (título o empresa), modalidad, salario,\nencaje y motivo de cierre, ordenada por fecha de alta, score o salario anualizado (por\ndefecto, las más recientes primero; sin el dato, al final).",
+        "description": "Bandeja: filtrada por etapa (una o varias), texto (título o empresa), modalidad, salario,\nencaje, motivo de cierre, portal, método y antigüedad, ordenada por fecha de alta, de\npublicación, score o salario anualizado (por defecto, las más recientes primero; sin el dato,\nal final).",
         "operationId": "list_jobs",
         "parameters": [
           {
@@ -292,6 +292,7 @@
             "schema": {
               "enum": [
                 "date",
+                "posted",
                 "score",
                 "salary",
                 "closed"
@@ -482,6 +483,76 @@
               "title": "Ids"
             },
             "description": "Solo estas ofertas (`?ids=3&ids=7`)."
+          },
+          {
+            "name": "portal",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Portal de origen (`LinkedIn`, `company`…), uno o más.",
+              "title": "Portal"
+            },
+            "description": "Portal de origen (`LinkedIn`, `company`…), uno o más."
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "agent",
+                      "email",
+                      "manual",
+                      "company",
+                      "connector"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Cómo llegó: uno o varios.",
+              "title": "Method"
+            },
+            "description": "Cómo llegó: uno o varios."
+          },
+          {
+            "name": "max_age_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 3650,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Publicadas (o, sin fecha de publicación, vistas) hace como mucho N días.",
+              "title": "Max Age Days"
+            },
+            "description": "Publicadas (o, sin fecha de publicación, vistas) hace como mucho N días."
           }
         ],
         "responses": {
@@ -491,6 +562,145 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/JobPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/jobs/origins": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "List Job Origins",
+        "description": "Portales y métodos de las ofertas de la etapa, con cuántas hay: el filtro «Origen». Solo\nmira la etapa (o etapas): los demás filtros de la Bandeja no cambian estos recuentos.",
+        "operationId": "list_job_origins",
+        "parameters": [
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Stage"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "name": "stages",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Stage"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stages"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOrigins"
                 }
               }
             }
@@ -807,6 +1017,230 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RefreshResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/stage": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Move Jobs",
+        "description": "Cambio manual de etapa (fase 56), sin el agente: mueve las ofertas elegidas, o todas las\nque cumplen el filtro, a «Aprobada», «Enviada», «En proceso» o las cierra. Las que no se\npueden mover salen en `skipped` con el motivo.",
+        "operationId": "move_jobs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveJobsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualMoveResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/stage/undo": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Undo Move Jobs",
+        "description": "«Deshacer» un cambio manual de etapa: quita sus eventos de cada oferta que quede bien sin\nellos.",
+        "operationId": "undo_move_jobs",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoChangeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualUndoResult"
                 }
               }
             }
@@ -1457,13 +1891,126 @@
         }
       }
     },
+    "/jobs/{job_id}/company-applications": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Get Company Applications",
+        "description": "Otras candidaturas en la misma empresa: en curso y cerradas tras enviarlas (fase 57.2).",
+        "operationId": "get_company_applications",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyApplications"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/jobs/{job_id}/match": {
       "get": {
         "tags": [
           "jobs"
         ],
         "summary": "Get Job Match",
-        "description": "Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados).",
+        "description": "Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados). Sin las\ncandidaturas en la empresa: la UI las pide en `/company-applications`.",
         "operationId": "get_job_match",
         "parameters": [
           {
@@ -4047,6 +4594,1273 @@
         }
       }
     },
+    "/templates/{template_id}/duplicate": {
+      "post": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Duplicate Template",
+        "description": "Copia una plantilla (de la app o tuya) como plantilla tuya, con un id nuevo (fase 57.9a).",
+        "operationId": "duplicate_template",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/templates/{template_id}/export/check": {
+      "get": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Check Template Export",
+        "description": "Si la plantilla lleva datos personales (entonces no se exporta) y qué imágenes lleva.",
+        "operationId": "check_template_export",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportCheck"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/templates/{template_id}/export": {
+      "get": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Export Template",
+        "description": "La plantilla en un fichero `.cai-template`, sin datos personales ni el CV original.",
+        "operationId": "export_template",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {}
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/templates/{template_id}/style": {
+      "get": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Get Template Style",
+        "description": "Lo que se puede ajustar en una plantilla y cómo está ahora (fase 57.9b).",
+        "operationId": "get_template_style",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Save Template Style",
+        "description": "Guarda los ajustes en una plantilla tuya y rehace su vista previa de la galería.",
+        "operationId": "save_template_style",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StyleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StylePreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/templates/{template_id}/style/preview": {
+      "post": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Preview Template Style",
+        "description": "Renderiza la plantilla con los ajustes del editor, sin guardarlos.",
+        "operationId": "preview_template_style",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StyleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StylePreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/templates/{template_id}/style/preview/{version}.png": {
+      "get": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Get Template Style Preview",
+        "operationId": "get_template_style_preview",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/templates/import": {
+      "post": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Stage Template Import",
+        "description": "Abre un `.cai-template`, lo comprueba y genera su vista previa. Aún no se añade.",
+        "operationId": "stage_template_import",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_stage_template_import"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates/import/{token}/preview.png": {
+      "get": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Get Template Import Preview",
+        "operationId": "get_template_import_preview",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/templates/import/{token}/accept": {
+      "post": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Accept Template Import",
+        "description": "Añade a tus plantillas la que se importó (se valida otra vez al moverla).",
+        "operationId": "accept_template_import",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptImportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/templates/import/{token}": {
+      "delete": {
+        "tags": [
+          "cv"
+        ],
+        "summary": "Cancel Template Import",
+        "operationId": "cancel_template_import",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/uploads": {
       "get": {
         "tags": [
@@ -6337,6 +8151,118 @@
         "summary": "Get Portal Suggestions",
         "description": "Portales sugeridos para el sector y los países del perfil (fase 55.6): los que el agente\npuede recorrer, con las búsquedas del perfil, y los que se usan sin agente.",
         "operationId": "get_portal_suggestions",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSuggestions"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sources/platforms/suggestions/ack-country": {
+      "post": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Ack Portal Country",
+        "description": "Tras cambiar el país de búsqueda: «Ver los portales» o «Ahora no». El aviso no vuelve\nhasta el próximo cambio; las plataformas guardadas no se tocan.",
+        "operationId": "ack_portal_country",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyBody"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -12874,6 +14800,242 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SaveBriefResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}/cover-letter/correction": {
+      "post": {
+        "tags": [
+          "cover_letter"
+        ],
+        "summary": "Request Letter Correction",
+        "description": "Qué cambiar de la carta vigente; lo aplica el agente con `correct-cover-letter`.",
+        "operationId": "request_letter_correction",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterCorrectionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCoverLetter"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}/cover-letter/correction/cancel": {
+      "post": {
+        "tags": [
+          "cover_letter"
+        ],
+        "summary": "Cancel Letter Correction",
+        "description": "Retira los cambios pedidos que aún no ha aplicado el agente.",
+        "operationId": "cancel_letter_correction",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCoverLetter"
                 }
               }
             }
@@ -21085,6 +23247,218 @@
         }
       }
     },
+    "/profile/pending-country": {
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Get Pending Country",
+        "description": "El país donde se busca, elegido en Primeros pasos antes de tener perfil (fase 56.3). Con\nperfil, está en `preferences.search_country`.",
+        "operationId": "get_pending_country",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingCountry"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Set Pending Country",
+        "description": "Guarda el país elegido sin perfil; pasa al perfil al crearlo. `search_country: null` lo\nborra.",
+        "operationId": "set_pending_country",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PendingCountry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingCountry"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/profile/sections/{section}": {
       "put": {
         "tags": [
@@ -23211,6 +25585,244 @@
         }
       }
     },
+    "/profile/meter": {
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Get Profile Meter",
+        "description": "Fase 57.7: lo completo que está el perfil y qué mejorar primero (sin agente).",
+        "operationId": "get_profile_meter",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileMeter"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile/meter/{check}/not-applicable": {
+      "post": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Set Profile Meter Not Applicable",
+        "description": "«No aplica» en una comprobación del medidor, o volver a contarla. Solo el usuario.",
+        "operationId": "set_profile_meter_not_applicable",
+        "parameters": [
+          {
+            "name": "check",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "summary",
+                "experience_achievements",
+                "achievement_figures",
+                "skills",
+                "languages",
+                "education",
+                "stories",
+                "project_links",
+                "certification_links",
+                "public_link",
+                "credential"
+              ],
+              "type": "string",
+              "title": "Check"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotApplicableBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileMeter"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/skills/gaps": {
       "get": {
         "tags": [
@@ -23547,6 +26159,231 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/skills/project-ideas": {
+      "get": {
+        "tags": [
+          "skills"
+        ],
+        "summary": "Get Project Ideas",
+        "description": "Ideas de proyecto para demostrar las skills que faltan, con su estado (fase 57.5).",
+        "operationId": "get_project_ideas",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectIdeasView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/skills/project-ideas/{idea_id}/status": {
+      "post": {
+        "tags": [
+          "skills"
+        ],
+        "summary": "Set Project Idea Status",
+        "description": "«En marcha», «Terminado», «Descartar» o volver a «Propuesta»: decisiones del usuario.",
+        "operationId": "set_project_idea_status",
+        "parameters": [
+          {
+            "name": "idea_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Idea Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectIdeaStatusBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectIdeaView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         }
       }
@@ -26259,6 +29096,24 @@
         ],
         "title": "AccentColors"
       },
+      "AcceptImportInput": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "title": "AcceptImportInput"
+      },
       "Action": {
         "properties": {
           "id": {
@@ -26274,8 +29129,11 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -27105,6 +29963,11 @@
             "type": "array",
             "title": "Last Seen",
             "default": []
+          },
+          "tested": {
+            "type": "boolean",
+            "title": "Tested",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -27454,8 +30317,11 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -27753,8 +30619,11 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -28112,8 +30981,11 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -29696,6 +32568,20 @@
         "title": "BoardMove",
         "description": "Un evento del usuario que mueve una tarjeta entre columnas.\n\n`to` es `null` en `reopened`: vuelve a la etapa de `reopen_to` de cada tarjeta."
       },
+      "Body_stage_template_import": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_stage_template_import"
+      },
       "Body_upload_cv": {
         "properties": {
           "file": {
@@ -30567,6 +33453,83 @@
         ],
         "title": "ClosureSuspects"
       },
+      "CompanyApplication": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          },
+          "applied_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied At"
+          },
+          "closed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "title",
+          "stage",
+          "applied_at",
+          "closed_by"
+        ],
+        "title": "CompanyApplication"
+      },
+      "CompanyApplications": {
+        "properties": {
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "active": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyApplication"
+            },
+            "type": "array",
+            "title": "Active"
+          },
+          "closed": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyApplication"
+            },
+            "type": "array",
+            "title": "Closed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company",
+          "active",
+          "closed"
+        ],
+        "title": "CompanyApplications",
+        "description": "Las otras candidaturas en la empresa de una oferta: en curso y cerradas tras enviarlas."
+      },
       "CompanyResearchContent": {
         "properties": {
           "summary": {
@@ -31215,6 +34178,49 @@
         "title": "ConversationView",
         "description": "Una conversación abierta: sus peticiones, de la más antigua a la más reciente."
       },
+      "CopiedLocation": {
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "subtitle",
+              "summary",
+              "experience",
+              "projects",
+              "paragraph"
+            ],
+            "title": "Section"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          }
+        },
+        "type": "object",
+        "required": [
+          "section"
+        ],
+        "title": "CopiedLocation",
+        "description": "Dónde sale en el CV o la carta una frase copiada de la oferta (aviso `copied_from_offer`)."
+      },
       "CorrectionInput": {
         "properties": {
           "instruction": {
@@ -31679,6 +34685,17 @@
                 "type": "null"
               }
             ]
+          },
+          "correction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction"
           }
         },
         "type": "object",
@@ -31874,6 +34891,17 @@
             },
             "type": "array",
             "title": "Renders"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
           }
         },
         "type": "object",
@@ -32986,6 +36014,24 @@
         "type": "object",
         "title": "DraftSentBody"
       },
+      "DuplicateInput": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "title": "DuplicateInput"
+      },
       "DuplicateList": {
         "properties": {
           "items": {
@@ -33011,6 +36057,24 @@
           "kept"
         ],
         "title": "DuplicateList"
+      },
+      "DuplicateResult": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "name"
+        ],
+        "title": "DuplicateResult"
       },
       "DuplicateView": {
         "properties": {
@@ -33340,8 +36404,11 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -33867,6 +36934,40 @@
           "note"
         ],
         "title": "EventType"
+      },
+      "ExportCheck": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "personal_data": {
+            "items": {
+              "$ref": "#/components/schemas/PersonalData"
+            },
+            "type": "array",
+            "title": "Personal Data"
+          },
+          "images": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Images"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "ok",
+          "personal_data",
+          "images"
+        ],
+        "title": "ExportCheck"
       },
       "ExtensionStatus": {
         "properties": {
@@ -34981,6 +38082,103 @@
         ],
         "title": "ImportFileResult"
       },
+      "ImportIssue": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "reason"
+        ],
+        "title": "ImportIssue"
+      },
+      "ImportPreview": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "original_id": {
+            "type": "string",
+            "title": "Original Id"
+          },
+          "renamed": {
+            "type": "boolean",
+            "title": "Renamed"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "columns": {
+            "type": "integer",
+            "title": "Columns"
+          },
+          "photo_supported": {
+            "type": "boolean",
+            "title": "Photo Supported"
+          },
+          "ats_friendly": {
+            "type": "boolean",
+            "title": "Ats Friendly"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ImportIssue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "has_preview": {
+            "type": "boolean",
+            "title": "Has Preview"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "template_id",
+          "original_id",
+          "renamed",
+          "name",
+          "engine",
+          "columns",
+          "photo_supported",
+          "ats_friendly",
+          "valid",
+          "issues",
+          "warnings",
+          "has_preview"
+        ],
+        "title": "ImportPreview"
+      },
       "ImportResult": {
         "properties": {
           "ok": {
@@ -35033,6 +38231,185 @@
           "message"
         ],
         "title": "ImportResult"
+      },
+      "InboxFilterBody": {
+        "properties": {
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Stage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stages": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Stage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stages"
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q"
+          },
+          "source_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Kind"
+          },
+          "remote_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "onsite",
+                  "hybrid",
+                  "remote",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remote Mode"
+          },
+          "has_salary": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Salary"
+          },
+          "has_score": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Score"
+          },
+          "min_score": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Score"
+          },
+          "close_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "discarded",
+                  "filtered_out",
+                  "rejected",
+                  "withdrawn",
+                  "expired",
+                  "closed_by_company",
+                  "duplicate",
+                  "accepted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Reason"
+          },
+          "portal": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portal"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "agent",
+                    "email",
+                    "manual",
+                    "company",
+                    "connector"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "max_age_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3650.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Age Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InboxFilterBody",
+        "description": "Los filtros de la Bandeja, los mismos de `GET /jobs`, para actuar sobre todas las ofertas\nque los cumplen y no solo sobre las de la página."
       },
       "InjectionReport": {
         "properties": {
@@ -35822,6 +39199,36 @@
         ],
         "title": "JobNetwork"
       },
+      "JobOrigins": {
+        "properties": {
+          "portals": {
+            "items": {
+              "$ref": "#/components/schemas/PortalCount"
+            },
+            "type": "array",
+            "title": "Portals"
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/MethodCount"
+            },
+            "type": "array",
+            "title": "Methods"
+          },
+          "without_portal": {
+            "type": "integer",
+            "title": "Without Portal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portals",
+          "methods",
+          "without_portal"
+        ],
+        "title": "JobOrigins",
+        "description": "De dónde vienen las ofertas de una vista de la Bandeja, para su filtro de origen."
+      },
       "JobPackage": {
         "properties": {
           "job_id": {
@@ -35897,6 +39304,11 @@
           "offset": {
             "type": "integer",
             "title": "Offset"
+          },
+          "hidden_by_age": {
+            "type": "integer",
+            "title": "Hidden By Age",
+            "default": 0
           }
         },
         "type": "object",
@@ -36102,6 +39514,11 @@
             "title": "Known Contacts",
             "default": 0
           },
+          "company_active": {
+            "type": "integer",
+            "title": "Company Active",
+            "default": 0
+          },
           "closed_at": {
             "anyOf": [
               {
@@ -36145,6 +39562,52 @@
               }
             ],
             "title": "Close Reason"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
+          },
+          "posted_approx": {
+            "type": "boolean",
+            "title": "Posted Approx",
+            "default": false
+          },
+          "portal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portal"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "email",
+                  "manual",
+                  "company",
+                  "connector"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
           },
           "site": {
             "anyOf": [
@@ -36494,6 +39957,40 @@
             ],
             "title": "Posted At"
           },
+          "posted_approx": {
+            "type": "boolean",
+            "title": "Posted Approx",
+            "default": false
+          },
+          "portal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portal"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "email",
+                  "manual",
+                  "company",
+                  "connector"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
           "raw_text": {
             "type": "string",
             "title": "Raw Text"
@@ -36776,8 +40273,11 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -37042,6 +40542,23 @@
           "run_id"
         ],
         "title": "LaunchedRequest"
+      },
+      "LetterCorrectionInput": {
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Instruction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "instruction"
+        ],
+        "title": "LetterCorrectionInput",
+        "description": "Lo que el usuario pide cambiar de la carta ya escrita (fase 57.6). Lo lee el agente como\ndato: dice qué cambiar, nunca respalda un hecho."
       },
       "LetterParagraph": {
         "properties": {
@@ -38667,6 +42184,139 @@
         ],
         "title": "MailTestResult"
       },
+      "ManualMoveResult": {
+        "properties": {
+          "change_id": {
+            "type": "string",
+            "title": "Change Id"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "applied",
+              "in_process",
+              "discarded",
+              "rejected",
+              "withdrawn"
+            ],
+            "title": "Target"
+          },
+          "moved": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Moved"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/ManualSkip"
+            },
+            "type": "array",
+            "title": "Skipped"
+          },
+          "adjusted": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Adjusted",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "change_id",
+          "target",
+          "moved",
+          "skipped"
+        ],
+        "title": "ManualMoveResult"
+      },
+      "ManualSkip": {
+        "properties": {
+          "job_id": {
+            "type": "integer",
+            "title": "Job Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Stage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "already_there",
+              "backwards",
+              "not_allowed",
+              "not_found",
+              "conflict",
+              "closed"
+            ],
+            "title": "Reason"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "title",
+          "stage",
+          "reason",
+          "message"
+        ],
+        "title": "ManualSkip"
+      },
+      "ManualUndoResult": {
+        "properties": {
+          "change_id": {
+            "type": "string",
+            "title": "Change Id"
+          },
+          "restored": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Restored"
+          },
+          "kept": {
+            "items": {
+              "$ref": "#/components/schemas/ManualSkip"
+            },
+            "type": "array",
+            "title": "Kept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "change_id",
+          "restored",
+          "kept"
+        ],
+        "title": "ManualUndoResult"
+      },
       "MarkBody": {
         "properties": {
           "skill": {
@@ -38825,6 +42475,16 @@
             "type": "array",
             "title": "Answered Questions",
             "default": []
+          },
+          "company_applications": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyApplications"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -39121,6 +42781,126 @@
           "updated_at"
         ],
         "title": "MessageDraftOut"
+      },
+      "MeterCheck": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "experience_achievements",
+              "achievement_figures",
+              "skills",
+              "languages",
+              "education",
+              "stories",
+              "project_links",
+              "certification_links",
+              "public_link",
+              "credential"
+            ],
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "todo",
+              "not_applicable"
+            ],
+            "title": "Status"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "gain": {
+            "type": "integer",
+            "title": "Gain"
+          },
+          "block": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "experience",
+              "skills",
+              "languages",
+              "education",
+              "stories",
+              "projects",
+              "certifications"
+            ],
+            "title": "Block"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "expand",
+                  "translate-summary",
+                  "propose-stories"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "weight",
+          "done",
+          "total",
+          "gain",
+          "block"
+        ],
+        "title": "MeterCheck"
+      },
+      "MethodCount": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "email",
+              "manual",
+              "company",
+              "connector"
+            ],
+            "title": "Method"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "count"
+        ],
+        "title": "MethodCount"
       },
       "MilestoneCreate": {
         "properties": {
@@ -39684,6 +43464,53 @@
             "title": "Sector Other",
             "description": "Con `sector: other`, cuál."
           },
+          "search_country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(other|[A-Z]{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Country",
+            "description": "País donde busca (ISO de 2 letras, p. ej. MX) u `other`; sin él, España."
+          },
+          "search_country_other": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Country Other",
+            "description": "Con `search_country: other`, cuál."
+          },
+          "search_region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Region",
+            "description": "Ciudad o región donde busca."
+          },
+          "remote_international": {
+            "type": "boolean",
+            "title": "Remote International",
+            "description": "También ofertas en remoto de cualquier país.",
+            "default": false
+          },
           "summary": {
             "anyOf": [
               {
@@ -39801,6 +43628,122 @@
         "type": "object",
         "title": "ModelPref",
         "description": "El modelo (por su nombre) o el preset de un agente. Los dos vacíos: el que use el agente."
+      },
+      "MoveJobsBody": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "applied",
+              "in_process",
+              "discarded",
+              "rejected",
+              "withdrawn"
+            ],
+            "title": "Target"
+          },
+          "reopen": {
+            "type": "boolean",
+            "title": "Reopen",
+            "default": false
+          },
+          "sent_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent On"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ats_form",
+                  "email",
+                  "linkedin_manual",
+                  "portal_manual"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "seniority",
+                  "skills",
+                  "location",
+                  "salary",
+                  "company",
+                  "closed",
+                  "not_interested",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "job_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array",
+                "maxItems": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Ids",
+            "description": "Las ofertas elegidas."
+          },
+          "filter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxFilterBody"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "En lugar de `job_ids`: todas las que cumplen estos filtros de la Bandeja."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target"
+        ],
+        "title": "MoveJobsBody"
       },
       "MoveSecretsInput": {
         "properties": {
@@ -40013,6 +43956,21 @@
         ],
         "title": "NextMilestone"
       },
+      "NotApplicableBody": {
+        "properties": {
+          "not_applicable": {
+            "type": "boolean",
+            "title": "Not Applicable",
+            "description": "`true`: deja de contar; `false`: vuelve a contar."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "not_applicable"
+        ],
+        "title": "NotApplicableBody"
+      },
       "NoteOut": {
         "properties": {
           "event_id": {
@@ -40214,6 +44172,11 @@
               }
             ],
             "title": "Floor Eur"
+          },
+          "floor_currency": {
+            "type": "string",
+            "title": "Floor Currency",
+            "default": "EUR"
           },
           "offers": {
             "items": {
@@ -40488,6 +44451,56 @@
         ],
         "title": "Pairing"
       },
+      "PendingCountry": {
+        "properties": {
+          "search_country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(other|[A-Z]{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Country"
+          },
+          "search_country_other": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Country Other"
+          },
+          "search_region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Region"
+          },
+          "remote_international": {
+            "type": "boolean",
+            "title": "Remote International",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "PendingCountry",
+        "description": "El país donde se busca, elegido sin perfil. `search_country: None`: aún no se ha elegido\n(se busca en España, como antes)."
+      },
       "PendingPrompts": {
         "properties": {
           "prompts": {
@@ -40631,6 +44644,24 @@
           "rules"
         ],
         "title": "PermissionRules"
+      },
+      "PersonalData": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "title": "File"
+          },
+          "what": {
+            "type": "string",
+            "title": "What"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "what"
+        ],
+        "title": "PersonalData"
       },
       "PhotoCrop": {
         "properties": {
@@ -40789,6 +44820,24 @@
         ],
         "title": "PlaintextSecrets"
       },
+      "PortalCount": {
+        "properties": {
+          "portal": {
+            "type": "string",
+            "title": "Portal"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portal",
+          "count"
+        ],
+        "title": "PortalCount"
+      },
       "PortalSuggestion": {
         "properties": {
           "id": {
@@ -40894,13 +44943,69 @@
             "title": "Sector",
             "description": "El del perfil (o el elegido sin perfil)."
           },
+          "country": {
+            "type": "string",
+            "title": "Country",
+            "description": "El país de búsqueda (ISO de 2 letras; `ES` si no hay) u `other`."
+          },
+          "country_other": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Other",
+            "description": "Con `other`, cuál (sin catálogo)."
+          },
+          "remote_international": {
+            "type": "boolean",
+            "title": "Remote International",
+            "description": "También portales de remoto internacional."
+          },
+          "search_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Language",
+            "description": "Idioma de las ofertas del país (ISO 639-1): los puestos se buscan con sus términos (traducidos, o con la palabra de esa variante del español). `null`: país sin catálogo."
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency",
+            "description": "Moneda de los sueldos del país (ISO 4217); `null` sin catálogo."
+          },
           "countries": {
             "items": {
               "type": "string"
             },
             "type": "array",
             "title": "Countries",
-            "description": "España y los países de las ubicaciones del perfil."
+            "description": "El país de búsqueda y los de las ubicaciones del perfil."
+          },
+          "local": {
+            "type": "integer",
+            "title": "Local",
+            "description": "Cuántas sugerencias son propias de esos países (sin los internacionales)."
+          },
+          "country_changed": {
+            "type": "boolean",
+            "title": "Country Changed",
+            "description": "El país ha cambiado desde que se configuraron las plataformas: conviene revisar las sugerencias (las guardadas no se tocan)."
           },
           "suggestions": {
             "items": {
@@ -40913,7 +45018,14 @@
         "type": "object",
         "required": [
           "sector",
+          "country",
+          "country_other",
+          "remote_international",
+          "search_language",
+          "currency",
           "countries",
+          "local",
+          "country_changed",
           "suggestions"
         ],
         "title": "PortalSuggestions"
@@ -40955,8 +45067,11 @@
                 "correct-cv",
                 "verify-cv",
                 "generate-cover-letter",
+                "correct-cover-letter",
                 "add-skills",
                 "training-plan",
+                "project-ideas",
+                "add-projects",
                 "review-replies",
                 "draft-follow-ups",
                 "draft-follow-up",
@@ -41341,6 +45456,82 @@
         ],
         "title": "ProfileIssue"
       },
+      "ProfileMeter": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "technology",
+                  "health",
+                  "engineering",
+                  "education",
+                  "business",
+                  "sales",
+                  "creative",
+                  "industry",
+                  "hospitality",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/MeterCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "top": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "experience_achievements",
+                "achievement_figures",
+                "skills",
+                "languages",
+                "education",
+                "stories",
+                "project_links",
+                "certification_links",
+                "public_link",
+                "credential"
+              ]
+            },
+            "type": "array",
+            "title": "Top"
+          },
+          "not_applicable": {
+            "type": "integer",
+            "title": "Not Applicable"
+          },
+          "counted": {
+            "type": "integer",
+            "title": "Counted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "sector",
+          "checks",
+          "top",
+          "not_applicable",
+          "counted"
+        ],
+        "title": "ProfileMeter"
+      },
       "ProfileSkillOption": {
         "properties": {
           "name": {
@@ -41425,6 +45616,137 @@
           "text"
         ],
         "title": "ProgressView"
+      },
+      "ProjectIdeaStatusBody": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "in_progress",
+              "done",
+              "dismissed"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ProjectIdeaStatusBody"
+      },
+      "ProjectIdeaView": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "hours": {
+            "type": "integer",
+            "title": "Hours"
+          },
+          "deliverable": {
+            "type": "string",
+            "title": "Deliverable"
+          },
+          "profile_hint": {
+            "type": "string",
+            "title": "Profile Hint"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "in_progress",
+              "done",
+              "in_profile",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "what",
+          "skills",
+          "hours",
+          "deliverable",
+          "profile_hint",
+          "status",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "ProjectIdeaView"
+      },
+      "ProjectIdeasView": {
+        "properties": {
+          "ideas": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectIdeaView"
+            },
+            "type": "array",
+            "title": "Ideas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ideas"
+        ],
+        "title": "ProjectIdeasView"
       },
       "PromptView": {
         "properties": {
@@ -42218,7 +46540,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "maximum": 10000000.0,
+                "maximum": 1000000000.0,
                 "minimum": 0.0
               },
               {
@@ -42232,7 +46554,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "maximum": 10000000.0,
+                "maximum": 1000000000.0,
                 "minimum": 0.0
               },
               {
@@ -42781,6 +47103,27 @@
               }
             ],
             "title": "Fix"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CopiedLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -43710,8 +48053,11 @@
               "correct-cv",
               "verify-cv",
               "generate-cover-letter",
+              "correct-cover-letter",
               "add-skills",
               "training-plan",
+              "project-ideas",
+              "add-projects",
               "review-replies",
               "draft-follow-ups",
               "draft-follow-up",
@@ -44568,6 +48914,11 @@
             ],
             "title": "Salary Floor Eur"
           },
+          "salary_floor_currency": {
+            "type": "string",
+            "title": "Salary Floor Currency",
+            "default": "EUR"
+          },
           "file_hash": {
             "anyOf": [
               {
@@ -44586,7 +48937,7 @@
           "file_hash"
         ],
         "title": "SalaryFloor",
-        "description": "`private.salary_floor_eur` (bruto anual en euros) para la UI. Nunca sale hacia el agente."
+        "description": "`private.salary_floor_eur` (bruto anual) y su moneda para la UI. Nunca sale hacia el\nagente."
       },
       "SalaryFloorBody": {
         "properties": {
@@ -44606,7 +48957,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "maximum": 10000000.0,
+                "maximum": 1000000000.0,
                 "exclusiveMinimum": 0.0
               },
               {
@@ -44614,7 +48965,20 @@
               }
             ],
             "title": "Salary Floor Eur",
-            "description": "Bruto anual en euros; `null` lo quita."
+            "description": "Bruto anual, en su moneda; `null` lo quita."
+          },
+          "salary_floor_currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Floor Currency",
+            "description": "Su moneda (ISO 4217). Sin ella, se conserva la que tenía (euros si no había)."
           }
         },
         "additionalProperties": false,
@@ -44673,6 +49037,11 @@
               }
             ],
             "title": "Gap Eur"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "default": "EUR"
           }
         },
         "type": "object",
@@ -47090,6 +51459,143 @@
         ],
         "title": "StatusReport"
       },
+      "StyleInput": {
+        "properties": {
+          "accent_color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent Color"
+          },
+          "font": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Font"
+          },
+          "font_scale": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.2,
+                "minimum": 0.85
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Font Scale"
+          },
+          "margins_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 30.0,
+                "minimum": 8.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margins Mm"
+          },
+          "hidden_sections": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "experience",
+                "projects",
+                "education",
+                "certifications",
+                "extra_sections",
+                "skills",
+                "languages"
+              ]
+            },
+            "type": "array",
+            "title": "Hidden Sections",
+            "default": []
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "photo_shape": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "circle",
+                  "square",
+                  "rounded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Shape"
+          }
+        },
+        "type": "object",
+        "title": "StyleInput",
+        "description": "Los ajustes que manda el editor, todos a la vez: guardar reemplaza el bloque `style` entero.\n`None` en la fuente, el tamaño o los márgenes: los de la plantilla (se quita el ajuste)."
+      },
+      "StylePreview": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          },
+          "max_pages": {
+            "type": "integer",
+            "title": "Max Pages"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "version",
+          "pages",
+          "max_pages",
+          "warnings"
+        ],
+        "title": "StylePreview"
+      },
       "StyleSampleInfo": {
         "properties": {
           "name": {
@@ -47138,6 +51644,95 @@
           "excerpt"
         ],
         "title": "StyleSampleInfo"
+      },
+      "StyleView": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "editable": {
+            "type": "boolean",
+            "title": "Editable"
+          },
+          "accent_choices": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent Choices"
+          },
+          "fonts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fonts"
+          },
+          "scalable": {
+            "type": "boolean",
+            "title": "Scalable"
+          },
+          "photo_slot": {
+            "type": "boolean",
+            "title": "Photo Slot"
+          },
+          "sections": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "experience",
+                "projects",
+                "education",
+                "certifications",
+                "extra_sections",
+                "skills",
+                "languages"
+              ]
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "current": {
+            "$ref": "#/components/schemas/StyleInput"
+          },
+          "preview_version": {
+            "type": "string",
+            "title": "Preview Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "name",
+          "engine",
+          "editable",
+          "accent_choices",
+          "fonts",
+          "scalable",
+          "photo_slot",
+          "sections",
+          "current",
+          "preview_version"
+        ],
+        "title": "StyleView",
+        "description": "Lo que se puede ajustar en una plantilla y cómo está ahora."
       },
       "SubmitBody": {
         "properties": {
@@ -47378,6 +51973,11 @@
             "type": "boolean",
             "title": "Has Preview"
           },
+          "preview_version": {
+            "type": "string",
+            "title": "Preview Version",
+            "default": ""
+          },
           "from_user_cv": {
             "type": "boolean",
             "title": "From User Cv"
@@ -47525,8 +52125,11 @@
                 "correct-cv",
                 "verify-cv",
                 "generate-cover-letter",
+                "correct-cover-letter",
                 "add-skills",
                 "training-plan",
+                "project-ideas",
+                "add-projects",
                 "review-replies",
                 "draft-follow-ups",
                 "draft-follow-up",
@@ -47594,8 +52197,11 @@
                 "correct-cv",
                 "verify-cv",
                 "generate-cover-letter",
+                "correct-cover-letter",
                 "add-skills",
                 "training-plan",
+                "project-ideas",
+                "add-projects",
                 "review-replies",
                 "draft-follow-ups",
                 "draft-follow-up",
@@ -47671,8 +52277,11 @@
                 "correct-cv",
                 "verify-cv",
                 "generate-cover-letter",
+                "correct-cover-letter",
                 "add-skills",
                 "training-plan",
+                "project-ideas",
+                "add-projects",
                 "review-replies",
                 "draft-follow-ups",
                 "draft-follow-up",
@@ -47870,6 +52479,22 @@
           "file_hash"
         ],
         "title": "UndoBody"
+      },
+      "UndoChangeBody": {
+        "properties": {
+          "change_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Change Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "change_id"
+        ],
+        "title": "UndoChangeBody"
       },
       "UndoResult": {
         "properties": {

@@ -746,6 +746,14 @@ def check_target(
                 raise LaunchError(
                     "invalid_request", "Antes hay que escribir qué se quiere corregir."
                 )
+        if spec.needs_letter_correction:
+            from app.services.documents import cover_letter
+
+            letter = cover_letter.latest_letter(session, job_id)
+            if letter is None:
+                raise LaunchError("invalid_request", "Esta oferta aún no tiene carta.")
+            if not cover_letter.pending_correction(letter):
+                raise LaunchError("invalid_request", "Antes hay que escribir qué cambiar.")
     job_id = job_id if spec.needs_job else None
     milestone_id = milestone_id if spec.milestone else None
     if assistant_id is not None and session.get(AssistantRequest, assistant_id) is None:

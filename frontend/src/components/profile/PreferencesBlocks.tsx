@@ -3,10 +3,13 @@
  * guarda la sección entera con las demás tal cual. Lo que buscas se edita en «Buscar ofertas»
  * (`components/search/`).
  */
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTemplates } from '@/api/queries'
 import { Block, BlockActions, CheckField, CodeTagsField, SelectField, TagsField, TextField } from './fields'
-import { useBlockEditor } from './editor'
+import { useBlockEditor, useProfileState } from './editor'
+import { FileTextIcon } from '@phosphor-icons/react'
+import { buildFileName, DEFAULT_PATTERN, DEFAULT_PATTERN_EN, unknownVariables, type DocKind, type DocLanguage } from '@/lib/fileName'
 import type { CoverLetterPreferences, CvPreferences, Preferences, ProfileData } from './types'
 import { useTemplateText } from '@/lib/templateText'
 
@@ -52,6 +55,7 @@ export function CvPreferencesBlock() {
           onChange={(v) => set({ max_pages: num(v) })}
         />
       </div>
+      <FileNameField value={d.file_name} error={err('file_name')} onChange={(v) => set({ file_name: v.trim() === '' ? null : v })} />
       <div className="grid gap-2">
         <CheckField
           label={t('fields.photoDefault')}
@@ -83,6 +87,49 @@ export function CvPreferencesBlock() {
       )}
       <BlockActions block={block} />
     </Block>
+  )
+}
+
+const EXAMPLES: { key: 'cvEs' | 'cvEn' | 'letter'; kind: DocKind; language: DocLanguage }[] = [
+  { key: 'cvEs', kind: 'cv', language: 'es' },
+  { key: 'cvEn', kind: 'cv', language: 'en' },
+  { key: 'letter', kind: 'cover_letter', language: 'es' },
+]
+
+/** Patrón del nombre al descargar el CV y la carta, con el ejemplo en vivo (variante A). */
+function FileNameField({ value, error, onChange }: { value: string | null | undefined; error?: string; onChange: (value: string) => void }) {
+  const { t, i18n } = useTranslation('profileEditor')
+  const { profile } = useProfileState()
+  const english = i18n.language.startsWith('en')
+  // Hoy, en local (AAAA-MM-DD), para `{fecha}`; se calcula una vez al abrir el bloque.
+  const [today] = useState(() => new Date().toLocaleDateString('sv-SE'))
+  const pattern = value ?? ''
+  const unknown = unknownVariables(pattern)
+  const fullName = profile.personal?.name?.trim() || t('fields.fileName.exampleName')
+  const data = { fullName, company: t('fields.fileName.exampleCompany'), title: t('fields.fileName.exampleTitle'), day: today }
+  const preview =
+    unknown.length > 0 ? null : (
+      <ul className="grid gap-1 text-xs" aria-label={t('fields.fileName.previewLabel')}>
+        {EXAMPLES.map(({ key, kind, language }) => (
+          <li key={key} className="flex items-center gap-2">
+            <FileTextIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            <span className="min-w-24 text-muted-foreground">{t(`fields.fileName.examples.${key}`)}</span>
+            <code className="break-all rounded bg-muted px-1.5 py-0.5">{buildFileName(pattern, { ...data, kind, language })}</code>
+          </li>
+        ))}
+      </ul>
+    )
+  return (
+    <TextField
+      label={t('fields.fileName.label')}
+      hint={t('fields.fileName.hint')}
+      placeholder={english ? DEFAULT_PATTERN_EN : DEFAULT_PATTERN}
+      inputClassName="font-mono text-sm"
+      value={pattern}
+      error={unknown.length > 0 ? t('fields.fileName.unknown', { name: `{${unknown[0]}}` }) : error}
+      onChange={onChange}
+      after={preview}
+    />
   )
 }
 

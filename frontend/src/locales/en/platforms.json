@@ -109,7 +109,10 @@
     "problemsTitle": "Problems.",
     "problemsHint": "What stopped part of the job board being read: a captcha, a login, a page that has changed.",
     "notesTitle": "Notes from your agent.",
-    "notesHint": "Nothing failed: this is what it wrote down, like the searches it did not get to."
+    "notesHint": "Nothing failed: this is what it wrote down, like the searches it did not get to.",
+    "tested": "Tested",
+    "generic": "Generic",
+    "genericHint": "It is not among the checked job boards: the agent browses it generically."
   },
   "limits": "App limits: at most {{pages}} of results per search (it stops earlier when it reaches what the previous search saw), {{delay}} s pause between pages and {{offers}} new jobs per run on new platforms (the ones you already have do not count); change it on each one with “Jobs per run”.",
   "empty": {
@@ -191,7 +194,50 @@
       "hosco": "International hospitality.",
       "colegios": "Teaching jobs.",
       "tdrjobs": "Drivers and transport.",
-      "jobtoday": "Quick hiring in hospitality, retail and logistics."
+      "jobtoday": "Quick hiring in hospitality, retail and logistics.",
+      "chiletrabajos": "Chilean general board.",
+      "reed": "British general board, by role and city.",
+      "sapoemprego": "Portuguese general board.",
+      "itjobs": "Technology jobs in Portugal.",
+      "usajobs": "US federal public sector jobs.",
+      "trabajando": "Chilean general board.",
+      "elempleo": "Colombian general board.",
+      "buscojobs": "General board in Uruguay, Costa Rica and the Dominican Republic.",
+      "glassdoor": "Jobs with company reviews and salaries.",
+      "wellfound": "Startups, mostly in technology.",
+      "dice": "Technology jobs in the US.",
+      "cvlibrary": "British general board.",
+      "netempregos": "The Portuguese general board with the most jobs.",
+      "arbeitsagentur": "The German public employment service.",
+      "welcometothejungle": "Companies and jobs, mostly in France.",
+      "remotive": "Remote jobs from around the world.",
+      "computrabajo": "The general board with the most jobs in Latin America.",
+      "bumeran": "General board in Mexico, Argentina and Peru.",
+      "occ": "The best-known Mexican general board.",
+      "zonajobs": "Argentine general board.",
+      "laborum": "Chilean general board.",
+      "multitrabajos": "Ecuadorian general board.",
+      "magneto": "Colombian general board.",
+      "ziprecruiter": "US general board.",
+      "totaljobs": "British general board.",
+      "irishjobs": "Irish general board.",
+      "stepstone": "The most used German general board.",
+      "xing": "Professional network and jobs in Germany, Austria and Switzerland.",
+      "apec": "Jobs for managers and graduates in France.",
+      "francetravail": "The French public employment service.",
+      "weworkremotely": "Remote jobs from around the world.",
+      "remoteok": "Remote jobs from around the world."
     }
+  },
+  "country": {
+    "changed": "The search is now in {{country}}.",
+    "changedBody_one": "There is {{count}} tested job board for {{country}} and the sector; the platforms from before stay (they can be paused).",
+    "changedBody_other": "There are {{count}} tested job boards for {{country}} and the sector; the platforms from before stay (they can be paused).",
+    "changedNone": "There are no tested job boards for {{country}} yet: they are added with “Add platform” and the agent browses them generically. The platforms from before stay.",
+    "show": "See the job boards for {{country}}",
+    "notNow": "Not now",
+    "understood": "Understood",
+    "none": "There are no tested job boards for {{country}} yet. Add the ones in use with “Add platform”: the agent browses them all the same, generically.",
+    "ackError": "It could not be saved: {{error}}"
   }
 }

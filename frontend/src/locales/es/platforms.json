@@ -109,7 +109,10 @@
     "problemsTitle": "Problemas.",
     "problemsHint": "Lo que impidió leer parte del portal: un captcha, un inicio de sesión, una página que ha cambiado.",
     "notesTitle": "Notas del agente.",
-    "notesHint": "No ha fallado nada: es lo que apuntó, como las búsquedas que dejó sin recorrer."
+    "notesHint": "No ha fallado nada: es lo que apuntó, como las búsquedas que dejó sin recorrer.",
+    "tested": "Probado",
+    "generic": "Genérico",
+    "genericHint": "No está entre los portales comprobados: el agente lo recorre de forma genérica."
   },
   "limits": "Límites de la app: como mucho {{pages}} de resultados por búsqueda (para antes al llegar a lo de la búsqueda anterior), {{delay}} s de pausa entre páginas y {{offers}} ofertas nuevas por recorrido en las plataformas nuevas (las que ya están no cuentan); en cada una se cambia con «Ofertas por recorrido».",
   "empty": {
@@ -191,7 +194,50 @@
       "hosco": "Hostelería internacional.",
       "colegios": "Ofertas de profesorado.",
       "tdrjobs": "Conductores y transporte.",
-      "jobtoday": "Empleo rápido en hostelería, comercio y logística."
+      "jobtoday": "Empleo rápido en hostelería, comercio y logística.",
+      "chiletrabajos": "Generalista chileno.",
+      "reed": "Generalista británico, por puesto y ciudad.",
+      "sapoemprego": "Generalista portugués.",
+      "itjobs": "Tecnología en Portugal.",
+      "usajobs": "Empleo público federal de Estados Unidos.",
+      "trabajando": "Generalista chileno.",
+      "elempleo": "Generalista colombiano.",
+      "buscojobs": "Generalista de Uruguay, Costa Rica y República Dominicana.",
+      "glassdoor": "Ofertas con opiniones y sueldos de las empresas.",
+      "wellfound": "Startups, sobre todo de tecnología.",
+      "dice": "Tecnología en Estados Unidos.",
+      "cvlibrary": "Generalista británico.",
+      "netempregos": "El generalista portugués con más ofertas.",
+      "arbeitsagentur": "El servicio público de empleo alemán.",
+      "welcometothejungle": "Empresas y ofertas, sobre todo en Francia.",
+      "remotive": "Ofertas en remoto de todo el mundo.",
+      "computrabajo": "El generalista con más ofertas en Latinoamérica.",
+      "bumeran": "Generalista de México, Argentina y Perú.",
+      "occ": "El generalista mexicano más conocido.",
+      "zonajobs": "Generalista argentino.",
+      "laborum": "Generalista chileno.",
+      "multitrabajos": "Generalista ecuatoriano.",
+      "magneto": "Generalista colombiano.",
+      "ziprecruiter": "Generalista de Estados Unidos.",
+      "totaljobs": "Generalista británico.",
+      "irishjobs": "Generalista irlandés.",
+      "stepstone": "El generalista alemán más usado.",
+      "xing": "Red profesional y ofertas en Alemania, Austria y Suiza.",
+      "apec": "Ofertas para cuadros y titulados en Francia.",
+      "francetravail": "El servicio público de empleo francés.",
+      "weworkremotely": "Ofertas en remoto de todo el mundo.",
+      "remoteok": "Ofertas en remoto de todo el mundo."
     }
+  },
+  "country": {
+    "changed": "Ahora se busca en {{country}}.",
+    "changedBody_one": "Hay {{count}} portal probado para {{country}} y el sector; las plataformas de antes se quedan (se pueden pausar).",
+    "changedBody_other": "Hay {{count}} portales probados para {{country}} y el sector; las plataformas de antes se quedan (se pueden pausar).",
+    "changedNone": "Para {{country}} aún no hay portales probados: se añaden con «Añadir plataforma» y el agente los recorre de forma genérica. Las plataformas de antes se quedan.",
+    "show": "Ver los portales de {{country}}",
+    "notNow": "Ahora no",
+    "understood": "Entendido",
+    "none": "Para {{country}} aún no hay portales probados. Los que se usen se añaden con «Añadir plataforma»: el agente los recorre igual, de forma genérica.",
+    "ackError": "No se pudo guardar: {{error}}"
   }
 }

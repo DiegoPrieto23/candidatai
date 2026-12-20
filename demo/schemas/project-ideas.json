@@ -1,0 +1,14 @@
+{
+  "ideas": [
+    {
+      "title": "Panel de ventas en Looker Studio con datos abiertos",
+      "what": "Montar un panel con datos abiertos de comercio minorista que responda tres preguntas de negocio, con filtros por región y mes.",
+      "skills": [
+        "Looker"
+      ],
+      "hours": 10,
+      "deliverable": "Panel público y una nota de una página",
+      "profile_hint": "Un proyecto con el enlace al panel y las preguntas que responde."
+    }
+  ]
+}

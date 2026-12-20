@@ -71,5 +71,27 @@
   "rewrite": "Volver a redactar",
   "copyText": "Copiar texto",
   "downloadTxt": "Descargar TXT",
-  "edit": "Editar"
+  "edit": "Editar",
+  "correction": {
+    "label": "Qué cambiar en la carta",
+    "placeholder": "Por ejemplo: más corta, o empezar por el proyecto de migración.",
+    "hint": "El agente cambia solo esto, sin rehacer la carta, y la verifica. La anterior se conserva. Todo sale del perfil y de la oferta.",
+    "submit": "Pedir cambios",
+    "pending": "Esperando al agente:",
+    "cancel": "Cancelar",
+    "asked": "Cambios pedidos: {{text}}",
+    "groups": {
+      "length": "Extensión",
+      "tone": "Tono",
+      "content": "Contenido"
+    },
+    "suggest": {
+      "shorter": "Más corta",
+      "dropRepeated": "Quitar lo que repite el CV",
+      "formal": "Más formal",
+      "warmer": "Más cercana",
+      "figures": "Destacar un logro con cifras",
+      "company": "Hablar más de esta empresa y del puesto"
+    }
+  }
 }

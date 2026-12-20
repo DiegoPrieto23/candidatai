@@ -14,4 +14,4 @@ html (`moderna-2col`) se escriben a mano (`template.html`, `style.css`) y el scr
 regenera su preview. `moderna-2col/fonts/` trae Lato (subconjuntos latin y latin-ext en woff2,
 de Google Fonts) con su licencia SIL Open Font License en `OFL.txt`. Tus plantillas
 van en `data/templates/`, fuera del repositorio. Formato, contrato de variables y opciones:
-`docs/CV_TEMPLATES.md`.
+`docs/CV_TEMPLATES.md`. `community/` es para plantillas compartidas (la app aún no las carga).

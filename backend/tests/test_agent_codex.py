@@ -59,6 +59,7 @@ def test_manifest_codex_headless_only_without_raw_job_text() -> None:
         "correct-cv",
         "verify-cv",
         "generate-cover-letter",
+        "correct-cover-letter",
         # Fase 51.4: sin web y sin `review-replies` (su subagente lee correos).
         "add-skills",
         "create-profile",

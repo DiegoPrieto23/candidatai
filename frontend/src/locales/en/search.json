@@ -198,7 +198,11 @@
       "industry": "night shift, temp agency, internship",
       "hospitality": "seasonal, on call, internship",
       "none": "internship, trainee, sales"
-    }
+    },
+    "currencyLabel": "Minimum salary currency",
+    "salaryGross": "gross per year",
+    "currencyMismatch": "The minimum is in {{currency}} ({{amount}}) and salaries in {{country}} are published in {{countryCurrency}}: jobs in {{countryCurrency}} are not compared with it. It is best to enter the amount again in {{countryCurrency}}.",
+    "currencySwitch": "Enter it in {{currency}}"
   },
   "run": {
     "seen_one": "{{count}} seen",

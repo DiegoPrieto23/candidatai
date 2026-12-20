@@ -8,10 +8,15 @@ export type MailSourceView = Schemas['MailSourceView']
 export type MailSourceInput = Schemas['MailSourceInput']
 export type MailTestResult = Schemas['MailTestResult']
 export type JobRow = Schemas['JobRow']
+export type JobMethod = Schemas['MethodCount']['method']
 export type JobView = Schemas['JobView']
 export type JobSignals = Schemas['JobSignals']
 export type LivenessView = Schemas['LivenessView']
 export type EventOut = Schemas['EventOut']
+export type ManualTarget = Schemas['MoveJobsBody']['target']
+export type ManualMoveResult = Schemas['ManualMoveResult']
+export type ManualUndoResult = Schemas['ManualUndoResult']
+export type InboxFilter = Schemas['InboxFilterBody']
 export type StatusReport = Schemas['StatusReport']
 export type AddJobResult = Schemas['AddJobResult']
 export type ErrorDetail = Schemas['ErrorDetail']
@@ -132,8 +137,15 @@ export const fileUrls = {
   renderDocx: (renderId: number) => `${API_URL}/renders/${renderId}/docx`,
   /** La carta en TXT (UTF-8, saltos de Windows) para descargar. */
   letterText: (documentId: number) => `${API_URL}/cover-letters/${documentId}/text`,
-  templatePreview: (templateId: string) =>
-    `${API_URL}/templates/${encodeURIComponent(templateId)}/preview.png`,
+  templatePreview: (templateId: string, version = '') =>
+    `${API_URL}/templates/${encodeURIComponent(templateId)}/preview.png${version ? `?v=${version}` : ''}`,
+  /** La vista previa con los ajustes del editor, aún sin guardar (fase 57.9b). */
+  templateStylePreview: (templateId: string, version: string) =>
+    `${API_URL}/templates/${encodeURIComponent(templateId)}/style/preview/${encodeURIComponent(version)}.png`,
+  /** La plantilla en un fichero `.cai-template` para compartirla (fase 57.9a). */
+  templateExport: (templateId: string) => `${API_URL}/templates/${encodeURIComponent(templateId)}/export`,
+  /** La vista previa de una plantilla que se está importando. */
+  templateImportPreview: (token: string) => `${API_URL}/templates/import/${encodeURIComponent(token)}/preview.png`,
   /** Primera página del CV original del que se creó la plantilla. */
   templateSource: (templateId: string) =>
     `${API_URL}/templates/${encodeURIComponent(templateId)}/source.png`,

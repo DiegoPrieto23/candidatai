@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Stage } from '@/api/client'
 import { STAGE_LABEL } from '@/lib/labels'
@@ -15,7 +16,16 @@ const TONE: Record<Stage, string> = {
   closed: 'border-transparent bg-muted text-muted-foreground line-through decoration-1',
 }
 
-export function StageBadge({ stage, className }: { stage: Stage | null; className?: string }) {
+export function StageBadge({
+  stage,
+  className,
+  trailing,
+}: {
+  stage: Stage | null
+  className?: string
+  /** Algo detrás del texto, dentro de la etiqueta (el caret del selector de etapa). */
+  trailing?: ReactNode
+}) {
   const { t } = useTranslation()
   if (!stage) {
     return <span className={cn('text-xs text-muted-foreground', className)}>{t('noStage')}</span>
@@ -29,6 +39,7 @@ export function StageBadge({ stage, className }: { stage: Stage | null; classNam
       )}
     >
       {STAGE_LABEL[stage]}
+      {trailing}
     </span>
   )
 }

@@ -153,6 +153,9 @@ stories:                     # STAR stories for interviews; they cite achievemen
 
 preferences:
   sector: technology   # technology, health, engineering, education, business, sales, creative, industry, hospitality or other
+  # search_country: US          # country you search in (ISO: MX, US, GB…; or `other` with search_country_other); without it, Spain
+  # search_region: Austin       # optional: city or region
+  # remote_international: true  # also remote jobs from any country
   roles: [Data Engineer, Analytics Engineer, Data Analyst]   # by priority
   seniority_target: [junior, mid]
   min_years_required: 1             # optional; discards postings that ask for fewer years
@@ -189,3 +192,4 @@ preferences:
 
 private:                     # never leaves through the MCP or any document
   salary_floor_eur: 30000   # gross per year in euros; it filters, but your agent never sees it
+  # salary_floor_currency: USD   # its currency (ISO 4217) if it is not the euro: only jobs in it are compared

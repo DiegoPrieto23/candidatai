@@ -181,6 +181,24 @@ replies:
 # «I don't have it» on the Skills page (real gaps for `training-plan`).
 skill_gaps: [Looker, Databricks]
 
+# Project ideas for those two skills ("Skills to develop"): one suggested and one in progress. They
+# are suggestions, not facts of the profile.
+project_ideas:
+  - title: Sales dashboard in Looker Studio with open data
+    what: Build a dashboard on public retail trade data that answers three business questions, with filters by region and month.
+    skills: [Looker]
+    hours: 10
+    deliverable: Public dashboard and a one-page note on what it shows
+    profile_hint: a project with the link to the dashboard and the questions it answers.
+    status: proposed
+  - title: Data cleaning and modelling in Databricks Community Edition
+    what: Load a public sales dataset, clean it with PySpark and leave an aggregated table ready for a report, all in notebooks.
+    skills: [Databricks]
+    hours: 14
+    deliverable: Published notebooks and a repository with a README
+    profile_hint: a project with the link to the repository and the volume of data handled.
+    status: in_progress
+
 # A pending «Leave for my next session» request: the CV of the first approved job without one.
 agent_request: generate-cv
 

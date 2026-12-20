@@ -132,7 +132,8 @@ def render_preview(
 ) -> Path:
     """Renderiza la plantilla con el contenido de muestra del perfil en `output_pdf` (y el PNG)."""
     content = preview_content(profile, template)
-    ctx = context.build_context(content, profile, [], accent_color=None)
+    hidden = list(template.meta.style.hidden_sections)
+    ctx = context.build_context(content, profile, hidden, accent_color=None)
     accent = template.meta.options.accent_color
     if accent is not None:
         ctx["accent_color"] = accent.default

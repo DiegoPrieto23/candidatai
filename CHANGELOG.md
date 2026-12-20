@@ -11,6 +11,107 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- **Ajustar el diseño de una plantilla.** En el menú «···» de una plantilla propia, «Ajustar
+  diseño» abre una ventana con vista previa al momento para cambiar el color de acento, la
+  tipografía, el tamaño del texto y los márgenes (en las de Word), la foto (con o sin, y su forma)
+  y las secciones que se ven por defecto. En las de la app, «Duplicar y ajustar» crea antes una
+  copia propia. Los cambios no tocan el código de la plantilla y solo se guardan con «Guardar».
+- **Duplicar, exportar e importar plantillas.** En «Mi perfil → Plantillas de CV», el menú «···»
+  de cada tarjeta duplica una plantilla (también una de la app, para retocarla sin perderla) y la
+  exporta a un fichero `.cai-template` para pasársela a otra persona. Antes de exportar, la app
+  comprueba que no lleva datos personales (nombre, correo, teléfono, enlaces o foto del perfil) y
+  enseña las imágenes que lleva. «Importar una plantilla» la comprueba igual que una creada desde un
+  CV y enseña su vista previa antes de añadirla.
+- **Medidor del perfil.** En «Mi perfil», lo completo que está el perfil (de 0 a 100) y qué mejorar
+  primero: logros sin cifra, experiencias sin logros, resumen vacío, pocas historias STAR,
+  proyectos o certificaciones sin enlace… Lo calcula la app, sin agente, con pesos según el sector
+  (GitHub no cuenta fuera de tecnología; la colegiación, donde se suele pedir). Cada punto dice
+  cuánto sube, lleva a su bloque y ofrece la ayuda del agente cuando la hay; «No aplica» lo deja de
+  contar. «Mejorar el contenido del perfil» empieza por ahí.
+- **Sugerencias rápidas al corregir el CV o la carta.** Junto a «Qué corregir», botones agrupados
+  en extensión, tono y contenido («Más corto», «Que ocupe 1 página», «Destacar los logros con
+  cifras», «Más formal»…) que rellenan la petición en el idioma del documento; se combinan, se
+  quitan con otro clic y se puede añadir texto propio. La carta gana su propio «Qué cambiar en la
+  carta»: el agente toca solo lo pedido, con el mismo diseño, y verifica la versión nueva.
+- **Ideas de proyectos para las skills que faltan.** En «Habilidades por desarrollar», «Proponer
+  proyectos» pide al agente 1 o 2 proyectos pequeños y demostrables por cada skill marcada «No la
+  tengo» (como mucho 5), para cualquier profesión: qué hacer, tiempo estimado, qué entregable queda
+  y cómo ponerlo luego en el perfil. Cada idea se pone «En marcha», se termina o se descarta; al
+  terminarla, «Añadir al perfil» pregunta qué se hizo de verdad y lo propone como proyecto, que se
+  guarda solo con confirmación. El plan de formación también las guarda ahí.
+- **Nota del día en Inicio.** Junto a la fecha, una frase breve de ánimo, distinta cada día y sin
+  repetir hasta agotar la lista (unas 50, escritas a mano, en español y en inglés). «Otra» la
+  cambia hasta tres veces al día y «···» la oculta hoy o la apaga; se vuelve a encender con «Nota
+  del día» en el pie de la barra lateral.
+- **Aviso de frases copiadas de la oferta.** Si el CV o la carta copian de la oferta una frase
+  larga tal cual (8 o más palabras seguidas), la versión lo avisa: «2 frases copiadas tal cual
+  de la oferta», que se despliega con cada frase y dónde sale (el resumen, un logro de una experiencia,
+  un párrafo de la carta). No cuentan el título del puesto, las herramientas ni las titulaciones.
+  Es un aviso, no un bloqueo, y el agente reformula esas frases al redactar o corregir.
+- **«Ya hay candidaturas en esta empresa».** Al revisar una oferta, en la revisión rápida y en la
+  ficha, una línea bajo la cabecera enlaza las otras candidaturas en curso en la misma empresa
+  (preparándose, enviadas o en proceso) con su etapa; las cerradas tras enviarlas salen en «y N
+  cerradas». En la Bandeja, un número junto a la empresa. Reconoce la empresa aunque se escriba
+  distinto (S.L., S.A., Inc., mayúsculas), y el agente lo menciona al valorar la oferta.
+- **Nombre profesional al descargar el CV y la carta.** Se descargan como
+  `Nombre_Apellidos_CV_Empresa.pdf` («Resume» si el CV está en inglés; «Carta» o «Cover_Letter» en
+  la carta), sin tildes ni espacios. El patrón se cambia en «Mi perfil › Documentos › CV» con
+  `{nombre}`, `{apellido}`, `{documento}`, `{empresa}`, `{puesto}` y `{fecha}`, y un ejemplo en vivo
+  enseña cómo quedan. Vale también para los CVs ya hechos, el Word, la carta en TXT y la copia de
+  lo enviado en cada candidatura.
+- **Cambiar la etapa a mano, sin el agente y sin gastar tokens.** En la Bandeja y en la ficha, la
+  etiqueta de etapa es un menú que mueve la oferta al instante a «Aprobada», «Enviada» o «En
+  proceso», saltándose pasos (p. ej. de «Por completar» directa a «Enviada»), o la cierra. Al
+  moverla a «Enviada» se pide el día del envío (hoy por defecto) y queda anotada como enviada por
+  cuenta propia, sin CV de la app; después se puede pedir igualmente que el agente la lea y la
+  valore. El historial lo marca como «Cambio manual» y Resultados la cuenta como cualquier envío.
+- **Mover muchas ofertas a la vez.** Casillas en todas las etapas de la Bandeja, «Seleccionar las N
+  que cumplen el filtro» y una barra con «Mover a…» y «Descartar». Cada cambio sale en un aviso con
+  «Deshacer» y el porqué de las que no se podían mover.
+- **De dónde viene cada oferta, en la Bandeja.** Columna «Origen» con el portal (LinkedIn,
+  InfoJobs, «Web de la empresa»…) y un icono que dice al pasar el ratón cómo llegó: búsqueda del
+  agente, alerta de correo, añadida a mano, portal de la empresa o búsqueda automática. Su cabecera
+  tiene un filtro por portal y por cómo llegó.
+- **Ocultar las ofertas antiguas.** Interruptor «Ocultar las de más de N días» (7 a 90, se
+  recuerda) en la Bandeja, que dice cuántas deja fuera y tiene «Ver todas».
+- La búsqueda del agente guarda la fecha de publicación que enseña el portal, y las alertas, el
+  botón del navegador y el texto pegado la sacan de la página o de un «hace 3 días» del texto.
+- **Elegir el país donde se busca.** En «Primeros pasos» (en el paso del sector) y en «Mi perfil →
+  Dónde se busca»: los países habituales con un botón y el resto en «Otro país…», donde también se
+  puede escribir uno que no está; después, si se quiere, la ciudad o región y «También ofertas en
+  remoto de cualquier país». Los portales sugeridos son los de ese país en vez de los de España. Los
+  perfiles de antes siguen buscando en España sin tocar nada.
+- Al cambiar de país con plataformas ya guardadas, «Plataformas» avisa con los portales probados del
+  país nuevo; las de antes se quedan. Cada plataforma lleva «Probado» (un portal comprobado) o
+  «Genérico» (el agente la recorre de forma genérica), y con un país sin portales probados se
+  explica que se añaden a mano.
+- **Portales de más países.** Los sugeridos incluyen ahora los de México, Argentina, Colombia,
+  Chile, Perú, Ecuador, Uruguay, Costa Rica, República Dominicana, Venezuela, Estados Unidos, Reino
+  Unido, Irlanda, Portugal, Alemania y Francia, y los de ofertas en remoto. Los que el agente
+  puede recorrer, comprobados (Chiletrabajos, Reed, SAPO Emprego, ITJobs.pt), salen con sus
+  búsquedas; los que lo prohíben o cuyas condiciones aún no se han podido comprobar (Computrabajo,
+  Bumeran, OCC Mundial, StepStone…), con sus alertas por correo o el botón «Enviar a CandidatAI». La app reconoce más ciudades de
+  Latinoamérica en las ubicaciones.
+- **El sueldo mínimo, en la moneda del país.** En «Buscar ofertas → Más ajustes» se elige su moneda
+  (para uno nuevo, la del país donde se busca). Solo se compara con sueldos en esa moneda, sin
+  convertir nunca, en los filtros y en la comparación de ofertas recibidas; si el país cambia y el
+  mínimo está en otra moneda, un aviso propone escribirlo en la del país.
+- El agente busca en los portales con los términos del país (en Reino Unido, en inglés; «Contador»
+  en México), y las fechas y los números salen con el formato del país elegido (es-MX, en-US).
+
+### Cambiado
+
+- **La demo enseña el aviso de frases copiadas.** El CV de ejemplo de la oferta de Data Engineer
+  repite una frase de la oferta tal cual, para ver el aviso sin generar nada.
+- «Descartar» de la Bandeja guarda todas las ofertas elegidas de una vez y «Deshacer» las devuelve
+  tal como estaban.
+- La Bandeja enseña y ordena por la **fecha de publicación** («hace 3 días», con «~» si es
+  aproximada) en vez de la de alta; si no se sabe cuándo se publicó, sale cuándo la vio la app. Las
+  ofertas que ya había se completan solas al actualizar, sin gastar agente: el portal sale del
+  enlace y la fecha, de un «hace N días» del texto si lo hay.
+
 ## [1.0.0] - 2026-12-14
 
 Primera versión de CandidatAI: una app local para llevar la búsqueda de empleo de principio a fin

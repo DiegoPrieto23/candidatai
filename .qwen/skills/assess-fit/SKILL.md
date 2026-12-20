@@ -44,6 +44,11 @@ Sigue `docs/POLICIES.md` §1, §2 y §6.
      ni son motivo de `weak` por sí solas, **salvo** que choquen con un deal-breaker de
      `criterios.md` («criterios.md: «Nada de agencias» — employer_hidden: la publica una
      agencia…»): entonces cuentan como tal deal-breaker;
+   - **otras candidaturas en la empresa** (`get_match` → `company_applications`): si `active` no
+     está vacía, añade a `risks` una línea con cuántas hay y sus puestos y etapas («Ya hay 2
+     candidaturas en curso en esta empresa: Data Engineer (enviada) y BI Developer (en proceso)»),
+     para decidir si tiene sentido otra. Una rechazada de `closed` también se menciona si es del
+     mismo tipo de puesto. No cambia el veredicto por sí sola;
    - `questions_for_user`: solo si una respuesta cambiaría el veredicto (p. ej. una skill ausente
      que quizá tenga y no está en el perfil). Lo que ya está en `answered_questions` de `get_match`
      (lo contestó el usuario en la ficha) no se vuelve a preguntar: tenlo en cuenta al valorar.

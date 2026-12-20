@@ -61,5 +61,31 @@
   "weightHint": "How much it counts in your jobs: 1 for each job that requires it and 0.5 if it is nice-to-have, times the job's fit.",
   "weightHelp": "What the weight is",
   "periodHint": "Counts the open jobs and the ones you approved or sent in that period. Fewer days show what is asked for now; more show what keeps coming up across your search.",
-  "periodHelp": "Which jobs the period counts"
+  "periodHelp": "Which jobs the period counts",
+  "ideas": {
+    "title": "Project ideas",
+    "intro": "Suggestions to demonstrate the skills marked «I do not have it». They are not part of the profile until they are done and added.",
+    "propose": "Suggest projects",
+    "empty": "No ideas yet: the agent suggests 1 or 2 small projects for each skill marked «I do not have it».",
+    "status": {
+      "proposed": "Suggested",
+      "in_progress": "In progress",
+      "in_progress_since": "In progress since {{date}}",
+      "done": "Finished",
+      "in_profile": "In the profile",
+      "dismissed": "Dismissed"
+    },
+    "skillsLabel": "Skills it demonstrates",
+    "hours_one": "About {{count}} h",
+    "hours_other": "About {{count}} h",
+    "inProfileHint": "How to add it to the profile: {{hint}}",
+    "start": "Start",
+    "finish": "Finished",
+    "undoStart": "Back to suggested",
+    "addToProfile": "Add to profile",
+    "dismiss": "Dismiss",
+    "stale": "Its skills are no longer marked «I do not have it»: it can be dismissed.",
+    "failed": "It could not be changed: {{message}}",
+    "hide": "Hide"
+  }
 }

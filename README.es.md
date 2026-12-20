@@ -35,7 +35,7 @@ proceso con sus entrevistas, respuestas y seguimientos.
 Es para quien busca trabajo, en **cualquier profesión**, y quiere tener toda la búsqueda en un sitio,
 con sus datos en su propio equipo: una psicóloga, un jefe de obra, una docente, un comercial o un
 cocinero la usan igual que quien busca en tecnología. Al elegir el sector, la app enseña los ajustes,
-los sinónimos de puestos y skills y los portales que sirven en él. Lo que hay que leer y escribir lo hace un agente de IA que ya se use (Claude Code, Codex,
+los sinónimos de puestos y skills y los portales que sirven en él. Y se elige el país donde se busca: España, Latinoamérica, Estados Unidos, Reino Unido y otros países de Europa tienen sus portales, y la app usa la moneda y el formato de fecha de ese país. Lo que hay que leer y escribir lo hace un agente de IA que ya se use (Claude Code, Codex,
 Antigravity CLI…), que la app no incluye. Es un proyecto joven, con una sola persona detrás, y lo más
 probado es Windows 11 con Claude Code: ver los [límites y lo que falta por probar](#límites-y-lo-que-falta-por-probar).
 

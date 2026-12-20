@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { RenderWarnings } from '@/components/RenderWarnings'
 import { i18n } from '@/lib/i18n'
@@ -28,5 +29,31 @@ describe('RenderWarnings', () => {
     } finally {
       await i18n.changeLanguage('es')
     }
+  })
+
+  it('agrupa las frases copiadas de la oferta en un aviso que se despliega', async () => {
+    const copied = (quote: string, location: { section: 'summary' | 'experience'; name?: string; item?: number }) => ({
+      code: 'copied_from_offer',
+      message: `Frase copiada tal cual de la oferta: «${quote}».`,
+      quote,
+      location,
+    })
+    render(
+      <RenderWarnings
+        warnings={[
+          copied('diseñar y mantener pipelines de datos escalables', { section: 'summary' }),
+          copied('colaborar estrechamente con los equipos de producto', { section: 'experience', name: 'Acme', item: 2 }),
+          TRUNCATED,
+        ]}
+      />,
+    )
+    expect(screen.getByText(/2 frases copiadas tal cual de la oferta/)).toBeInTheDocument()
+    expect(screen.queryByText('diseñar y mantener pipelines de datos escalables')).not.toBeInTheDocument()
+    expect(screen.getByText(/Se ha recortado/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver las 2 frases copiadas' }))
+    expect(screen.getByText('diseñar y mantener pipelines de datos escalables')).toBeInTheDocument()
+    expect(screen.getByText('Resumen')).toBeInTheDocument()
+    expect(screen.getByText('Experiencia en Acme, logro 2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ocultar las 2 frases copiadas' })).toHaveAttribute('aria-expanded', 'true')
   })
 })

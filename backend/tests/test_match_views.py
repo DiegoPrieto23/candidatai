@@ -26,4 +26,5 @@ def test_match_views_equal_get_match_one_by_one() -> None:
     assert batch[job_ids[0]].match_id > stale
     with session_scope() as session:
         for job_id in job_ids:
-            assert batch[job_id] == matching.get_match(session, job_id)
+            # Las candidaturas en la empresa solo las rellena `get_match` (fase 57.2).
+            assert batch[job_id] == matching.get_match(session, job_id, with_company=False)

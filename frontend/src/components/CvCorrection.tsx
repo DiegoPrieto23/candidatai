@@ -8,9 +8,11 @@ import { InfoIcon, XIcon } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { useCancelCvCorrection, useCvHistory, useRequestCvCorrection, useRefreshCv } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
+import { CorrectionSuggestions } from '@/components/CorrectionSuggestions'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { useDocumentT } from '@/lib/documentLanguage'
 import { errorMessage } from '@/lib/errors'
 
 const MAX_INSTRUCTION = 2000
@@ -19,8 +21,18 @@ const MAX_INSTRUCTION = 2000
 const MAX_SUGGESTED_KEYWORDS = 2
 const MAX_KEYWORD = 40
 
-export function CvCorrection({ jobId, missingKeywords = [] }: { jobId: number; missingKeywords?: string[] }) {
+export function CvCorrection({
+  jobId,
+  missingKeywords = [],
+  language,
+}: {
+  jobId: number
+  missingKeywords?: string[]
+  /** El idioma del CV: las sugerencias se escriben en él. */
+  language?: string
+}) {
   const { t } = useTranslation('cv', { keyPrefix: 'correction' })
+  const { t: tDoc, ready: docReady } = useDocumentT(language, 'cv')
   const history = useCvHistory(jobId)
   const request = useRequestCvCorrection(jobId)
   const cancel = useCancelCvCorrection(jobId)
@@ -37,14 +49,22 @@ export function CvCorrection({ jobId, missingKeywords = [] }: { jobId: number; m
   }, [pending, refresh])
 
   const instruction = text.trim()
-  // Solo rellenan la caja: lo envías tú, y lo que tu perfil no respalde tu agente no lo añade.
-  const suggestions = [
-    t('suggest.shorter'),
-    t('suggest.focus'),
-    ...missingKeywords
-      .filter((keyword) => keyword.length <= MAX_KEYWORD)
-      .slice(0, MAX_SUGGESTED_KEYWORDS)
-      .map((keyword) => t('suggest.keyword', { keyword })),
+  // Solo rellenan la caja, en el idioma del CV: lo que el perfil no respalde el agente no lo añade.
+  const s = (key: string, options?: Record<string, string>) => tDoc(`correction.suggest.${key}`, options)
+  const groups = [
+    { label: t('groups.length'), items: [s('shorter'), s('onePage'), s('dropLeast')] },
+    { label: t('groups.tone'), items: [s('formal'), s('warmer')] },
+    {
+      label: t('groups.content'),
+      items: [
+        s('figures'),
+        s('focus'),
+        ...missingKeywords
+          .filter((keyword) => keyword.length <= MAX_KEYWORD)
+          .slice(0, MAX_SUGGESTED_KEYWORDS)
+          .map((keyword) => s('keyword', { keyword })),
+      ],
+    },
   ]
   const prepare = async () => {
     if (!instruction) return
@@ -54,20 +74,7 @@ export function CvCorrection({ jobId, missingKeywords = [] }: { jobId: number; m
 
   return (
     <div className="grid w-full max-w-xl gap-3">
-      <div className="flex flex-wrap gap-1.5">
-        {suggestions.map((suggestion) => (
-          <Button
-            key={suggestion}
-            type="button"
-            variant="outline"
-            size="xs"
-            className="h-auto rounded-full py-1 text-left whitespace-normal"
-            onClick={() => setText((current) => (current.trim() ? `${current.trimEnd()}\n${suggestion}` : suggestion))}
-          >
-            {suggestion}
-          </Button>
-        ))}
-      </div>
+      {docReady && <CorrectionSuggestions groups={groups} text={text} onChange={setText} />}
       <div className="grid gap-1.5">
         <Label htmlFor={id}>{t('label')}</Label>
         <Textarea

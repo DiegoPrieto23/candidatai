@@ -31,6 +31,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import REPO_ROOT, Settings
 from app.models import Application, Company, Job, Source
+from app.models.base import utcnow
 from app.services import ingest, platforms
 from app.services.events import record
 from app.services.pipeline import Actor, EventType, Stage
@@ -226,6 +227,10 @@ def _complete(session: Session, job: Job, text: str, data: CaptureInput) -> Capt
     job.risk_flags = [flag.value for flag in risk.flags]
     if not job.location_raw and data.location and data.location.strip():
         job.location_raw = " ".join(data.location.split())
+    if job.posted_at is None:
+        posted = ingest.posted_from(text, data.html, utcnow())
+        if posted is not None:
+            job.posted_at, job.posted_approx = posted.at, posted.approx
     session.flush()
     record(
         session,

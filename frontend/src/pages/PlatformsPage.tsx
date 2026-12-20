@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { ArrowSquareOutIcon, ClockIcon, CompassIcon, GlobeIcon, WarningIcon } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon, ClockIcon, CompassIcon, GlobeIcon, SealCheckIcon, WarningIcon } from '@phosphor-icons/react'
 import type { AgentBrowseLimits, BrowseAccess, LinkedInPublicView, SourceView } from '@/api/client'
 import {
   useLinkedInPublic,
@@ -14,6 +14,7 @@ import { AgentButton } from '@/components/AgentButton'
 import { Hint } from '@/components/Hint'
 import { Reveal } from '@/components/Reveal'
 import { PortalSuggestions } from '@/components/PortalSuggestions'
+import { CountryNotice } from '@/components/CountryNotice'
 import { SiteIcon } from '@/components/SiteIcon'
 import { Switch } from '@/components/Switch'
 import { EmptyState, ErrorState, InlineCode } from '@/components/States'
@@ -500,6 +501,16 @@ function PlatformRow({ source, order, limits }: { source: SourceView; order: Slo
         <div className="min-w-0 flex-1 basis-48">
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="font-medium">{source.name}</h4>
+            {browse.tested ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                <SealCheckIcon className="size-3" aria-hidden />
+                {t('row.tested')}
+              </span>
+            ) : (
+              <span title={t('row.genericHint')} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                {t('row.generic')}
+              </span>
+            )}
             {linkedin && (
               <span className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-xs text-amber-700 dark:text-amber-400">
                 {t('row.risk')}
@@ -674,6 +685,8 @@ export function PlatformsPage() {
   const { t } = useTranslation('platforms')
   const { t: tAgent } = useTranslation('agent')
   const platforms = usePlatforms()
+  // Fase 56.3: tras cambiar de país, «Ver los portales» enseña las sugerencias bajo la lista.
+  const [suggest, setSuggest] = useState(false)
 
   let body
   if (platforms.isPending) {
@@ -714,11 +727,18 @@ export function PlatformsPage() {
       .filter((source) => source.browse)
       .map((source, i) => ({ id: source.id, name: source.name, priority: source.browse?.priority ?? i + 1 }))
     body = (
-      <ul className={ROW_LIST}>
-        {sorted.map((source) => (
-          <PlatformRow key={source.id} source={source} order={order} limits={platforms.data.agent_browse} />
-        ))}
-      </ul>
+      <>
+        <ul className={ROW_LIST}>
+          {sorted.map((source) => (
+            <PlatformRow key={source.id} source={source} order={order} limits={platforms.data.agent_browse} />
+          ))}
+        </ul>
+        {suggest && (
+          <div id="portal-suggestions" className="mt-6 max-w-2xl">
+            <PortalSuggestions />
+          </div>
+        )}
+      </>
     )
   }
 
@@ -732,6 +752,12 @@ export function PlatformsPage() {
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           <InlineCode text={t('intro')} />
         </p>
+        <CountryNotice
+          onShow={() => {
+            setSuggest(true)
+            window.requestAnimationFrame(() => document.getElementById('portal-suggestions')?.scrollIntoView({ block: 'start' }))
+          }}
+        />
         {any && (
           <div className="flex flex-wrap gap-2">
             <AddPlatformButton />

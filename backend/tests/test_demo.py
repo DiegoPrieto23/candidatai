@@ -24,6 +24,7 @@ from app.models import (
     Match,
     MessageDraft,
     Milestone,
+    ProjectIdea,
     ReceivedOffer,
     Reply,
     SkillGapMark,
@@ -243,6 +244,8 @@ def _assert_extras(session: Session, target: Path) -> None:
     assert sum(len(d.content["red_flags"]) for d in dossiers) == 1
     assert session.scalars(select(ReceivedOffer)).one().amounts_private
     assert len(session.scalars(select(SkillGapMark)).all()) == 2
+    ideas = session.scalars(select(ProjectIdea).order_by(ProjectIdea.id)).all()
+    assert [i.status for i in ideas] == ["proposed", "in_progress"]
     assert [r.status for r in session.scalars(select(AgentRequest))] == ["pending"]
     milestones = session.scalars(select(Milestone)).all()
     assert len([m for m in milestones if m.prep_plan]) == 1

@@ -140,7 +140,9 @@ found ─► pending_extraction ─► pending_triage ─► approved ─► cv_
   agente, o hasta que una tarea programada de tu agente lo hace por ti, si tu herramienta lo permite.
 - La etapa actual de cada oferta se calcula a partir de sus eventos (`docs/DATA_MODEL.md`). Los
   eventos solo se añaden, salvo al borrar un hito anotado por error (se van los suyos y la etapa
-  se recalcula) y al borrar una oferta entera desde la UI, con copia previa de la base de datos.
+  se recalcula), al «Deshacer» un cambio manual de etapa (se van los eventos de ese cambio, si la
+  oferta cuadra sin ellos y no hay otro cambio manual después) y al borrar una oferta entera desde
+  la UI, con copia previa de la base de datos.
 
 ## Qué hace el agente y qué hace el código
 

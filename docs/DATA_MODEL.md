@@ -107,12 +107,23 @@ las reabiertas las cuenta por `jobs` de esas fuentes desde que empezó, para ir 
 | fingerprint | str (índice) | Ver abajo. Única hasta la fase 45: una reapertura comparte la huella con la oferta de la que viene (migración `0042`) |
 | duplicate_of | FK jobs? | Duplicada difusa de esa oferta. Solo en las guardadas antes de la fase 47: desde entonces un duplicado difuso no crea oferta (ver abajo) |
 | reopening_of | FK jobs? | Fase 45: reapertura de esta oferta cerrada (ver «Ofertas que vuelven a publicarse») |
-| posted_at | datetime? | |
-| first_seen_at | datetime | |
+| posted_at | datetime? | Cuándo se publicó, si se sabe: la que da el portal (API, JSON-LD de la página, el agente) o la calculada de un «hace 3 días» del texto |
+| posted_approx | bool | `posted_at` sale de un «hace 3 días»: la Bandeja la marca con «~» |
+| portal | str? | Dónde está publicada, por el dominio de la URL o, sin URL, por la fuente: el nombre del portal («LinkedIn»), `company` (la web o el ATS de la empresa) o el dominio. Índice propio para filtrar |
+| first_seen_at | datetime | Cuándo la detectó la app (siempre) |
 
 Índices para las listas y el embudo (migración `0030`): (`company_id`, `first_seen_at`,
 `source_id`) y (`first_seen_at`). Las filas son largas por `raw_text`, y estas columnas van detrás
 de él: con los índices, la Bandeja y el embudo no tienen que leerlas de la fila.
+
+**Origen en la Bandeja** (migración `0055`): el portal se guarda (`portal`); cómo llegó la oferta
+no, sale de `sources.kind`: `agent_browse` → búsqueda del agente; `email_alerts` → alerta de
+correo; `manual_url`, `manual_text` y `browser_capture` → añadida a mano; los ATS (Greenhouse,
+Lever…) → portal de la empresa; InfoJobs, Adzuna, Manfred, freehire y la búsqueda pública de
+LinkedIn → búsqueda automática. La migración rellenó `portal` y, donde el principio del texto dice
+«hace N días» (precedido de «publicada», «posted»… o como tramo propio de una línea), `posted_at`
+aproximada de las ofertas que ya había, sin IA. La antigüedad de la Bandeja (`max_age_days`) y su
+orden por publicación usan `posted_at` o, si falta, `first_seen_at`.
 
 **Huella:** `sha256(normalized_company | normalized_title | normalized_location)`, donde
 `normalized_title` quita seniority genérica entre paréntesis, emojis, dobles espacios y pasa a
@@ -162,7 +173,7 @@ Una fila por extracción; la vigente es la más reciente.
 | Columna | Tipo | Notas |
 |---|---|---|
 | id | int PK | |
-| data | JSON | Validado con `CandidateProfile`, importado desde `data/profile.yaml`. Desde la fase 27.5, `preferences` admite `min_years_required`, `discard_title_keywords`, `contract_types` (`permanent`, `fixed_term`, `freelance`), `employment_types` (`full_time`, `part_time`, `internship`) y `excluded_employer_kinds` (`consultancy`, `agency`), que vacíos no se vuelcan (mismo hash). Desde la fase 55.3, `preferences.sector` (`technology`, `health`, `engineering`, `education`, `business`, `sales`, `creative`, `industry`, `hospitality` u `other`) y, solo con `other`, `sector_other` (texto, hasta 80): sin sector no se vuelcan y todo funciona como antes; `seniority_target` es opcional (vacía, el nivel no descarta); `private.salary_floor_eur` es un entero > 0 o `null`. Desde la fase 55.4, `personal.links` (hasta 8 `{kind, url, label?, hide_in_cv?}`; `kind` entre `portfolio`, `website`, `behance`, `dribbble`, `scholar`, `orcid`, `kaggle`, `professional_body` y `other`, con `label` para decir qué es) y, en `certifications[]`, `kind` (`certification`, `registration` para una colegiación o habilitación profesional, `license` para un carné), `number` (hasta 40) y `country` (ISO 3166): vacíos no se vuelcan (mismo hash). Desde la fase 55.5, `preferences.require_credentials` (`true` descarta las ofertas que piden como imprescindible una colegiación o un carné que no está en el perfil; `false` no se vuelca). Desde la fase 49.5, `education[].title` y `certifications[].name` son un texto o `{es, en}` (al menos uno), y el CV usa el de su idioma; `center` sigue siendo un texto. Sin migración ni cambio de `schema_version`. La extracción gana `employer_kind` (`direct`, `consultancy`, `agency`, `unknown`), opcional |
+| data | JSON | Validado con `CandidateProfile`, importado desde `data/profile.yaml`. Desde la fase 27.5, `preferences` admite `min_years_required`, `discard_title_keywords`, `contract_types` (`permanent`, `fixed_term`, `freelance`), `employment_types` (`full_time`, `part_time`, `internship`) y `excluded_employer_kinds` (`consultancy`, `agency`), que vacíos no se vuelcan (mismo hash). Desde la fase 55.3, `preferences.sector` (`technology`, `health`, `engineering`, `education`, `business`, `sales`, `creative`, `industry`, `hospitality` u `other`) y, solo con `other`, `sector_other` (texto, hasta 80): sin sector no se vuelcan y todo funciona como antes; `seniority_target` es opcional (vacía, el nivel no descarta); `private.salary_floor_eur` es un entero > 0 o `null`. Desde la fase 55.4, `personal.links` (hasta 8 `{kind, url, label?, hide_in_cv?}`; `kind` entre `portfolio`, `website`, `behance`, `dribbble`, `scholar`, `orcid`, `kaggle`, `professional_body` y `other`, con `label` para decir qué es) y, en `certifications[]`, `kind` (`certification`, `registration` para una colegiación o habilitación profesional, `license` para un carné), `number` (hasta 40) y `country` (ISO 3166): vacíos no se vuelcan (mismo hash). Desde la fase 56.3, `preferences.search_country` (el país donde se busca: ISO 3166 de 2 letras, como `MX`, u `other`, con `search_country_other`, texto hasta 80), `search_region` (ciudad o región, hasta 100) y `remote_international` (también ofertas en remoto de cualquier país): sin ellos no se vuelcan y se busca en España, como antes; y `private.salary_floor_currency` (ISO 4217 de 3 letras, la moneda de `salary_floor_eur`, que conserva su nombre): sin ella, o con `EUR`, no se vuelca y el mínimo está en euros. Desde la fase 55.5, `preferences.require_credentials` (`true` descarta las ofertas que piden como imprescindible una colegiación o un carné que no está en el perfil; `false` no se vuelca). Desde la fase 49.5, `education[].title` y `certifications[].name` son un texto o `{es, en}` (al menos uno), y el CV usa el de su idioma; `center` sigue siendo un texto. Sin migración ni cambio de `schema_version`. La extracción gana `employer_kind` (`direct`, `consultancy`, `agency`, `unknown`), opcional |
 | content_hash | str | sha256 del JSON canónico. Importar un contenido igual al de la versión vigente no crea versión; volver a uno anterior sí (índice, no único) |
 | origin | str, null | De dónde viene (migración 0040): `ui` (guardado en «Mi perfil»), `agent` (`cai profile import`), `undo`, `restore` («Restaurar todo» o «Restaurar solo esta sección» en el historial) o `demo`. Las versiones anteriores a la migración, `null`. Una propuesta del agente aceptada en el portal es `agent` |
 | action_id | FK profile_actions? | La acción del historial a la que pertenece (migración 0052) |
@@ -209,7 +220,7 @@ Contenido de un documento (lo que escribe el agente). La presentación va en `do
 | job_id / profile_version_id | FK | |
 | kind | str | `cv`, `cover_letter` (fase 08c), `answers` |
 | language | str | `es`, `en` |
-| content | JSON | `CvContent`; en las cartas, `{letter: CoverLetterContent, instructions: {brief, preferences, max_words}}` (las indicaciones vigentes al guardar, respaldo de `user`); o `ApplicationAnswers` (`kind = answers`, fase 10.3). Con referencias a evidencias |
+| content | JSON | `CvContent`; en las cartas, `{letter: CoverLetterContent, instructions: {brief, preferences, max_words}}` (las indicaciones vigentes al guardar, respaldo de `user`), más `correction` (fase 57.6: los cambios pedidos a esa carta, aún sin aplicar; una carta nueva que no los aplica, a mano o redactada de nuevo, los arrastra) e `instruction` (los cambios que originaron esa versión). Sin migración; o `ApplicationAnswers` (`kind = answers`, fase 10.3). Con referencias a evidencias |
 | verification | JSON? | `{passed, issues[]}` del verificador |
 | edited_by_user | bool | Editado por el usuario en la UI (respuestas; cartas desde la 08c; CVs desde la 39). Cada edición es un documento nuevo: el anterior se conserva y manda el último |
 | base_document_id | FK documents? | CV: la versión de la que sale (al rehacerlo, corregirlo o editarlo), para decir qué cambió. Vacía en los anteriores a esta columna |
@@ -316,13 +327,13 @@ ejecuciones a la vez.
 | `found` | system | `pending_extraction`, o `pending_detail` si `payload.detail_level = summary` (fase 09b) |
 | `detail_captured` | user / system | `pending_extraction` (fase 09b) |
 | `duplicate_detected` | system | `closed` |
-| `extracted` | agent | `pending_triage` (si pasa filtros duros); en `approved` o `cv_ready` es volver a leer la oferta y se queda en su etapa |
+| `extracted` | agent | `pending_triage` (si pasa filtros duros); en `approved`, `cv_ready`, `applied` o `in_process` es leer o volver a leer la oferta y se queda en su etapa (en las dos últimas, la que se movió a mano sin que el agente la leyera, fase 56) |
 | `hard_filter_failed` | system | `closed` (reabrible); `payload.failures` |
 | `extraction_failed` | agent | se queda en `pending_extraction` |
 | `injection_suspected` | system / agent | sin cambio; aviso visible en la UI |
 | `closure_suspected` | system | sin cambio; la primera vez que una comprobación dice que la oferta puede estar cerrada (fase 16). `payload`: `reason`, `detail`. Nunca cierra la oferta |
 | `scored` / `fit_assessed` | system / agent | sin cambio; `payload`: `match_id` y `score`/`passed` o `verdict` |
-| `approved` | user | `approved` |
+| `approved` | user | `approved`; desde `pending_triage` y, con el cambio manual de etapa (fase 56), también desde `pending_detail` y `pending_extraction` |
 | `discarded` | user | `closed`; desde la UI, `payload.reason` (`skills`, `seniority`, `location`, `salary`, `company`, `closed` (ya no está publicada, fase 16), `not_interested` (descarte rápido de la Bandeja antes de completar o extraer, por el título o la empresa, fase 27.6), `other`) y `note` opcional (obligatoria con `other`) |
 | `cv_generated` | agent / user | sin cambio; `payload.document_id` y, si lo editó el usuario, `edited_by_user` |
 | `cv_rendered` | system / user / agent | `cv_ready` si el render no es `too_long` y su documento ya está verificado con `passed`; si no, sin cambio. `payload`: `document_id`, `render_id`, `template_id`, `too_long`. Solo lo registra el servicio de render |
@@ -332,13 +343,31 @@ ejecuciones a la vez.
 | `cover_letter_verified` | agent | sin cambio; `payload`: `document_id`, `passed`, `blockers` (fase 08c) |
 | `application_prepared` | agent / user | sin cambio; `payload`: `document_id` (las respuestas, `kind = answers`) y `edited_by_user`. Solo en `approved` o `cv_ready` (fase 10.3) |
 | `application_filled` | system | sin cambio; solo en `cv_ready`. Lo registra el worker al rellenar un formulario (fase 11); `payload`: `attempt_id`, `platform`, `status` (`ready` o `needs_user`), `filled` y `missing_required` |
-| `applied` / `applied_manually` | user | `applied`; `payload.render_id` (el CV enviado: el render seleccionado del último CV, lo pone el código) y `channel` (`ats_form`, `email`, `linkedin_manual`, `portal_manual`; opcional). Desde la fase 11, el envío asistido lo registra el worker tras tu confirmación, con `channel: ats_form`, `attempt_id` y `evidence` (la captura de la página de confirmación, relativa a `data/`) |
+| `applied` / `applied_manually` | user | `applied` (`applied_manually` también desde `pending_detail`, fase 56); `payload.render_id` (el CV enviado: el render seleccionado del último CV, lo pone el código) y `channel` (`ats_form`, `email`, `linkedin_manual`, `portal_manual`; opcional). Desde la fase 11, el envío asistido lo registra el worker tras tu confirmación, con `channel: ats_form`, `attempt_id` y `evidence` (la captura de la página de confirmación, relativa a `data/`) |
 | `reply_received`, `interview_scheduled`, `interview_done`, `test_assigned` | user | `in_process`. Desde la fase 10, los registra la ficha de proceso al crear una entrevista o una prueba (`payload.milestone_id`, `title`, `starts_at`) o al marcar una entrevista como hecha |
 | `followup_sent` | user | sin cambio |
 | `offer_received` | user | `in_process` |
 | `rejected`, `withdrawn`, `expired`, `accepted` | user/system | `closed` |
 | `reopened` | user | la etapa previa al cierre |
 | `note` | cualquiera | sin cambio. Reprogramar o cancelar una entrevista o una prueba deja una `note` con `payload.milestone_id` (fase 10) |
+
+**Cambio manual de etapa** (fase 56, `services/manual_stage.py`, `POST /jobs/stage` y
+`POST /jobs/stage/undo`, solo desde la UI). Mueve una o muchas ofertas (los ids o todas las que
+cumplen un filtro de la Bandeja) a `approved`, `applied` o `in_process`, o las cierra (`discarded`,
+`rejected`, `withdrawn`), saltándose pasos: registra la cadena mínima de eventos del usuario (p. ej.
+`applied_manually` y `reply_received` para `in_process`). Una cerrada solo se reabre (`reopened`
+antes de la cadena) si se pide con `reopen`, lo que hace el menú de esa oferta y nunca un lote; si
+el destino es la etapa que tenía al cerrarse, basta con `reopened`. No hay etapas nuevas. Cada evento lleva `payload.manual = true` y el `change_id` del cambio;
+`applied_manually` lleva además `sent_on` (el día que dijo el usuario, `YYYY-MM-DD`) y
+`outside_app = true`, y `render_id` solo si había un CV seleccionado (y solo entonces se archiva). Un
+envío con fecha pasada se anota ese día a mediodía si cae después de todo lo anotado que cambia la
+etapa (los avisos, el encaje y las notas no cuentan: caben después de un envío); si no (p. ej.
+se envió antes de que la app encontrara la oferta), se anota ahora y `sent_on` guarda el día. Lo que
+no se puede mover se salta con un motivo (`already_there`, `backwards`, `not_allowed`, `not_found`,
+`conflict`). «Deshacer» borra los eventos de ese `change_id` de cada oferta que siga siendo válida
+sin ellos, recalcula su proyección y quita de la cola el archivo de ese envío (si ya se archivó, la
+copia se queda); si después se anotó algo que depende del cambio, u otro cambio manual, esa oferta
+se queda como está. Es una de las pocas excepciones a que los eventos solo se añaden.
 
 La proyección vive en `services/pipeline.py`: `stage_for(events) -> Stage`, con tests que cubren
 cada transición. Una transición no válida (p. ej. `applied` sin `cv_ready` ni `applied_manually`)
@@ -729,6 +758,29 @@ en el perfil, sí: para su nivel).
   vigentes, el perfil vigente y los alias de ahora (ver `get_skill_gaps` en
   `AGENT_INTERFACE.md`).
 - Ficheros: «Es lo mismo que…» escribe `config/skill_aliases.yaml`, fuera de `data/`.
+
+### `project_ideas` (fase 57.5)
+Las ideas de proyecto que propone el agente (`training-plan`, modo «Ideas de proyectos») para
+demostrar las skills marcadas «No la tengo» (migración 0056). Son propuestas, no datos del perfil: no
+llevan evento ni tocan `data/profile.yaml`.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| id | int PK | |
+| title | str (160) | Nombre corto |
+| what | text | Qué hacer |
+| skills | json | Las skills que demuestra (1-3), como en `get_skill_gaps`; todas marcadas `gap` al guardarla |
+| hours | int | Horas estimadas (1-200) |
+| deliverable | str (200) | Lo que queda para enseñar |
+| profile_hint | text | Cómo ponerlo luego en el perfil |
+| status | str | `proposed`, `in_progress`, `done`, `in_profile` o `dismissed` |
+| created_at / started_at / finished_at | datetime | `started_at` al ponerla «En marcha» (se borra al volver a «Propuesta»); `finished_at` al terminarla |
+
+- `save_project_ideas` sustituye solo las `proposed`; las demás se quedan (las `dismissed`, para que
+  el agente no las vuelva a proponer). Como mucho 5 propuestas y 2 por skill.
+- La UI cambia el estado (`proposed` ↔ `in_progress` → `done`, y `dismissed` desde cualquiera);
+  `in_profile` lo pone el agente con `mark_project_idea_in_profile`, solo de una `done` y después de
+  que el usuario acepte el proyecto en el perfil.
   El skill `training-plan` escribe `data/documentos/training-plan.md` (y guarda la versión
   anterior como `plan-formacion-<AAAA-MM-DD>.md` al sustituirlo).
 
@@ -1031,7 +1083,7 @@ lee `services/agent_prefs.py`.
 | Columna | Tipo | Notas |
 |---|---|---|
 | id | int PK | |
-| scope | str | `default` (el agente por defecto), `agent` (el modelo de un agente), `action` (el agente de una acción), `tier` / `tier_undo` (niveles de gasto) o `setting` (un ajuste con su número o valor en `model`: `assess_min_score`, `extra_matching`, `browse_max_offers`, las ofertas por portal de las plataformas nuevas, `open_in_window`, «Abrir en una ventana» (`1` o `0`), `ui_lang`, el idioma del portal, `es` o `en`, con el que se escriben las órdenes al agente y la consola de `cai start`, y `sector` / `sector_other`, el sector elegido en Primeros pasos antes de tener perfil, que pasa a `preferences.sector` al crearlo y se borra) |
+| scope | str | `default` (el agente por defecto), `agent` (el modelo de un agente), `action` (el agente de una acción), `tier` / `tier_undo` (niveles de gasto) o `setting` (un ajuste con su número o valor en `model`: `assess_min_score`, `extra_matching`, `browse_max_offers`, las ofertas por portal de las plataformas nuevas, `open_in_window`, «Abrir en una ventana» (`1` o `0`), `ui_lang`, el idioma del portal, `es` o `en`, con el que se escriben las órdenes al agente y la consola de `cai start`, `sector` / `sector_other`, el sector elegido en Primeros pasos antes de tener perfil, que pasa a `preferences.sector` al crearlo y se borra; igual `search_country`, `search_country_other`, `search_region` y `remote_international` (`1`), el país donde se busca; y `portals_country`, el país para el que ya se vieron los portales sugeridos: si el del perfil cambia y hay plataformas, «Plataformas» avisa) o `profile_meter` (fase 57.7: `key` = una comprobación del medidor del perfil que el usuario marcó «No aplica») |
 | key | str | Vacía en `default`; el agente en `agent`; la acción en `action`. Única con `scope` |
 | agent | str? | En `default` y `action` |
 | model / preset | str? | Uno de los dos o ninguno. El modelo es texto libre validado con `models.pattern` del agente, sin red |
@@ -1070,7 +1122,7 @@ con los campos cambiados, **sin valores** (el historial lo leen los agentes). Bo
 **Comparación** (`received_offers.compare`, `GET /received-offers`, solo la UI): por oferta, el
 fijo anualizado (mensual ×12, marcado como aproximado: no cuenta pagas extra) y el total (fijo
 anual + variable; sin fijo no hay total), su diferencia con `private.salary_floor_eur` del perfil (solo si la oferta está en
-EUR) y la del fijo con el mínimo y el máximo del rango publicado en la extracción vigente (misma
+la moneda del mínimo, `private.salary_floor_currency`, EUR si no hay; `floor_currency` la dice) y la del fijo con el mínimo y el máximo del rango publicado en la extracción vigente (misma
 moneda; un rango sin moneda, sin periodo o por hora no se compara, y uno mal formado se ignora). `remarks` explica lo que no se ha podido comparar.
 Nunca recomienda una cifra.
 

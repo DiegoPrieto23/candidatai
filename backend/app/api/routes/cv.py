@@ -20,6 +20,8 @@ from app.services.documents import (
     default_template,
     service,
     template_admin,
+    template_share,
+    template_style,
     templates,
     uploads,
 )
@@ -131,6 +133,105 @@ def delete_template(session: SessionDep, template_id: str) -> template_admin.Del
     return template_admin.delete_template(session, template_id)
 
 
+@router.post("/templates/{template_id}/duplicate", operation_id="duplicate_template")
+def duplicate_template(
+    template_id: str, body: template_share.DuplicateInput
+) -> template_share.DuplicateResult:
+    """Copia una plantilla (de la app o tuya) como plantilla tuya, con un id nuevo (fase 57.9a)."""
+    return template_share.duplicate(template_id, body.name)
+
+
+@router.get("/templates/{template_id}/export/check", operation_id="check_template_export")
+def check_template_export(session: SessionDep, template_id: str) -> template_share.ExportCheck:
+    """Si la plantilla lleva datos personales (entonces no se exporta) y qué imágenes lleva."""
+    return template_share.check_export(session, template_id)
+
+
+@router.get(
+    "/templates/{template_id}/export",
+    operation_id="export_template",
+    response_class=Response,
+    responses={200: {"content": {"application/zip": {}}}},
+)
+def export_template(session: SessionDep, template_id: str) -> Response:
+    """La plantilla en un fichero `.cai-template`, sin datos personales ni el CV original."""
+    name, data = template_share.export(session, template_id)
+    return Response(
+        content=data,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+@router.get("/templates/{template_id}/style", operation_id="get_template_style")
+def get_template_style(template_id: str) -> template_style.StyleView:
+    """Lo que se puede ajustar en una plantilla y cómo está ahora (fase 57.9b)."""
+    return template_style.view(template_id)
+
+
+@router.post("/templates/{template_id}/style/preview", operation_id="preview_template_style")
+def preview_template_style(
+    template_id: str, body: template_style.StyleInput
+) -> template_style.StylePreview:
+    """Renderiza la plantilla con los ajustes del editor, sin guardarlos."""
+    return template_style.preview_draft(template_id, body)
+
+
+@router.get(
+    "/templates/{template_id}/style/preview/{version}.png",
+    operation_id="get_template_style_preview",
+    response_class=FileResponse,
+    responses={200: {"content": {"image/png": {}}}},
+)
+def get_template_style_preview(template_id: str, version: str) -> FileResponse:
+    return FileResponse(template_style.draft_png(template_id, version), media_type="image/png")
+
+
+@router.put("/templates/{template_id}/style", operation_id="save_template_style")
+def save_template_style(
+    template_id: str, body: template_style.StyleInput
+) -> template_style.StylePreview:
+    """Guarda los ajustes en una plantilla tuya y rehace su vista previa de la galería."""
+    return template_style.save(template_id, body)
+
+
+@router.post("/templates/import", operation_id="stage_template_import")
+async def stage_template_import(
+    file: UploadFile = File(...),  # noqa: B008
+) -> template_share.ImportPreview:
+    """Abre un `.cai-template`, lo comprueba y genera su vista previa. Aún no se añade."""
+    data = await file.read(template_share.MAX_TOTAL_BYTES + 1)
+    return template_share.stage_import(data, file.filename or "")
+
+
+@router.get(
+    "/templates/import/{token}/preview.png",
+    operation_id="get_template_import_preview",
+    response_class=FileResponse,
+    responses={200: {"content": {"image/png": {}}}},
+)
+def get_template_import_preview(token: str) -> FileResponse:
+    return FileResponse(template_share.import_preview_png(token), media_type="image/png")
+
+
+@router.post("/templates/import/{token}/accept", operation_id="accept_template_import")
+def accept_template_import(
+    token: str, body: template_share.AcceptImportInput
+) -> template_share.DuplicateResult:
+    """Añade a tus plantillas la que se importó (se valida otra vez al moverla)."""
+    return template_share.accept_import(token, body.name)
+
+
+@router.delete(
+    "/templates/import/{token}",
+    operation_id="cancel_template_import",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def cancel_template_import(token: str) -> Response:
+    template_share.cancel_import(token)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.get("/uploads", operation_id="list_uploads")
 def list_uploads() -> list[uploads.UploadInfo]:
     """CVs subidos para convertirlos en plantilla y si ya se importaron."""
@@ -240,7 +341,7 @@ def _render_file(session: SessionDep, render_id: int, kind: Literal["pdf", "docx
     return FileResponse(
         path,
         media_type=_MEDIA_TYPES[kind],
-        filename=path.name,
+        filename=service.render_download_name(session, render_id, kind),
         content_disposition_type="inline" if kind == "pdf" else "attachment",
     )
 

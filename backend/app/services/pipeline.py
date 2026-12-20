@@ -109,8 +109,10 @@ TRANSITIONS: dict[EventType, Transition] = {
     ),
     # En `approved` y `cv_ready` es volver a leer la oferta («Volver a leer la oferta», fase 49):
     # se queda en su etapa (ver `apply_event`).
+    # Desde la fase 56, también en `applied` e `in_process`: leer después una oferta que se movió a
+    # mano a «Enviada» o «En proceso» sin pasar por el agente.
     EventType.EXTRACTED: Transition(
-        frozenset({Stage.PENDING_EXTRACTION, Stage.PENDING_TRIAGE}) | CV_STAGES,
+        frozenset({Stage.PENDING_EXTRACTION, Stage.PENDING_TRIAGE}) | CV_STAGES | AFTER_APPLIED,
         Stage.PENDING_TRIAGE,
         hint="Si la oferta ya no está pendiente de extraer (p. ej. se descartó mientras la "
         "procesabas), sáltala: no hace falta extraerla.",
@@ -121,7 +123,12 @@ TRANSITIONS: dict[EventType, Transition] = {
     EventType.CLOSURE_SUSPECTED: Transition(OPEN_STAGES, None),
     EventType.SCORED: Transition(WORKING_STAGES, None),
     EventType.FIT_ASSESSED: Transition(WORKING_STAGES, None),
-    EventType.APPROVED: Transition(frozenset({Stage.PENDING_TRIAGE}), Stage.APPROVED),
+    # Desde «Por completar» y «Por leer», solo el cambio manual de etapa (fase 56): aprobarla sin
+    # que el agente la lea antes. Leerla después es `extracted` en `approved`.
+    EventType.APPROVED: Transition(
+        frozenset({Stage.PENDING_DETAIL, Stage.PENDING_EXTRACTION, Stage.PENDING_TRIAGE}),
+        Stage.APPROVED,
+    ),
     EventType.DISCARDED: Transition(BEFORE_APPLIED | {Stage.PENDING_DETAIL}, Stage.CLOSED),
     EventType.CV_GENERATED: Transition(CV_STAGES, None),
     EventType.CV_RENDERED: Transition(CV_STAGES, None),
@@ -136,7 +143,8 @@ TRANSITIONS: dict[EventType, Transition] = {
         Stage.APPLIED,
         hint="Si enviaste la candidatura por tu cuenta, registra `applied_manually`.",
     ),
-    EventType.APPLIED_MANUALLY: Transition(BEFORE_APPLIED, Stage.APPLIED),
+    # También desde «Por completar» (fase 56): enviada por cuenta propia antes de completarla.
+    EventType.APPLIED_MANUALLY: Transition(BEFORE_APPLIED | {Stage.PENDING_DETAIL}, Stage.APPLIED),
     EventType.REPLY_RECEIVED: _IN_PROCESS,
     EventType.INTERVIEW_SCHEDULED: _IN_PROCESS,
     EventType.INTERVIEW_DONE: _IN_PROCESS,
@@ -251,8 +259,8 @@ def apply_event(state: ProjectionState | None, event: EventLike) -> ProjectionSt
     target = transition.to
     if event_type == EventType.REOPENED:
         target = state.stage_before_close or Stage.PENDING_EXTRACTION
-    elif event_type == EventType.EXTRACTED and state.stage in CV_STAGES:
-        target = None  # volver a leer una oferta aprobada no la devuelve a «Por revisar»
+    elif event_type == EventType.EXTRACTED and state.stage in CV_STAGES | AFTER_APPLIED:
+        target = None  # leer una oferta aprobada o enviada no la devuelve a «Por revisar»
     elif event_type in (EventType.CV_VERIFIED, EventType.CV_RENDERED):
         new = _track_cv(new, event_type, payload)
         document_id = payload.get("document_id")

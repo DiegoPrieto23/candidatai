@@ -66,10 +66,15 @@ Argumentos: `job_id` y, opcionalmente, indicaciones para esta carta («máximo 1
    - de la empresa, solo lo que dice la oferta o el usuario; nada buscado ni supuesto. El dosier
      de `research-company` tampoco: solo lo que el usuario haya copiado a sus indicaciones;
    - sin clichés (§7), sin salario y dentro del límite de palabras;
+   - con tus palabras: los términos de la oferta sí, sus frases no. Si el render trae el aviso
+     `copied_from_offer`, reformula la frase que cita (`quote`) en el párrafo que dice `location` y
+     vuelve a guardar;
    - el contacto, la fecha y el nombre los pone el código: `sign_off` es solo la despedida
      («Un saludo,»), sin tu nombre.
 4. `save_cover_letter(job_id, content)` sin `render_options` salvo que el usuario pida otro diseño
-   (por defecto va a juego con su CV). Si lo rechaza, corrige exactamente lo que dice y reintenta
+   (por defecto va a juego con su CV). Si `get_cover_letter` trae `correction` (cambios pedidos a la
+   carta anterior), no los atiendes tú: siguen pendientes para `correct-cover-letter`; dilo en el
+   resumen. Si lo rechaza, corrige exactamente lo que dice y reintenta
    (máximo 3 veces).
 
 ## 3. Verificar

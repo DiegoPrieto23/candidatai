@@ -5,6 +5,9 @@ En Primeros pasos, el sector se elige antes de crear el perfil, así que aún no
 `scope = "setting"`, `key = "sector"` y `key = "sector_other"`, el valor en `model`) y, al crear el
 perfil (a mano o con la propuesta del agente), pasa a `preferences.sector` y se borra. Con perfil,
 el sector vive solo en el perfil.
+
+Fase 56.3: el país donde se busca, igual (`search_country`, `search_country_other`,
+`search_region` y `remote_international`).
 """
 
 from pydantic import BaseModel, Field
@@ -19,6 +22,8 @@ SCOPE = "setting"
 KEY = "sector"
 KEY_OTHER = "sector_other"
 MAX_OTHER = 80
+COUNTRY_KEYS = ("search_country", "search_country_other", "search_region", "remote_international")
+MAX_REGION = 100
 
 
 class PendingSector(BaseModel):
@@ -63,13 +68,51 @@ def save_pending(session: Session, choice: PendingSector) -> PendingSector:
     return pending(session)
 
 
+class PendingCountry(BaseModel):
+    """El país donde se busca, elegido sin perfil. `search_country: None`: aún no se ha elegido
+    (se busca en España, como antes)."""
+
+    search_country: str | None = Field(default=None, pattern=r"^(other|[A-Z]{2})$")
+    search_country_other: str | None = Field(default=None, min_length=1, max_length=MAX_OTHER)
+    search_region: str | None = Field(default=None, min_length=1, max_length=MAX_REGION)
+    remote_international: bool = False
+
+
+def pending_country(session: Session) -> PendingCountry:
+    values = {key: row.model if (row := _row(session, key)) else None for key in COUNTRY_KEYS}
+    country = values["search_country"]
+    return PendingCountry(
+        search_country=country,
+        search_country_other=values["search_country_other"] if country == "other" else None,
+        search_region=values["search_region"],
+        remote_international=values["remote_international"] == "1",
+    )
+
+
+def save_pending_country(session: Session, choice: PendingCountry) -> PendingCountry:
+    """Guarda (o, con `search_country: None`, borra) el país elegido sin perfil."""
+    country = choice.search_country
+    other = " ".join((choice.search_country_other or "").split()) or None
+    region = " ".join((choice.search_region or "").split()) or None
+    _put(session, "search_country", country)
+    _put(session, "search_country_other", other if country == "other" else None)
+    _put(session, "search_region", region if country else None)
+    _put(session, "remote_international", "1" if country and choice.remote_international else None)
+    session.flush()
+    return pending_country(session)
+
+
 def clear_pending(session: Session) -> None:
     save_pending(session, PendingSector())
+    save_pending_country(session, PendingCountry())
 
 
 def with_pending(session: Session, minimal: MinimalProfile) -> MinimalProfile:
     """El perfil mínimo con el sector elegido sin perfil, si lo hay: esa elección manda sobre la
     que traiga `minimal` (la del agente al leer el CV)."""
+    country = pending_country(session)
+    if country.search_country is not None:
+        minimal = minimal.model_copy(update=country.model_dump())
     chosen = pending(session)
     if chosen.sector is None:
         return minimal

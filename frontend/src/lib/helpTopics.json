@@ -58,6 +58,7 @@
     { "id": "quickReview", "group": "jobs", "screen": "review" },
     { "id": "filters", "group": "jobs", "screen": "searchSettings" },
     { "id": "toComplete", "group": "jobs", "screen": "complete" },
+    { "id": "manualStage", "group": "jobs", "screen": "inbox" },
 
     { "id": "getCv", "group": "cv", "screen": "inbox" },
     { "id": "fixCv", "group": "cv", "screen": "inbox" },

@@ -4,6 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTemplateName, resetConverting } from '@/lib/convertingUploads'
 import { mockApi, renderApp, status, templateInfo, templateList } from '@/test/utils'
 
+/** Abre el menú «···» de una tarjeta y pulsa una de sus opciones (variante B de la fase 57.9a). */
+async function openMenuItem(card: HTMLElement, name: string, item: string) {
+  await userEvent.click(within(card).getByRole('button', { name: `Más acciones de «${name}»` }))
+  await userEvent.click(await screen.findByRole('menuitem', { name: item }))
+}
+
 describe('Galería de plantillas', () => {
   it('muestra cada plantilla con su preview y sus etiquetas', async () => {
     mockApi({
@@ -289,7 +295,8 @@ describe('Galería de plantillas', () => {
       expect(within(card).queryByRole('button', { name: /Cambiar el nombre/ })).not.toBeInTheDocument()
       expect(await within(card).findByText('Plantilla por defecto')).toBeInTheDocument()
       // Y las demás, también las de la app, ofrecen «Usar por defecto» y «Eliminar».
-      expect(within(card).getByRole('button', { name: 'Eliminar ATS sencilla' })).toBeInTheDocument()
+      await userEvent.click(within(card).getByRole('button', { name: 'Más acciones de «ATS sencilla»' }))
+      expect(await screen.findByRole('menuitem', { name: 'Eliminar' })).toBeInTheDocument()
     })
 
     it('todas las plantillas, también las de la app, ofrecen «Usar por defecto»', async () => {
@@ -317,7 +324,7 @@ describe('Galería de plantillas', () => {
       })
       renderApp('/plantillas')
       const card = await screen.findByRole('article', { name: 'Clásica con foto' })
-      await userEvent.click(within(card).getByRole('button', { name: 'Eliminar Clásica con foto' }))
+      await openMenuItem(card, 'Clásica con foto', 'Eliminar')
       const dialog = await screen.findByRole('dialog')
       expect(within(dialog).getByText('¿Eliminar «Clásica con foto» de la lista?')).toBeInTheDocument()
       expect(within(dialog).getByText(/no se borra del programa y se puede restaurar/)).toBeInTheDocument()
@@ -377,7 +384,7 @@ describe('Galería de plantillas', () => {
       renderApp('/plantillas')
       const card = await screen.findByRole('article', { name: 'Mi CV' })
       await within(card).findByText('Plantilla por defecto')
-      await userEvent.click(within(card).getByRole('button', { name: 'Eliminar Mi CV' }))
+      await openMenuItem(card, 'Mi CV', 'Eliminar')
       const dialog = await screen.findByRole('dialog')
       expect(within(dialog).getByText(/Es la plantilla por defecto/)).toBeInTheDocument()
       expect(calls.some((c) => c.method === 'DELETE')).toBe(false)
@@ -397,10 +404,257 @@ describe('Galería de plantillas', () => {
       })
       renderApp('/plantillas')
       const card = await screen.findByRole('article', { name: 'Mi CV' })
-      await userEvent.click(within(card).getByRole('button', { name: 'Eliminar Mi CV' }))
+      await openMenuItem(card, 'Mi CV', 'Eliminar')
       const dialog = await screen.findByRole('dialog')
       await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
       expect(calls.some((c) => c.method === 'DELETE')).toBe(false)
+    })
+  })
+
+  describe('Duplicar, exportar e importar (fase 57.9a)', () => {
+    const base = {
+      'GET /status': status(),
+      'GET /uploads': [],
+      'GET /templates/default': { template_id: null },
+    }
+
+    it('duplica una plantilla de la app con el nombre traducido y abre su renombrado', async () => {
+      let templates = [templateInfo()]
+      const calls = mockApi({
+        ...base,
+        'GET /templates': () => templateList({ templates }),
+        'POST /templates/ats-simple/duplicate': () => {
+          templates = [
+            templateInfo(),
+            templateInfo({ id: 'ats-simple-copia', name: 'ATS sencilla (copia)', origin: 'user', editable: true }),
+          ]
+          return { template_id: 'ats-simple-copia', name: 'ATS sencilla (copia)' }
+        },
+      })
+      renderApp('/plantillas')
+      const card = await screen.findByRole('article', { name: 'ATS sencilla' })
+      await openMenuItem(card, 'ATS sencilla', 'Duplicar')
+      await waitFor(() =>
+        expect(calls.find((c) => c.path === '/templates/ats-simple/duplicate')?.body).toEqual({ name: 'ATS sencilla (copia)' }),
+      )
+      const copy = await screen.findByRole('article', { name: 'ATS sencilla (copia)' })
+      expect(await within(copy).findByRole('textbox', { name: 'Nombre de la plantilla' })).toHaveValue('ATS sencilla (copia)')
+    })
+
+    const styleView = (changes: Record<string, unknown> = {}) => ({
+      template_id: 'mi-cv',
+      name: 'Mi CV',
+      engine: 'html',
+      editable: true,
+      accent_choices: ['#1F4E79', '#2E5E4E'],
+      fonts: ['Lato', 'Calibri', 'Georgia'],
+      scalable: false,
+      photo_slot: true,
+      sections: ['summary', 'experience', 'projects'],
+      current: {
+        accent_color: '#1F4E79',
+        font: null,
+        font_scale: null,
+        margins_mm: null,
+        hidden_sections: [],
+        photo: true,
+        photo_shape: 'circle',
+      },
+      preview_version: '5',
+      ...changes,
+    })
+
+    it('ajusta el diseño de una plantilla propia: vista previa sin guardar y luego «Guardar»', async () => {
+      const calls = mockApi({
+        ...base,
+        'GET /templates': templateList({ templates: [templateInfo({ id: 'mi-cv', name: 'Mi CV', origin: 'user', editable: true })] }),
+        'GET /templates/mi-cv/style': styleView(),
+        'POST /templates/mi-cv/style/preview': { template_id: 'mi-cv', version: '7', pages: 1, max_pages: 1, warnings: [] },
+        'PUT /templates/mi-cv/style': { template_id: 'mi-cv', version: '8', pages: 1, max_pages: 1, warnings: [] },
+      })
+      renderApp('/plantillas')
+      const card = await screen.findByRole('article', { name: 'Mi CV' })
+      await openMenuItem(card, 'Mi CV', 'Ajustar diseño')
+      const dialog = await screen.findByRole('dialog', { name: 'Ajustar «Mi CV»' })
+      // En una plantilla solo PDF, el tamaño y los márgenes no se tocan.
+      expect(within(dialog).getByRole('slider', { name: 'Tamaño del texto' })).toBeDisabled()
+      expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeDisabled()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Color #2E5E4E' }))
+      await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Proyectos' }))
+      await userEvent.click(within(dialog).getByRole('radio', { name: 'Cuadrada' }))
+      await waitFor(() => expect(calls.some((c) => c.path === '/templates/mi-cv/style/preview')).toBe(true), { timeout: 3000 })
+      expect(await within(dialog).findByText('Vista previa al día · 1 página')).toBeInTheDocument()
+      expect(within(dialog).getByRole('img', { name: /Vista previa de «Mi CV»/ })).toHaveAttribute(
+        'src',
+        'http://127.0.0.1:8000/templates/mi-cv/style/preview/7.png',
+      )
+      expect(calls.some((c) => c.method === 'PUT')).toBe(false)
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+      await waitFor(() =>
+        expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({
+          accent_color: '#2E5E4E',
+          font: null,
+          font_scale: null,
+          margins_mm: null,
+          hidden_sections: ['projects'],
+          photo: true,
+          photo_shape: 'square',
+        }),
+      )
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    })
+
+    it('no deja ocultar todas las secciones y «Volver a como estaba» deshace los cambios', async () => {
+      mockApi({
+        ...base,
+        'GET /templates': templateList({ templates: [templateInfo({ id: 'mi-cv', name: 'Mi CV', origin: 'user', editable: true })] }),
+        'GET /templates/mi-cv/style': styleView({ sections: ['summary', 'experience'] }),
+        'POST /templates/mi-cv/style/preview': { template_id: 'mi-cv', version: '7', pages: 1, max_pages: 1, warnings: [] },
+      })
+      renderApp('/plantillas')
+      await openMenuItem(await screen.findByRole('article', { name: 'Mi CV' }), 'Mi CV', 'Ajustar diseño')
+      const dialog = await screen.findByRole('dialog', { name: 'Ajustar «Mi CV»' })
+      await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Resumen' }))
+      expect(within(dialog).getByRole('checkbox', { name: 'Experiencia' })).toBeDisabled()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Volver a como estaba' }))
+      expect(within(dialog).getByRole('checkbox', { name: 'Resumen' })).toBeChecked()
+      expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeDisabled()
+    })
+
+    it('una plantilla de la app se duplica y se abre el editor de la copia', async () => {
+      let templates = [templateInfo()]
+      const calls = mockApi({
+        ...base,
+        'GET /templates': () => templateList({ templates }),
+        'POST /templates/ats-simple/duplicate': () => {
+          templates = [templateInfo(), templateInfo({ id: 'ats-simple-copia', name: 'ATS sencilla (copia)', origin: 'user', editable: true })]
+          return { template_id: 'ats-simple-copia', name: 'ATS sencilla (copia)' }
+        },
+        'GET /templates/ats-simple-copia/style': styleView({
+          template_id: 'ats-simple-copia',
+          name: 'ATS sencilla (copia)',
+          engine: 'docx',
+          scalable: true,
+          accent_choices: null,
+          photo_slot: false,
+        }),
+      })
+      renderApp('/plantillas')
+      await openMenuItem(await screen.findByRole('article', { name: 'ATS sencilla' }), 'ATS sencilla', 'Duplicar y ajustar')
+      const dialog = await screen.findByRole('dialog', { name: 'Ajustar «ATS sencilla (copia)»' })
+      expect(calls.some((c) => c.path === '/templates/ats-simple/duplicate')).toBe(true)
+      expect(within(dialog).getByRole('slider', { name: 'Tamaño del texto' })).toBeEnabled()
+      expect(within(dialog).getByText('Esta plantilla no tiene hueco de foto')).toBeInTheDocument()
+    })
+
+    it('sin datos personales ni imágenes, exportar descarga el fichero', async () => {
+      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+      mockApi({
+        ...base,
+        'GET /templates': templateList({ templates: [templateInfo()] }),
+        'GET /templates/ats-simple/export/check': { template_id: 'ats-simple', ok: true, personal_data: [], images: [] },
+      })
+      renderApp('/plantillas')
+      const card = await screen.findByRole('article', { name: 'ATS sencilla' })
+      await openMenuItem(card, 'ATS sencilla', 'Exportar a un fichero')
+      await waitFor(() => expect(click).toHaveBeenCalled())
+      expect((click.mock.contexts[0] as HTMLAnchorElement).href).toBe('http://127.0.0.1:8000/templates/ats-simple/export')
+      click.mockRestore()
+    })
+
+    it('con datos personales no exporta y dice dónde están', async () => {
+      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+      mockApi({
+        ...base,
+        'GET /templates': templateList({ templates: [templateInfo({ id: 'mi-cv', name: 'Mi CV', origin: 'user' })] }),
+        'GET /templates/mi-cv/export/check': {
+          template_id: 'mi-cv',
+          ok: false,
+          personal_data: [{ file: 'template.docx', what: 'name' }],
+          images: [],
+        },
+      })
+      renderApp('/plantillas')
+      const card = await screen.findByRole('article', { name: 'Mi CV' })
+      await openMenuItem(card, 'Mi CV', 'Exportar a un fichero')
+      const dialog = await screen.findByRole('dialog', { name: '«Mi CV» no se puede exportar' })
+      expect(within(dialog).getByText(/El nombre del perfil/)).toBeInTheDocument()
+      expect(within(dialog).queryByRole('button', { name: 'Exportar' })).not.toBeInTheDocument()
+      expect(click).not.toHaveBeenCalled()
+      click.mockRestore()
+    })
+
+    it('importa un fichero: enseña la comprobación y solo lo añade al aceptarlo', async () => {
+      const calls = mockApi({
+        ...base,
+        'GET /templates': templateList({ templates: [templateInfo()] }),
+        'POST /templates/import': {
+          token: 'tok-0123456789abcdef',
+          template_id: 'elegante-2',
+          original_id: 'elegante',
+          renamed: true,
+          name: 'Elegante',
+          engine: 'html',
+          columns: 1,
+          photo_supported: false,
+          ats_friendly: true,
+          valid: true,
+          issues: [],
+          warnings: ['Con el perfil de ejemplo ocupa 2 páginas y la plantilla admite 1.'],
+          has_preview: true,
+        },
+        'POST /templates/import/tok-0123456789abcdef/accept': { template_id: 'elegante-2', name: 'Mi elegante' },
+      })
+      renderApp('/plantillas')
+      await screen.findByRole('article', { name: 'ATS sencilla' })
+      const file = new File(['PK'], 'elegante.cai-template', { type: 'application/zip' })
+      await userEvent.upload(screen.getByLabelText('Elegir un fichero de plantilla'), file)
+      const dialog = await screen.findByRole('dialog', { name: 'Importar «Elegante»' })
+      expect(within(dialog).getByText(/se puede añadir/)).toBeInTheDocument()
+      expect(within(dialog).getByText(/ocupa 2 páginas/)).toBeInTheDocument()
+      expect(within(dialog).getByText(/se añadirá como «elegante-2»/)).toBeInTheDocument()
+      expect(calls.some((c) => c.path.endsWith('/accept'))).toBe(false)
+      const name = within(dialog).getByRole('textbox', { name: 'Nombre en la lista' })
+      await userEvent.clear(name)
+      await userEvent.type(name, 'Mi elegante')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Añadir la plantilla' }))
+      await waitFor(() =>
+        expect(calls.find((c) => c.path.endsWith('/accept'))?.body).toEqual({ name: 'Mi elegante' }),
+      )
+    })
+
+    it('una plantilla no válida se enseña con sus problemas, no se añade y al cancelar se descarta', async () => {
+      const calls = mockApi({
+        ...base,
+        'GET /templates': templateList({ templates: [templateInfo()] }),
+        'POST /templates/import': {
+          token: 'tok-0123456789abcdef',
+          template_id: 'rota',
+          original_id: 'rota',
+          renamed: false,
+          name: 'Rota',
+          engine: 'html',
+          columns: 1,
+          photo_supported: false,
+          ats_friendly: false,
+          valid: false,
+          issues: [{ field: 'template.html', reason: 'Usa variables fuera del contrato: secreto.' }],
+          warnings: [],
+          has_preview: false,
+        },
+        'DELETE /templates/import/tok-0123456789abcdef': null,
+      })
+      renderApp('/plantillas')
+      await screen.findByRole('article', { name: 'ATS sencilla' })
+      await userEvent.upload(
+        screen.getByLabelText('Elegir un fichero de plantilla'),
+        new File(['PK'], 'rota.cai-template', { type: 'application/zip' }),
+      )
+      const dialog = await screen.findByRole('dialog', { name: 'Importar «Rota»' })
+      expect(within(dialog).getByText(/fuera del contrato/)).toBeInTheDocument()
+      expect(within(dialog).getByRole('button', { name: 'Añadir la plantilla' })).toBeDisabled()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+      await waitFor(() => expect(calls.some((c) => c.method === 'DELETE')).toBe(true))
     })
   })
 })

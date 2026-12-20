@@ -36,7 +36,9 @@ from app.services import (
     network,
     process,
     profile,
+    project_ideas,
     received_offers,
+    skill_gaps,
 )
 from app.services.documents import corrections, cover_letter, pdf
 from app.services.documents import service as cv_service
@@ -121,6 +123,31 @@ def seed_salaries() -> None:
     target = context.documents_dir() / "salarios.csv"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes((REPO_ROOT / "demo" / "salarios.example.csv").read_bytes())
+
+
+PROJECT_IDEA: dict[str, Any] = {
+    "title": "Pipeline con Kafka",
+    "what": "Leer eventos simulados y agregarlos por minuto.",
+    "skills": ["Kafka"],
+    "hours": 12,
+    "deliverable": "Repositorio con README",
+    "profile_hint": "Un proyecto con el enlace al repositorio.",
+}
+
+
+def seed_project_gap() -> None:
+    """Kafka marcada «No la tengo»: se le pueden proponer proyectos (fase 57.5)."""
+    with session_scope() as session:
+        skill_gaps.set_mark(session, "Kafka", "gap")
+
+
+def seed_project_done() -> None:
+    """Como `seed_project_gap`, con una idea ya terminada (id 1)."""
+    seed_project_gap()
+    with session_scope() as session:
+        project_ideas.save_proposed(session, [project_ideas.ProjectIdeaInput(**PROJECT_IDEA)])
+        project_ideas.set_status(session, 1, "in_progress")
+        project_ideas.set_status(session, 1, "done")
 
 
 def seed_context() -> None:
@@ -887,6 +914,9 @@ CASES = [
          ["profile", "show", "--sections", "skills,private"], seed=seed_profile,
          expect_error="validation_error"),
     Case("profile-none", "get_profile", {}, ["profile", "show"], expect_error="not_found"),
+    Case("profile-meter", "get_profile_meter", {}, ["profile", "meter"], seed=seed_profile),
+    Case("profile-meter-none", "get_profile_meter", {}, ["profile", "meter"],
+         expect_error="not_found"),
     Case("context", "get_context", {}, ["context", "show"], seed=seed_context),
     Case("context-sections", "get_context", {"sections": ["criterios", "narrativa"]},
          ["context", "show", "--sections", "criterios, narrativa"], seed=seed_context),
@@ -1121,6 +1151,20 @@ CASES = [
     Case("training-plan-save", "save_training_plan", {"text": "# Plan\n\n- dbt"},
          ["context", "save-training-plan", "--file", "{tmp}/plan.md"],
          files={"plan.md": "# Plan\n\n- dbt"}),
+    # Fase 57.5: ideas de proyectos para las skills que faltan.
+    Case("project-ideas", "get_project_ideas", {}, ["skills", "project-ideas"],
+         seed=seed_project_done),
+    Case("project-ideas-save", "save_project_ideas", {"ideas": [PROJECT_IDEA]},
+         ["skills", "save-project-ideas", "--file", "{tmp}/ideas.json"],
+         files={"ideas.json": {"ideas": [PROJECT_IDEA]}}, seed=seed_project_gap),
+    Case("project-ideas-save-not-gap", "save_project_ideas", {"ideas": [PROJECT_IDEA]},
+         ["skills", "save-project-ideas", "--file", "{tmp}/ideas.json"],
+         files={"ideas.json": {"ideas": [PROJECT_IDEA]}}, seed=None,
+         expect_error="invalid_request"),
+    Case("project-idea-in-profile", "mark_project_idea_in_profile", {"idea_id": 1},
+         ["skills", "project-idea-in-profile", "1"], seed=seed_project_done),
+    Case("project-idea-in-profile-missing", "mark_project_idea_in_profile", {"idea_id": 9},
+         ["skills", "project-idea-in-profile", "9"], seed=None, expect_error="not_found"),
     Case("replies", "list_replies", {}, ["replies", "list"], seed=seed_reply),
     Case("replies-new", "list_replies", {"status": "new", "limit": 5},
          ["replies", "list", "--status", "new", "--limit", "5"], seed=seed_reply),

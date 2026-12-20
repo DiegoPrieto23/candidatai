@@ -75,14 +75,15 @@ EXPECTED: dict[EventType, dict[Stage, Stage]] = {
     EventType.FOUND: {},
     EventType.DETAIL_CAPTURED: _to(PE, (PD,)),
     EventType.DUPLICATE_DETECTED: _to(CL, (PD, PE, PT)),
-    EventType.EXTRACTED: {**_to(PT, (PE, PT)), **_same((AP, CR))},  # volver a leer (fase 49)
+    # Volver a leer (fase 49) y leer una oferta movida a mano a «Enviada» o «En proceso» (fase 56).
+    EventType.EXTRACTED: {**_to(PT, (PE, PT)), **_same((AP, CR, AD, IP))},
     EventType.EXTRACTION_FAILED: _same((PE,)),
     EventType.HARD_FILTER_FAILED: _to(CL, (PT,)),
     EventType.INJECTION_SUSPECTED: _same(OPEN),
     EventType.CLOSURE_SUSPECTED: _same(OPEN),
     EventType.SCORED: _same(WORK),
     EventType.FIT_ASSESSED: _same(WORK),
-    EventType.APPROVED: _to(AP, (PT,)),
+    EventType.APPROVED: _to(AP, (PD, PE, PT)),  # desde PD y PE, el cambio manual (fase 56)
     EventType.DISCARDED: _to(CL, (PD, PE, PT, AP, CR)),
     EventType.CV_GENERATED: _same((AP, CR)),
     EventType.CV_RENDERED: _same((AP, CR)),  # sin payload; con documento verificado, aparte
@@ -93,7 +94,7 @@ EXPECTED: dict[EventType, dict[Stage, Stage]] = {
     EventType.APPLICATION_PREPARED: _same(WORK),
     EventType.APPLICATION_FILLED: _same((CR,)),
     EventType.APPLIED: _to(AD, (CR,)),
-    EventType.APPLIED_MANUALLY: _to(AD, (PE, PT, AP, CR)),
+    EventType.APPLIED_MANUALLY: _to(AD, (PD, PE, PT, AP, CR)),
     EventType.REPLY_RECEIVED: _to(IP, (AD, IP)),
     EventType.INTERVIEW_SCHEDULED: _to(IP, (AD, IP)),
     EventType.INTERVIEW_DONE: _to(IP, (AD, IP)),
@@ -229,10 +230,10 @@ def test_events_are_replayed_by_occurred_at() -> None:
 
 
 def test_ties_keep_input_order() -> None:
-    same = [Ev("found"), Ev("extracted"), Ev("approved")]
-    assert stage_for(same) == AP
+    same = [Ev("found"), Ev("extracted"), Ev("hard_filter_failed")]
+    assert stage_for(same) == CL
     with pytest.raises(InvalidTransitionError):
-        stage_for([Ev("found"), Ev("approved"), Ev("extracted")])
+        stage_for([Ev("found"), Ev("hard_filter_failed"), Ev("extracted")])
 
 
 def test_summary_found_goes_to_pending_detail_and_capture_completes_it() -> None:

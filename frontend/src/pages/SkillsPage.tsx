@@ -12,6 +12,7 @@ import {
   type SkillMark,
 } from '@/api/queries'
 import { AgentButton } from '@/components/AgentButton'
+import { ProjectIdeas } from '@/components/ProjectIdeas'
 import { Hint } from '@/components/Hint'
 import { Pager } from '@/components/Pager'
 import { EmptyState, ErrorState, InlineCode } from '@/components/States'
@@ -353,6 +354,9 @@ export function SkillsPage() {
           </AgentButton>
         </div>
       </div>
+
+      {/* Fase 57.5: encima de los filtros, que son de la tabla. */}
+      <ProjectIdeas gapsMarked={marked('gap')} />
 
       <div className="flex flex-wrap items-center gap-3">
         <span className="inline-flex items-center gap-1">

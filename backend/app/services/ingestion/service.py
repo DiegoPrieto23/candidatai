@@ -46,7 +46,7 @@ from app.schemas.sources import (
     Website,
     parse_config,
 )
-from app.services import ingest, platforms
+from app.services import ingest, platforms, portal_catalog
 from app.services import profile as profile_service
 from app.services.ingestion import resolve
 from app.services.ingestion.adzuna import AdzunaConnector
@@ -221,7 +221,11 @@ def _browse(session: Session, source: Source) -> AgentBrowseView | None:
     except ValueError:  # config editada a mano: se lista igual, sin el bloque tipado
         logger.warning("Configuración no válida en la plataforma %s", source.id)
         return None
-    return AgentBrowseView(**config.model_dump(), last_seen=_last_seen(session, source.id))
+    return AgentBrowseView(
+        **config.model_dump(),
+        last_seen=_last_seen(session, source.id),
+        tested=portal_catalog.is_tested(config.platform, [str(u) for u in config.search_urls]),
+    )
 
 
 def _website(session: Session, source: Source) -> str | None:

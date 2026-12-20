@@ -324,6 +324,45 @@ describe('Primeros pasos (app recién instalada)', () => {
     expect(within(steps).getByRole('button', { name: /Salud y psicología/ })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('sin perfil, el país donde se busca se elige en el mismo paso y se guarda aparte', async () => {
+    let pending = { search_country: null as string | null, search_country_other: null, search_region: null, remote_international: false }
+    const suggestions = (country: string, local: number) => ({
+      sector: null, country, country_other: null, remote_international: false, countries: [country], local, country_changed: false, suggestions: [],
+    })
+    const calls = mockApi({
+      ...base,
+      'GET /profile/editable': noProfile,
+      'GET /sources': { sources: [], agent_browse: limits },
+      'GET /context/documents/cv': [],
+      'GET /profile/pending-sector': { sector: null, sector_other: null },
+      'GET /profile/pending-country': () => pending,
+      'PUT /profile/pending-country': (request: Request) =>
+        request
+          .clone()
+          .json()
+          .then((body: typeof pending) => {
+            pending = body
+            return body
+          }),
+      'GET /sources/platforms/suggestions': () => suggestions(pending.search_country ?? 'ES', pending.search_country ? 4 : 9),
+    })
+    renderApp('/')
+    const steps = await screen.findByRole('region', { name: 'Primeros pasos' })
+    expect(within(steps).getByText('El sector y dónde se busca trabajo')).toBeInTheDocument()
+    const countries = await within(steps).findByRole('group', { name: '¿Dónde se busca?' })
+    expect(within(steps).getByText('Sin elegir, se busca en España.')).toBeInTheDocument()
+    await userEvent.click(within(countries).getByRole('button', { name: /México/ }))
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'PUT' && c.path === '/profile/pending-country')?.body).toEqual({
+        search_country: 'MX', search_country_other: null, search_region: null, remote_international: false,
+      }),
+    )
+    expect(await within(steps).findByText('Para México hay 4 portales probados. Se puede cambiar en «Mi perfil».')).toBeInTheDocument()
+    expect(within(countries).getByRole('button', { name: /México/ })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(within(steps).getByRole('checkbox', { name: 'También ofertas en remoto de cualquier país' }))
+    await waitFor(() => expect(pending.remote_international).toBe(true))
+  })
+
   it('con perfil y sin sector, el paso lleva a elegirlo en Mi perfil', async () => {
     mockApi({ ...base, 'GET /profile/editable': withProfile, 'GET /sources': { sources: [], agent_browse: limits } })
     renderApp('/')

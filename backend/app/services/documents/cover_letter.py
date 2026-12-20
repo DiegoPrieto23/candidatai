@@ -7,6 +7,10 @@
 - `render_cover_letter`: un render nuevo con otras opciones; por defecto, a juego con el render
   seleccionado del CV de la oferta. Sin evento: no cambia nada del proceso.
 - `get_cover_letter`, `save_verification`, `plain_text` y `select_render`.
+- `request_correction` y `cancel_correction` (fase 57.6): lo que el usuario pide cambiar de la carta
+  vigente se anota en ella (`content["correction"]`); la orden al agente solo lleva el `job_id` y
+  `correct-cover-letter` lo lee con `get_cover_letter`, como dato. La carta que guarde el agente
+  después lo da por atendido y lo copia como su origen (`content["instruction"]`).
 
 Solo en ofertas `approved` o `cv_ready`. Los ficheros van con los del CV, en
 `data/cvs/<job_id>/<document_id>/<render_id>/Carta-<Nombre>.pdf|docx`.
@@ -31,13 +35,23 @@ from app.schemas.cover_letter import (
     CoverLetterBriefInput,
     CoverLetterContent,
     CoverLetterRenderOptions,
+    LetterCorrectionInput,
 )
 from app.schemas.cv import CvContent, CvRenderOptions, CvVerification, PageSize
 from app.schemas.llm_io import JobExtraction
 from app.schemas.profile import CandidateProfile, CoverLetterPreferences
 from app.services import events
 from app.services import profile as profile_service
-from app.services.documents import checks, context, options, pdf, photo, service, templates
+from app.services.documents import (
+    checks,
+    context,
+    copied,
+    options,
+    pdf,
+    photo,
+    service,
+    templates,
+)
 from app.services.documents.checks import ContentIssue
 from app.services.documents.options import (
     InvalidRenderOptionsError,
@@ -61,6 +75,11 @@ EVIDENCE_LABELS = {
 
 class LetterNotFoundError(LookupError):
     pass
+
+
+class LetterCorrectionConflictError(ValueError):
+    """Los cambios que dice aplicar el agente ya no son los pendientes: el usuario los cambió o los
+    canceló mientras trabajaba (fase 57.6)."""
 
 
 class CoverLetterContentError(ValueError):
@@ -145,6 +164,8 @@ class CoverLetterView(BaseModel):
     instructions_used: InstructionsUsed
     verification: CvVerification | None
     renders: list[LetterRenderResult]
+    # Los cambios pedidos de los que sale esta versión (fase 57.6), si salió de una corrección.
+    instruction: str | None = None
 
 
 class CoverLetterInfo(BaseModel):
@@ -159,6 +180,9 @@ class CoverLetterInfo(BaseModel):
     preferences: CoverLetterPreferences | None
     max_words: int  # límite resuelto ahora: oferta > perfil > políticas
     letter: CoverLetterView | None
+    # Lo que el usuario pide cambiar de la carta vigente y aún no se ha aplicado (fase 57.6). Es su
+    # texto: dice qué cambiar, nunca respalda un hecho.
+    correction: str | None = None
 
 
 class SaveBriefResult(BaseModel):
@@ -574,6 +598,7 @@ class _PreparedLetter(BaseModel):
     template_id: str
     template_hash: str
     files: service.PreparedFiles
+    copied: list[RenderWarning] = []  # fase 57.3: frases copiadas tal cual de la oferta
 
 
 def _prepare_letter(
@@ -617,6 +642,7 @@ def _prepare_letter(
             template_id=template.id,
             template_hash=template.file_hash("letter"),
             files=files,
+            copied=copied.letter_warnings(content, profile, job.title, job.raw_text, extraction),
         )
 
     try:
@@ -672,6 +698,7 @@ def _store_render(
             )
         # Fase 25.5: las mismas comprobaciones de maquetación que el CV (sin títulos de sección).
         warnings += files.layout_warnings
+        warnings += prepared.copied
         service.store_files(session, row, docx_file, pdf_file, files.pages, warnings)
     except BaseException:
         service.discard(files)
@@ -740,10 +767,20 @@ def _save(
     actor: Actor,
     agent_name: str | None,
     edited_by_user: bool,
+    previous: Document | None,
+    applied: str | None = None,
 ) -> SaveLetterResult:
-    """Valida, convierte (sin escribir en la base) y guarda el documento con su primer render."""
+    """Valida, convierte (sin escribir en la base) y guarda el documento con su primer render.
+    `applied`: los cambios pedidos que atiende esta versión (ya comprobado que son los pendientes);
+    si no, los pendientes siguen pendientes en la carta nueva."""
     stored, used = _check(session, job_id, content, actor)
     job = service._job(session, job_id)
+    pending = pending_correction(previous) if previous else None
+    extra: dict[str, str] = {}
+    if applied:
+        extra["instruction"] = applied  # atendida: queda como el origen de esta versión
+    elif pending:
+        extra["correction"] = pending  # una carta que no los aplica no los atiende
     prepared = _prepare_letter(session, job, content, stored.profile, render_options)
     try:
         doc = Document(
@@ -754,6 +791,7 @@ def _save(
             content={
                 "letter": content.model_dump(mode="json"),
                 "instructions": used.model_dump(mode="json"),
+                **extra,
             },
             edited_by_user=edited_by_user,
         )
@@ -782,9 +820,27 @@ def save_cover_letter(
     content: CoverLetterContent,
     render_options: CoverLetterRenderOptions | None = None,
     agent_name: str | None = None,
+    correction: str | None = None,
 ) -> SaveLetterResult:
-    """Valida y guarda la carta del agente con las indicaciones vigentes y hace su primer render."""
+    """Valida y guarda la carta del agente con las indicaciones vigentes y hace su primer render.
+
+    `correction`: los cambios pedidos que aplica (`correct-cover-letter`), tal como los leyó. Si ya
+    no son los pendientes, no guarda (`LetterCorrectionConflictError`); si lo son, los da por
+    atendidos y, sin opciones, repite el diseño de la carta vigente. Sin él (una carta redactada de
+    nuevo), los pendientes siguen pendientes."""
     _require_stage(session, job_id)
+    previous = latest_letter(session, job_id)
+    applied = None
+    if correction is not None:
+        pending = pending_correction(previous) if previous else None
+        if pending is None or pending != correction.strip():
+            raise LetterCorrectionConflictError(
+                "Los cambios pedidos de la carta han cambiado o se han cancelado mientras "
+                "trabajabas: vuelve a leerlos con `get_cover_letter` antes de guardar."
+            )
+        applied = pending
+        if render_options is None and previous is not None:
+            render_options = _same_design(session, previous)
     return _save(
         session,
         job_id,
@@ -793,6 +849,8 @@ def save_cover_letter(
         Actor.AGENT,
         agent_name,
         edited_by_user=False,
+        previous=previous,
+        applied=applied,
     )
 
 
@@ -812,6 +870,20 @@ def mark_user_paragraphs(
     return content.model_copy(update={"paragraphs": paragraphs})
 
 
+def _same_design(session: Session, previous: Document) -> CoverLetterRenderOptions:
+    """Las opciones del render seleccionado de una carta, para que la siguiente salga igual."""
+    chosen = next((r for r in _renders(session, previous.id) if r.selected), None)
+    if chosen is None:
+        return CoverLetterRenderOptions()
+    prev = LetterResolvedOptions.model_validate(chosen.options)
+    return CoverLetterRenderOptions(
+        template_id=None if prev.template_source == "cv" else prev.template_id,
+        photo="include" if prev.photo else "exclude",
+        accent_color=prev.accent_color,
+        page_size=prev.page_size,
+    )
+
+
 def save_user_letter(
     session: Session, job_id: int, content: CoverLetterContent
 ) -> SaveLetterResult:
@@ -823,18 +895,17 @@ def save_user_letter(
     _require_stage(session, job_id)
     previous = latest_letter(session, job_id)
     content = mark_user_paragraphs(content, _content(previous) if previous else None)
-    render_options = CoverLetterRenderOptions()
-    if previous is not None:
-        chosen = next((r for r in _renders(session, previous.id) if r.selected), None)
-        if chosen is not None:
-            prev = LetterResolvedOptions.model_validate(chosen.options)
-            render_options = CoverLetterRenderOptions(
-                template_id=None if prev.template_source == "cv" else prev.template_id,
-                photo="include" if prev.photo else "exclude",
-                accent_color=prev.accent_color,
-                page_size=prev.page_size,
-            )
-    return _save(session, job_id, content, render_options, Actor.USER, None, edited_by_user=True)
+    render_options = _same_design(session, previous) if previous else CoverLetterRenderOptions()
+    return _save(
+        session,
+        job_id,
+        content,
+        render_options,
+        Actor.USER,
+        None,
+        edited_by_user=True,
+        previous=previous,
+    )
 
 
 def _view(session: Session, doc: Document) -> CoverLetterView:
@@ -856,6 +927,7 @@ def _view(session: Session, doc: Document) -> CoverLetterView:
         instructions_used=_instructions(doc),
         verification=CvVerification.model_validate(doc.verification) if doc.verification else None,
         renders=[_to_result(r, doc.job_id) for r in _renders(session, doc.id)],
+        instruction=doc.content.get("instruction"),
     )
 
 
@@ -889,7 +961,45 @@ def get_cover_letter(
         preferences=prefs,
         max_words=resolve_max_words(brief, prefs),
         letter=_view(session, doc) if doc else None,
+        correction=pending_correction(doc) if doc and _is_latest(session, doc) else None,
     )
+
+
+# --- Cambios pedidos (fase 57.6) ------------------------------------------------------------
+
+
+def pending_correction(doc: Document) -> str | None:
+    value = (doc.content or {}).get("correction")
+    return value if isinstance(value, str) and value else None
+
+
+def _is_latest(session: Session, doc: Document) -> bool:
+    latest = latest_letter(session, doc.job_id)
+    return latest is not None and latest.id == doc.id
+
+
+def request_correction(
+    session: Session, job_id: int, data: LetterCorrectionInput
+) -> "JobCoverLetter":
+    """Anota qué cambiar de la carta vigente; si ya había algo pendiente, lo sustituye. No es un
+    cambio de estado de la oferta: no registra evento."""
+    _require_stage(session, job_id)
+    doc = latest_letter(session, job_id)
+    if doc is None:
+        raise LetterNotFoundError(f"La oferta {job_id} aún no tiene carta.")
+    doc.content = {**doc.content, "correction": data.instruction}
+    session.flush()
+    return get_job_cover_letter(session, job_id)
+
+
+def cancel_correction(session: Session, job_id: int) -> "JobCoverLetter":
+    """Retira los cambios pedidos que aún no se han aplicado."""
+    service._job(session, job_id)
+    doc = latest_letter(session, job_id)
+    if doc is not None and "correction" in doc.content:
+        doc.content = {k: v for k, v in doc.content.items() if k != "correction"}
+        session.flush()
+    return get_job_cover_letter(session, job_id)
 
 
 def save_verification(
@@ -1002,7 +1112,10 @@ def selected_letter(session: Session, job_id: int) -> tuple[Document, DocumentRe
 
 
 def text_file_name(session: Session, document_id: int) -> str:
-    """`Carta-<Nombre>.txt`, en ASCII (va en una cabecera HTTP)."""
+    """`Nombre_Apellido_Carta_Empresa.txt` o lo que diga el patrón (ASCII: va en una cabecera).
+
+    `{fecha}` es la del render seleccionado (la del PDF), para que los dos se llamen igual; sin
+    render, la de la carta."""
     doc = _letter_doc(session, document_id)
-    name = profile_service.get_version(session, doc.profile_version_id).profile.personal.name
-    return service.file_stem(name, FILE_PREFIX) + ".txt"
+    chosen = next((r for r in _renders(session, doc.id) if r.selected), None)
+    return service.download_name(session, doc, "txt", chosen.created_at if chosen else None)

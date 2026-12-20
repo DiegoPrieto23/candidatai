@@ -1,4 +1,14 @@
 {
+  "companyApps": {
+    "active_one": "You already have 1 application at {{company}}:",
+    "active_other": "You already have {{count}} applications at {{company}}:",
+    "showClosed_one": "and 1 closed",
+    "showClosed_other": "and {{count}} closed",
+    "closedLabel_one": "· and 1 closed:",
+    "closedLabel_other": "· and {{count}} closed:",
+    "badgeTitle_one": "1 application in progress at {{company}}",
+    "badgeTitle_other": "{{count}} applications in progress at {{company}}"
+  },
   "added": {
     "exists": "This job was already added. Nothing has changed.",
     "duplicate": "Added, but it looks like a duplicate of <to>job {{id}}</to>, so it stays closed.",
@@ -44,13 +54,17 @@
     "reason": "Reason: {{reason}}",
     "score": "Fit {{score}}/100",
     "duplicateOf": "Duplicate of job {{id}}.",
-    "closureSuspected": "{{detail}}. It has not been closed: you decide."
+    "closureSuspected": "{{detail}}. It has not been closed: you decide.",
+    "sentOutside": "Applied on {{date}} on your own, without a CV from the app.",
+    "sentOutsideWithCv": "Applied on {{date}} on your own."
   },
   "timeline": {
     "title": "History",
     "more_one": "Show {{count}} more event",
     "more_other": "Show {{count}} more events",
-    "less": "Show less"
+    "less": "Show less",
+    "manual": "Manual change",
+    "manualHint": "Moved by hand from the Inbox or the job page, without the agent."
   },
   "note": {
     "label": "Add a note",
@@ -79,6 +93,7 @@
   "invalidId": "That job ID is not valid.",
   "addedOn": "Added on {{date}}",
   "postedOn": ". Posted on {{date}}",
+  "postedOnApprox": ". Posted around {{date}} (approximate)",
   "archive": {
     "pending": "No copy of what you sent yet: it is saved automatically a few seconds after you mark it as sent.",
     "label": "Archived application",

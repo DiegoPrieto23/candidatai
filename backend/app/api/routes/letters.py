@@ -11,6 +11,7 @@ from app.schemas.cover_letter import (
     CoverLetterBriefInput,
     CoverLetterContent,
     CoverLetterRenderOptions,
+    LetterCorrectionInput,
 )
 from app.services.documents import cover_letter
 
@@ -29,6 +30,22 @@ def save_cover_letter_brief(
 ) -> cover_letter.SaveBriefResult:
     """Indicaciones de la carta de esta oferta; sustituyen a las anteriores (vacías: borrar)."""
     return cover_letter.save_brief(session, job_id, body)
+
+
+@router.post("/jobs/{job_id}/cover-letter/correction", operation_id="request_letter_correction")
+def request_letter_correction(
+    session: SessionDep, job_id: int, body: LetterCorrectionInput
+) -> cover_letter.JobCoverLetter:
+    """Qué cambiar de la carta vigente; lo aplica el agente con `correct-cover-letter`."""
+    return cover_letter.request_correction(session, job_id, body)
+
+
+@router.post(
+    "/jobs/{job_id}/cover-letter/correction/cancel", operation_id="cancel_letter_correction"
+)
+def cancel_letter_correction(session: SessionDep, job_id: int) -> cover_letter.JobCoverLetter:
+    """Retira los cambios pedidos que aún no ha aplicado el agente."""
+    return cover_letter.cancel_correction(session, job_id)
 
 
 @router.post(

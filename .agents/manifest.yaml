@@ -99,6 +99,9 @@ policy:
     # Fase 51.3: leen lo que el usuario guarda en data/documentos/.
     - mcp:get_market_data
     - mcp:get_training_plan
+    # Fase 57.5: lee las ideas de proyecto (guardarlas o marcarlas sigue preguntando).
+    - mcp:get_project_ideas
+    - mcp:get_profile_meter
   # Rutas (relativas a la raíz, con comodines) que ningún agente lee o edita.
   deny_read: [.env, .env.*, data/browser-profile/**]
   deny_edit: [data/browser-profile/**]
@@ -217,6 +220,9 @@ targets:
       generate-cover-letter:
         argument-hint: "[job_id] [indicaciones para esta carta]"
         allowed-tools: ["mcp:get_cover_letter", "mcp:get_extraction", "mcp:get_profile", "mcp:get_context", "mcp:get_cv_content"]
+      correct-cover-letter:
+        argument-hint: "[job_id]"
+        allowed-tools: ["mcp:get_cover_letter", "mcp:get_extraction", "mcp:get_profile", "mcp:get_context", "mcp:get_cv_content"]
       prepare-application:
         argument-hint: "[job_id] [preguntas pegadas o 'carta']"
         allowed-tools: ["mcp:get_extraction", "mcp:get_profile", "mcp:get_cv_content"]
@@ -237,11 +243,11 @@ targets:
         argument-hint: "[job_id] [milestone_id], o 'dudas' con una oferta recibida"
         allowed-tools: ["mcp:get_interviews", "mcp:get_extraction", "mcp:get_profile", "mcp:get_context", "mcp:get_timeline", "mcp:save_interview_notes"]
       update-profile:
-        allowed-tools: ["read", "cai_profile_cli", "cai_context_cli", "cai_skills_cli", "mcp:get_profile", "mcp:save_profile_suggestion", "mcp:list_source_documents", "mcp:read_source_document", "mcp:propose_profile_create", "mcp:propose_profile_change", "mcp:propose_context_change", "mcp:get_skill_gaps", "mcp:mark_skill_gap", "mcp:ask_user", "mcp:wait_user_action"]
+        allowed-tools: ["read", "cai_profile_cli", "cai_context_cli", "cai_skills_cli", "mcp:get_profile", "mcp:save_profile_suggestion", "mcp:list_source_documents", "mcp:read_source_document", "mcp:propose_profile_create", "mcp:propose_profile_change", "mcp:propose_context_change", "mcp:get_skill_gaps", "mcp:mark_skill_gap", "mcp:get_project_ideas", "mcp:mark_project_idea_in_profile", "mcp:ask_user", "mcp:wait_user_action"]
       # Fase 25.2: revisa tu perfil y lee tus enlaces públicos; editar data/profile.yaml sigue pidiendo permiso.
       expand:
         argument-hint: "[nada para revisar el perfil y leer sus enlaces, «sin enlaces» para solo revisarlo, o URLs públicas: GitHub, portfolio, Kaggle, Scholar]"
-        allowed-tools: ["read", "web", "cai_profile_cli"]
+        allowed-tools: ["read", "web", "cai_profile_cli", "mcp:get_profile_meter"]
       daily-summary:
         allowed-tools: ["mcp:get_status", "mcp:list_followups_due", "mcp:list_upcoming", "mcp:list_jobs"]
       handle-requests:                   # fase 19: la cola de encargos que deja la UI
@@ -275,7 +281,7 @@ targets:
         allowed-tools: ["web", "mcp:get_company_research", "mcp:get_extraction", "mcp:save_company_research"]
       training-plan:
         argument-hint: "[nada para el plan, o URL o descripción de un curso o proyecto a valorar]"
-        allowed-tools: ["read", "web", "mcp:get_skill_gaps", "mcp:get_profile", "mcp:get_context", "mcp:get_training_plan", "mcp:save_training_plan", "mcp:ask_user", "mcp:wait_user_action"]
+        allowed-tools: ["read", "web", "mcp:get_skill_gaps", "mcp:get_profile", "mcp:get_context", "mcp:get_training_plan", "mcp:save_training_plan", "mcp:get_project_ideas", "mcp:save_project_ideas", "mcp:ask_user", "mcp:wait_user_action"]
       broaden-search:
         argument-hint: "[nada para los últimos 90 días, o un número de días]"
         allowed-tools: ["read", "cai_profile_cli", "mcp:get_search_titles", "mcp:get_profile", "mcp:list_sources", "mcp:propose_profile_change", "mcp:ask_user", "mcp:wait_user_action"]
@@ -360,6 +366,7 @@ targets:
           - correct-cv
           - verify-cv
           - generate-cover-letter
+          - correct-cover-letter
           # Fase 51.4: las del perfil, las conversacionales y los borradores (sin web: Codex no
           # pregunta cada página; sin `review-replies`: su subagente lee correos y Codex no acota
           # los subagentes, como con `process-jobs`). Sin probar con un modelo real (PENDIENTES).

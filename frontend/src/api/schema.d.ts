@@ -54,10 +54,32 @@ export interface paths {
         /**
          * List Jobs
          * @description Bandeja: filtrada por etapa (una o varias), texto (título o empresa), modalidad, salario,
-         *     encaje y motivo de cierre, ordenada por fecha de alta, score o salario anualizado (por
-         *     defecto, las más recientes primero; sin el dato, al final).
+         *     encaje, motivo de cierre, portal, método y antigüedad, ordenada por fecha de alta, de
+         *     publicación, score o salario anualizado (por defecto, las más recientes primero; sin el dato,
+         *     al final).
          */
         get: operations["list_jobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/origins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Job Origins
+         * @description Portales y métodos de las ofertas de la etapa, con cuántas hay: el filtro «Origen». Solo
+         *     mira la etapa (o etapas): los demás filtros de la Bandeja no cambian estos recuentos.
+         */
+        get: operations["list_job_origins"];
         put?: never;
         post?: never;
         delete?: never;
@@ -122,6 +144,49 @@ export interface paths {
          *     oferta abierta antes de enviar sin comprobación reciente.
          */
         post: operations["check_open_jobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Jobs
+         * @description Cambio manual de etapa (fase 56), sin el agente: mueve las ofertas elegidas, o todas las
+         *     que cumplen el filtro, a «Aprobada», «Enviada», «En proceso» o las cierra. Las que no se
+         *     pueden mover salen en `skipped` con el motivo.
+         */
+        post: operations["move_jobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/stage/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Move Jobs
+         * @description «Deshacer» un cambio manual de etapa: quita sus eventos de cada oferta que quede bien sin
+         *     ellos.
+         */
+        post: operations["undo_move_jobs"];
         delete?: never;
         options?: never;
         head?: never;
@@ -230,6 +295,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/{job_id}/company-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Company Applications
+         * @description Otras candidaturas en la misma empresa: en curso y cerradas tras enviarlas (fase 57.2).
+         */
+        get: operations["get_company_applications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/{job_id}/match": {
         parameters: {
             query?: never;
@@ -239,7 +324,8 @@ export interface paths {
         };
         /**
          * Get Job Match
-         * @description Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados).
+         * @description Filtros duros, score y desglose vigentes (se recalculan si estaban desfasados). Sin las
+         *     candidaturas en la empresa: la UI las pide en `/company-applications`.
          */
         get: operations["get_job_match"];
         put?: never;
@@ -674,6 +760,201 @@ export interface paths {
         patch: operations["rename_template"];
         trace?: never;
     };
+    "/templates/{template_id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Duplicate Template
+         * @description Copia una plantilla (de la app o tuya) como plantilla tuya, con un id nuevo (fase 57.9a).
+         */
+        post: operations["duplicate_template"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/{template_id}/export/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Template Export
+         * @description Si la plantilla lleva datos personales (entonces no se exporta) y qué imágenes lleva.
+         */
+        get: operations["check_template_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/{template_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Template
+         * @description La plantilla en un fichero `.cai-template`, sin datos personales ni el CV original.
+         */
+        get: operations["export_template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/{template_id}/style": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Template Style
+         * @description Lo que se puede ajustar en una plantilla y cómo está ahora (fase 57.9b).
+         */
+        get: operations["get_template_style"];
+        /**
+         * Save Template Style
+         * @description Guarda los ajustes en una plantilla tuya y rehace su vista previa de la galería.
+         */
+        put: operations["save_template_style"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/{template_id}/style/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Template Style
+         * @description Renderiza la plantilla con los ajustes del editor, sin guardarlos.
+         */
+        post: operations["preview_template_style"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/{template_id}/style/preview/{version}.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Template Style Preview */
+        get: operations["get_template_style_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stage Template Import
+         * @description Abre un `.cai-template`, lo comprueba y genera su vista previa. Aún no se añade.
+         */
+        post: operations["stage_template_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/import/{token}/preview.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Template Import Preview */
+        get: operations["get_template_import_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/import/{token}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Template Import
+         * @description Añade a tus plantillas la que se importó (se valida otra vez al moverla).
+         */
+        post: operations["accept_template_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/import/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel Template Import */
+        delete: operations["cancel_template_import"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/uploads": {
         parameters: {
             query?: never;
@@ -1033,6 +1314,27 @@ export interface paths {
         get: operations["get_portal_suggestions"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sources/platforms/suggestions/ack-country": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ack Portal Country
+         * @description Tras cambiar el país de búsqueda: «Ver los portales» o «Ahora no». El aviso no vuelve
+         *     hasta el próximo cambio; las plataformas guardadas no se tocan.
+         */
+        post: operations["ack_portal_country"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2118,6 +2420,46 @@ export interface paths {
          * @description Indicaciones de la carta de esta oferta; sustituyen a las anteriores (vacías: borrar).
          */
         post: operations["save_cover_letter_brief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{job_id}/cover-letter/correction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Letter Correction
+         * @description Qué cambiar de la carta vigente; lo aplica el agente con `correct-cover-letter`.
+         */
+        post: operations["request_letter_correction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{job_id}/cover-letter/correction/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Letter Correction
+         * @description Retira los cambios pedidos que aún no ha aplicado el agente.
+         */
+        post: operations["cancel_letter_correction"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3409,6 +3751,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/pending-country": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pending Country
+         * @description El país donde se busca, elegido en Primeros pasos antes de tener perfil (fase 56.3). Con
+         *     perfil, está en `preferences.search_country`.
+         */
+        get: operations["get_pending_country"];
+        /**
+         * Set Pending Country
+         * @description Guarda el país elegido sin perfil; pasa al perfil al crearlo. `search_country: null` lo
+         *     borra.
+         */
+        put: operations["set_pending_country"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/profile/sections/{section}": {
         parameters: {
             query?: never;
@@ -3744,6 +4112,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/meter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Profile Meter
+         * @description Fase 57.7: lo completo que está el perfil y qué mejorar primero (sin agente).
+         */
+        get: operations["get_profile_meter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/meter/{check}/not-applicable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Profile Meter Not Applicable
+         * @description «No aplica» en una comprobación del medidor, o volver a contarla. Solo el usuario.
+         */
+        post: operations["set_profile_meter_not_applicable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/skills/gaps": {
         parameters: {
             query?: never;
@@ -3800,6 +4208,46 @@ export interface paths {
          * @description «No la tengo» (`gap`), «La tengo» (`have`) o quitar la marca (`null`).
          */
         post: operations["set_skill_mark"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/skills/project-ideas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Project Ideas
+         * @description Ideas de proyecto para demostrar las skills que faltan, con su estado (fase 57.5).
+         */
+        get: operations["get_project_ideas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/skills/project-ideas/{idea_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Project Idea Status
+         * @description «En marcha», «Terminado», «Descartar» o volver a «Propuesta»: decisiones del usuario.
+         */
+        post: operations["set_project_idea_status"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4266,13 +4714,18 @@ export interface components {
              */
             free: boolean;
         };
+        /** AcceptImportInput */
+        AcceptImportInput: {
+            /** Name */
+            name?: string | null;
+        };
         /** Action */
         Action: {
             /**
              * Id
              * @enum {string}
              */
-            id: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "add-skills" | "training-plan" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
+            id: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "correct-cover-letter" | "add-skills" | "training-plan" | "project-ideas" | "add-projects" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
             /** Label */
             label: string;
             /** Needs Job */
@@ -4584,6 +5037,11 @@ export interface components {
              * @default []
              */
             last_seen: components["schemas"]["SeenSearch"][];
+            /**
+             * Tested
+             * @default false
+             */
+            tested: boolean;
         };
         /**
          * AgentBrowser
@@ -4701,7 +5159,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "add-skills" | "training-plan" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
+            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "correct-cover-letter" | "add-skills" | "training-plan" | "project-ideas" | "add-projects" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
             /** Label */
             label: string;
             /** Job Id */
@@ -4793,7 +5251,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "add-skills" | "training-plan" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
+            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "correct-cover-letter" | "add-skills" | "training-plan" | "project-ideas" | "add-projects" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
             /** Label */
             label: string;
             /** Job Id */
@@ -4886,7 +5344,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "add-skills" | "training-plan" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
+            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "correct-cover-letter" | "add-skills" | "training-plan" | "project-ideas" | "add-projects" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
             /** Job Id */
             job_id: number | null;
             /** Milestone Id */
@@ -5396,6 +5854,11 @@ export interface components {
             from_stages: components["schemas"]["Stage"][];
             to: components["schemas"]["Stage"] | null;
         };
+        /** Body_stage_template_import */
+        Body_stage_template_import: {
+            /** File */
+            file: string;
+        };
         /** Body_upload_cv */
         Body_upload_cv: {
             /** File */
@@ -5700,6 +6163,30 @@ export interface components {
             /** Items */
             items: components["schemas"]["ClosureSuspect"][];
         };
+        /** CompanyApplication */
+        CompanyApplication: {
+            /** Job Id */
+            job_id: number;
+            /** Title */
+            title: string;
+            stage: components["schemas"]["Stage"];
+            /** Applied At */
+            applied_at: string | null;
+            /** Closed By */
+            closed_by: string | null;
+        };
+        /**
+         * CompanyApplications
+         * @description Las otras candidaturas en la empresa de una oferta: en curso y cerradas tras enviarlas.
+         */
+        CompanyApplications: {
+            /** Company */
+            company: string;
+            /** Active */
+            active: components["schemas"]["CompanyApplication"][];
+            /** Closed */
+            closed: components["schemas"]["CompanyApplication"][];
+        };
         /**
          * CompanyResearchContent
          * @description El dosier. Cada apartado con texto cita sus fuentes con `[n]` (1 = la primera).
@@ -5928,6 +6415,21 @@ export interface components {
             /** Requests */
             requests: components["schemas"]["AssistantView"][];
         };
+        /**
+         * CopiedLocation
+         * @description Dónde sale en el CV o la carta una frase copiada de la oferta (aviso `copied_from_offer`).
+         */
+        CopiedLocation: {
+            /**
+             * Section
+             * @enum {string}
+             */
+            section: "subtitle" | "summary" | "experience" | "projects" | "paragraph";
+            /** Name */
+            name?: string | null;
+            /** Item */
+            item?: number | null;
+        };
         /** CorrectionInput */
         CorrectionInput: {
             /** Instruction */
@@ -6125,6 +6627,8 @@ export interface components {
             /** Max Words */
             max_words: number;
             letter: components["schemas"]["CoverLetterView"] | null;
+            /** Correction */
+            correction?: string | null;
         };
         /**
          * CoverLetterPreferences
@@ -6189,6 +6693,8 @@ export interface components {
             verification: components["schemas"]["CvVerification"] | null;
             /** Renders */
             renders: components["schemas"]["LetterRenderResult"][];
+            /** Instruction */
+            instruction?: string | null;
         };
         /** CoverageCounts */
         CoverageCounts: {
@@ -6614,6 +7120,11 @@ export interface components {
              */
             occurred_at?: string | null;
         };
+        /** DuplicateInput */
+        DuplicateInput: {
+            /** Name */
+            name?: string | null;
+        };
         /** DuplicateList */
         DuplicateList: {
             /** Items */
@@ -6622,6 +7133,13 @@ export interface components {
             erasable: number;
             /** Kept */
             kept: number;
+        };
+        /** DuplicateResult */
+        DuplicateResult: {
+            /** Template Id */
+            template_id: string;
+            /** Name */
+            name: string;
         };
         /** DuplicateView */
         DuplicateView: {
@@ -6752,7 +7270,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "add-skills" | "training-plan" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
+            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "correct-cover-letter" | "add-skills" | "training-plan" | "project-ideas" | "add-projects" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
             /** Label */
             label: string;
             terminal: components["schemas"]["Resolution"];
@@ -6942,6 +7460,17 @@ export interface components {
          * @enum {string}
          */
         EventType: "found" | "detail_captured" | "duplicate_detected" | "extracted" | "hard_filter_failed" | "extraction_failed" | "injection_suspected" | "closure_suspected" | "scored" | "fit_assessed" | "approved" | "discarded" | "cv_generated" | "cv_rendered" | "cv_verified" | "cv_rejected" | "cover_letter_generated" | "cover_letter_verified" | "application_prepared" | "application_filled" | "applied" | "applied_manually" | "reply_received" | "interview_scheduled" | "interview_done" | "test_assigned" | "followup_sent" | "offer_received" | "rejected" | "withdrawn" | "expired" | "accepted" | "reopened" | "note";
+        /** ExportCheck */
+        ExportCheck: {
+            /** Template Id */
+            template_id: string;
+            /** Ok */
+            ok: boolean;
+            /** Personal Data */
+            personal_data: components["schemas"]["PersonalData"][];
+            /** Images */
+            images: string[];
+        };
         /**
          * ExtensionStatus
          * @description Lo que la UI necesita para guiar la instalación de la extensión.
@@ -7338,6 +7867,42 @@ export interface components {
             /** Created */
             created: boolean;
         };
+        /** ImportIssue */
+        ImportIssue: {
+            /** Field */
+            field: string;
+            /** Reason */
+            reason: string;
+        };
+        /** ImportPreview */
+        ImportPreview: {
+            /** Token */
+            token: string;
+            /** Template Id */
+            template_id: string;
+            /** Original Id */
+            original_id: string;
+            /** Renamed */
+            renamed: boolean;
+            /** Name */
+            name: string;
+            /** Engine */
+            engine: string;
+            /** Columns */
+            columns: number;
+            /** Photo Supported */
+            photo_supported: boolean;
+            /** Ats Friendly */
+            ats_friendly: boolean;
+            /** Valid */
+            valid: boolean;
+            /** Issues */
+            issues: components["schemas"]["ImportIssue"][];
+            /** Warnings */
+            warnings: string[];
+            /** Has Preview */
+            has_preview: boolean;
+        };
         /** ImportResult */
         ImportResult: {
             /**
@@ -7361,6 +7926,36 @@ export interface components {
             without_company: number;
             /** Message */
             message: string;
+        };
+        /**
+         * InboxFilterBody
+         * @description Los filtros de la Bandeja, los mismos de `GET /jobs`, para actuar sobre todas las ofertas
+         *     que los cumplen y no solo sobre las de la página.
+         */
+        InboxFilterBody: {
+            stage?: components["schemas"]["Stage"] | null;
+            /** Stages */
+            stages?: components["schemas"]["Stage"][] | null;
+            /** Q */
+            q?: string | null;
+            /** Source Kind */
+            source_kind?: string | null;
+            /** Remote Mode */
+            remote_mode?: ("onsite" | "hybrid" | "remote" | "unknown") | null;
+            /** Has Salary */
+            has_salary?: boolean | null;
+            /** Has Score */
+            has_score?: boolean | null;
+            /** Min Score */
+            min_score?: number | null;
+            /** Close Reason */
+            close_reason?: ("discarded" | "filtered_out" | "rejected" | "withdrawn" | "expired" | "closed_by_company" | "duplicate" | "accepted") | null;
+            /** Portal */
+            portal?: string[] | null;
+            /** Method */
+            method?: ("agent" | "email" | "manual" | "company" | "connector")[] | null;
+            /** Max Age Days */
+            max_age_days?: number | null;
         };
         /** InjectionReport */
         InjectionReport: {
@@ -7604,6 +8199,18 @@ export interface components {
             /** People */
             people: components["schemas"]["NetworkPerson"][];
         };
+        /**
+         * JobOrigins
+         * @description De dónde vienen las ofertas de una vista de la Bandeja, para su filtro de origen.
+         */
+        JobOrigins: {
+            /** Portals */
+            portals: components["schemas"]["PortalCount"][];
+            /** Methods */
+            methods: components["schemas"]["MethodCount"][];
+            /** Without Portal */
+            without_portal: number;
+        };
         /** JobPackage */
         JobPackage: {
             /** Job Id */
@@ -7625,6 +8232,11 @@ export interface components {
             limit: number;
             /** Offset */
             offset: number;
+            /**
+             * Hidden By Age
+             * @default 0
+             */
+            hidden_by_age: number;
         };
         /**
          * JobQuestionBody
@@ -7695,12 +8307,28 @@ export interface components {
              * @default 0
              */
             known_contacts: number;
+            /**
+             * Company Active
+             * @default 0
+             */
+            company_active: number;
             /** Closed At */
             closed_at?: string | null;
             /** Closed By */
             closed_by?: string | null;
             /** Close Reason */
             close_reason?: ("discarded" | "filtered_out" | "rejected" | "withdrawn" | "expired" | "closed_by_company" | "duplicate" | "accepted") | null;
+            /** Posted At */
+            posted_at?: string | null;
+            /**
+             * Posted Approx
+             * @default false
+             */
+            posted_approx: boolean;
+            /** Portal */
+            portal?: string | null;
+            /** Method */
+            method?: ("agent" | "email" | "manual" | "company" | "connector") | null;
             /** @description Fase 48.4: en qué web se abre (portal, ATS u otra), por el dominio de la URL. */
             readonly site: components["schemas"]["JobSite"] | null;
         };
@@ -7784,6 +8412,15 @@ export interface components {
             signals: components["schemas"]["JobSignals"];
             /** Posted At */
             posted_at: string | null;
+            /**
+             * Posted Approx
+             * @default false
+             */
+            posted_approx: boolean;
+            /** Portal */
+            portal?: string | null;
+            /** Method */
+            method?: ("agent" | "email" | "manual" | "company" | "connector") | null;
             /** Raw Text */
             raw_text: string;
             extraction: components["schemas"]["ExtractionView"] | null;
@@ -7863,7 +8500,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "add-skills" | "training-plan" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
+            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "correct-cover-letter" | "add-skills" | "training-plan" | "project-ideas" | "add-projects" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
             /** Job Id */
             job_id?: number | null;
             /** Milestone Id */
@@ -7920,6 +8557,15 @@ export interface components {
             request_id: number;
             /** Run Id */
             run_id: number;
+        };
+        /**
+         * LetterCorrectionInput
+         * @description Lo que el usuario pide cambiar de la carta ya escrita (fase 57.6). Lo lee el agente como
+         *     dato: dice qué cambiar, nunca respalda un hecho.
+         */
+        LetterCorrectionInput: {
+            /** Instruction */
+            instruction: string;
         };
         /** LetterParagraph */
         LetterParagraph: {
@@ -8470,6 +9116,49 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** ManualMoveResult */
+        ManualMoveResult: {
+            /** Change Id */
+            change_id: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "approved" | "applied" | "in_process" | "discarded" | "rejected" | "withdrawn";
+            /** Moved */
+            moved: number[];
+            /** Skipped */
+            skipped: components["schemas"]["ManualSkip"][];
+            /**
+             * Adjusted
+             * @default []
+             */
+            adjusted: number[];
+        };
+        /** ManualSkip */
+        ManualSkip: {
+            /** Job Id */
+            job_id: number;
+            /** Title */
+            title: string | null;
+            stage: components["schemas"]["Stage"] | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "already_there" | "backwards" | "not_allowed" | "not_found" | "conflict" | "closed";
+            /** Message */
+            message: string;
+        };
+        /** ManualUndoResult */
+        ManualUndoResult: {
+            /** Change Id */
+            change_id: string;
+            /** Restored */
+            restored: number[];
+            /** Kept */
+            kept: components["schemas"]["ManualSkip"][];
+        };
         /** MarkBody */
         MarkBody: {
             /** Skill */
@@ -8526,6 +9215,7 @@ export interface components {
              * @default []
              */
             answered_questions: components["schemas"]["AnsweredQuestion"][];
+            company_applications?: components["schemas"]["CompanyApplications"] | null;
         };
         /** MatchingExtraStatus */
         MatchingExtraStatus: {
@@ -8610,6 +9300,49 @@ export interface components {
             recipient_name?: string | null;
             /** Attachments */
             attachments?: string[] | null;
+        };
+        /** MeterCheck */
+        MeterCheck: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "summary" | "experience_achievements" | "achievement_figures" | "skills" | "languages" | "education" | "stories" | "project_links" | "certification_links" | "public_link" | "credential";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "todo" | "not_applicable";
+            /** Weight */
+            weight: number;
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
+            /** Gain */
+            gain: number;
+            /**
+             * Block
+             * @enum {string}
+             */
+            block: "personal" | "experience" | "skills" | "languages" | "education" | "stories" | "projects" | "certifications";
+            /** Action */
+            action?: ("expand" | "translate-summary" | "propose-stories") | null;
+            /**
+             * Missing
+             * @default []
+             */
+            missing: string[];
+        };
+        /** MethodCount */
+        MethodCount: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "agent" | "email" | "manual" | "company" | "connector";
+            /** Count */
+            count: number;
         };
         /** MilestoneCreate */
         MilestoneCreate: {
@@ -8806,6 +9539,27 @@ export interface components {
              * @description Con `sector: other`, cuál.
              */
             sector_other?: string | null;
+            /**
+             * Search Country
+             * @description País donde busca (ISO de 2 letras, p. ej. MX) u `other`; sin él, España.
+             */
+            search_country?: string | null;
+            /**
+             * Search Country Other
+             * @description Con `search_country: other`, cuál.
+             */
+            search_country_other?: string | null;
+            /**
+             * Search Region
+             * @description Ciudad o región donde busca.
+             */
+            search_region?: string | null;
+            /**
+             * Remote International
+             * @description También ofertas en remoto de cualquier país.
+             * @default false
+             */
+            remote_international: boolean;
             /** Summary */
             summary?: string | null;
             /**
@@ -8841,6 +9595,34 @@ export interface components {
             model?: string | null;
             /** Preset */
             preset?: string | null;
+        };
+        /** MoveJobsBody */
+        MoveJobsBody: {
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "approved" | "applied" | "in_process" | "discarded" | "rejected" | "withdrawn";
+            /**
+             * Reopen
+             * @default false
+             */
+            reopen: boolean;
+            /** Sent On */
+            sent_on?: string | null;
+            /** Channel */
+            channel?: ("ats_form" | "email" | "linkedin_manual" | "portal_manual") | null;
+            /** Reason */
+            reason?: ("seniority" | "skills" | "location" | "salary" | "company" | "closed" | "not_interested" | "other") | null;
+            /** Note */
+            note?: string | null;
+            /**
+             * Job Ids
+             * @description Las ofertas elegidas.
+             */
+            job_ids?: number[] | null;
+            /** @description En lugar de `job_ids`: todas las que cumplen estos filtros de la Bandeja. */
+            filter?: components["schemas"]["InboxFilterBody"] | null;
         };
         /** MoveSecretsInput */
         MoveSecretsInput: {
@@ -8910,6 +9692,14 @@ export interface components {
             /** All Day */
             all_day: boolean;
         };
+        /** NotApplicableBody */
+        NotApplicableBody: {
+            /**
+             * Not Applicable
+             * @description `true`: deja de contar; `false`: vuelve a contar.
+             */
+            not_applicable: boolean;
+        };
         /** NoteOut */
         NoteOut: {
             /** Event Id */
@@ -8964,6 +9754,11 @@ export interface components {
         OfferComparisonView: {
             /** Floor Eur */
             floor_eur: number | null;
+            /**
+             * Floor Currency
+             * @default EUR
+             */
+            floor_currency: string;
             /** Offers */
             offers: components["schemas"]["OfferComparison"][];
         };
@@ -9063,6 +9858,24 @@ export interface components {
             /** Extension Id */
             extension_id: string;
         };
+        /**
+         * PendingCountry
+         * @description El país donde se busca, elegido sin perfil. `search_country: None`: aún no se ha elegido
+         *     (se busca en España, como antes).
+         */
+        PendingCountry: {
+            /** Search Country */
+            search_country?: string | null;
+            /** Search Country Other */
+            search_country_other?: string | null;
+            /** Search Region */
+            search_region?: string | null;
+            /**
+             * Remote International
+             * @default false
+             */
+            remote_international: boolean;
+        };
         /** PendingPrompts */
         PendingPrompts: {
             /** Prompts */
@@ -9113,6 +9926,13 @@ export interface components {
         PermissionRules: {
             /** Rules */
             rules: components["schemas"]["PermissionRuleView"][];
+        };
+        /** PersonalData */
+        PersonalData: {
+            /** File */
+            file: string;
+            /** What */
+            what: string;
         };
         /**
          * PhotoCrop
@@ -9176,6 +9996,13 @@ export interface components {
              */
             keyring: boolean;
         };
+        /** PortalCount */
+        PortalCount: {
+            /** Portal */
+            portal: string;
+            /** Count */
+            count: number;
+        };
         /** PortalSuggestion */
         PortalSuggestion: {
             /**
@@ -9235,10 +10062,45 @@ export interface components {
              */
             sector: ("technology" | "health" | "engineering" | "education" | "business" | "sales" | "creative" | "industry" | "hospitality" | "other") | null;
             /**
+             * Country
+             * @description El país de búsqueda (ISO de 2 letras; `ES` si no hay) u `other`.
+             */
+            country: string;
+            /**
+             * Country Other
+             * @description Con `other`, cuál (sin catálogo).
+             */
+            country_other: string | null;
+            /**
+             * Remote International
+             * @description También portales de remoto internacional.
+             */
+            remote_international: boolean;
+            /**
+             * Search Language
+             * @description Idioma de las ofertas del país (ISO 639-1): los puestos se buscan con sus términos (traducidos, o con la palabra de esa variante del español). `null`: país sin catálogo.
+             */
+            search_language: string | null;
+            /**
+             * Currency
+             * @description Moneda de los sueldos del país (ISO 4217); `null` sin catálogo.
+             */
+            currency: string | null;
+            /**
              * Countries
-             * @description España y los países de las ubicaciones del perfil.
+             * @description El país de búsqueda y los de las ubicaciones del perfil.
              */
             countries: string[];
+            /**
+             * Local
+             * @description Cuántas sugerencias son propias de esos países (sin los internacionales).
+             */
+            local: number;
+            /**
+             * Country Changed
+             * @description El país ha cambiado desde que se configuraron las plataformas: conviene revisar las sugerencias (las guardadas no se tocan).
+             */
+            country_changed: boolean;
             /** Suggestions */
             suggestions: components["schemas"]["PortalSuggestion"][];
         };
@@ -9374,6 +10236,21 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** ProfileMeter */
+        ProfileMeter: {
+            /** Score */
+            score: number;
+            /** Sector */
+            sector: ("technology" | "health" | "engineering" | "education" | "business" | "sales" | "creative" | "industry" | "hospitality" | "other") | null;
+            /** Checks */
+            checks: components["schemas"]["MeterCheck"][];
+            /** Top */
+            top: ("summary" | "experience_achievements" | "achievement_figures" | "skills" | "languages" | "education" | "stories" | "project_links" | "certification_links" | "public_link" | "credential")[];
+            /** Not Applicable */
+            not_applicable: number;
+            /** Counted */
+            counted: number;
+        };
         /** ProfileSkillOption */
         ProfileSkillOption: {
             /** Name */
@@ -9413,6 +10290,55 @@ export interface components {
             kind: "tool" | "text" | "info" | "error";
             /** Text */
             text: string;
+        };
+        /** ProjectIdeaStatusBody */
+        ProjectIdeaStatusBody: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "in_progress" | "done" | "dismissed";
+        };
+        /** ProjectIdeaView */
+        ProjectIdeaView: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** What */
+            what: string;
+            /** Skills */
+            skills: string[];
+            /** Hours */
+            hours: number;
+            /** Deliverable */
+            deliverable: string;
+            /** Profile Hint */
+            profile_hint: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "in_progress" | "done" | "in_profile" | "dismissed";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Stale
+             * @default false
+             */
+            stale: boolean;
+        };
+        /** ProjectIdeasView */
+        ProjectIdeasView: {
+            /** Ideas */
+            ideas: components["schemas"]["ProjectIdeaView"][];
         };
         /** PromptView */
         PromptView: {
@@ -9923,6 +10849,9 @@ export interface components {
             page?: number | null;
             /** Fix */
             fix?: ("template" | "content") | null;
+            /** Quote */
+            quote?: string | null;
+            location?: components["schemas"]["CopiedLocation"] | null;
         };
         /**
          * ReopeningOf
@@ -10232,7 +11161,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "add-skills" | "training-plan" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
+            action: "search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "correct-cover-letter" | "add-skills" | "training-plan" | "project-ideas" | "add-projects" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant";
             /** Job Id */
             job_id?: number | null;
             /** Milestone Id */
@@ -10482,11 +11411,17 @@ export interface components {
         };
         /**
          * SalaryFloor
-         * @description `private.salary_floor_eur` (bruto anual en euros) para la UI. Nunca sale hacia el agente.
+         * @description `private.salary_floor_eur` (bruto anual) y su moneda para la UI. Nunca sale hacia el
+         *     agente.
          */
         SalaryFloor: {
             /** Salary Floor Eur */
             salary_floor_eur: number | null;
+            /**
+             * Salary Floor Currency
+             * @default EUR
+             */
+            salary_floor_currency: string;
             /** File Hash */
             file_hash: string | null;
         };
@@ -10499,9 +11434,14 @@ export interface components {
             file_hash: string | null;
             /**
              * Salary Floor Eur
-             * @description Bruto anual en euros; `null` lo quita.
+             * @description Bruto anual, en su moneda; `null` lo quita.
              */
             salary_floor_eur: number | null;
+            /**
+             * Salary Floor Currency
+             * @description Su moneda (ISO 4217). Sin ella, se conserva la que tenía (euros si no había).
+             */
+            salary_floor_currency?: string | null;
         };
         /**
          * SalaryFloorResult
@@ -10525,6 +11465,11 @@ export interface components {
         SalaryGapView: {
             /** Gap Eur */
             gap_eur: number | null;
+            /**
+             * Currency
+             * @default EUR
+             */
+            currency: string;
         };
         /** SalaryRangeSignal */
         SalaryRangeSignal: {
@@ -11392,6 +12337,43 @@ export interface components {
             /** Demo Mode */
             demo_mode: boolean;
         };
+        /**
+         * StyleInput
+         * @description Los ajustes que manda el editor, todos a la vez: guardar reemplaza el bloque `style` entero.
+         *     `None` en la fuente, el tamaño o los márgenes: los de la plantilla (se quita el ajuste).
+         */
+        StyleInput: {
+            /** Accent Color */
+            accent_color?: string | null;
+            /** Font */
+            font?: string | null;
+            /** Font Scale */
+            font_scale?: number | null;
+            /** Margins Mm */
+            margins_mm?: number | null;
+            /**
+             * Hidden Sections
+             * @default []
+             */
+            hidden_sections: ("summary" | "experience" | "projects" | "education" | "certifications" | "extra_sections" | "skills" | "languages")[];
+            /** Photo */
+            photo?: boolean | null;
+            /** Photo Shape */
+            photo_shape?: ("circle" | "square" | "rounded") | null;
+        };
+        /** StylePreview */
+        StylePreview: {
+            /** Template Id */
+            template_id: string;
+            /** Version */
+            version: string;
+            /** Pages */
+            pages: number;
+            /** Max Pages */
+            max_pages: number;
+            /** Warnings */
+            warnings: string[];
+        };
         /** StyleSampleInfo */
         StyleSampleInfo: {
             /** Name */
@@ -11409,6 +12391,33 @@ export interface components {
             risk_flags: string[];
             /** Excerpt */
             excerpt: string | null;
+        };
+        /**
+         * StyleView
+         * @description Lo que se puede ajustar en una plantilla y cómo está ahora.
+         */
+        StyleView: {
+            /** Template Id */
+            template_id: string;
+            /** Name */
+            name: string;
+            /** Engine */
+            engine: string;
+            /** Editable */
+            editable: boolean;
+            /** Accent Choices */
+            accent_choices: string[] | null;
+            /** Fonts */
+            fonts: string[];
+            /** Scalable */
+            scalable: boolean;
+            /** Photo Slot */
+            photo_slot: boolean;
+            /** Sections */
+            sections: ("summary" | "experience" | "projects" | "education" | "certifications" | "extra_sections" | "skills" | "languages")[];
+            current: components["schemas"]["StyleInput"];
+            /** Preview Version */
+            preview_version: string;
         };
         /** SubmitBody */
         SubmitBody: {
@@ -11505,6 +12514,11 @@ export interface components {
             languages: string[];
             /** Has Preview */
             has_preview: boolean;
+            /**
+             * Preview Version
+             * @default
+             */
+            preview_version: string;
             /** From User Cv */
             from_user_cv: boolean;
             /** Has Source Preview */
@@ -11585,7 +12599,7 @@ export interface components {
         /** TiersView */
         TiersView: {
             /** Actions */
-            actions: ("search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "add-skills" | "training-plan" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant")[];
+            actions: ("search-jobs" | "configure-platforms" | "process-jobs" | "assess-fit" | "assess-fit-job" | "reextract-job" | "generate-cv" | "correct-cv" | "verify-cv" | "generate-cover-letter" | "correct-cover-letter" | "add-skills" | "training-plan" | "project-ideas" | "add-projects" | "review-replies" | "draft-follow-ups" | "draft-follow-up" | "broaden-search" | "prepare-interview" | "correct-interview-guide" | "mock-interview" | "debrief-interview" | "offer-questions" | "prepare-negotiation" | "draft-message" | "research-company" | "handle-requests" | "review-search" | "expand" | "create-profile" | "import-profile-from-cv" | "improve-profile-item" | "translate-summary" | "propose-stories" | "import-cv-template" | "assistant")[];
             /** Tiers */
             tiers: components["schemas"]["TierView"][];
             /** Can Undo */
@@ -11636,6 +12650,11 @@ export interface components {
         UndoBody: {
             /** File Hash */
             file_hash: string | null;
+        };
+        /** UndoChangeBody */
+        UndoChangeBody: {
+            /** Change Id */
+            change_id: string;
         };
         /** UndoResult */
         UndoResult: {
@@ -12042,7 +13061,7 @@ export interface operations {
                 q?: string | null;
                 limit?: number;
                 offset?: number;
-                sort?: "date" | "score" | "salary" | "closed";
+                sort?: "date" | "posted" | "score" | "salary" | "closed";
                 dir?: "asc" | "desc";
                 source_kind?: string | null;
                 /** @description Modalidad de la extracción vigente. */
@@ -12059,6 +13078,12 @@ export interface operations {
                 close_reason?: ("discarded" | "filtered_out" | "rejected" | "withdrawn" | "expired" | "closed_by_company" | "duplicate" | "accepted") | null;
                 /** @description Solo estas ofertas (`?ids=3&ids=7`). */
                 ids?: number[] | null;
+                /** @description Portal de origen (`LinkedIn`, `company`…), uno o más. */
+                portal?: string[] | null;
+                /** @description Cómo llegó: uno o varios. */
+                method?: ("agent" | "email" | "manual" | "company" | "connector")[] | null;
+                /** @description Publicadas (o, sin fecha de publicación, vistas) hace como mucho N días. */
+                max_age_days?: number | null;
             };
             header?: never;
             path?: never;
@@ -12073,6 +13098,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_job_origins: {
+        parameters: {
+            query?: {
+                stage?: components["schemas"]["Stage"] | null;
+                stages?: components["schemas"]["Stage"][] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOrigins"];
                 };
             };
             /** @description Unauthorized */
@@ -12353,6 +13473,198 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RefreshResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    move_jobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveJobsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualMoveResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    undo_move_jobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoChangeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualUndoResult"];
                 };
             };
             /** @description Unauthorized */
@@ -12827,6 +14139,100 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobCost"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_company_applications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyApplications"];
                 };
             };
             /** @description Unauthorized */
@@ -15085,6 +16491,1057 @@ export interface operations {
             };
         };
     };
+    duplicate_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DuplicateInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicateResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_template_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportCheck"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_template_style: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StyleView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_template_style: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StyleInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StylePreview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_template_style: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StyleInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StylePreview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_template_style_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stage_template_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_stage_template_import"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreview"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_template_import_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    accept_template_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptImportInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicateResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_template_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_uploads: {
         parameters: {
             query?: never;
@@ -16992,6 +19449,102 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalSuggestions"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ack_portal_country: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmptyBody"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -22361,6 +24914,198 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaveBriefResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    request_letter_correction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LetterCorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCoverLetter"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_letter_correction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCoverLetter"];
                 };
             };
             /** @description Unauthorized */
@@ -29196,6 +31941,194 @@ export interface operations {
             };
         };
     };
+    get_pending_country: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingCountry"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_pending_country: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PendingCountry"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingCountry"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     save_profile_section: {
         parameters: {
             query?: never;
@@ -30997,6 +33930,196 @@ export interface operations {
             };
         };
     };
+    get_profile_meter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileMeter"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_profile_meter_not_applicable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check: "summary" | "experience_achievements" | "achievement_figures" | "skills" | "languages" | "education" | "stories" | "project_links" | "certification_links" | "public_link" | "credential";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotApplicableBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileMeter"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_skill_gaps: {
         parameters: {
             query?: {
@@ -31207,6 +34330,196 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarkResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_project_ideas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectIdeasView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_project_idea_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectIdeaStatusBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectIdeaView"];
                 };
             };
             /** @description Unauthorized */

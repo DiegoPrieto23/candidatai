@@ -22,6 +22,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.schemas.file_name_pattern import MAX_PATTERN, unknown_variables
+
 PROFILE_SCHEMA_VERSION = 1
 
 SkillLevel = Literal["F", "C+", "C", "B"]
@@ -58,7 +60,11 @@ SECTORS: tuple[Sector, ...] = (
     "hospitality",
     "other",
 )
-SALARY_FLOOR_KEY = "salary_floor_eur"  # en `private`: bruto anual en euros
+SALARY_FLOOR_KEY = "salary_floor_eur"  # en `private`: bruto anual (el nombre es de antes de 56.3)
+# Fase 56.3: su moneda (ISO 4217); sin ella, euros, como antes.
+SALARY_FLOOR_CURRENCY_KEY = "salary_floor_currency"
+DEFAULT_SALARY_CURRENCY = "EUR"
+_CURRENCY = re.compile(r"^[A-Z]{3}$")
 
 _YEAR_MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 _ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -409,6 +415,20 @@ class TemplateRule(_Strict):
     use: Id  # id de plantilla; su existencia se comprueba al renderizar (fase 08)
 
 
+def _file_name_pattern(value: str) -> str | None:
+    value = value.strip()
+    if len(value) > MAX_PATTERN:
+        raise ValueError(f"El patrón admite {MAX_PATTERN} caracteres como mucho.")
+    unknown = unknown_variables(value)
+    if unknown:
+        raise ValueError(
+            f"Variable desconocida: {{{unknown[0]}}}. Se admiten {{nombre}}, {{apellido}}, "
+            "{documento}, {empresa}, {puesto} y {fecha} (o en inglés: {name}, {surname}, "
+            "{document}, {company}, {title} y {date})."
+        )
+    return value or None
+
+
 class CvPreferences(_Strict):
     default_template: Id | None = None  # id de plantilla; ver docs/CV_TEMPLATES.md
     photo_file: DataRelativePath = "photo.jpg"
@@ -419,6 +439,11 @@ class CvPreferences(_Strict):
     # Indicaciones generales de redacción (énfasis, estilo). Orientan; nunca respaldan hechos.
     instructions: str | None = None
     avoid: list[Text] = []  # lo que no quieres que diga ningún CV
+    # Fase 57.1: patrón del nombre al descargar el CV y la carta (`{nombre}_{apellido}_…`). Vacío,
+    # el de por defecto; no se vuelca, así que no cambia el hash de los perfiles que no lo usan.
+    file_name: Annotated[str, AfterValidator(_file_name_pattern)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 MAX_LETTER_WORDS = 600
@@ -453,6 +478,19 @@ class Preferences(_Strict):
     sector_other: Annotated[str, Field(min_length=1, max_length=80)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    # Fase 56.3: el país donde buscas (sin él, España, como antes), con `other` y cuál; la ciudad o
+    # región donde buscas y si quieres también ofertas en remoto de cualquier país. Vacíos no se
+    # vuelcan, así que no cambian el hash de los perfiles que no los usan.
+    search_country: Literal["other"] | CountryCode | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    search_country_other: Annotated[str, Field(min_length=1, max_length=80)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    search_region: Annotated[str, Field(min_length=1, max_length=100)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    remote_international: bool = Field(default=False, exclude_if=lambda value: not value)
     max_years_required: int | None = Field(default=None, ge=0, le=40)
     remote_modes: list[RemoteMode] = Field(min_length=1)
     locations: Locations = Locations()
@@ -577,7 +615,13 @@ class CandidateProfile(_Strict):
         if floor is not None and not valid:
             yield ConsistencyIssue(
                 loc=("private", SALARY_FLOOR_KEY),
-                reason="El sueldo mínimo es un número entero de euros mayor que 0.",
+                reason="El sueldo mínimo es un número entero mayor que 0.",
+            )
+        currency = self.private.get(SALARY_FLOOR_CURRENCY_KEY)
+        if currency is not None and not (isinstance(currency, str) and _CURRENCY.match(currency)):
+            yield ConsistencyIssue(
+                loc=("private", SALARY_FLOOR_CURRENCY_KEY),
+                reason="La moneda del sueldo mínimo es un código de 3 letras, como EUR o MXN.",
             )
 
     def _duplicate_ids(self) -> Iterator[ConsistencyIssue]:
