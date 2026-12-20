@@ -151,9 +151,8 @@ def test_your_templates_are_renamed_and_deleted_in_the_list(
     expect(renamed).to_be_visible()
     assert "name: La definitiva" in meta.read_text(encoding="utf-8")
 
-    renamed.get_by_role(
-        "button", name=t("templates.actions.deleteAria", name="La definitiva")
-    ).click()
+    renamed.get_by_role("button", name=t("templates.share.menu", name="La definitiva")).click()
+    page.get_by_role("menuitem", name=t("templates.actions.delete")).click()
     dialog = page.get_by_role("dialog")
     shot(page, "templates-delete")
     dialog.get_by_role("button", name=t("templates.actions.confirmDelete")).click()
@@ -166,9 +165,10 @@ def test_your_templates_are_renamed_and_deleted_in_the_list(
     integrated = page.get_by_role("article").first
     rename = t("templates.actions.rename", name="").strip()
     expect(integrated.get_by_role("button", name=re.compile(re.escape(rename)))).to_have_count(0)
-    expect(
-        integrated.get_by_role("button", name=re.compile(t("templates.actions.delete")))
-    ).to_have_count(1)
+    menu = t("templates.share.menu", name="").split("«")[0]
+    integrated.get_by_role("button", name=re.compile(re.escape(menu))).click()
+    expect(page.get_by_role("menuitem", name=t("templates.actions.delete"))).to_have_count(1)
+    page.keyboard.press("Escape")
 
 
 def test_a_job_ready_to_send_is_discarded_with_a_reason_and_reopened(

@@ -252,8 +252,9 @@ def test_inbox_filters_searches_pages_and_discards(page: Page, fresh_demo_app: A
     row.get_by_role("button", name=t("inbox.quick.moreReasons", title=job["title"])).click()
     page.get_by_role("menuitem", name=t("inbox.quick.otherReason")).click()
     _discard_with_reason(page, "company")
-    notice = page.get_by_role("status").filter(has_text=t("inbox.quick.discarded"))
-    expect(notice).to_contain_text(t("labels.discardReason.company"))
+    moved = t("inbox.manual.notice.movedOne", target=t("inbox.closeReason.discarded"))
+    notice = page.get_by_role("status").filter(has_text=moved)
+    expect(notice).to_contain_text(job["title"])
     expect(row).to_have_count(0)
     assert api(server, f"/jobs/{job['id']}")["stage"] == "closed"
     notice.get_by_role("button", name=t("inbox.quick.undo")).click()

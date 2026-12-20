@@ -10,6 +10,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Fixed
+
+- The preview of the built-in templates described the sample candidate in the masculine in
+  Spanish («Me muevo cómodo»).
+
 ## [1.1.0] - 2026-12-20
 
 ### Added
