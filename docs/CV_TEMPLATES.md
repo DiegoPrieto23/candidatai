@@ -92,6 +92,13 @@ options:
     free: false                   # true: admite cualquier #RRGGBB (p. ej. `carta-simple`)
 fonts: [Lato, Source Sans 3]      # las que usa; se comprueba que estén disponibles al renderizar
 languages: [es, en]
+style:                            # opcional: lo que escribe «Ajustar diseño» (ver más abajo)
+  font: Georgia                   # de la lista del editor o de `fonts`
+  font_scale: 0.9                 # 0.85–1.2; solo docx
+  margins_mm: 15                  # 8–30; solo docx
+  hidden_sections: [projects]     # ocultas por defecto, salvo que la oferta pida otra cosa
+  photo_off: true                 # tiene hueco de foto, pero se quitó (`photo.supported: false`)
+  photo_shape: square             # forma elegida en el editor (en html cambia el `border-radius`)
 ```
 
 `cai templates validate <id>` comprueba este fichero contra el modelo Pydantic `TemplateMeta` y
@@ -461,6 +468,35 @@ importarlo, `id` y `origin` de `template.yaml` se reescriben (`origin: user`) y 
 `source_file`. Una carpeta de plantilla comprimida con ese `cai-template.json` es un
 `.cai-template`: es el formato de las plantillas compartidas de `templates/community/` (ver su
 README).
+
+## Ajustar el diseño
+
+«Ajustar diseño», en el menú «···» de una plantilla propia, abre una ventana con los controles a la
+izquierda y la vista previa a la derecha, que se rehace con la candidata de ejemplo poco después de
+cada cambio (`POST /templates/{id}/style/preview`, sin guardar). En una plantilla de la app la
+opción es «Duplicar y ajustar»: se crea una copia propia y se ajusta esa. Se puede cambiar:
+
+| Ajuste | docx | html | Cómo se aplica |
+|---|---|---|---|
+| Color de acento | ✓ | ✓ | Solo si la plantilla tiene `options.accent_color`: pasa a ser su `default` (y se añade a `choices` si es otro `#RRGGBB`). |
+| Tipografía | ✓ | ✓ | Calibri, Arial, Cambria, Georgia, Garamond o Times New Roman, más las de `fonts`. En docx se cambian las fuentes del documento generado (estilos, texto, cabeceras y pies); en html se añade una hoja al final con la fuente y un respaldo del mismo tipo. |
+| Tamaño del texto | ✓ | — | Del 85 % al 120 %: se multiplican los tamaños del documento generado. |
+| Márgenes | ✓ | — | De 8 a 30 mm, iguales en los cuatro lados. |
+| Foto | ✓ | ✓ | Con o sin, si la plantilla tiene hueco, y la forma (círculo, cuadrada o redondeada). |
+| Secciones visibles | ✓ | ✓ | Las que se quitan quedan ocultas por defecto; si las opciones de una oferta ocultan otras, mandan esas. Siempre queda al menos una. |
+
+En html no se escala el texto ni se cambian los márgenes: cada diseño fija sus medidas y algunos
+llegan al borde de la hoja. Nada de esto toca el código de la plantilla (`template.docx`,
+`template.html`, `style.css`): se guarda en `template.yaml` (`style`, `photo`,
+`options.accent_color`) y se aplica al renderizar. «Guardar» (`PUT /templates/{id}/style`) primero
+renderiza con los ajustes nuevos y solo si sale bien escribe el fichero y rehace la preview de la
+galería. El editor manda todos los ajustes a la vez: guardar reemplaza el bloque `style` entero,
+y quitar un ajuste (la fuente, el tamaño o los márgenes) vuelve a lo de la plantilla. La fuente
+tiene que estar en la lista o en `fonts` (`cai templates validate` lo comprueba). Si no está
+instalada, la vista previa lo avisa: el PDF usa otra. En html, la fuente se aplica a todo el texto
+salvo el código (`code`, `pre`). En docx, el tamaño escala los tamaños que fija el documento; el
+texto sin tamaño propio sigue con el de Word. La carta a juego de la plantilla (`letter.*`) recibe
+la misma fuente, tamaño y márgenes.
 
 ## Cartas de presentación (fase 08c)
 

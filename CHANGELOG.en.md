@@ -12,6 +12,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Added
 
+- **Adjust a template's design.** In the "···" menu of one of your templates, "Adjust design"
+  opens a window with an instant preview to change the accent colour, the font, the text size and
+  margins (Word templates), the photo (on or off, and its shape) and the sections shown by
+  default. On the app's own, "Duplicate and adjust" makes your copy first. The changes do not
+  touch the template code and are only kept with "Save".
 - **Duplicate, export and import templates.** In "My profile → CV templates", each card's "···"
   menu duplicates a template (also one of the app's, to tweak it without losing it) and exports it
   to a `.cai-template` file to pass it on to someone else. Before exporting, the app checks that it

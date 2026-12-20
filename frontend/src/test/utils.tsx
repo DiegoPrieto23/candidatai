@@ -280,6 +280,7 @@ export function templateInfo(changes: Partial<TemplateInfo> = {}): TemplateInfo 
     fonts: ['Calibri'],
     languages: ['es', 'en'],
     has_preview: true,
+    preview_version: '',
     from_user_cv: false,
     has_source_preview: false,
     editable: false,

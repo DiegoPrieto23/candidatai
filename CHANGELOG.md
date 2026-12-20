@@ -13,6 +13,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Añadido
 
+- **Ajustar el diseño de una plantilla.** En el menú «···» de una plantilla propia, «Ajustar
+  diseño» abre una ventana con vista previa al momento para cambiar el color de acento, la
+  tipografía, el tamaño del texto y los márgenes (en las de Word), la foto (con o sin, y su forma)
+  y las secciones que se ven por defecto. En las de la app, «Duplicar y ajustar» crea antes una
+  copia propia. Los cambios no tocan el código de la plantilla y solo se guardan con «Guardar».
 - **Duplicar, exportar e importar plantillas.** En «Mi perfil → Plantillas de CV», el menú «···»
   de cada tarjeta duplica una plantilla (también una de la app, para retocarla sin perderla) y la
   exporta a un fichero `.cai-template` para pasársela a otra persona. Antes de exportar, la app

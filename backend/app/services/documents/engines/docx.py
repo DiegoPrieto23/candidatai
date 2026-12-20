@@ -94,6 +94,10 @@ def render_docx(
     doc.render(values, jinja_env=SandboxedEnvironment(autoescape=True), autoescape=True)
     _add_hyperlinks(doc, links(context))
     _set_page_size(doc, page_size)
+    # Ajustes del editor (fase 57.9b): fuente, tamaño y márgenes, sobre el Word ya generado.
+    from app.services.documents.template_style import apply_docx
+
+    apply_docx(doc.docx, template.meta.style)
     output.parent.mkdir(parents=True, exist_ok=True)
     doc.save(output)
     return output

@@ -616,6 +616,37 @@ export function useDuplicateTemplate() {
   })
 }
 
+export type TemplateStyleInput = Schemas['StyleInput']
+
+/** Fase 57.9b: lo que se puede ajustar en una plantilla y cómo está ahora. */
+export function useTemplateStyle(templateId: string | null) {
+  return useQuery({
+    queryKey: ['templates', 'style', templateId] as const,
+    queryFn: () => unwrap(api.GET('/templates/{template_id}/style', { params: { path: { template_id: templateId! } } })),
+    enabled: templateId !== null,
+    staleTime: 0,
+  })
+}
+
+/** Renderiza la plantilla con los ajustes del editor, sin guardarlos. */
+export function usePreviewTemplateStyle() {
+  return useMutation({
+    mutationFn: ({ templateId, style }: { templateId: string; style: TemplateStyleInput }) =>
+      unwrap(
+        api.POST('/templates/{template_id}/style/preview', { params: { path: { template_id: templateId } }, body: style }),
+      ),
+  })
+}
+
+export function useSaveTemplateStyle() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ templateId, style }: { templateId: string; style: TemplateStyleInput }) =>
+      unwrap(api.PUT('/templates/{template_id}/style', { params: { path: { template_id: templateId } }, body: style })),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.templates }),
+  })
+}
+
 /** Si una plantilla se puede exportar (sin datos personales) y qué imágenes lleva. */
 export function useCheckTemplateExport() {
   return useMutation({

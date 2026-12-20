@@ -8,6 +8,7 @@ import {
   DotsThreeIcon,
   DownloadSimpleIcon,
   ImageIcon,
+  SlidersHorizontalIcon,
   PencilSimpleIcon,
   StarIcon,
   TrashIcon,
@@ -47,6 +48,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { ExportDialog, ImportTemplateButton } from '@/components/templates/TemplateShare'
+import { TemplateStyleDialog } from '@/components/templates/TemplateStyleDialog'
 import { downloadTemplate } from '@/lib/templateExport'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/errors'
@@ -54,9 +56,15 @@ import { cn } from '@/lib/utils'
 import { useTemplateText } from '@/lib/templateText'
 
 /** La plantilla recién creada (duplicada o importada): su tarjeta se ve y abre el renombrado. */
-const FreshTemplate = createContext<{ fresh: string | null; setFresh: (id: string | null) => void }>({
+const FreshTemplate = createContext<{
+  fresh: string | null
+  setFresh: (id: string | null) => void
+  /** Fase 57.9b: abre el editor de ajustes de una plantilla. */
+  setAdjusting: (id: string | null) => void
+}>({
   fresh: null,
   setFresh: () => {},
+  setAdjusting: () => {},
 })
 
 function Tag({ children, strong }: { children: ReactNode; strong?: boolean }) {
@@ -91,7 +99,7 @@ function OriginalAndTemplate({ template }: { template: TemplateInfo }) {
     <div className="grid size-full grid-cols-2 gap-px bg-border" aria-label={t('originalAndRecreation')}>
       {[
         { label: t('original'), src: fileUrls.templateSource(template.id) },
-        { label: recreated, src: template.has_preview ? fileUrls.templatePreview(template.id) : null },
+        { label: recreated, src: template.has_preview ? fileUrls.templatePreview(template.id, template.preview_version) : null },
       ].map(({ label, src }) => (
         <figure key={label} className="relative min-w-0 bg-white">
           {src ? (
@@ -188,7 +196,7 @@ function TemplateActions({ template, isDefault }: { template: TemplateInfo; isDe
   const remove = useDeleteTemplate()
   const duplicate = useDuplicateTemplate()
   const exportCheck = useCheckTemplateExport()
-  const { setFresh } = useContext(FreshTemplate)
+  const { setFresh, setAdjusting } = useContext(FreshTemplate)
   const [confirming, setConfirming] = useState(false)
   const [exportReview, setExportReview] = useState<Parameters<typeof ExportDialog>[0]['check']>(null)
   const conflicts = setDefault.data?.conflicts ?? []
@@ -221,6 +229,20 @@ function TemplateActions({ template, isDefault }: { template: TemplateInfo; isDe
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            {/* Una de la app se duplica antes de ajustarla: el editor abre la copia. */}
+            <DropdownMenuItem
+              disabled={duplicate.isPending}
+              onSelect={() =>
+                template.editable
+                  ? setAdjusting(template.id)
+                  : duplicate.mutate(
+                      { templateId: template.id, name: ts('copyName', { name }) },
+                      { onSuccess: (result) => setAdjusting(result.template_id) },
+                    )
+              }
+            >
+              <SlidersHorizontalIcon /> {template.editable ? ts('adjust') : ts('duplicateToAdjust')}
+            </DropdownMenuItem>
             <DropdownMenuItem
               disabled={duplicate.isPending}
               onSelect={() =>
@@ -338,9 +360,9 @@ function TemplateCard({ template, isDefault }: { template: TemplateInfo; isDefau
     <article ref={card} aria-label={text.name(template)} className="flex flex-col overflow-hidden rounded-xl border bg-card">
       <div className="aspect-[210/297] border-b bg-white">
         {template.has_preview ? (
-          <a href={fileUrls.templatePreview(template.id)} target="_blank" rel="noopener noreferrer">
+          <a href={fileUrls.templatePreview(template.id, template.preview_version)} target="_blank" rel="noopener noreferrer">
             <img
-              src={fileUrls.templatePreview(template.id)}
+              src={fileUrls.templatePreview(template.id, template.preview_version)}
               alt={t('previewOf', { name: text.name(template) })}
               loading="lazy"
               className="size-full object-cover object-top"
@@ -422,8 +444,10 @@ export function TemplatesPage() {
   const { data, isPending, isError, error, refetch } = useTemplates()
   const defaultTemplate = useDefaultTemplate()
   const [fresh, setFresh] = useState<string | null>(null)
+  const [adjusting, setAdjusting] = useState<string | null>(null)
   return (
-    <FreshTemplate.Provider value={{ fresh, setFresh }}>
+    <FreshTemplate.Provider value={{ fresh, setFresh, setAdjusting }}>
+    <TemplateStyleDialog templateId={adjusting} onClose={() => setAdjusting(null)} />
     <div className="animate-in fade-in duration-300">
       <header className="mb-8 max-w-[65ch]">
         <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>

@@ -137,6 +137,55 @@
     "issues": "Template problems",
     "nameLabel": "Name in the list",
     "renamed": "A template with this identifier already exists: it will be added as «{{id}}».",
-    "add": "Add the template"
+    "add": "Add the template",
+    "adjust": "Adjust design",
+    "duplicateToAdjust": "Duplicate and adjust"
+  },
+  "style": {
+    "title": "Adjust «{{name}}»",
+    "subtitleHtml": "PDF only. The changes do not touch the template code.",
+    "subtitleDocx": "PDF and Word. The changes do not touch the template code.",
+    "loading": "Loading…",
+    "accent": "Accent colour",
+    "noAccent": "This template does not support a colour",
+    "color": "Colour {{color}}",
+    "hex": "Hexadecimal colour (#RRGGBB)",
+    "font": "Font",
+    "fontDefault": "The template's own",
+    "size": "Text size",
+    "margins": "Margins",
+    "marginsDefault": "The template's own",
+    "notHtml": "Not in PDF-only templates",
+    "photo": "Photo",
+    "noPhoto": "This template has no photo slot",
+    "withPhoto": "With photo",
+    "shape": "Photo shape",
+    "shapes": {
+      "circle": "Circle",
+      "square": "Square",
+      "rounded": "Rounded"
+    },
+    "sections": "Visible sections",
+    "sectionsHint": "unless the job asks otherwise",
+    "sectionNames": {
+      "summary": "Summary",
+      "experience": "Experience",
+      "projects": "Projects",
+      "education": "Education",
+      "certifications": "Certifications",
+      "extra_sections": "Other sections",
+      "skills": "Skills",
+      "languages": "Languages"
+    },
+    "previewAlt": "Preview of «{{name}}» with the sample profile",
+    "updating": "Updating the preview…",
+    "updatingWord": "Updating the preview (Word takes a few seconds)…",
+    "upToDate_one": "Preview up to date · {{count}} page",
+    "upToDate_other": "Preview up to date · {{count}} pages",
+    "reset": "Undo changes",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "marginsReset": "Use the template's own"
   }
 }

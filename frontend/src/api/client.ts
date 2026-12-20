@@ -137,8 +137,11 @@ export const fileUrls = {
   renderDocx: (renderId: number) => `${API_URL}/renders/${renderId}/docx`,
   /** La carta en TXT (UTF-8, saltos de Windows) para descargar. */
   letterText: (documentId: number) => `${API_URL}/cover-letters/${documentId}/text`,
-  templatePreview: (templateId: string) =>
-    `${API_URL}/templates/${encodeURIComponent(templateId)}/preview.png`,
+  templatePreview: (templateId: string, version = '') =>
+    `${API_URL}/templates/${encodeURIComponent(templateId)}/preview.png${version ? `?v=${version}` : ''}`,
+  /** La vista previa con los ajustes del editor, aún sin guardar (fase 57.9b). */
+  templateStylePreview: (templateId: string, version: string) =>
+    `${API_URL}/templates/${encodeURIComponent(templateId)}/style/preview/${encodeURIComponent(version)}.png`,
   /** La plantilla en un fichero `.cai-template` para compartirla (fase 57.9a). */
   templateExport: (templateId: string) => `${API_URL}/templates/${encodeURIComponent(templateId)}/export`,
   /** La vista previa de una plantilla que se está importando. */

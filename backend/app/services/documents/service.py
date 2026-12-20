@@ -972,6 +972,7 @@ class TemplateInfo(BaseModel):
     fonts: list[str]
     languages: list[str]
     has_preview: bool  # hay `preview.png` para la galería
+    preview_version: str = ""  # cambia al rehacer la preview (fase 57.9b): la UI la pide sin caché
     from_user_cv: bool  # creada desde un CV propio (tiene su original): etiqueta «Tu CV»
     has_source_preview: bool  # hay `source.png` (primera página del original)
     editable: bool = False  # es tuya (`data/templates/`): se puede renombrar y eliminar
@@ -981,6 +982,13 @@ class TemplateList(BaseModel):
     templates: list[TemplateInfo]
     invalid: list[templates.InvalidTemplate]
     fallback_template: str
+
+
+def _preview_version(png: Path) -> str:
+    try:
+        return str(png.stat().st_mtime_ns)
+    except OSError:
+        return ""
 
 
 def template_info(template: templates.Template) -> TemplateInfo:
@@ -1007,6 +1015,7 @@ def template_info(template: templates.Template) -> TemplateInfo:
         fonts=meta.fonts,
         languages=list(meta.languages),
         has_preview=(template.path / PREVIEW_PNG).is_file(),
+        preview_version=_preview_version(template.path / PREVIEW_PNG),
         from_user_cv=meta.origin == "user"
         and meta.source_file is not None
         and (template.path / meta.source_file).is_file(),

@@ -441,6 +441,112 @@ describe('Galería de plantillas', () => {
       expect(await within(copy).findByRole('textbox', { name: 'Nombre de la plantilla' })).toHaveValue('ATS sencilla (copia)')
     })
 
+    const styleView = (changes: Record<string, unknown> = {}) => ({
+      template_id: 'mi-cv',
+      name: 'Mi CV',
+      engine: 'html',
+      editable: true,
+      accent_choices: ['#1F4E79', '#2E5E4E'],
+      fonts: ['Lato', 'Calibri', 'Georgia'],
+      scalable: false,
+      photo_slot: true,
+      sections: ['summary', 'experience', 'projects'],
+      current: {
+        accent_color: '#1F4E79',
+        font: null,
+        font_scale: null,
+        margins_mm: null,
+        hidden_sections: [],
+        photo: true,
+        photo_shape: 'circle',
+      },
+      preview_version: '5',
+      ...changes,
+    })
+
+    it('ajusta el diseño de una plantilla propia: vista previa sin guardar y luego «Guardar»', async () => {
+      const calls = mockApi({
+        ...base,
+        'GET /templates': templateList({ templates: [templateInfo({ id: 'mi-cv', name: 'Mi CV', origin: 'user', editable: true })] }),
+        'GET /templates/mi-cv/style': styleView(),
+        'POST /templates/mi-cv/style/preview': { template_id: 'mi-cv', version: '7', pages: 1, max_pages: 1, warnings: [] },
+        'PUT /templates/mi-cv/style': { template_id: 'mi-cv', version: '8', pages: 1, max_pages: 1, warnings: [] },
+      })
+      renderApp('/plantillas')
+      const card = await screen.findByRole('article', { name: 'Mi CV' })
+      await openMenuItem(card, 'Mi CV', 'Ajustar diseño')
+      const dialog = await screen.findByRole('dialog', { name: 'Ajustar «Mi CV»' })
+      // En una plantilla solo PDF, el tamaño y los márgenes no se tocan.
+      expect(within(dialog).getByRole('slider', { name: 'Tamaño del texto' })).toBeDisabled()
+      expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeDisabled()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Color #2E5E4E' }))
+      await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Proyectos' }))
+      await userEvent.click(within(dialog).getByRole('radio', { name: 'Cuadrada' }))
+      await waitFor(() => expect(calls.some((c) => c.path === '/templates/mi-cv/style/preview')).toBe(true), { timeout: 3000 })
+      expect(await within(dialog).findByText('Vista previa al día · 1 página')).toBeInTheDocument()
+      expect(within(dialog).getByRole('img', { name: /Vista previa de «Mi CV»/ })).toHaveAttribute(
+        'src',
+        'http://127.0.0.1:8000/templates/mi-cv/style/preview/7.png',
+      )
+      expect(calls.some((c) => c.method === 'PUT')).toBe(false)
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }))
+      await waitFor(() =>
+        expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({
+          accent_color: '#2E5E4E',
+          font: null,
+          font_scale: null,
+          margins_mm: null,
+          hidden_sections: ['projects'],
+          photo: true,
+          photo_shape: 'square',
+        }),
+      )
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    })
+
+    it('no deja ocultar todas las secciones y «Volver a como estaba» deshace los cambios', async () => {
+      mockApi({
+        ...base,
+        'GET /templates': templateList({ templates: [templateInfo({ id: 'mi-cv', name: 'Mi CV', origin: 'user', editable: true })] }),
+        'GET /templates/mi-cv/style': styleView({ sections: ['summary', 'experience'] }),
+        'POST /templates/mi-cv/style/preview': { template_id: 'mi-cv', version: '7', pages: 1, max_pages: 1, warnings: [] },
+      })
+      renderApp('/plantillas')
+      await openMenuItem(await screen.findByRole('article', { name: 'Mi CV' }), 'Mi CV', 'Ajustar diseño')
+      const dialog = await screen.findByRole('dialog', { name: 'Ajustar «Mi CV»' })
+      await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Resumen' }))
+      expect(within(dialog).getByRole('checkbox', { name: 'Experiencia' })).toBeDisabled()
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Volver a como estaba' }))
+      expect(within(dialog).getByRole('checkbox', { name: 'Resumen' })).toBeChecked()
+      expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeDisabled()
+    })
+
+    it('una plantilla de la app se duplica y se abre el editor de la copia', async () => {
+      let templates = [templateInfo()]
+      const calls = mockApi({
+        ...base,
+        'GET /templates': () => templateList({ templates }),
+        'POST /templates/ats-simple/duplicate': () => {
+          templates = [templateInfo(), templateInfo({ id: 'ats-simple-copia', name: 'ATS sencilla (copia)', origin: 'user', editable: true })]
+          return { template_id: 'ats-simple-copia', name: 'ATS sencilla (copia)' }
+        },
+        'GET /templates/ats-simple-copia/style': styleView({
+          template_id: 'ats-simple-copia',
+          name: 'ATS sencilla (copia)',
+          engine: 'docx',
+          scalable: true,
+          accent_choices: null,
+          photo_slot: false,
+        }),
+      })
+      renderApp('/plantillas')
+      await openMenuItem(await screen.findByRole('article', { name: 'ATS sencilla' }), 'ATS sencilla', 'Duplicar y ajustar')
+      const dialog = await screen.findByRole('dialog', { name: 'Ajustar «ATS sencilla (copia)»' })
+      expect(calls.some((c) => c.path === '/templates/ats-simple/duplicate')).toBe(true)
+      expect(within(dialog).getByRole('slider', { name: 'Tamaño del texto' })).toBeEnabled()
+      expect(within(dialog).getByText('Esta plantilla no tiene hueco de foto')).toBeInTheDocument()
+    })
+
     it('sin datos personales ni imágenes, exportar descarga el fichero', async () => {
       const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
       mockApi({

@@ -289,5 +289,9 @@ def render_pdf(
 ) -> Path:
     """Renderiza la plantilla html (o `file`, p. ej. su carta) y escribe el PDF en `output`."""
     html = render_string(template, context, photo_path, file.name if file else None)
+    # Ajustes del editor (fase 57.9b): la fuente, en una hoja añadida al final.
+    from app.services.documents.template_style import with_style
+
+    html = with_style(html, template.meta.style)
     resolve = resource_resolver(template.path, photo_path)
     return html_to_pdf(html, resolve, output, page_size, on_request, links(context))

@@ -21,6 +21,7 @@ from app.services.documents import (
     service,
     template_admin,
     template_share,
+    template_style,
     templates,
     uploads,
 )
@@ -160,6 +161,38 @@ def export_template(session: SessionDep, template_id: str) -> Response:
         media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="{name}"'},
     )
+
+
+@router.get("/templates/{template_id}/style", operation_id="get_template_style")
+def get_template_style(template_id: str) -> template_style.StyleView:
+    """Lo que se puede ajustar en una plantilla y cómo está ahora (fase 57.9b)."""
+    return template_style.view(template_id)
+
+
+@router.post("/templates/{template_id}/style/preview", operation_id="preview_template_style")
+def preview_template_style(
+    template_id: str, body: template_style.StyleInput
+) -> template_style.StylePreview:
+    """Renderiza la plantilla con los ajustes del editor, sin guardarlos."""
+    return template_style.preview_draft(template_id, body)
+
+
+@router.get(
+    "/templates/{template_id}/style/preview/{version}.png",
+    operation_id="get_template_style_preview",
+    response_class=FileResponse,
+    responses={200: {"content": {"image/png": {}}}},
+)
+def get_template_style_preview(template_id: str, version: str) -> FileResponse:
+    return FileResponse(template_style.draft_png(template_id, version), media_type="image/png")
+
+
+@router.put("/templates/{template_id}/style", operation_id="save_template_style")
+def save_template_style(
+    template_id: str, body: template_style.StyleInput
+) -> template_style.StylePreview:
+    """Guarda los ajustes en una plantilla tuya y rehace su vista previa de la galería."""
+    return template_style.save(template_id, body)
 
 
 @router.post("/templates/import", operation_id="stage_template_import")
