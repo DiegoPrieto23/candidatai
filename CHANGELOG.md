@@ -11,6 +11,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Corregido
+
+- La vista previa de las plantillas integradas hablaba de la candidata de ejemplo en masculino
+  («Me muevo cómodo»).
+
 ## [1.1.0] - 2026-12-20
 
 ### Añadido

@@ -11,11 +11,11 @@
     language: en
     subtitle: Data Engineer · Python · SQL · Snowflake
     summary: >-
-      Data Engineer with over three years building ETL pipelines and, since 2024, analytical models
-      on Snowflake for retail and banking clients. Comfortable between engineering (Python, SQL,
-      orchestration) and business (Power BI, KPI design), keen to join a team that helps Irish
-      retail chains make decisions with data.
+      Data Engineer with over three years in ETL pipelines and, since 2024, analytical models on
+      Snowflake for retail and banking. Comfortable between engineering (Python, SQL) and business
+      (Power BI, KPIs), keen to join a team that helps Irish retail chains make decisions with data.
     # The last sentence repeats the job post word for word, so the demo shows the copied-text warning.
+    # No longer than before: with Linux fonts, one more line pushes the CV onto a second page.
     experience:
       - experience_id: exp-northgate
         bullets:

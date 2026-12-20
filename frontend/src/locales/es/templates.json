@@ -85,7 +85,6 @@
     "useDefault": "Usar por defecto",
     "conflicts": "Reglas que eligen otra plantilla",
     "delete": "Eliminar",
-    "deleteAria": "Eliminar {{name}}",
     "confirmTitle": "¿Eliminar «{{name}}»?",
     "confirmBody": "Se borran la plantilla y el CV subido para crearla. Los CVs ya generados conservan sus PDF y su Word.",
     "confirmDefault": "Es la plantilla por defecto: a partir de ahora la elegirá la app. Se borran la plantilla y el CV subido para crearla. Los CVs ya generados conservan sus PDF y su Word.",

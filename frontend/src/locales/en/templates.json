@@ -85,7 +85,6 @@
     "useDefault": "Use as default",
     "conflicts": "Rules that pick another template",
     "delete": "Delete",
-    "deleteAria": "Delete {{name}}",
     "confirmTitle": "Delete “{{name}}”?",
     "confirmBody": "This deletes the template and the CV you uploaded to create it. CVs already generated keep their PDF and Word files.",
     "confirmDefault": "This is your default template: from now on the app will choose one. This deletes the template and the CV you uploaded to create it. CVs already generated keep their PDF and Word files.",

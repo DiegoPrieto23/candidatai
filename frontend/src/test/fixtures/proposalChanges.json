@@ -288,8 +288,8 @@
   "detail": null,
   "field": "es",
   "chip": false,
-  "before": "Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos analíticos sobre Snowflake para clientes de retail y banca. Me muevo cómodo entre la ingeniería (Python, SQL, orquestación) y el negocio (Power BI, definición de KPIs), y últimamente aplico LLMs a problemas de datos.\n",
-  "after": "Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos analíticos sobre Snowflake para clientes de retail y banca. Me muevo cómodo entre la ingeniería (Python, SQL, orquestación) y el negocio (Power BI, definición de KPIs), y últimamente aplico LLMs a problemas de datos.\n (revisado)",
+  "before": "Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos analíticos sobre Snowflake para clientes de retail y banca. Me muevo cómoda entre la ingeniería (Python, SQL, orquestación) y el negocio (Power BI, definición de KPIs), y últimamente aplico LLMs a problemas de datos.\n",
+  "after": "Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos analíticos sobre Snowflake para clientes de retail y banca. Me muevo cómoda entre la ingeniería (Python, SQL, orquestación) y el negocio (Power BI, definición de KPIs), y últimamente aplico LLMs a problemas de datos.\n (revisado)",
   "editable": true,
   "case": "edit"
  },
@@ -317,7 +317,7 @@
   "field": "es",
   "chip": false,
   "before": null,
-  "after": "Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos analíticos sobre Snowflake para clientes de retail y banca. Me muevo cómodo entre la ingeniería (Python, SQL, orquestación) y el negocio (Power BI, definición de KPIs), y últimamente aplico LLMs a problemas de datos.\n",
+  "after": "Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos analíticos sobre Snowflake para clientes de retail y banca. Me muevo cómoda entre la ingeniería (Python, SQL, orquestación) y el negocio (Power BI, definición de KPIs), y últimamente aplico LLMs a problemas de datos.\n",
   "editable": true,
   "case": "new"
  },

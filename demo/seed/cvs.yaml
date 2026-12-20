@@ -11,11 +11,11 @@
     language: es
     subtitle: Data Engineer · Python · SQL · Snowflake
     summary: >-
-      Data Engineer con más de tres años construyendo pipelines ETL y, desde 2024, modelos
-      analíticos sobre Snowflake para clientes de retail y banca. Cómoda entre la ingeniería (Python,
-      SQL, orquestación) y el negocio (Power BI, KPIs), con ganas de ayudar a cadenas de distribución
-      gallegas a tomar decisiones con datos.
+      Data Engineer con más de tres años en pipelines ETL y, desde 2024, modelos analíticos sobre
+      Snowflake para retail y banca. Cómoda entre la ingeniería (Python, SQL) y el negocio (Power BI,
+      KPIs), con ganas de ayudar a cadenas de distribución gallegas a tomar decisiones con datos.
     # La última frase repite la oferta tal cual, para que la demo enseñe el aviso de frases copiadas.
+    # No más largo que antes: con las fuentes de Linux, una línea más pasa el CV a dos páginas.
     experience:
       - experience_id: exp-norteconsulting
         bullets:
