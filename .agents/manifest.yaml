@@ -101,6 +101,7 @@ policy:
     - mcp:get_training_plan
     # Fase 57.5: lee las ideas de proyecto (guardarlas o marcarlas sigue preguntando).
     - mcp:get_project_ideas
+    - mcp:get_profile_meter
   # Rutas (relativas a la raíz, con comodines) que ningún agente lee o edita.
   deny_read: [.env, .env.*, data/browser-profile/**]
   deny_edit: [data/browser-profile/**]
@@ -246,7 +247,7 @@ targets:
       # Fase 25.2: revisa tu perfil y lee tus enlaces públicos; editar data/profile.yaml sigue pidiendo permiso.
       expand:
         argument-hint: "[nada para revisar el perfil y leer sus enlaces, «sin enlaces» para solo revisarlo, o URLs públicas: GitHub, portfolio, Kaggle, Scholar]"
-        allowed-tools: ["read", "web", "cai_profile_cli"]
+        allowed-tools: ["read", "web", "cai_profile_cli", "mcp:get_profile_meter"]
       daily-summary:
         allowed-tools: ["mcp:get_status", "mcp:list_followups_due", "mcp:list_upcoming", "mcp:list_jobs"]
       handle-requests:                   # fase 19: la cola de encargos que deja la UI

@@ -684,5 +684,81 @@
     "creative": "Diseño, Software creativo, Producción, Comunicación",
     "industry": "Producción, Mantenimiento, Calidad, Seguridad",
     "hospitality": "Atención al cliente, Cocina, Gestión, Idiomas"
+  },
+  "meter": {
+    "title": "Perfil completo",
+    "ringLabel": "Perfil completo al {{score}} %",
+    "first": "Qué mejorar primero",
+    "allDone": "Nada pendiente: el perfil tiene todo lo que se mide aquí.",
+    "goTo": "Ir a {{block}}",
+    "help": "Pedir ayuda",
+    "skip": "No aplica",
+    "skipLabel": "No aplica: {{item}}",
+    "unskip": "Volver a contar",
+    "skipped_one": "{{count}} punto marcado «No aplica»",
+    "skipped_other": "{{count}} puntos marcados «No aplica»",
+    "gain_one": "Sube {{count}} punto",
+    "gain_other": "Sube {{count}} puntos",
+    "languages": {
+      "es": "español",
+      "en": "inglés"
+    },
+    "checks": {
+      "summary": {
+        "empty": "Resumen vacío",
+        "missing": "Falta el resumen en {{languages}}",
+        "hint": "lo primero que se lee del perfil"
+      },
+      "experience_achievements": {
+        "title_one": "{{count}} de {{total}} experiencias sin logros",
+        "title_other": "{{count}} de {{total}} experiencias sin logros",
+        "hint": "cada puesto, con lo que se consiguió en él"
+      },
+      "achievement_figures": {
+        "title_one": "{{count}} de {{total}} logros sin cifra",
+        "title_other": "{{count}} de {{total}} logros sin cifra",
+        "hint": "un número (%, tiempo, volumen) hace creíble el logro"
+      },
+      "skills": {
+        "title_one": "Pocas skills: {{count}} de {{total}} recomendadas",
+        "title_other": "Pocas skills: {{count}} de {{total}} recomendadas",
+        "hint": "las que se usan en el trabajo, con su nivel"
+      },
+      "languages": {
+        "title": "Sin idiomas",
+        "hint": "con su nivel"
+      },
+      "education": {
+        "title": "Sin formación",
+        "hint": "títulos y centros"
+      },
+      "stories": {
+        "none": "Sin historias STAR",
+        "few_one": "Solo {{count}} historia STAR de {{total}} recomendadas",
+        "few_other": "Solo {{count}} historias STAR de {{total}} recomendadas",
+        "hint": "sirven para entrevistas y cartas"
+      },
+      "project_links": {
+        "title_one": "{{count}} de {{total}} proyectos sin enlace",
+        "title_other": "{{count}} de {{total}} proyectos sin enlace",
+        "hint": "repositorio, demo o publicación"
+      },
+      "certification_links": {
+        "title_one": "{{count}} de {{total}} certificaciones sin enlace de verificación",
+        "title_other": "{{count}} de {{total}} certificaciones sin enlace de verificación",
+        "hint": "el enlace que la acredita"
+      },
+      "public_link": {
+        "technology": "Sin GitHub ni portfolio",
+        "creative": "Sin portfolio",
+        "other": "Sin LinkedIn ni otro enlace profesional",
+        "hint": "un enlace donde se vea el trabajo"
+      },
+      "credential": {
+        "title": "Sin colegiación ni habilitación",
+        "hint": "si la profesión la pide, con su número"
+      }
+    },
+    "allSkipped": "Todo está marcado «No aplica»: no queda nada que medir."
   }
 }

@@ -13,6 +13,12 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Añadido
 
+- **Medidor del perfil.** En «Mi perfil», lo completo que está el perfil (de 0 a 100) y qué mejorar
+  primero: logros sin cifra, experiencias sin logros, resumen vacío, pocas historias STAR,
+  proyectos o certificaciones sin enlace… Lo calcula la app, sin agente, con pesos según el sector
+  (GitHub no cuenta fuera de tecnología; la colegiación, donde se suele pedir). Cada punto dice
+  cuánto sube, lleva a su bloque y ofrece la ayuda del agente cuando la hay; «No aplica» lo deja de
+  contar. «Mejorar el contenido del perfil» empieza por ahí.
 - **Sugerencias rápidas al corregir el CV o la carta.** Junto a «Qué corregir», botones agrupados
   en extensión, tono y contenido («Más corto», «Que ocupe 1 página», «Destacar los logros con
   cifras», «Más formal»…) que rellenan la petición en el idioma del documento; se combinan, se

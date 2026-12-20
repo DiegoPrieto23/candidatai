@@ -508,7 +508,8 @@ ACTIONS: dict[ActionId, Action] = {
         "(logros más concretos, huecos, datos que faltan) y, con los enlaces públicos de mi "
         "perfil, proyectos, skills, logros y certificaciones.",
         # Fase 51.3: cada página de sus enlaces se pregunta en el portal; lo que salga, propuesto.
-        background=("get_context", *PROFILE_PROPOSE),
+        # Fase 57.7: el medidor del perfil, para empezar por lo que más falta.
+        background=("get_context", "get_profile_meter", *PROFILE_PROPOSE),
         web="ask",
     ),
     # «Mi perfil» sin perfil: crearlo desde el CV que se sube ahí (`data/documentos/cv/`).

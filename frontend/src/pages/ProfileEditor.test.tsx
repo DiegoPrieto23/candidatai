@@ -1447,3 +1447,70 @@ describe('Mi perfil: nombre del fichero al descargar (fase 57.1)', () => {
     expect(within(cv).queryByRole('list', { name: 'Así quedan los ficheros' })).not.toBeInTheDocument()
   })
 })
+
+describe('Medidor del perfil (fase 57.7)', () => {
+  const check = (id: string, changes: Record<string, unknown> = {}) => ({
+    id,
+    status: 'todo',
+    weight: 10,
+    done: 0,
+    total: 1,
+    gain: 5,
+    block: 'personal',
+    action: null,
+    missing: [],
+    ...changes,
+  })
+  const meter = (changes: Record<string, unknown> = {}) => ({
+    score: 68,
+    sector: 'technology',
+    checks: [
+      check('achievement_figures', { done: 7, total: 11, gain: 9, block: 'experience', action: 'expand' }),
+      check('stories', { done: 0, total: 3, gain: 8, block: 'stories', action: 'propose-stories' }),
+      check('languages', { status: 'ok', done: 1, gain: 0, block: 'languages' }),
+      check('credential', { status: 'not_applicable', gain: 0, block: 'certifications' }),
+    ],
+    top: ['achievement_figures', 'stories'],
+    not_applicable: 1,
+    counted: 3,
+    ...changes,
+  })
+
+  it('enseña el porcentaje y lo primero que mejorar, lleva a su bloque y marca «No aplica»', async () => {
+    const calls = mockApi({
+      ...BASE,
+      'GET /profile/meter': meter(),
+      'POST /profile/meter/stories/not-applicable': meter({ top: ['achievement_figures'] }),
+      'POST /profile/meter/credential/not-applicable': meter(),
+    })
+    renderApp('/perfil')
+    const card = await screen.findByRole('region', { name: 'Perfil completo' })
+    expect(within(card).getByRole('progressbar', { name: 'Perfil completo al 68 %' })).toBeInTheDocument()
+    expect(within(card).getByText('4 de 11 logros sin cifra')).toBeInTheDocument()
+    expect(within(card).getByText('Sube 9 puntos')).toBeInTheDocument()
+    expect(within(card).getByText('Sin historias STAR')).toBeInTheDocument()
+    expect(within(card).queryByText('Sin idiomas')).not.toBeInTheDocument() // ya está bien
+    expect(within(card).getAllByRole('button', { name: 'Pedir ayuda' })).toHaveLength(2)
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Ir a Historias STAR' }))
+    expect(await screen.findByRole('tab', { name: 'Experiencia y formación', selected: true })).toBeInTheDocument()
+
+    await userEvent.click(within(card).getByRole('button', { name: 'No aplica: Sin historias STAR' }))
+    await waitFor(() =>
+      expect(calls.find((c) => c.path === '/profile/meter/stories/not-applicable')?.body).toEqual({ not_applicable: true }),
+    )
+
+    await userEvent.click(within(card).getByRole('button', { name: '1 punto marcado «No aplica»' }))
+    await userEvent.click(within(card).getByRole('button', { name: 'Volver a contar' }))
+    await waitFor(() =>
+      expect(calls.find((c) => c.path === '/profile/meter/credential/not-applicable')?.body).toEqual({ not_applicable: false }),
+    )
+  })
+
+  it('sin nada pendiente lo dice', async () => {
+    mockApi({ ...BASE, 'GET /profile/meter': meter({ score: 100, top: [], checks: [], not_applicable: 0, counted: 5 }) })
+    renderApp('/perfil')
+    const card = await screen.findByRole('region', { name: 'Perfil completo' })
+    expect(within(card).getByText(/Nada pendiente/)).toBeInTheDocument()
+  })
+})

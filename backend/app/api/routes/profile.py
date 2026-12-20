@@ -17,7 +17,14 @@ from app.agent_interface.errors import ToolError
 from app.api.deps import EmptyBody, SessionDep, require_ui, require_ui_read
 from app.core.config import get_settings
 from app.services import profile as profiles
-from app.services import profile_editor, profile_history, profile_reset, search_titles, sectors
+from app.services import (
+    profile_editor,
+    profile_history,
+    profile_meter,
+    profile_reset,
+    search_titles,
+    sectors,
+)
 from app.services import profile_suggestions as suggestions
 from app.services.documents import photo
 from app.services.profile import ProfileSection
@@ -386,3 +393,29 @@ def discard_profile_suggestion(
 ) -> suggestions.PendingSuggestions:
     suggestions.resolve(session, suggestion_id, "discarded")
     return suggestions.pending(session)
+
+
+class NotApplicableBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    not_applicable: bool = Field(description="`true`: deja de contar; `false`: vuelve a contar.")
+
+
+@router.get("/profile/meter", operation_id="get_profile_meter")
+def get_profile_meter(session: SessionDep) -> profile_meter.ProfileMeter:
+    """Fase 57.7: lo completo que está el perfil y qué mejorar primero (sin agente)."""
+    profile_reset.ensure_current(session)
+    return profile_meter.get_meter(session)
+
+
+@router.post(
+    "/profile/meter/{check}/not-applicable",
+    operation_id="set_profile_meter_not_applicable",
+    dependencies=[Depends(require_ui)],
+)
+def set_profile_meter_not_applicable(
+    session: SessionDep, check: profile_meter.CheckId, body: NotApplicableBody
+) -> profile_meter.ProfileMeter:
+    """«No aplica» en una comprobación del medidor, o volver a contarla. Solo el usuario."""
+    profile_meter.set_not_applicable(session, check, body.not_applicable)
+    return profile_meter.get_meter(session)

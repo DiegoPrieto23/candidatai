@@ -12,6 +12,13 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Added
 
+- **Profile meter.** In "My profile", how complete your profile is (0 to 100) and what to improve
+  first: achievements without a figure, jobs without achievements, an empty summary, few STAR
+  stories, projects or certifications without a link… The app works it out, with no agent, with
+  weights for your sector (GitHub does not count outside technology; a professional registration,
+  where it is usually required). Each item says how much it adds, takes you to its block and offers
+  your agent's help when there is any; "Does not apply" stops counting it. "Improve my profile"
+  starts there.
 - **Quick suggestions when correcting the CV or the letter.** Next to "What to correct", buttons
   grouped by length, tone and content ("Shorter", "Fit on 1 page", "Highlight achievements with
   figures", "More formal"…) fill in the request in the language of the document; combine them,

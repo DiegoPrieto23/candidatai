@@ -24318,6 +24318,244 @@
         }
       }
     },
+    "/profile/meter": {
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Get Profile Meter",
+        "description": "Fase 57.7: lo completo que está el perfil y qué mejorar primero (sin agente).",
+        "operationId": "get_profile_meter",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileMeter"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile/meter/{check}/not-applicable": {
+      "post": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Set Profile Meter Not Applicable",
+        "description": "«No aplica» en una comprobación del medidor, o volver a contarla. Solo el usuario.",
+        "operationId": "set_profile_meter_not_applicable",
+        "parameters": [
+          {
+            "name": "check",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "summary",
+                "experience_achievements",
+                "achievement_figures",
+                "skills",
+                "languages",
+                "education",
+                "stories",
+                "project_links",
+                "certification_links",
+                "public_link",
+                "credential"
+              ],
+              "type": "string",
+              "title": "Check"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotApplicableBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileMeter"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/skills/gaps": {
       "get": {
         "tags": [
@@ -41078,6 +41316,101 @@
         ],
         "title": "MessageDraftOut"
       },
+      "MeterCheck": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "experience_achievements",
+              "achievement_figures",
+              "skills",
+              "languages",
+              "education",
+              "stories",
+              "project_links",
+              "certification_links",
+              "public_link",
+              "credential"
+            ],
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "todo",
+              "not_applicable"
+            ],
+            "title": "Status"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "gain": {
+            "type": "integer",
+            "title": "Gain"
+          },
+          "block": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "experience",
+              "skills",
+              "languages",
+              "education",
+              "stories",
+              "projects",
+              "certifications"
+            ],
+            "title": "Block"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "expand",
+                  "translate-summary",
+                  "propose-stories"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "weight",
+          "done",
+          "total",
+          "gain",
+          "block"
+        ],
+        "title": "MeterCheck"
+      },
       "MethodCount": {
         "properties": {
           "method": {
@@ -42156,6 +42489,21 @@
           "all_day"
         ],
         "title": "NextMilestone"
+      },
+      "NotApplicableBody": {
+        "properties": {
+          "not_applicable": {
+            "type": "boolean",
+            "title": "Not Applicable",
+            "description": "`true`: deja de contar; `false`: vuelve a contar."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "not_applicable"
+        ],
+        "title": "NotApplicableBody"
       },
       "NoteOut": {
         "properties": {
@@ -43623,6 +43971,82 @@
           "reason"
         ],
         "title": "ProfileIssue"
+      },
+      "ProfileMeter": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "technology",
+                  "health",
+                  "engineering",
+                  "education",
+                  "business",
+                  "sales",
+                  "creative",
+                  "industry",
+                  "hospitality",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/MeterCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "top": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "experience_achievements",
+                "achievement_figures",
+                "skills",
+                "languages",
+                "education",
+                "stories",
+                "project_links",
+                "certification_links",
+                "public_link",
+                "credential"
+              ]
+            },
+            "type": "array",
+            "title": "Top"
+          },
+          "not_applicable": {
+            "type": "integer",
+            "title": "Not Applicable"
+          },
+          "counted": {
+            "type": "integer",
+            "title": "Counted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "sector",
+          "checks",
+          "top",
+          "not_applicable",
+          "counted"
+        ],
+        "title": "ProfileMeter"
       },
       "ProfileSkillOption": {
         "properties": {

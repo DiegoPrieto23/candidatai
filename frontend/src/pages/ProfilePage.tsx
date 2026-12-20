@@ -13,6 +13,7 @@ import { HistoryTab } from '@/components/profile/HistoryTab'
 import { CertificationsBlock, EducationBlock, ExtraSectionsBlock, ProjectsBlock } from '@/components/profile/ItemsBlocks'
 import { PersonalBlock } from '@/components/profile/PersonalBlock'
 import { PhotoBlock } from '@/components/profile/PhotoBlock'
+import { ProfileMeter } from '@/components/profile/ProfileMeter'
 import { SectorBlock } from '@/components/profile/SectorBlock'
 import { SearchCountryBlock } from '@/components/profile/SearchCountryBlock'
 import { LanguagesBlock, SkillsBlock } from '@/components/profile/SkillsBlock'
@@ -175,10 +176,22 @@ function Editor() {
   const { t } = useTranslation('profileEditor')
   const [tab, setTab] = useState<Tab>('about')
   const goTo = useGoTo(setTab)
+  const place = usePlace()
+  const { state } = useProfileState()
   const hidden = 'data-[state=inactive]:hidden'
   return (
     <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="gap-4">
       <FileIssues onGo={goTo} />
+      {/* Fase 57.7: con el perfil de ejemplo no se mide (no es el del usuario). */}
+      {state.state !== 'example' && (
+        <ProfileMeter
+          fileHash={state.file_hash}
+          onGo={(block) => {
+            const target = place(block)
+            if (target) goTo(target)
+          }}
+        />
+      )}
       {/* En móvil, la fila se desplaza en vez de partirse en dos. */}
       <TabsList className="scroll-row w-full justify-start gap-1">
         {TABS.map((name) => (

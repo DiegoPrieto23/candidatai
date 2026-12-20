@@ -3917,6 +3917,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/meter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Profile Meter
+         * @description Fase 57.7: lo completo que está el perfil y qué mejorar primero (sin agente).
+         */
+        get: operations["get_profile_meter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/meter/{check}/not-applicable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Profile Meter Not Applicable
+         * @description «No aplica» en una comprobación del medidor, o volver a contarla. Solo el usuario.
+         */
+        post: operations["set_profile_meter_not_applicable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/skills/gaps": {
         parameters: {
             query?: never;
@@ -8997,6 +9037,39 @@ export interface components {
             /** Attachments */
             attachments?: string[] | null;
         };
+        /** MeterCheck */
+        MeterCheck: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "summary" | "experience_achievements" | "achievement_figures" | "skills" | "languages" | "education" | "stories" | "project_links" | "certification_links" | "public_link" | "credential";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "todo" | "not_applicable";
+            /** Weight */
+            weight: number;
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
+            /** Gain */
+            gain: number;
+            /**
+             * Block
+             * @enum {string}
+             */
+            block: "personal" | "experience" | "skills" | "languages" | "education" | "stories" | "projects" | "certifications";
+            /** Action */
+            action?: ("expand" | "translate-summary" | "propose-stories") | null;
+            /**
+             * Missing
+             * @default []
+             */
+            missing: string[];
+        };
         /** MethodCount */
         MethodCount: {
             /**
@@ -9354,6 +9427,14 @@ export interface components {
             starts_at: string;
             /** All Day */
             all_day: boolean;
+        };
+        /** NotApplicableBody */
+        NotApplicableBody: {
+            /**
+             * Not Applicable
+             * @description `true`: deja de contar; `false`: vuelve a contar.
+             */
+            not_applicable: boolean;
         };
         /** NoteOut */
         NoteOut: {
@@ -9883,6 +9964,21 @@ export interface components {
             received: string | null;
             /** Reason */
             reason: string;
+        };
+        /** ProfileMeter */
+        ProfileMeter: {
+            /** Score */
+            score: number;
+            /** Sector */
+            sector: ("technology" | "health" | "engineering" | "education" | "business" | "sales" | "creative" | "industry" | "hospitality" | "other") | null;
+            /** Checks */
+            checks: components["schemas"]["MeterCheck"][];
+            /** Top */
+            top: ("summary" | "experience_achievements" | "achievement_figures" | "skills" | "languages" | "education" | "stories" | "project_links" | "certification_links" | "public_link" | "credential")[];
+            /** Not Applicable */
+            not_applicable: number;
+            /** Counted */
+            counted: number;
         };
         /** ProfileSkillOption */
         ProfileSkillOption: {
@@ -32367,6 +32463,196 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PendingSuggestions"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_profile_meter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileMeter"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_profile_meter_not_applicable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check: "summary" | "experience_achievements" | "achievement_figures" | "skills" | "languages" | "education" | "stories" | "project_links" | "certification_links" | "public_link" | "credential";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotApplicableBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileMeter"];
                 };
             };
             /** @description Unauthorized */

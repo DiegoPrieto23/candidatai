@@ -2047,6 +2047,31 @@ export type StyleSample = Schemas['StyleSampleInfo']
 export type SourceDocument = Schemas['SourceDocumentInfo']
 export type SourceDocumentFolder = SourceDocument['folder']
 
+export type ProfileMeter = Schemas['ProfileMeter']
+export type MeterCheck = Schemas['MeterCheck']
+
+/** Fase 57.7: el medidor del perfil. Va con el `file_hash`: cada guardado lo vuelve a pedir. */
+export function useProfileMeter(fileHash: string | null | undefined) {
+  return useQuery({
+    queryKey: ['profile', 'meter', fileHash ?? null] as const,
+    queryFn: () => unwrap(api.GET('/profile/meter')),
+  })
+}
+
+export function useSetMeterNotApplicable() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ check, value }: { check: MeterCheck['id']; value: boolean }) =>
+      unwrap(
+        api.POST('/profile/meter/{check}/not-applicable', {
+          params: { path: { check } },
+          body: { not_applicable: value },
+        }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['profile', 'meter'] }),
+  })
+}
+
 /** El perfil del fichero tal cual (con contacto, sin `private`) y su `file_hash`. */
 export function useEditableProfile() {
   return useQuery({

@@ -59,6 +59,7 @@ from app.services import (
     portal_catalog,
     portal_pages,
     profile,
+    profile_meter,
     profile_proposals,
     profile_reset,
     profile_suggestions,
@@ -1187,6 +1188,13 @@ def _save_fit_assessment(
     )
 
 
+def _get_profile_meter(
+    session: Session, _args: NoInput, _ctx: CallContext
+) -> profile_meter.ProfileMeter:
+    profile_reset.ensure_current(session)
+    return profile_meter.get_meter(session)
+
+
 def _get_profile(
     session: Session, args: GetProfileInput, _ctx: CallContext
 ) -> profile.PublicProfile:
@@ -1661,6 +1669,19 @@ TOOLS: tuple[ToolSpec, ...] = (
         handler=_get_profile,
         cli=CliSpec(path=("profile", "show")),
         audit_fields=("sections",),
+    ),
+    ToolSpec(
+        name="get_profile_meter",
+        description=(
+            "Lo completo que está el perfil (0-100) y qué mejorar primero, calculado por la "
+            "app con pesos según el sector: cada comprobación con su `id`, cuántos la cumplen "
+            "de cuántos, lo que sube el porcentaje (`gain`), el bloque donde se arregla y la "
+            "acción que ayuda. Las marcadas «No aplica» no cuentan: no las propongas."
+        ),
+        input_model=NoInput,
+        output_model=profile_meter.ProfileMeter,
+        handler=_get_profile_meter,
+        cli=CliSpec(path=("profile", "meter")),
     ),
     ToolSpec(
         name="get_context",

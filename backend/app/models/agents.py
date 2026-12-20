@@ -214,7 +214,8 @@ class AgentPreference(Base):
     `tier_undo` (`key` = acción: las preferencias por acción de antes de aplicar un nivel). Fase
     25.4: `setting` (`key="assess_min_score"`: el umbral de la valoración en segundo plano, el
     número en `model`), y también `extra_matching` y `browse_max_offers` (las ofertas por
-    portal de las plataformas nuevas, de «Buscar ofertas»).
+    portal de las plataformas nuevas, de «Buscar ofertas»). Fase 57.7: `profile_meter` (`key` = una
+    comprobación del medidor del perfil marcada «No aplica», `model = "not_applicable"`).
     """
 
     __tablename__ = "agent_preferences"

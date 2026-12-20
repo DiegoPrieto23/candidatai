@@ -202,6 +202,7 @@ def test_no_agent_tool_or_command_writes_the_profile() -> None:
     assert commands <= {
         "validate", "import", "diff", "init", "show", "suggest",
         "sources", "read-source", "propose-create", "propose",
+        "meter",  # fase 57.7: solo lee el medidor
     }  # fmt: skip
 
 

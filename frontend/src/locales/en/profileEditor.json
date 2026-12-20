@@ -684,5 +684,81 @@
     "creative": "Design, Creative software, Production, Communication",
     "industry": "Production, Maintenance, Quality, Safety",
     "hospitality": "Customer service, Kitchen, Management, Languages"
+  },
+  "meter": {
+    "title": "Profile complete",
+    "ringLabel": "Profile {{score}}% complete",
+    "first": "What to improve first",
+    "allDone": "Nothing pending: the profile has everything measured here.",
+    "goTo": "Go to {{block}}",
+    "help": "Ask for help",
+    "skip": "Does not apply",
+    "skipLabel": "Does not apply: {{item}}",
+    "unskip": "Count it again",
+    "skipped_one": "{{count}} item marked «Does not apply»",
+    "skipped_other": "{{count}} items marked «Does not apply»",
+    "gain_one": "Adds {{count}} point",
+    "gain_other": "Adds {{count}} points",
+    "languages": {
+      "es": "Spanish",
+      "en": "English"
+    },
+    "checks": {
+      "summary": {
+        "empty": "Empty summary",
+        "missing": "Summary missing in {{languages}}",
+        "hint": "the first thing read in the profile"
+      },
+      "experience_achievements": {
+        "title_one": "{{count}} of {{total}} jobs without achievements",
+        "title_other": "{{count}} of {{total}} jobs without achievements",
+        "hint": "each role, with what was achieved in it"
+      },
+      "achievement_figures": {
+        "title_one": "{{count}} of {{total}} achievements without a figure",
+        "title_other": "{{count}} of {{total}} achievements without a figure",
+        "hint": "a number (%, time, volume) makes an achievement credible"
+      },
+      "skills": {
+        "title_one": "Few skills: {{count}} of {{total}} recommended",
+        "title_other": "Few skills: {{count}} of {{total}} recommended",
+        "hint": "the ones used at work, with their level"
+      },
+      "languages": {
+        "title": "No languages",
+        "hint": "with their level"
+      },
+      "education": {
+        "title": "No education",
+        "hint": "degrees and institutions"
+      },
+      "stories": {
+        "none": "No STAR stories",
+        "few_one": "Only {{count}} STAR story of {{total}} recommended",
+        "few_other": "Only {{count}} STAR stories of {{total}} recommended",
+        "hint": "useful for interviews and letters"
+      },
+      "project_links": {
+        "title_one": "{{count}} of {{total}} projects without a link",
+        "title_other": "{{count}} of {{total}} projects without a link",
+        "hint": "repository, demo or publication"
+      },
+      "certification_links": {
+        "title_one": "{{count}} of {{total}} certifications without a verification link",
+        "title_other": "{{count}} of {{total}} certifications without a verification link",
+        "hint": "the link that proves it"
+      },
+      "public_link": {
+        "technology": "No GitHub or portfolio",
+        "creative": "No portfolio",
+        "other": "No LinkedIn or other professional link",
+        "hint": "a link where the work can be seen"
+      },
+      "credential": {
+        "title": "No professional registration or licence",
+        "hint": "if the profession requires it, with its number"
+      }
+    },
+    "allSkipped": "Everything is marked «Does not apply»: there is nothing left to measure."
   }
 }

@@ -181,3 +181,6 @@ approval_mode = "approve"
 
 [mcp_servers.candidatai.tools.get_project_ideas]
 approval_mode = "approve"
+
+[mcp_servers.candidatai.tools.get_profile_meter]
+approval_mode = "approve"
