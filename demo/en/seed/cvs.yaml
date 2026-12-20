@@ -13,7 +13,9 @@
     summary: >-
       Data Engineer with over three years building ETL pipelines and, since 2024, analytical models
       on Snowflake for retail and banking clients. Comfortable between engineering (Python, SQL,
-      orchestration) and business (Power BI, KPI design), and applying LLMs to data problems.
+      orchestration) and business (Power BI, KPI design), keen to join a team that helps Irish
+      retail chains make decisions with data.
+    # The last sentence repeats the job post word for word, so the demo shows the copied-text warning.
     experience:
       - experience_id: exp-northgate
         bullets:

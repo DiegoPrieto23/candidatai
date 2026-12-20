@@ -210,3 +210,23 @@ def test_letter_render_carries_the_warning(session: Session, approved_job: Job) 
     result = letter.save_cover_letter(session, approved_job.id, letter_content)
     found = [w for w in result.render.warnings if w.code == "copied_from_offer"]
     assert found and found[0].location == CopiedLocation(section="paragraph", item=1)
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_the_demo_cv_shows_the_copied_warning(lang: str) -> None:
+    """La demo siembra a propósito una frase de la oferta en el resumen del primer CV."""
+    from app.core.config import REPO_ROOT
+    from app.schemas.llm_io import JobExtraction as Extraction
+    from app.services import demo
+
+    plan = demo.load_cv_jobs(lang)[0]
+    job = plan["job"]
+    folder = demo.demo_dir(lang)
+    profile = profile_service.load_from_yaml(folder / "profile.example.yaml")
+    text = (REPO_ROOT / job["text_file"]).read_text(encoding="utf-8")
+    extraction = Extraction.model_validate_json(
+        (REPO_ROOT / job["extraction_file"]).read_text(encoding="utf-8")
+    )
+    content = CvContent.model_validate(plan["content"])
+    found = copied.cv_warnings(content, profile, job["title"], text, extraction)
+    assert [w.code for w in found] == ["copied_from_offer"]

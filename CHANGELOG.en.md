@@ -106,6 +106,8 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ### Changed
 
+- **The demo shows the copied-text warning.** The sample CV for the Data Engineer job repeats a
+  sentence from the job post word for word, so the warning can be seen without generating anything.
 - **Discard** in the Inbox saves all the chosen jobs at once and **Undo** puts them back exactly as
   they were.
 - The Inbox shows and sorts by the **posting date** ("3 days ago", with "~" when approximate)

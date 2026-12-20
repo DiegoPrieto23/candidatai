@@ -103,6 +103,8 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ### Cambiado
 
+- **La demo enseña el aviso de frases copiadas.** El CV de ejemplo de la oferta de Data Engineer
+  repite una frase de la oferta tal cual, para ver el aviso sin generar nada.
 - «Descartar» de la Bandeja guarda todas las ofertas elegidas de una vez y «Deshacer» las devuelve
   tal como estaban.
 - La Bandeja enseña y ordena por la **fecha de publicación** («hace 3 días», con «~» si es

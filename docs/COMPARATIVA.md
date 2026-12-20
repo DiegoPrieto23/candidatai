@@ -115,6 +115,9 @@ tres proyectos han llegado a lo mismo: `GEMINI.md` vacío o de paso, y Antigravi
 
 ## Funciones, una a una
 
+Las filas marcadas con † se añadieron el 20 de diciembre de 2026 con lo nuevo de CandidatAI; en
+ellas no se han vuelto a revisar los otros dos (—).
+
 ### Entrada de ofertas
 
 | Función | CandidatAI | AI Job Search | career-ops |
@@ -156,6 +159,7 @@ tres proyectos han llegado a lo mismo: `GEMINI.md` vacío o de paso, y Antigravi
 | ¿Acierta el encaje? (calibración con resultados) | ✅ | ✅ `/setup` recalibra con lo que llegó a entrevista | ✅ `calibrate` |
 | Aprender reglas de las sesiones | 🟡 `review-search` propone cambios, sin tocar nada | ❌ | ✅ `retro` propone reglas que `learn.mjs` aplica con tu OK |
 | Huecos de skills agregados y plan de formación | ✅ | ✅ `/upskill` | ✅ |
+| Ideas de proyectos para cubrir los huecos † | ✅ en el plan de formación: 1 o 2 por hueco, con tiempo, entregable y cómo ponerlas en el perfil | — | — |
 | Valorar un curso o un proyecto | ✅ `training-plan` | ❌ | ✅ |
 | Títulos cercanos para ampliar la búsqueda | ✅ `broaden-search` | ✅ `/setup --section search` | ✅ |
 | Evaluación en lote en paralelo | 🟡 hasta 4 ejecuciones a la vez; cada lote es una ejecución | ✅ `/rank` | ✅ `batch` con varios workers |
@@ -169,11 +173,16 @@ tres proyectos han llegado a lo mismo: `GEMINI.md` vacío o de paso, y Antigravi
 | Formatos | Word + PDF (docx) o PDF (html) | PDF con LaTeX | PDF con HTML, Markdown, LaTeX para Overleaf |
 | **Tu propio diseño como plantilla** (Word, PDF, imagen, Canva) | ✅ `import-cv-template` | 🟡 LaTeX o Typst con `/add-template` | 🟡 tu `resume.tex` |
 | Foto, color y secciones por oferta sin gastar agente | ✅ | ❌ | ❌ |
+| Ajustar el diseño de una plantilla con vista previa † | ✅ color, letra, foto y secciones (y tamaño y márgenes en las de Word), sin tocar su código | — | — |
+| Compartir plantillas en un fichero † | ✅ exportar e importar `.cai-template`, con comprobación de datos personales | — | — |
 | Foto según el país | ✅ | ❌ | 🟡 tamaño de papel según el país |
 | Fijar secciones para que el agente no las toque | ❌ | ❌ | ✅ |
 | Corregir un CV ya hecho con tus palabras, con versiones y «Volver» | ✅ `correct-cv`, que solo toca lo pedido y lo verifica | 🟡 pidiéndoselo al agente | 🟡 «CV studio» en la web |
 | Editar tú el texto del CV sin agente | ✅ con avisos de lo que el perfil no respalda | 🟡 editando el LaTeX | ✅ editor en la web |
 | Frases hechas que no escribiste tú | 🟡 el verificador las señala | ❌ | ✅ el PDF se para si aparecen (`1.39.0`) |
+| Frases copiadas tal cual de la oferta † | ✅ aviso sin IA en el CV y la carta, con dónde está cada una | — | — |
+| Pedir una corrección con sugerencias de un clic † | ✅ «más corto», «más formal»… en el CV y la carta | — | — |
+| Nombre del PDF al descargar † | ✅ `Nombre_Apellidos_CV_Empresa.pdf`, con patrón propio | — | — |
 | Control de páginas | ✅ aviso `too_long` | ✅ páginas exactas y recorte por relevancia | 🟡 |
 | Verificar la maquetación del PDF | ✅ cinco avisos con página y arreglo, en CV y carta | ✅ `verify_layout.py` | 🟡 `verify-cv-structure` |
 | Comprobación ATS del texto del PDF | ✅ cobertura de keywords | ✅ | ✅ `verify-ats` (y en la web) |
@@ -188,6 +197,7 @@ tres proyectos han llegado a lo mismo: `GEMINI.md` vacío o de paso, y Antigravi
 | Enviar | ✅ **solo tras tu confirmación** (token de un uso) | 🚫 | 🚫 |
 | Paquete de candidatura y archivo de lo enviado | ✅ | ✅ | ✅ |
 | Kanban de procesos | ✅ solo se mueve con eventos | ❌ | 🟡 TUI y web |
+| Aviso de candidaturas previas en la misma empresa † | ✅ en la revisión rápida y la ficha, con su etapa, y su número en la Bandeja | — | — |
 | Pruebas técnicas y plazos | ✅ hitos con fecha en la ficha y el calendario | ❌ | ✅ `assessment-log` |
 | Calendario `.ics` | ✅ un `.ics` por hito y feed para Google Calendar | ❌ | 🟡 lee el `.ics` de una invitación |
 | Leer una invitación de entrevista y lo que pide | 🟡 la respuesta clasificada propone el hito | ❌ | ✅ `invite-match` (sin IA, grabación, cámara, panel) y borrador para aclararlo |
@@ -226,6 +236,8 @@ tres proyectos han llegado a lo mismo: `GEMINI.md` vacío o de paso, y Antigravi
 | Lanzar el agente desde la UI (terminal o segundo plano) | ✅ | ❌ | 🟡 workers en la web |
 | Cola de encargos para la próxima sesión | ✅ | ❌ | ✅ `agent-inbox` |
 | Resumen diario | ✅ `daily-summary` y la página Inicio | ❌ | ✅ «Hoy» en la web |
+| Medidor del perfil † | ✅ qué falta y qué sube más el encaje, sin agente | — | — |
+| Nota de ánimo diaria † | ✅ en Inicio, desactivable | — | — |
 | Modo demo con datos inventados | ✅ `cai demo seed` (es y en), que sobrevive a las actualizaciones | ❌ | ✅ `examples/` |
 | UI en varios idiomas | ✅ español e inglés, con selector | n/a | 🟡 modos e informes traducidos |
 | Licencia, `CONTRIBUTING`, `SECURITY` | ✅ | ✅ | ✅ (+ aviso legal y política de marca) |
@@ -242,7 +254,8 @@ tres proyectos han llegado a lo mismo: `GEMINI.md` vacío o de paso, y Antigravi
 - **El código comprueba el CV**: cada línea apunta a una evidencia del perfil que tiene que
   existir, y un rol independiente lo verifica.
 - **Importar tu CV con cualquier diseño** (Word, PDF, imagen, Canva) como plantilla, y cambiar
-  plantilla, foto o color en segundos sin gastar agente.
+  plantilla, foto o color en segundos sin gastar agente. Además, ajustar su diseño con vista previa
+  y pasársela a otra persona en un fichero sin datos personales.
 - **Candidatura asistida con envío**: rellena el formulario y envía, pero solo tras tu clic.
 - **Fuentes que no dependen de scraping**: alertas por correo con varios buzones, botón de
   extensión, InfoJobs y Adzuna.
