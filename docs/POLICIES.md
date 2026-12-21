@@ -257,7 +257,10 @@ Una oferta puede encajar en el papel y aun así no merecer la pena. El código m
 - **El perfil sin ventana** (fase 51.2): el agente lee el CV y la exportación de LinkedIn que se
   subieron (texto extraído por la app, como contenido no confiable, §6; de LinkedIn, solo los
   ficheros del propio perfil, nunca mensajes ni contactos, ni un `.csv` suelto que no sea de
-  esos) y **propone** cada cambio; nada se escribe sin «Guardar» en su tarjeta. Lo que garantiza
+  esos) y **propone** cada cambio; nada se escribe sin «Guardar» en su tarjeta. La excepción son las
+  skills cuyo nivel acabas de elegir en una pregunta de esa misma ejecución: se guardan con esa
+  respuesta, sin confirmarlas otra vez, solo si la propuesta no trae nada más y coincide con lo que
+  elegiste. Frases y textos se confirman siempre. Lo que garantiza
   que el agente no se conteste a sí mismo es que, sin ventana, no tiene terminal ni web; la ruta
   que contesta (`require_ui`) solo frena a otras webs, no a un proceso local con terminal (el mismo
   límite que los permisos de §5.7). En una sesión con terminal, el agente puede usar las mismas
@@ -382,7 +385,9 @@ Una oferta puede encajar en el papel y aun así no merecer la pena. El código m
   inyección (`risk_flags`). Preparar la entrevista (`prepare-interview`) lee el perfil: busca sin
   preguntar, pero cada página que quiere abrir se pregunta en el portal con su URL («Permitir una
   vez», «Permitir siempre» para esa URL o «Denegar»), aunque tu configuración del agente lo
-  permita, para que ningún dato salga dentro de una dirección sin que la veas.
+  permita, para que ningún dato salga dentro de una dirección sin que la veas. La única que no se
+  pregunta es la que escribes tú en esa misma ejecución (en una respuesta o en un mensaje al
+  agente), y solo tal cual: con cualquier añadido, se pregunta.
   Tiempo máximo: `background_runs.timeout_minutes` de `config/policies.yaml`.
 - **Asistente** (fase 42.2): lo que escribes en el asistente del portal es tuyo, pero no
   amplía lo que tu agente puede hacer. El texto se guarda en la app y no va en la orden del agente,

@@ -87,7 +87,7 @@ las reabiertas las cuenta por `jobs` de esas fuentes desde que empezó, para ir 
 |---|---|---|
 | id | int PK | |
 | name | str | Como aparece |
-| normalized_name | str UNIQUE | Minúsculas, sin forma jurídica (S.L., S.A., GmbH, Inc…) ni signos |
+| normalized_name | str UNIQUE | Minúsculas, sin forma jurídica (S.L., S.A., GmbH, Inc…), dominio final («Acme.com» → `acme`, migración 0057) ni signos |
 | ats_kind / ats_slug | str? | Si la empresa está en la lista de seguimiento |
 | watchlist | bool | Empresa objetivo |
 

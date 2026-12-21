@@ -696,6 +696,23 @@ describe('Avisos de lo que lanzan los botones', () => {
         expect(within(card).queryByRole('button', { name: /siempre/ })).not.toBeInTheDocument()
       })
 
+      it('al abrir una página, «siempre» dice que vale solo para ella', async () => {
+        const page = prompt({ tool: 'WebFetch', message: 'https://acme.example/about' })
+        const answered = { ...page, id: 6, status: 'done', answer: 'always', seconds_left: 0 }
+        mockApi(
+          routes([cv({ asks_permissions: true })], {
+            'GET /prompts/pending': { prompts: [page] },
+            'GET /agent/runs/11/events': { ...conversation(), prompts: [answered, page] },
+            'GET /agent/agents': { agents: [] },
+          }),
+        )
+        renderApp('/como-funciona')
+        await userEvent.click(await screen.findByRole('button', { name: 'Responder' }))
+        const [done, pending] = await screen.findAllByRole('listitem', { name: 'Permiso' })
+        expect(within(done).getByText(/Permitida siempre esta página/)).toBeInTheDocument()
+        expect(within(pending).getByRole('button', { name: 'Permitir siempre esta página' })).toBeInTheDocument()
+      })
+
       it('lo ya contestado se queda en la conversación', async () => {
         const answered = prompt({ status: 'done', answer: 'always', seconds_left: 0, answered_at: '2026-11-03T10:01:00Z' })
         mockApi(

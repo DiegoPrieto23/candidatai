@@ -1,6 +1,8 @@
 """La barra lateral: sus entradas, y lo que salió de ella se alcanza desde su sección nueva."""
 
+import os
 import re
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import Page, Route, expect
@@ -170,3 +172,22 @@ def test_a_link_opens_the_next_page_from_the_top(
     name = t(title) if "." in title else title
     expect(page.get_by_role("heading", level=1, name=name)).to_be_visible()
     assert page.evaluate("window.scrollY") == 0
+
+
+@pytest.mark.parametrize("width", [715, 1440])
+def test_the_profile_meter_reads_well_with_little_room(
+    page: Page, demo_app: AppServer, width: int
+) -> None:
+    """Con el panel del agente abierto, la página se queda con unos 650 px: el texto de «Qué mejorar
+    primero» no puede quedar en una columna de una palabra por línea ni salirse nada."""
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(f"{demo_app.url}/perfil")
+    meter = page.get_by_role("region", name=t("profileEditor.meter.title"))
+    rows = meter.get_by_role("listitem")
+    expect(rows.first).to_be_visible()
+    if shots := os.environ.get("CAI_E2E_SHOTS"):
+        page.screenshot(path=str(Path(shots) / f"profile-meter-{width}.png"))
+    for row in rows.all():
+        text = row.locator("div").first.bounding_box()
+        assert text is not None and text["width"] >= 260, text
+    assert meter.evaluate("el => el.scrollWidth <= el.clientWidth")

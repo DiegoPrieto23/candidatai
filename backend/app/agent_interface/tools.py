@@ -2600,7 +2600,9 @@ TOOLS: tuple[ToolSpec, ...] = (
         description=(
             "Propone cambiar una sección **entera** del perfil (como la da `get_profile`, con lo "
             "cambiado). La app la valida (los errores vuelven con cada problema) y enseña el antes "
-            "y el después; no escribe nada hasta que el usuario pulsa «Guardar». El correo y el "
+            "y el después; no escribe hasta que el usuario pulsa «Guardar», salvo si trae solo "
+            "skills con el nivel que acaba de elegir en una cuadrícula de `ask_user` (`items`): se "
+            "guarda ya (vuelve `done` y `saved`) y no hay que esperar. El correo y el "
             "teléfono, que no ves, se conservan. "
             + _WAIT_NOTE
             + " Una sección por propuesta. Campos de "

@@ -551,6 +551,7 @@
       "skipHint": "The agent continues without these answers. To skip only part of them, say so in the answer.",
       "allowOnce": "Allow once",
       "allowAlways": "Always allow in this project",
+      "allowAlwaysPage": "Always allow this page",
       "deny": "Deny",
       "expires": "It continues without an answer in {{time}}.",
       "permissionExpires": "It is denied automatically in {{time}}.",
@@ -561,6 +562,7 @@
       "answers": {
         "once": "Allowed once.",
         "always": "Always allowed in this project (removed on the “Agent” page).",
+        "alwaysPage": "This page is always allowed; others are still asked (removed on the “Agent” page).",
         "deny": "Denied."
       },
       "proposalTitle": "Proposed change",

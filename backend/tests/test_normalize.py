@@ -26,6 +26,12 @@ from app.services.normalize import (
         ("Telefónica España", "telefonica espana"),
         ("  Stark   Industries  ", "stark industries"),
         ("Grupo Sa Plus", "grupo sa plus"),  # la forma jurídica solo se quita al final
+        ("Idealista.com", "idealista"),  # quien firma con su web es la misma empresa
+        ("www.idealista.com", "idealista"),
+        ("Idealista.com, S.A.U.", "idealista"),
+        ("Acme.com.es", "acme"),
+        ("Scale.ai", "scaleai"),  # aquí el final es parte del nombre
+        ("S.A. Com", "sa com"),
         ("AG", "ag"),  # nunca deja el nombre vacío
     ],
 )

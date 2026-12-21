@@ -11,10 +11,26 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Cambiado
+
+- En el CV de una oferta, «Plantilla cambiada» trae «Aplicar la plantilla actual», que genera el
+  diseño nuevo con el mismo texto y sin agente, y los avisos que piden cambiar el texto,
+  «Volver a redactar».
+- Las pestañas «Pedir cambios», «Editar texto» y «Diseño» ocupan lo mismo, no se mueven al cambiar
+  de una a otra y la activa va en color.
+
 ### Corregido
 
 - La vista previa de las plantillas integradas hablaba de la candidata de ejemplo en masculino
   («Me muevo cómodo»).
+- En «Mi perfil», con el panel del agente abierto, los textos de «Qué mejorar primero» quedaban en
+  una columna de una palabra por línea y «Borrar perfil», suelto a la derecha.
+- El agente ya no pide permiso para abrir un enlace que se le acaba de escribir en una respuesta o
+  en un mensaje. Y al abrir páginas, el botón dice lo que cubre: «Permitir siempre esta página».
+- Tras elegir el nivel de unas skills en una pregunta del agente, se guardan en el perfil sin una
+  segunda tarjeta para confirmarlo. Las frases y los textos se siguen confirmando.
+- Una oferta repetida entraba como nueva si un portal firmaba la empresa con su web
+  («Idealista.com» e «Idealista»). Ahora cuentan como la misma empresa, también las ya guardadas.
 
 ## [1.1.0] - 2026-12-20
 

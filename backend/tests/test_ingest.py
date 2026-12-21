@@ -543,3 +543,13 @@ def test_found_event_matches_first_seen(session: Session) -> None:
     job = session.get(Job, result.job_id)
     assert job is not None
     assert get_timeline(session, job.id).events[0].occurred_at == job.first_seen_at
+
+
+def test_a_company_that_signs_with_its_domain_is_the_same(session: Session) -> None:
+    first = add_from_text(
+        session, "Analytics Engineer", "Acme", LONG_TEXT, location="Madrid (remoto, puntual)"
+    )
+    again = add_from_text(
+        session, "Analytics Engineer", "Acme.com", LONG_TEXT, location="Madrid (full remote)"
+    )
+    assert (again.job_id, again.created) == (first.job_id, False)

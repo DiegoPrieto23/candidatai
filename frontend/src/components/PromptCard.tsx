@@ -20,6 +20,7 @@ function Answered({ prompt }: { prompt: PromptView }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
   let text: string
   if (prompt.status === 'expired') text = prompt.kind === 'permission' ? t('expiredPermission') : t('expired')
+  else if (prompt.kind === 'permission' && prompt.answer === 'always' && isPage(prompt)) text = t('answers.alwaysPage')
   else if (prompt.kind === 'permission') text = t(`answers.${prompt.answer ?? 'deny'}` as never)
   else if (prompt.status === 'skipped') text = t('skipped')
   else if (prompt.kind === 'skill_check') return <SkillCheckAnswered prompt={prompt} />
@@ -27,6 +28,9 @@ function Answered({ prompt }: { prompt: PromptView }) {
   else text = t('answer', { answer: prompt.answer ?? '' })
   return <p className="text-xs text-muted-foreground">{text}</p>
 }
+
+/** Un permiso para abrir una página: «siempre» vale solo para esa dirección, y se dice. */
+const isPage = (prompt: PromptView) => /^https?:\/\//i.test(prompt.message)
 
 function Permission({ prompt }: { prompt: PromptView }) {
   const { t } = useTranslation('nav', { keyPrefix: 'tasks.prompt' })
@@ -48,7 +52,7 @@ function Permission({ prompt }: { prompt: PromptView }) {
         {/* Solo donde la regla cubriría exactamente lo que se ve (lo decide la app). */}
         {prompt.options.includes('always') && (
           <Button size="sm" variant="outline" disabled={answer.isPending} onClick={() => send('always')}>
-            {t('allowAlways')}
+            {t(isPage(prompt) ? 'allowAlwaysPage' : 'allowAlways')}
           </Button>
         )}
         <Button size="sm" variant="outline" className="text-destructive" disabled={answer.isPending} onClick={() => send('deny')}>

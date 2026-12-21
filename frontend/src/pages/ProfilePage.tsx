@@ -296,7 +296,8 @@ export function ProfilePage() {
                 <AgentButton action="expand">
                   {t('expand')}
                 </AgentButton>
-                <div className="ml-auto">
+                {/* A la derecha solo si cabe en la misma fila; si no, seguiría suelto en la de abajo. */}
+                <div className="@4xl:ml-auto">
                   <EraseProfileButton fileHash={editable.data.file_hash} name={editable.data.erase_confirm ?? null} />
                 </div>
               </>

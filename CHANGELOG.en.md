@@ -10,10 +10,26 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Changed
+
+- In a job's CV, "Template changed" comes with "Apply the current template", which generates the
+  new design with the same text and without the agent, and the notices that need the text to change
+  come with "Rewrite".
+- The "Ask for changes", "Edit text" and "Design" tabs have the same width, do not move when
+  switching between them, and the active one is in colour.
+
 ### Fixed
 
 - The preview of the built-in templates described the sample candidate in the masculine in
   Spanish («Me muevo cómodo»).
+- In "My profile", with the agent panel open, the texts of "What to improve first" were squeezed
+  into one word per line and "Delete profile" was left on its own on the right.
+- The agent no longer asks for permission to open a link you have just typed in an answer or a
+  message. And when opening pages, the button says what it covers: "Always allow this page".
+- After choosing the level of some skills in a question from the agent, they are saved to the
+  profile without a second card to confirm it. Sentences and texts are still confirmed.
+- A repeated job came in as new when a portal signed the company with its website
+  ("Idealista.com" and "Idealista"). They now count as the same company, including saved ones.
 
 ## [1.1.0] - 2026-12-20
 

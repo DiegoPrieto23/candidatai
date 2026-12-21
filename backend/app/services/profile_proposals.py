@@ -17,6 +17,11 @@ cosa de «Mi perfil» (`profile_editor`, solo desde la UI). Aquí el agente:
   recálculo); si el fichero cambió entre medias, no se escribe (`conflict`) y el agente vuelve a
   proponer sobre lo que hay.
 
+Excepción: las skills cuyo nivel acaba de elegir el usuario en una cuadrícula de `ask_user` de la
+misma ejecución. Si la propuesta no trae nada más, se guarda sin volver a preguntar
+(`_already_answered`) y la tarjeta queda en la conversación como guardada. Los textos se confirman
+siempre.
+
 El agente no ve el correo, el teléfono ni `private` (`get_profile`): en `personal`, lo que no
 manda se conserva y no puede cambiar un dato que ya existe y no ve. Sí puede proponerlos cuando
 están vacíos (al crear el perfil desde el CV), y el usuario los ve en la tarjeta. El diff que se
@@ -33,6 +38,7 @@ from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import UserPrompt
@@ -53,6 +59,9 @@ from app.services import profile as profiles
 from app.services.profile import MinimalProfile, ProfileSection
 from app.services.profile_proposal_changes import ChangeChoice, ProposalChange
 from app.services.source_documents import SourceDocumentInfo, UploadFolder
+
+# Los niveles de una cuadrícula: el código solo o seguido de su palabra («C+ · Bastante»).
+_LEVEL = re.compile(r"(F|C\+|C|B)(?=$|[\s·:()\-–—])")
 
 ProposalTarget = Literal["profile_create", "profile", "context"]
 Decision = Literal["save", "changes", "discard"]
@@ -373,6 +382,54 @@ def _resolve_personal(old: dict[str, Any], new: Any) -> Any:
     return merged
 
 
+def _fold(name: Any) -> str:
+    return " ".join(str(name).split()).casefold()
+
+
+def _answered_levels(session: Session, run_id: int) -> dict[str, str]:
+    """El nivel que el usuario eligió para cada skill en las cuadrículas de la ejecución (manda la
+    última respuesta). Si además escribió algo, esa pregunta no cuenta: puede matizar lo elegido."""
+    levels: dict[str, str] = {}
+    rows = session.scalars(
+        select(UserPrompt)
+        .where(
+            UserPrompt.run_id == run_id,
+            UserPrompt.kind == "question",
+            UserPrompt.status == "done",
+        )
+        .order_by(UserPrompt.answered_at, UserPrompt.id)
+    )
+    for prompt in rows:
+        for reply in (prompt.answers or {}).get("questions") or []:
+            for row in reply.get("rows") or []:
+                level = _LEVEL.match(row.get("selected") or "")
+                if level is None or reply.get("text"):
+                    levels.pop(_fold(row["item"]), None)
+                else:
+                    levels[_fold(row["item"])] = level.group(1)
+    return levels
+
+
+def _already_answered(session: Session, run_id: int, section: str, old: Any, new: Any) -> bool:
+    """Si la propuesta solo añade skills, o cambia su nivel, con lo que el usuario ya eligió en esta
+    ejecución. Cualquier otra cosa (quitar, renombrar, reordenar, otra categoría) se confirma."""
+    if section != "skills":
+        return False
+    before = {_fold(skill["name"]): _plain(skill) for skill in old or []}
+    after = {_fold(skill["name"]): _plain(skill) for skill in new}
+    if len(after) != len(new) or [name for name in after if name in before] != list(before):
+        return False
+    levels = _answered_levels(session, run_id)
+    for name, skill in after.items():
+        if skill == before.get(name):
+            continue
+        if levels.get(name) != skill["level"]:
+            return False
+        if name in before and {**before[name], "level": skill["level"]} != skill:
+            return False
+    return True
+
+
 def propose_change(
     session: Session,
     section: ProfileSection,
@@ -409,10 +466,21 @@ def propose_change(
     diff = _mask_private(result.diff, proposed) if section == "personal" else result.diff
     # El correo y el teléfono que no se proponen no salen: `_resolve_personal` los deja igual.
     found = profile_proposal_changes.changes(section, editable.profile.get(section), content)
-    return _create(
+    prompt = _create(
         session, "profile", section, content, reason, diff, editable.file_hash, run_id,
         timeout_seconds, found,
     )  # fmt: skip
+    if run_id is not None and _already_answered(
+        session, run_id, section, editable.profile.get(section), content
+    ):
+        decide(session, prompt, "save", None)
+        if (prompt.answers or {}).get("outcome") == "saved":
+            prompt.status = "done"
+            prompt.answered_at = utcnow()
+        else:  # no se pudo guardar: que decida el usuario, como siempre
+            prompt.answers = prompt.answer = None
+        session.flush()
+    return prompt
 
 
 def propose_context(

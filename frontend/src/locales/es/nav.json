@@ -551,6 +551,7 @@
       "skipHint": "El agente sigue sin estas respuestas. Para saltar solo una parte, se dice en su respuesta.",
       "allowOnce": "Permitir una vez",
       "allowAlways": "Permitir siempre en este proyecto",
+      "allowAlwaysPage": "Permitir siempre esta página",
       "deny": "Denegar",
       "expires": "Sigue sin respuesta en {{time}}.",
       "permissionExpires": "Se deniega solo en {{time}}.",
@@ -561,6 +562,7 @@
       "answers": {
         "once": "Permitido una vez.",
         "always": "Permitido siempre en este proyecto (se quita en la página «Agente»).",
+        "alwaysPage": "Permitida siempre esta página; las demás se preguntan (se quita en la página «Agente»).",
         "deny": "Denegado."
       },
       "proposalTitle": "Cambio propuesto",

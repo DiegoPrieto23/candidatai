@@ -24,13 +24,16 @@ abajo vale igual, con estos cambios:
   `question`) y `options` con los niveles (`F` «Fuerte», `C+` «Bastante», `C` «Conozco», `B`
   «Básico», cada uno con su `description`); se elige uno por fila con un clic. Para quitar una skill
   del perfil, que lo diga en el texto (no añadas una opción para eso). Nunca pidas los niveles en
-  texto libre. Espera con `wait_user_action`.
+  texto libre. Espera con `wait_user_action`. Usa la cuadrícula aunque sea una sola skill, con el
+  nombre tal como irá en el perfil y cada opción empezando por su código («C+ · Bastante»): así la
+  app guarda en `skills` lo elegido sin otra confirmación. Propón esas skills solas, sin mezclarlas
+  con otros cambios.
 - **Nunca escribes el perfil**: lo propones y el usuario lo guarda en su tarjeta. Sin perfil,
   `propose_profile_create` con lo mínimo (nombre, titular, puesto, niveles, sector, resumen); después, una
   sección por propuesta con `propose_profile_change` (la sección **entera** como la da
   `get_profile`, con lo cambiado; lo nuevo sin `id`, que lo genera la app) y el contexto con
   `propose_context_change`. Explica en `reason` de dónde sale («del CV subido», «lo contó»).
-- Tras cada propuesta, `wait_user_action`: `saved`, sigue con la siguiente (con `generated_ids` si
+- Tras cada propuesta, si no vuelve ya `done` (niveles recién elegidos), `wait_user_action`: `saved`, sigue con la siguiente (con `generated_ids` si
   una historia tiene que citar algo nuevo); `changes`, aplica lo que dice `comment` y vuelve a
   proponer; `discarded`, no insistas; `conflict`, vuelve a leer con `get_profile` y propón otra vez.
 - No hacen falta `cai profile init`, `validate`, `import` ni `diff`: la app valida al proponer (los

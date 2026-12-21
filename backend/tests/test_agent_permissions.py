@@ -14,7 +14,7 @@ from app.api.main import create_app
 from app.core import migrations
 from app.core.db import session_scope
 from app.mcp import server as mcp_server
-from app.models import AgentPermissionRule, AgentRun, UserPrompt
+from app.models import AgentPermissionRule, AgentRun, AgentRunEvent, UserPrompt
 from app.services import agent_permissions, prompts
 from tests.test_agent_runs import JSON
 
@@ -159,6 +159,78 @@ def test_always_is_offered_only_when_it_covers_exactly_what_was_seen(
             row.status = "pending"
             with pytest.raises(ValueError, match="once, deny"):
                 prompts.answer(session, row.id, "done", "always")
+
+
+BADGE = "https://badges.example/b/7d6e"
+
+
+def fetch(url: str) -> str:
+    return agent_permissions.request(
+        "WebFetch", {"url": url, "prompt": "Qué certifica"}, timeout=0.05, poll=0.02
+    ).behavior
+
+
+def test_a_url_the_user_typed_in_an_answer_is_not_asked(run_id: int) -> None:
+    with session_scope() as session:
+        view = prompts.ask(
+            session,
+            run_id=run_id,
+            questions=[
+                prompts.Question(
+                    question="¿Enlace? ¿O https://agent.example/asked?",
+                    options=[prompts.QuestionOption(label="Usa https://agent.example/option")],
+                )
+            ],
+        )
+        reply = prompts.QuestionAnswerIn(
+            selected=["Usa https://agent.example/option"],
+            text=f"Fue en 2024, en {BADGE}.\nNada más",
+        )
+        prompts.answer(session, view.id, "done", question_answers=[reply])
+    assert fetch(BADGE) == "allow"
+    with session_scope() as session:
+        kinds = session.scalars(select(UserPrompt.kind)).all()
+        assert list(kinds) == ["question"]  # ni aviso ni regla
+        assert session.scalars(select(AgentPermissionRule)).first() is None
+    # Lo que no escribió el usuario tal cual, se pregunta.
+    for url in (
+        f"{BADGE}?d=dato-del-perfil",
+        f"{BADGE}/otra",
+        "https://badges.example/",
+        "https://agent.example/asked",
+        "https://agent.example/option",
+    ):
+        assert fetch(url) == "deny", url
+
+
+def test_a_url_in_a_message_to_the_agent_counts_only_in_that_run(run_id: int) -> None:
+    with session_scope() as session:
+        other = AgentRun(
+            action="expand",
+            agent="claude",
+            status="done",
+            prompt="orden",
+            command=["claude"],
+            output_format="claude-stream-json",
+        )
+        session.add(other)
+        session.flush()
+        for seq, (run, kind, url) in enumerate(
+            [
+                (run_id, "user", BADGE),
+                (run_id, "text", "https://agent.example/wrote"),
+                (other.id, "user", "https://other.example/run"),
+            ],
+            start=1,
+        ):
+            session.add(
+                AgentRunEvent(
+                    run_id=run, seq=seq, at=prompts.utcnow(), kind=kind, text=url, sub=False
+                )
+            )
+    assert fetch(BADGE) == "allow"
+    assert fetch("https://agent.example/wrote") == "deny"
+    assert fetch("https://other.example/run") == "deny"
 
 
 def test_stopping_the_run_denies_a_pending_permission(run_id: int) -> None:
