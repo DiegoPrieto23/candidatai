@@ -483,6 +483,47 @@ function optionsSummary(render: RenderResult): string {
   return parts.join(' · ')
 }
 
+/** El mismo texto y las mismas opciones con la plantilla como está ahora: sin agente. */
+function ApplyTemplate({
+  render,
+  template,
+  documentId,
+  jobId,
+}: {
+  render: RenderResult
+  template: TemplateInfo
+  documentId: number
+  jobId: number
+}) {
+  const { t } = useTranslation('cv')
+  const again = useRenderCv(jobId)
+  const { photo, accent_color: accent, hidden_sections: hidden } = render.options
+  const apply = () =>
+    again.mutate({
+      documentId,
+      options: {
+        template_id: template.id,
+        photo: photo && template.photo_supported ? 'include' : 'exclude',
+        // Lo que la plantilla ya no ofrece vuelve a su valor por defecto.
+        accent_color: accent && template.accent_colors?.choices.includes(accent) ? accent : (template.accent_colors?.default ?? null),
+        hidden_sections: hidden.filter((section) => template.sections.includes(section)),
+      },
+    })
+  return (
+    <>
+      <Button type="button" size="xs" disabled={again.isPending} onClick={apply}>
+        <ArrowsClockwiseIcon className={cn(again.isPending && 'animate-spin')} />
+        <BusyLabel busy={again.isPending} busyText={t('rendering')} text={t('applyTemplate')} />
+      </Button>
+      {again.isError && (
+        <p role="alert" className="text-xs text-destructive">
+          <InlineCode text={errorMessage(again.error)} />
+        </p>
+      )}
+    </>
+  )
+}
+
 function RenderCard({
   render,
   templateName,
@@ -493,6 +534,9 @@ function RenderCard({
   sent,
   cover = true,
   onShow,
+  documentId,
+  template,
+  canEdit,
 }: {
   render: RenderResult
   templateName: string
@@ -503,6 +547,10 @@ function RenderCard({
   sent: boolean
   cover?: boolean
   onShow?: () => void
+  documentId: number
+  /** La plantilla del diseño, si sigue existiendo. */
+  template?: TemplateInfo
+  canEdit: boolean
 }) {
   const { t } = useTranslation('cv')
   const select = useSelectRender(jobId)
@@ -560,11 +608,18 @@ function RenderCard({
           </div>
 
           {render.template_changed && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t('templateChangedHint')}
-            </p>
+            <div className="mt-2 space-y-2">
+              <p className="text-xs text-muted-foreground">{t(template ? 'templateChangedHint' : 'templateGoneHint')}</p>
+              {canEdit && template && <ApplyTemplate render={render} template={template} documentId={documentId} jobId={jobId} />}
+            </div>
           )}
           <RenderWarnings warnings={render.warnings} />
+          {/* Lo que se arregla cambiando el texto, sin buscar el botón en el panel. */}
+          {canEdit && !onShow && render.warnings.some((w) => w.fix === 'content') && (
+            <AgentButton action="generate-cv" jobId={jobId} className="mt-2 ml-6">
+              {t('rewrite')}
+            </AgentButton>
+          )}
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button asChild variant="outline" size="xs">
@@ -696,12 +751,17 @@ function EditorPanel({
   return (
     <aside
       aria-label={t('panel.label')}
-      className="sticky top-6 -mx-1 max-h-[calc(100vh-3rem)] overflow-y-auto px-1 pb-1"
+      className="sticky top-6 -mx-1 max-h-[calc(100vh-3rem)] overflow-y-auto px-1 pb-1 [scrollbar-gutter:stable]"
     >
       <Tabs value={tab} onValueChange={(value) => setTab(value as PanelTab)} className="gap-4">
-        <TabsList className="w-full">
+        {/* Tres partes iguales, y la barra de scroll con su sitio reservado: al cambiar no se mueven. */}
+        <TabsList className="grid w-full grid-cols-3 gap-1 border bg-muted/60 p-1 group-data-[orientation=horizontal]/tabs:h-10">
           {PANEL_TABS.map((value) => (
-            <TabsTrigger key={value} value={value}>
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="h-full px-1 text-[0.8125rem] data-[state=active]:border-primary/40 data-[state=active]:bg-primary/15 data-[state=active]:text-primary dark:data-[state=active]:bg-primary/20 dark:data-[state=active]:text-primary"
+            >
               {t(`panel.${value}`)}
             </TabsTrigger>
           ))}
@@ -787,6 +847,9 @@ function CvWorkspace({
       sent={sent}
       cover={!isShown}
       onShow={isShown ? undefined : () => setShownId(render.render_id)}
+      documentId={cv.document_id}
+      template={templatesQuery.data?.templates.find((tpl) => tpl.id === render.template_id)}
+      canEdit={canEdit}
     />
   )
   const otherCards = <ul className="space-y-3">{others.map((render) => card(render, false))}</ul>

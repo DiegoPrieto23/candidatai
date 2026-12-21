@@ -55,7 +55,9 @@
   "keywords": "Keywords",
   "missingKeywords": "Missing: {{list}}",
   "keywordsOf": "{{present}} of {{total}}",
-  "templateChangedHint": "The template has changed since this design: generate it again to see how it looks now.",
+  "templateChangedHint": "The template has changed since this design: applying it generates another design with the same text, without the agent.",
+  "templateGoneHint": "The template of this design no longer exists: another one can be chosen in \"Design\".",
+  "applyTemplate": "Apply the current template",
   "viewPdf": "View PDF",
   "compare": "Compare",
   "useThis": "Use this one to send",
@@ -101,10 +103,10 @@
     "page": "Page {{page}}",
     "fix": {
       "template": "Try another template in “Design”, no agent needed.",
-      "content": "Content needs trimming: \"Generate CV\" with your agent trims what matters least for the job."
+      "content": "Content needs trimming: \"Rewrite\" with your agent trims what matters least for the job."
     },
     "fixByCode": {
-      "underfilled": "There is room for more: \"Generate CV\" with your agent adds profile content relevant to the job, never filler. If the profile has nothing more to add, it can stay as it is."
+      "underfilled": "There is room for more: \"Rewrite\" with your agent adds profile content relevant to the job, never filler. If the profile has nothing more to add, it can stay as it is."
     }
   },
   "copied": {

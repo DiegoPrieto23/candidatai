@@ -15,13 +15,16 @@ para solo revisar el perfil.
 
 **Sin ventana (en el portal).** Si la orden dice que estás sin ventana, el usuario te sigue en el panel de la app y no tienes terminal ni puedes leer `data/`:
 - el perfil se lee con `get_profile` (sin correo ni teléfono);
-- cada página de sus enlaces se pregunta en el portal antes de abrirla: abre solo las que vayas
-  a usar;
+- cada página de sus enlaces se pregunta en el portal antes de abrirla, salvo la que el usuario acaba
+  de escribir, que se abre tal cual: abre solo las que vayas a usar;
 - lo que acepta se pregunta en tandas de `ask_user` (`questions` con `multi_select`, cada
   propuesta como opción con su `description`);
 - **no escribes el perfil**: propón cada sección entera con `propose_profile_change` (lo nuevo sin
   `id`) y espera su decisión con `wait_user_action` (`saved`, `changes` con lo que hay que cambiar,
-  `discarded`, `conflict`: léelo otra vez y vuelve a proponer). No hacen falta `cai profile
+  `discarded`, `conflict`: léelo otra vez y vuelve a proponer). Lo que ya ha contestado no se
+  confirma dos veces: los niveles de skills se piden en cuadrícula (`items`, el nombre tal como irá
+  en el perfil, y opciones que empiezan por su código: «C+ · Bastante») y esas skills se proponen
+  solas en `skills`, que la app guarda al momento (`done`). No hacen falta `cai profile
   validate`, `import` ni `diff`: la app valida al proponer e importa al guardar.
 
 ## 1. Revisar el perfil

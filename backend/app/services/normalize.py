@@ -21,6 +21,10 @@ LEGAL_FORMS = frozenset(
     }
 )  # fmt: skip
 
+# El dominio de una empresa que firma con su web: «Idealista.com», «www.acme.es». Solo los más
+# comunes: en «Scale.ai» o «Node.js» el final es parte del nombre.
+_WEB_NAME = re.compile(r"^(?:www\.)?([\w-]+)\.(?:com|es|net|org|eu|com\.es|co\.uk)$", re.IGNORECASE)
+
 _WORK_MODES = r"remote|remoto|en remoto|teletrabajo|hybrid|h[ií]brido|on-?site|presencial"
 _SENIORITY = r"senior|junior|mid|mid-level|mid-senior|semi-?senior|ssr|sr\.?|jr\.?|trainee"
 _GENDER = r"[a-z](?:\s*[/|]\s*[a-z]){1,3}|all genders|any gender|todos los g[eé]neros"
@@ -61,9 +65,10 @@ def fold(value: str, keep: str = "") -> str:
 
 
 def normalize_company(name: str) -> str:
-    """«ACME, S.A.» y «Acme S.L.» -> «acme»."""
+    """«ACME, S.A.», «Acme S.L.» y «Acme.com» -> «acme»."""
+    words = [_WEB_NAME.sub(r"\1", word.strip(",;()")) for word in name.split()]
     # Quitar los puntos antes de separar para que «S.L.U.» sea un solo token («slu»).
-    tokens = _clean(name.replace(".", "")).split()
+    tokens = _clean(" ".join(words).replace(".", "")).split()
     while len(tokens) > 1 and tokens[-1] in LEGAL_FORMS:
         tokens.pop()
     return " ".join(tokens)

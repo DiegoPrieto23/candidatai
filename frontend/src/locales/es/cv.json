@@ -55,7 +55,9 @@
   "keywords": "Keywords",
   "missingKeywords": "Faltan: {{list}}",
   "keywordsOf": "{{present}} de {{total}}",
-  "templateChangedHint": "La plantilla ha cambiado desde este diseño: al volver a generarlo se ve cómo queda ahora.",
+  "templateChangedHint": "La plantilla ha cambiado desde este diseño: al aplicarla se genera otro diseño con el mismo texto, sin agente.",
+  "templateGoneHint": "La plantilla de este diseño ya no existe: en «Diseño» se puede elegir otra.",
+  "applyTemplate": "Aplicar la plantilla actual",
   "viewPdf": "Ver PDF",
   "compare": "Comparar",
   "useThis": "Usar este para enviar",
@@ -101,10 +103,10 @@
     "page": "Página {{page}}",
     "fix": {
       "template": "Otra plantilla en «Diseño», sin agente.",
-      "content": "Hay que recortar contenido: «Generar CV» con el agente recorta lo menos relevante para la oferta."
+      "content": "Hay que recortar contenido: «Volver a redactar» con el agente recorta lo menos relevante para la oferta."
     },
     "fixByCode": {
-      "underfilled": "Cabe más: «Generar CV» con el agente amplía con contenido del perfil relevante para la oferta, nunca con relleno. Si el perfil no da para más, puede quedarse así."
+      "underfilled": "Cabe más: «Volver a redactar» con el agente amplía con contenido del perfil relevante para la oferta, nunca con relleno. Si el perfil no da para más, puede quedarse así."
     }
   },
   "copied": {

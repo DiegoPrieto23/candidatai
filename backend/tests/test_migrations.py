@@ -881,3 +881,63 @@ def test_0054_job_question_answers(db_url: str) -> None:
         assert "job_question_answers" not in inspect(engine).get_table_names()
     finally:
         engine.dispose()
+
+
+def test_0057_joins_companies_that_only_differ_in_their_domain(db_url: str) -> None:
+    migrations.upgrade(db_url, "0056")
+    database = make_url(db_url).database or ""
+    with closing(sqlite3.connect(database)) as con, con:
+        con.execute(
+            "INSERT INTO sources (id, kind, name, config, active) "
+            "VALUES (1, 'manual_text', 'x', '{}', 1)"
+        )
+        con.executemany(
+            "INSERT INTO companies (id, name, normalized_name, ats_kind, ats_slug, watchlist) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            [
+                (1, "Acme", "acme", None, None, 0),
+                (2, "Acme.com", "acmecom", "lever", "acme", 1),
+                (3, "Globex.es", "globexes", None, None, 0),
+                (4, "Scale.ai", "scaleai", None, None, 0),
+                (5, "Hooli", "hooli", None, None, 0),
+                (6, "Hooli.com", "hoolicom", None, None, 0),
+            ],
+        )
+        con.executemany(
+            "INSERT INTO jobs (id, source_id, company_id, url, title, raw_text, risk_flags, "
+            "fingerprint, first_seen_at) VALUES (?, 1, ?, '', 'T', 'x', '[]', ?, "
+            "'2026-12-01 09:00:00')",
+            [(1, 1, "f1"), (2, 2, "f2"), (3, 6, "f3")],
+        )
+        con.executemany(
+            "INSERT INTO company_research (company_id, content, risk_flags, file_name, "
+            "created_at, updated_at) VALUES (?, '{}', '[]', 'x.md', '2026-12-01', '2026-12-01')",
+            [(2,), (5,), (6,)],
+        )
+        con.execute(
+            "INSERT INTO network_contacts (first_name, last_name, company, company_key, "
+            "imported_at) VALUES ('Ana', '', 'Acme.com', 'acmecom', '2026-12-01')"
+        )
+
+    migrations.upgrade(db_url, "0057")
+    with closing(sqlite3.connect(database)) as con:
+        rows = con.execute(
+            "SELECT id, normalized_name, ats_kind, ats_slug, watchlist FROM companies ORDER BY id"
+        ).fetchall()
+        assert rows == [
+            (1, "acme", "lever", "acme", 1),
+            (3, "globex", None, None, 0),
+            (4, "scaleai", None, None, 0),
+            (5, "hooli", None, None, 0),  # las dos con dosier: no se unen
+            (6, "hoolicom", None, None, 0),
+        ]
+        assert con.execute("SELECT id, company_id FROM jobs ORDER BY id").fetchall() == [
+            (1, 1),
+            (2, 1),
+            (3, 6),
+        ]
+        research = con.execute("SELECT company_id FROM company_research ORDER BY company_id")
+        assert research.fetchall() == [(1,), (5,), (6,)]
+        assert con.execute("SELECT company_key FROM network_contacts").fetchone() == ("acme",)
+        assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+    migrations.downgrade(db_url, "0056")

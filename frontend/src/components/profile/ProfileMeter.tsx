@@ -128,7 +128,7 @@ export function ProfileMeter({
   return (
     <section aria-labelledby="profile-meter-title" className="rounded-xl border bg-card p-4 shadow-xs">
       <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-6">
-        <div className="grid justify-items-center gap-1.5 pt-1">
+        <div className="grid content-start justify-items-center gap-1.5 pt-1">
           <Ring score={score} label={t('ringLabel', { score })} />
           <h2 id="profile-meter-title" className="text-sm font-medium">
             {t('title')}
@@ -150,7 +150,11 @@ export function ProfileMeter({
               {pending.map((check) => {
                 const IconFor = ICONS[check.id]
                 return (
-                  <li key={check.id} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-3 py-2">
+                  // Con la página estrecha (el panel del agente abierto), los botones van bajo el texto.
+                  <li
+                    key={check.id}
+                    className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-2.5 @4xl:grid-cols-[1.25rem_minmax(0,1fr)_auto] @4xl:items-center @4xl:py-2"
+                  >
                     <IconFor className="size-5 text-muted-foreground" aria-hidden />
                     <div className="min-w-0 text-sm">
                       <span className="font-medium">{title(check)}</span>
@@ -162,7 +166,7 @@ export function ProfileMeter({
                         {blockTitle(check)} · {t(`checks.${check.id}.hint` as never)}
                       </span>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="col-start-2 flex flex-wrap items-center gap-1.5 @4xl:col-start-auto @4xl:flex-nowrap">
                       <Button type="button" variant="outline" size="sm" onClick={() => onGo(check.block)}>
                         <ArrowRightIcon aria-hidden />
                         {t('goTo', { block: blockTitle(check) })}

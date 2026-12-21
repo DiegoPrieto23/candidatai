@@ -17,6 +17,7 @@ from app.agent_interface.tools import TOOLS_BY_NAME
 from app.core import migrations
 from app.core.config import REPO_ROOT
 from app.core.db import session_scope
+from app.models import AgentRun
 from app.services import context, profile_editor, profile_proposals, prompts, source_documents
 from app.services import profile as profiles
 from tests.profile_support import write_own_profile
@@ -193,6 +194,72 @@ def test_an_invalid_or_empty_change_comes_back_to_the_agent(app_profile: Path) -
             MCP,
         )
     assert error.value.info.type == "validation_error"
+
+
+def _run(session: Session) -> int:
+    run = AgentRun(
+        action="expand", agent="claude", status="running", prompt="orden", command=["claude"],
+        output_format="claude-stream-json",
+    )  # fmt: skip
+    session.add(run)
+    session.flush()
+    return run.id
+
+
+def _choose_levels(session: Session, run_id: int, levels: dict[str, str], text: str = "") -> None:
+    options = [prompts.QuestionOption(label=x) for x in ("F · Fuerte", "C+ · Bastante", "C", "B")]
+    question = prompts.Question(question="¿Nivel?", items=list(levels), options=options)
+    view = prompts.ask(session, questions=[question], run_id=run_id)
+    reply = prompts.QuestionAnswerIn(rows=list(levels.values()), text=text)
+    prompts.answer(session, view.id, "done", question_answers=[reply])
+
+
+def test_a_level_just_chosen_is_saved_without_asking_again(
+    profile_path: Path, session: Session
+) -> None:
+    run_id = _run(session)
+    skills = _public(session, "skills")
+    changed = next(s for s in skills if s["level"] != "C+")
+    _choose_levels(session, run_id, {"Kafka Streams": "C", changed["name"]: "C+ · Bastante"})
+    changed["level"] = "C+"
+    skills.append({"name": "Kafka Streams", "level": "C", "category": "Datos"})
+    prompt = profile_proposals.propose_change(session, "skills", skills, "Lo eligió.", run_id)
+    view = prompts.get(session, prompt.id)
+    assert view.status == "done" and view.proposal is not None
+    assert view.proposal.outcome == "saved" and view.proposal.profile_version_id is not None
+    saved = {s["name"]: s["level"] for s in _public(session, "skills")}
+    assert (saved["Kafka Streams"], saved[changed["name"]]) == ("C", "C+")
+
+
+@pytest.mark.parametrize(
+    "case", ["other_level", "extra_skill", "removed", "renamed", "category", "note", "other_run"]
+)
+def test_anything_beyond_the_chosen_level_is_still_confirmed(
+    profile_path: Path, session: Session, case: str
+) -> None:
+    # Una skill que no cita ningún logro, para poder quitarla o renombrarla.
+    skills = [{"name": "Cobol", "level": "B"}, *_public(session, "skills")]
+    state = profile_editor.get_editable(session)
+    profile_editor.save_section(session, "skills", skills, state.file_hash)
+    before = profile_path.read_text(encoding="utf-8")
+    run_id = _run(session)
+    note = "Kafka, mejor no" if case == "note" else ""
+    _choose_levels(session, run_id, {"Kafka Streams": "C"}, note)
+    skills = _public(session, "skills")
+    skills.append({"name": "Kafka Streams", "level": "F" if case == "other_level" else "C"})
+    if case == "extra_skill":
+        skills.append({"name": "Pulsar", "level": "B"})
+    elif case == "removed":
+        skills.pop(0)
+    elif case == "renamed":
+        skills[0]["name"] += " avanzado"
+    elif case == "category":
+        skills[0]["category"] = "Otra"
+    elif case == "other_run":
+        run_id = _run(session)
+    prompt = profile_proposals.propose_change(session, "skills", skills, "Del CV.", run_id)
+    assert prompts.get(session, prompt.id).status == "pending"
+    assert profile_path.read_text(encoding="utf-8") == before
 
 
 # --- Contexto ----------------------------------------------------------------------------------

@@ -9,6 +9,8 @@ deniega.
 - Lo que el techo de la acción deniega no llega aquí: el agente lo deniega sin preguntar.
 - Un permiso del agente nunca sustituye la confirmación de una acción protegida (enviar, aplicar:
   POLICIES §5) ni activa LinkedIn: eso no son herramientas del agente, sino botones de la UI.
+- Una página cuya dirección escribió el usuario en esa misma ejecución (en una respuesta o en un
+  mensaje al agente) no se pregunta: ya la ha visto entera, y es justo la que ha dado para abrir.
 - «Siempre» se guarda en la app (`agent_permission_rules`), no en la configuración del agente, y
   se quita desde la página «Agente». Queda registrado quién permitió qué: el aviso (`user_prompts`,
   con la herramienta, lo que pedía, la respuesta y cuándo) y la llamada (`mcp_calls`).
@@ -20,6 +22,7 @@ ventana.
 
 import json
 import os
+import re
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -30,7 +33,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import session_scope
-from app.models import AgentPermissionRule, AgentRun, UserPrompt
+from app.models import AgentPermissionRule, AgentRun, AgentRunEvent, UserPrompt
 from app.models.base import utcnow
 from app.services import prompts
 
@@ -49,6 +52,8 @@ ALWAYS_TOOLS = frozenset({"Read", "Skill", "Agent", "WebFetch"})
 # URL es lo único que sale).
 _IGNORED_FIELDS = {"description"}
 _IGNORED_BY_TOOL = {"WebFetch": {"prompt"}}
+
+_URL = re.compile(r"https?://[^\s<>\"'«»]+")
 
 Behavior = Literal["allow", "deny"]
 
@@ -126,6 +131,46 @@ def _rule(session: Session, tool: str, detail: str) -> AgentPermissionRule | Non
     ).first()
 
 
+def _typed_by_user(session: Session, run_id: int) -> list[str]:
+    """Lo que el usuario ha escrito en la ejecución: sus respuestas y sus mensajes. Las opciones que
+    eligió no cuentan, porque su texto lo redacta el agente."""
+    texts = list(
+        session.scalars(
+            select(AgentRunEvent.text).where(
+                AgentRunEvent.run_id == run_id, AgentRunEvent.kind == "user"
+            )
+        )
+    )
+    questions = session.scalars(
+        select(UserPrompt).where(
+            UserPrompt.run_id == run_id,
+            UserPrompt.kind == "question",
+            UserPrompt.status == "done",
+        )
+    )
+    for row in questions:
+        if row.answers and "questions" in row.answers:
+            texts += [reply.get("text") for reply in row.answers["questions"]]
+        elif row.answer not in (row.options or []):
+            texts.append(row.answer)
+    return [text for text in texts if text]
+
+
+def _url_given_by_user(
+    session: Session, run_id: int, tool_name: str, tool_input: dict[str, Any], detail: str
+) -> bool:
+    """Si abre, tal cual, una dirección que escribió el usuario. Con cualquier diferencia (otra
+    ruta, un parámetro más) se pregunta: ahí podría ir un dato del perfil."""
+    if "url" not in tool_input or not can_always(tool_name, tool_input):
+        return False
+    wanted = detail.rstrip("/")
+    return any(
+        wanted in (url.rstrip("/"), url.rstrip("/.,;:!?)]}"))
+        for text in _typed_by_user(session, run_id)
+        for url in _URL.findall(text)
+    )
+
+
 def _allow(tool_input: dict[str, Any]) -> PermissionDecision:
     return PermissionDecision(behavior="allow", updatedInput=tool_input)
 
@@ -136,7 +181,8 @@ def _deny(message: str) -> PermissionDecision:
 
 @dataclass(frozen=True)
 class _Asked:
-    """Lo que pasó al ir a preguntar: ya permitido siempre, sin ejecución a la que preguntar, o el
+    """Lo que pasó al ir a preguntar: ya permitido (siempre, o una dirección del
+    usuario), sin ejecución a la que preguntar, o el
     aviso que espera respuesta (`prompt_id`)."""
 
     allowed: bool = False
@@ -153,6 +199,8 @@ def _ask(tool_name: str, tool_input: dict[str, Any], detail: str) -> _Asked:
         run = current_run(session)
         if run is None:
             return _Asked()
+        if _url_given_by_user(session, run.id, tool_name, tool_input, detail):
+            return _Asked(allowed=True)
         now = utcnow()
         options = [
             a

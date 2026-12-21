@@ -141,7 +141,7 @@ describe('Sección CV de la ficha', () => {
     expect(within(render).getByText(/Página 1 · Hay que recortar contenido/)).toBeInTheDocument()
     expect(within(render).getAllByText(/^Página \d/)).toHaveLength(2) // `pdf_only` no lleva página
     // `underfilled` también es `content`, pero se arregla ampliando, no recortando.
-    expect(within(render).getByText(/^Cabe más: «Generar CV» con el agente amplía/)).toBeInTheDocument()
+    expect(within(render).getByText(/^Cabe más: «Volver a redactar» con el agente amplía/)).toBeInTheDocument()
     expect(within(render).getAllByText(/Hay que recortar contenido/)).toHaveLength(1)
     expect(within(render).getByText('Para enviar')).toBeInTheDocument() // no bloquea la selección
   })
@@ -192,6 +192,39 @@ describe('Sección CV de la ficha', () => {
     expect(within(second).getByText(/sin proyectos/)).toBeInTheDocument()
     const items = within(section).getAllByRole('listitem', { name: /^Diseño/ })
     expect(items.map((i) => i.getAttribute('aria-label'))).toEqual(['Diseño 1', 'Diseño 2'])
+  })
+
+  it('con la plantilla cambiada, la aplica ahí mismo con las mismas opciones y sin agente', async () => {
+    let renders = [
+      renderResult(1, {
+        selected: true,
+        template_changed: true,
+        options: { photo: true, accent_color: '#7A2E39', hidden_sections: ['projects'] },
+        warnings: [{ code: 'underfilled', message: 'Caben unas 14 líneas más.', fix: 'content' }],
+      }),
+    ]
+    const calls = mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': cvReady,
+      'GET /jobs/1/cv': () => jobCv(renders),
+      'GET /templates': templateList(),
+      'POST /documents/1/renders': () => {
+        const created = renderResult(2)
+        renders = [...renders, created]
+        return created
+      },
+    })
+    renderApp('/jobs/1?tab=application')
+    const card = await screen.findByRole('listitem', { name: 'Diseño 1' })
+    // Lo que pide cambiar el texto, con su botón al lado del aviso.
+    expect(within(card).getByRole('button', { name: /Volver a redactar/ })).toBeInTheDocument()
+    await userEvent.click(await within(card).findByRole('button', { name: 'Aplicar la plantilla actual' }))
+    expect(await screen.findByRole('listitem', { name: 'Diseño 2' })).toBeInTheDocument()
+    expect(calls.find((c) => c.method === 'POST' && c.path === '/documents/1/renders')?.body).toMatchObject({
+      photo: 'include',
+      accent_color: '#7A2E39',
+      hidden_sections: ['projects'],
+    })
   })
 
   it('renderiza con otra plantilla, sin foto, otro color y secciones ocultas', async () => {
