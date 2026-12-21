@@ -10,6 +10,8 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-22
+
 ### Changed
 
 - In a job's CV, "Template changed" comes with "Apply the current template", which generates the
@@ -282,6 +284,7 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DiegoPrieto23/candidatai/releases/tag/v1.0.0
