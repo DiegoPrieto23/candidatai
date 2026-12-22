@@ -13,7 +13,6 @@ import {
   MagnifyingGlassIcon,
   MoonIcon,
   PlusIcon,
-  QuotesIcon,
   QuestionIcon,
   RobotIcon,
   SidebarSimpleIcon,
@@ -28,7 +27,6 @@ import { useEditableProfile, useFollowups, useReplies, useStatus } from '@/api/q
 import { AboutButton } from '@/components/AboutDialog'
 import { LanguageFlag } from '@/components/LanguageFlag'
 import { Button } from '@/components/ui/button'
-import { useDailyNoteEnabled } from '@/lib/dailyNote'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -346,32 +344,6 @@ export function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
   )
 }
 
-/** Enciende o apaga la nota de ánimo de Inicio; es la forma de volver a verla si se apagó desde la nota. */
-export function DailyNoteToggle({ withLabel = false }: { withLabel?: boolean }) {
-  const { t } = useTranslation('nav')
-  const { enabled, setEnabled } = useDailyNoteEnabled()
-  const label = t(enabled ? 'dailyNote.on' : 'dailyNote.off')
-  const button = (
-    <Button
-      variant="ghost"
-      size={withLabel ? 'sm' : 'icon'}
-      onClick={() => setEnabled(!enabled)}
-      aria-label={withLabel ? undefined : label}
-      className={cn(withLabel ? SIDEBAR_ITEM : SIDEBAR_ICON, !enabled && 'text-muted-foreground')}
-    >
-      <QuotesIcon className="size-[18px]" weight={enabled ? 'fill' : 'regular'} />
-      {withLabel && label}
-    </Button>
-  )
-  if (withLabel) return button
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side="right">{label}</TooltipContent>
-    </Tooltip>
-  )
-}
-
 /** Selector de idioma (fase 23.6): un menú con los idiomas, no un ciclo a ciegas. */
 export function LanguageMenu({ withLabel = false }: { withLabel?: boolean }) {
   const { t } = useTranslation('nav')
@@ -468,7 +440,6 @@ export function Sidebar() {
         <AboutButton collapsed={collapsed} />
         <LanguageMenu withLabel={!collapsed} />
         <ThemeToggle withLabel={!collapsed} />
-        <DailyNoteToggle withLabel={!collapsed} />
         <SidebarButton collapsed={collapsed} onClick={toggle} />
       </div>
     </aside>

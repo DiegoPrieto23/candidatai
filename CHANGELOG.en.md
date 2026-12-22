@@ -10,49 +10,7 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
-## [1.2.0] - 2026-12-22
-
-### Added
-
-- "Edit text" in the CV also changes the job title of each experience, only for that CV. The agent
-  keeps it when correcting or rewriting.
-- Project links can go on the project name, without the address written out. Choose it in "Design"
-  for one CV, or in "My profile › Documents" for all of them; it works with any template.
-
-### Fixed
-
-- The checker's suggestions and errors say where they are with the name of the project or
-  experience, not with internal references ("projects.prj-…").
-
-### Security
-
-- The semantic similarity library (`transformers`) moves to the version that fixes
-  CVE-2026-145808. The flaw is in a server the app does not use.
-
-## [1.1.1] - 2026-12-22
-
-### Changed
-
-- In a job's CV, "Template changed" comes with "Apply the current template", which generates the
-  new design with the same text and without the agent, and the notices that need the text to change
-  come with "Rewrite".
-- The "Ask for changes", "Edit text" and "Design" tabs have the same width, do not move when
-  switching between them, and the active one is in colour.
-
-### Fixed
-
-- The preview of the built-in templates described the sample candidate in the masculine in
-  Spanish («Me muevo cómodo»).
-- In "My profile", with the agent panel open, the texts of "What to improve first" were squeezed
-  into one word per line and "Delete profile" was left on its own on the right.
-- The agent no longer asks for permission to open a link you have just typed in an answer or a
-  message. And when opening pages, the button says what it covers: "Always allow this page".
-- After choosing the level of some skills in a question from the agent, they are saved to the
-  profile without a second card to confirm it. Sentences and texts are still confirmed.
-- A repeated job came in as new when a portal signed the company with its website
-  ("Idealista.com" and "Idealista"). They now count as the same company, including saved ones.
-
-## [1.1.0] - 2026-12-20
+## [1.1.0] - 2026-12-22
 
 ### Added
 
@@ -85,10 +43,6 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   to your profile later. Each idea can be started, finished or dismissed; once finished, "Add to
   profile" asks what you really did and proposes it as a project, saved only when you confirm. The
   training plan also saves its ideas there.
-- **Note of the day on Home.** Next to the date, a short encouraging phrase, different every day
-  and never repeated until the list runs out (about 50, written by hand, in English and Spanish).
-  "Another" changes it up to three times a day and "···" hides it for today or turns it off; it
-  can be turned back on with "Note of the day" at the bottom of the sidebar.
 - **Warning about phrases copied from the job posting.** If the CV or the cover letter copies a
   long phrase from the posting word for word (8 or more words in a row), that version says so:
   "2 phrases copied word for word from the job posting", which expands to show each phrase and where it appears
@@ -147,6 +101,10 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   country's.
 - Your agent searches the job boards with the country's terms (in English in the UK; «Contador» in
   Mexico), and dates and numbers follow the format of the chosen country (es-MX, en-US).
+- "Edit text" in the CV also changes the job title of each experience, only for that CV. The agent
+  keeps it when correcting or rewriting.
+- Project links can go on the project name, without the address written out. Choose it in "Design"
+  for one CV, or in "My profile › Documents" for all of them; it works with any template.
 
 ### Changed
 
@@ -158,6 +116,30 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
   instead of the date added; when the posting date is unknown, it shows when the app saw the job.
   Jobs you already had are filled in on update without using your agent: the job board comes from
   the link and the date from a "N days ago" in the text, if there is one.
+- In a job's CV, "Template changed" comes with "Apply the current template", which generates the
+  new design with the same text and without the agent, and the notices that need the text to change
+  come with "Rewrite".
+- The "Ask for changes", "Edit text" and "Design" tabs have the same width, do not move when
+  switching between them, and the active one is in colour.
+
+### Fixed
+
+- The preview of the built-in templates described the sample candidate in the masculine in
+  Spanish («Me muevo cómodo»).
+- In "My profile", with the agent panel open, "Delete profile" was left on its own on the right.
+- The agent no longer asks for permission to open a link you have just typed in an answer or a
+  message. And when opening pages, the button says what it covers: "Always allow this page".
+- After choosing the level of some skills in a question from the agent, they are saved to the
+  profile without a second card to confirm it. Sentences and texts are still confirmed.
+- A repeated job came in as new when a portal signed the company with its website
+  ("Idealista.com" and "Idealista"). They now count as the same company, including saved ones.
+- The checker's suggestions and errors say where they are with the name of the project or
+  experience, not with internal references ("projects.prj-…").
+
+### Security
+
+- The semantic similarity library (`transformers`) moves to the version that fixes
+  CVE-2026-145808. The flaw is in a server the app does not use.
 
 ## [1.0.0] - 2026-12-14
 
@@ -303,8 +285,6 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.1...v1.2.0
-[1.1.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...v1.1.1
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...HEAD
 [1.1.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DiegoPrieto23/candidatai/releases/tag/v1.0.0
