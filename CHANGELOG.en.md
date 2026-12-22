@@ -24,6 +24,11 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - The checker's suggestions and errors say where they are with the name of the project or
   experience, not with internal references ("projects.prj-…").
 
+### Security
+
+- The semantic similarity library (`transformers`) moves to the version that fixes
+  CVE-2026-145808. The flaw is in a server the app does not use.
+
 ## [1.1.1] - 2026-12-22
 
 ### Changed

@@ -38,7 +38,12 @@ jobs:
         run: |
           uv export --frozen --no-hashes --no-emit-project --all-extras -o "$RUNNER_TEMP/lock.txt"
           sed 's/ *;.*//' "$RUNNER_TEMP/lock.txt" > "$RUNNER_TEMP/requirements-audit.txt"
-      - run: uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements-audit.txt" --strict --disable-pip --no-deps
+      # Ignoradas, sin versión arreglada publicada:
+      # - CVE-2026-137940 (pillow 13.0.0): un cierre del programa al dividir con `ImageMath`, que ni la
+      #   app ni sus dependencias usan. Revisar el 2027-01-19, o antes si sale otra versión de pillow.
+      - run: >-
+          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements-audit.txt" --strict --disable-pip
+          --no-deps --ignore-vuln CVE-2026-137940
 
   frontend:
     runs-on: ubuntu-latest
