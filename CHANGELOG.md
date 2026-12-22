@@ -11,50 +11,7 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
-## [1.2.0] - 2026-12-22
-
-### Añadido
-
-- En «Editar texto» del CV se cambia también el puesto de cada experiencia, solo para ese CV. El
-  agente lo conserva al corregir o volver a redactar.
-- Los enlaces de los proyectos pueden ir en el nombre del proyecto, sin la dirección escrita. Se
-  elige en «Diseño» para un CV, o en «Mi perfil › Documentos» para todos, y vale para cualquier
-  plantilla.
-
-### Corregido
-
-- Las sugerencias y los errores del verificador dicen dónde están con el nombre del proyecto o de
-  la experiencia, y no con referencias internas («projects.prj-…»).
-
-### Seguridad
-
-- La librería de la similitud semántica (`transformers`) sube a la versión que corrige
-  CVE-2026-145808. El fallo está en un servidor que la app no usa.
-
-## [1.1.1] - 2026-12-22
-
-### Cambiado
-
-- En el CV de una oferta, «Plantilla cambiada» trae «Aplicar la plantilla actual», que genera el
-  diseño nuevo con el mismo texto y sin agente, y los avisos que piden cambiar el texto,
-  «Volver a redactar».
-- Las pestañas «Pedir cambios», «Editar texto» y «Diseño» ocupan lo mismo, no se mueven al cambiar
-  de una a otra y la activa va en color.
-
-### Corregido
-
-- La vista previa de las plantillas integradas hablaba de la candidata de ejemplo en masculino
-  («Me muevo cómodo»).
-- En «Mi perfil», con el panel del agente abierto, los textos de «Qué mejorar primero» quedaban en
-  una columna de una palabra por línea y «Borrar perfil», suelto a la derecha.
-- El agente ya no pide permiso para abrir un enlace que se le acaba de escribir en una respuesta o
-  en un mensaje. Y al abrir páginas, el botón dice lo que cubre: «Permitir siempre esta página».
-- Tras elegir el nivel de unas skills en una pregunta del agente, se guardan en el perfil sin una
-  segunda tarjeta para confirmarlo. Las frases y los textos se siguen confirmando.
-- Una oferta repetida entraba como nueva si un portal firmaba la empresa con su web
-  («Idealista.com» e «Idealista»). Ahora cuentan como la misma empresa, también las ya guardadas.
-
-## [1.1.0] - 2026-12-20
+## [1.1.0] - 2026-12-22
 
 ### Añadido
 
@@ -86,10 +43,6 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   y cómo ponerlo luego en el perfil. Cada idea se pone «En marcha», se termina o se descarta; al
   terminarla, «Añadir al perfil» pregunta qué se hizo de verdad y lo propone como proyecto, que se
   guarda solo con confirmación. El plan de formación también las guarda ahí.
-- **Nota del día en Inicio.** Junto a la fecha, una frase breve de ánimo, distinta cada día y sin
-  repetir hasta agotar la lista (unas 50, escritas a mano, en español y en inglés). «Otra» la
-  cambia hasta tres veces al día y «···» la oculta hoy o la apaga; se vuelve a encender con «Nota
-  del día» en el pie de la barra lateral.
 - **Aviso de frases copiadas de la oferta.** Si el CV o la carta copian de la oferta una frase
   larga tal cual (8 o más palabras seguidas), la versión lo avisa: «2 frases copiadas tal cual
   de la oferta», que se despliega con cada frase y dónde sale (el resumen, un logro de una experiencia,
@@ -145,6 +98,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   mínimo está en otra moneda, un aviso propone escribirlo en la del país.
 - El agente busca en los portales con los términos del país (en Reino Unido, en inglés; «Contador»
   en México), y las fechas y los números salen con el formato del país elegido (es-MX, en-US).
+- En «Editar texto» del CV se cambia también el puesto de cada experiencia, solo para ese CV. El
+  agente lo conserva al corregir o volver a redactar.
+- Los enlaces de los proyectos pueden ir en el nombre del proyecto, sin la dirección escrita. Se
+  elige en «Diseño» para un CV, o en «Mi perfil › Documentos» para todos, y vale para cualquier
+  plantilla.
 
 ### Cambiado
 
@@ -156,6 +114,30 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
   aproximada) en vez de la de alta; si no se sabe cuándo se publicó, sale cuándo la vio la app. Las
   ofertas que ya había se completan solas al actualizar, sin gastar agente: el portal sale del
   enlace y la fecha, de un «hace N días» del texto si lo hay.
+- En el CV de una oferta, «Plantilla cambiada» trae «Aplicar la plantilla actual», que genera el
+  diseño nuevo con el mismo texto y sin agente, y los avisos que piden cambiar el texto,
+  «Volver a redactar».
+- Las pestañas «Pedir cambios», «Editar texto» y «Diseño» ocupan lo mismo, no se mueven al cambiar
+  de una a otra y la activa va en color.
+
+### Corregido
+
+- La vista previa de las plantillas integradas hablaba de la candidata de ejemplo en masculino
+  («Me muevo cómodo»).
+- En «Mi perfil», con el panel del agente abierto, «Borrar perfil» quedaba suelto a la derecha.
+- El agente ya no pide permiso para abrir un enlace que se le acaba de escribir en una respuesta o
+  en un mensaje. Y al abrir páginas, el botón dice lo que cubre: «Permitir siempre esta página».
+- Tras elegir el nivel de unas skills en una pregunta del agente, se guardan en el perfil sin una
+  segunda tarjeta para confirmarlo. Las frases y los textos se siguen confirmando.
+- Una oferta repetida entraba como nueva si un portal firmaba la empresa con su web
+  («Idealista.com» e «Idealista»). Ahora cuentan como la misma empresa, también las ya guardadas.
+- Las sugerencias y los errores del verificador dicen dónde están con el nombre del proyecto o de
+  la experiencia, y no con referencias internas («projects.prj-…»).
+
+### Seguridad
+
+- La librería de la similitud semántica (`transformers`) sube a la versión que corrige
+  CVE-2026-145808. El fallo está en un servidor que la app no usa.
 
 ## [1.0.0] - 2026-12-14
 
@@ -298,8 +280,6 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.1...v1.2.0
-[1.1.1]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...v1.1.1
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...HEAD
 [1.1.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DiegoPrieto23/candidatai/releases/tag/v1.0.0

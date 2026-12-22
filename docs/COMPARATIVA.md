@@ -237,7 +237,6 @@ ellas no se han vuelto a revisar los otros dos (—).
 | Cola de encargos para la próxima sesión | ✅ | ❌ | ✅ `agent-inbox` |
 | Resumen diario | ✅ `daily-summary` y la página Inicio | ❌ | ✅ «Hoy» en la web |
 | Medidor del perfil † | ✅ qué falta y qué sube más el encaje, sin agente | — | — |
-| Nota de ánimo diaria † | ✅ en Inicio, desactivable | — | — |
 | Modo demo con datos inventados | ✅ `cai demo seed` (es y en), que sobrevive a las actualizaciones | ❌ | ✅ `examples/` |
 | UI en varios idiomas | ✅ español e inglés, con selector | n/a | 🟡 modos e informes traducidos |
 | Licencia, `CONTRIBUTING`, `SECURITY` | ✅ | ✅ | ✅ (+ aviso legal y política de marca) |

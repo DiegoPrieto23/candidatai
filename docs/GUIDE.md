@@ -397,10 +397,7 @@ search** (job boards, companies, email and the browser button).
 
 A typical day:
 
-1. Open **Home**: it tells you what is waiting (jobs to review, CVs ready, overdue follow-ups)
-   and, next to the date, a different encouraging note each day. "Another" changes it up to three
-   times a day and "···" hides it for today or turns it off; it can be turned back on at the
-   bottom of the sidebar.
+1. Open **Home**: it tells you what is waiting (jobs to review, CVs ready, overdue follow-ups).
 2. Ask your agent for `process-jobs` (it reads and assesses the new ones), or press "Assess new jobs" in the UI.
 3. Approve or discard in **Quick review**, in the Job inbox.
 4. `generate-cv` for the approved ones and, when you are ready, apply from the job page.
