@@ -26,6 +26,11 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - Las sugerencias y los errores del verificador dicen dónde están con el nombre del proyecto o de
   la experiencia, y no con referencias internas («projects.prj-…»).
 
+### Seguridad
+
+- La librería de la similitud semántica (`transformers`) sube a la versión que corrige
+  CVE-2026-145808. El fallo está en un servidor que la app no usa.
+
 ## [1.1.1] - 2026-12-22
 
 ### Cambiado

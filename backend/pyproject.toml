@@ -53,7 +53,7 @@ dev = [
 # vulnerabilidad se suben aparte, probándolas, no al poner el lock al día. Revísalas al subir la
 # librería que las trae.
 constraint-dependencies = [
-    "huggingface-hub<2",  # la trae sentence-transformers (extra matching)
+    "huggingface-hub<3",  # la trae sentence-transformers (extra matching)
     "pyee<14",  # la trae playwright
     "python-dateutil<3",  # la traen trafilatura y htmldate
 ]
