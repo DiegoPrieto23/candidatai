@@ -20,6 +20,7 @@ import { BusyLabel } from '@/components/StableLabel'
 const MAX_SUBTITLE = 200
 const MAX_SUMMARY = 1200
 const MAX_BULLET = 400
+const MAX_ROLE = 120
 const MAX_GROUP = 60
 const MAX_SKILLS = 20
 
@@ -80,12 +81,15 @@ function BulletFields({
   onChange,
   focusPrefix,
   requestFocus,
+  children,
 }: {
   title: string
   bullets: Bullet[]
   onChange: (bullets: Bullet[]) => void
   focusPrefix: string
   requestFocus: FocusRequest
+  /** Lo que va antes de los logros (el puesto de una experiencia). */
+  children?: ReactNode
 }) {
   const { t } = useTranslation('cv', { keyPrefix: 'edit' })
   // Cada logro, por sus evidencias: así el campo sigue al logro al subirlo o bajarlo.
@@ -93,6 +97,7 @@ function BulletFields({
   return (
     <fieldset className="grid gap-2">
       <legend className="mb-1 text-sm font-medium">{title}</legend>
+      {children}
       {bullets.map((bullet, i) => {
         const evidence = bullet.evidence.join('|')
         const repeat = seen.get(evidence) ?? 0
@@ -149,6 +154,46 @@ function BulletFields({
         )
       })}
     </fieldset>
+  )
+}
+
+/** El puesto de una experiencia, solo para este CV. Vacío, el del perfil. */
+function RoleField({
+  id,
+  value,
+  own,
+  title,
+  onChange,
+}: {
+  id: string
+  value: string
+  own: string
+  title: string
+  onChange: (value: string) => void
+}) {
+  const { t } = useTranslation('cv', { keyPrefix: 'edit' })
+  // Borrado del todo se queda vacío mientras se escribe, con el del perfil de fondo.
+  const [cleared, setCleared] = useState(false)
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        {t('role')}
+      </Label>
+      <Input
+        id={id}
+        aria-label={t('roleAria', { title })}
+        value={value || (cleared ? '' : own)}
+        placeholder={own}
+        onChange={(e) => {
+          setCleared(e.target.value === '')
+          onChange(e.target.value)
+        }}
+        onBlur={() => setCleared(false)}
+        // Intro no guarda la versión: se guarda con el botón.
+        onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+        maxLength={MAX_ROLE}
+      />
+    </div>
   )
 }
 
@@ -372,6 +417,16 @@ function EditForm({ cv, jobId, onSaved }: { cv: CvView; jobId: number; onSaved: 
 
   const setBullets = (kind: 'experience' | 'projects', block: number, bullets: Bullet[]) =>
     setTexts({ ...texts, [kind]: texts[kind].map((item, b) => (b === block ? { ...item, bullets } : item)) })
+  // El del perfil, o nada escrito: sin puesto propio, sale el del perfil.
+  const setRole = (block: number, value: string) =>
+    setTexts({
+      ...texts,
+      experience: texts.experience.map((item, b) => {
+        if (b !== block) return item
+        const { role: _role, ...rest } = item
+        return value === '' || value === cv.roles[item.experience_id] ? rest : { ...rest, role: value }
+      }),
+    })
   const addGroup = () => {
     const key = nextKey.current++
     focusKey.current = key
@@ -419,7 +474,15 @@ function EditForm({ cv, jobId, onSaved }: { cv: CvView; jobId: number; onSaved: 
           onChange={(bullets) => setBullets('experience', b, bullets)}
           focusPrefix={`experience-${b}`}
           requestFocus={requestFocus}
-        />
+        >
+          <RoleField
+            id={`${prefix}-role-${b}`}
+            value={item.role ?? ''}
+            own={cv.roles[item.experience_id] ?? ''}
+            title={labels[item.experience_id] ?? item.experience_id}
+            onChange={(value) => setRole(b, value)}
+          />
+        </BulletFields>
       ))}
       {texts.projects.map((item, b) => (
         <BulletFields

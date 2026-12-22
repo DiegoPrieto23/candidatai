@@ -9,7 +9,7 @@ from typing import Annotated, Literal, Self, get_args
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
-from app.schemas.profile import Id
+from app.schemas.profile import Id, ProjectLinks
 
 CvLanguage = Literal["es", "en"]
 SectionName = Literal[
@@ -62,6 +62,15 @@ class CvBullet(_Strict):
 
 class CvExperience(_Strict):
     experience_id: Id
+    # El puesto que el usuario ha escrito a mano para este CV; sin él, el del perfil.
+    role: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=120,
+        exclude_if=lambda v: v is None,
+        description="Puesto escrito a mano por el usuario para este CV. No lo pongas tú: sin él "
+        "sale el del perfil, y al corregir se conserva solo.",
+    )
     bullets: list[CvBullet] = Field(min_length=1, max_length=12)
 
 
@@ -183,6 +192,10 @@ class CvRenderOptions(_Strict):
     max_pages: int | None = Field(default=None, ge=1, le=3)
     hidden_sections: list[SectionName] = []
     page_size: PageSize | None = None
+    project_links: ProjectLinks | None = Field(
+        default=None,
+        description="`url`: la dirección escrita; `name`: el nombre del proyecto es el enlace.",
+    )
 
 
 # --- Verificación (la escribe el verificador) -----------------------------------------------

@@ -121,7 +121,7 @@ class CvEditInput(BaseModel):
 
 
 class EditWarning(BaseModel):
-    code: Literal["skill", "number"]
+    code: Literal["skill", "number", "role"]
     field: str
     value: str
 
@@ -435,11 +435,13 @@ def restore_version(session: Session, document_id: int) -> service.JobCv:
 
 
 def _shape(content: CvContent) -> dict[str, Any]:
-    """Lo que una edición directa no puede tocar: todo menos los textos, las skills y qué logros
+    """Lo que una edición directa no puede tocar: todo menos los textos (también el puesto de cada
+    experiencia), las skills y qué logros
     salen de cada bloque y en qué orden (eso lo comprueba `_kept_bullets`)."""
     shape = content.model_dump(mode="json", exclude={"subtitle", "summary", "skills"})
     for block in (*shape["experience"], *shape["projects"]):
         block["bullets"] = None
+        block.pop("role", None)
     return shape
 
 
@@ -467,6 +469,8 @@ def _editable_texts(content: CvContent) -> Iterable[tuple[str, str]]:
     yield "subtitle", content.subtitle
     yield "summary", content.summary
     for i, exp in enumerate(content.experience):
+        if exp.role is not None:
+            yield f"experience.{i}.role", exp.role
         for b, bullet in enumerate(exp.bullets):
             yield f"experience.{i}.bullets.{b}", bullet.text
     for i, prj in enumerate(content.projects):
@@ -481,8 +485,8 @@ def _editable_texts(content: CvContent) -> Iterable[tuple[str, str]]:
 def _check_edit(old: CvContent, new: CvContent) -> None:
     if _shape(old) != _shape(new) or not _kept_bullets(old, new):
         raise CvEditNotAllowedError(
-            "Aquí se cambian textos y skills, y se quitan o reordenan logros. Para añadir un "
-            "logro o cambiar las secciones, se pide una corrección."
+            "Aquí se cambian textos, puestos y skills, y se quitan o reordenan logros. Para añadir "
+            "un logro o cambiar las secciones, se pide una corrección."
         )
     blank = [field for field, text in _editable_texts(new) if not text.strip()]
     if blank:
@@ -547,6 +551,10 @@ def _edit_warnings(
             if is_item and issue.received not in old_skills:
                 field = issue.field.replace("[", ".").replace("]", "")
                 warnings.append(EditWarning(code="skill", field=field, value=issue.received or ""))
+    own_roles = {e.id: e.role for e in profile.experience}
+    for i, (was, now) in enumerate(zip(old.experience, new.experience, strict=True)):
+        if now.role and now.role not in (was.role, own_roles.get(now.experience_id)):
+            warnings.append(EditWarning(code="role", field=f"experience.{i}.role", value=now.role))
     known_numbers = _numbers(" ".join(profile.evidence_refs().values()))
     before = _previous_texts(old, new)
     for field, text in _editable_texts(new):

@@ -45,7 +45,8 @@
   "summary": {
     "withPhoto": "With photo",
     "noPhoto": "No photo",
-    "without": "without {{sections}}"
+    "without": "without {{sections}}",
+    "namedLinks": "links on the name"
   },
   "renderAria": "Design {{id}}",
   "toSend": "To send",
@@ -193,7 +194,7 @@
   },
   "edit": {
     "form": "Edit the CV text",
-    "hint": "Change the texts, remove or reorder achievements and organise the skills in groups. A new version is saved with the same design, with no agent and unverified. To add an achievement or change the sections, ask for a correction.",
+    "hint": "Change the texts and the job title of each experience, remove or reorder achievements and organise the skills in groups. A new version is saved with the same design, with no agent and unverified. To add an achievement or change the sections, ask for a correction.",
     "subtitle": "Subtitle",
     "summary": "Summary",
     "bulletAria": "{{title}}, bullet {{position}}",
@@ -227,8 +228,11 @@
     "warningsTitle": "Saved, but check this: the app cannot confirm that each sentence says the same as your profile.",
     "warning": {
       "skill": "“{{value}}” is not in your profile, or it is a basic skill this job does not ask for.",
-      "number": "The figure “{{value}}” does not appear in your profile."
-    }
+      "number": "The figure “{{value}}” does not appear in your profile.",
+      "role": "The job title “{{value}}” is not the one in the profile: it should describe the same job."
+    },
+    "role": "Job title",
+    "roleAria": "Job title of {{title}}"
   },
   "panel": {
     "label": "Change the CV",
@@ -259,5 +263,33 @@
       "preferred": "preferred"
     },
     "backedGaps": "Your profile backs it, but the CV does not count it as covered: {{list}}"
+  },
+  "where": {
+    "requirement": "“{{name}}”",
+    "subtitle": "Subtitle",
+    "summary": "Summary",
+    "experience": "Experience",
+    "experienceItem": "Experience “{{name}}”",
+    "experienceBullet": "Experience “{{name}}”, bullet {{item}}",
+    "projects": "Projects",
+    "projectsItem": "Project “{{name}}”",
+    "projectsBullet": "Project “{{name}}”, bullet {{item}}",
+    "skills": "Skills",
+    "skillsItem": "Skills, “{{name}}”",
+    "education": "Education",
+    "certifications": "Certifications",
+    "extra_sections": "Other sections",
+    "languages": "Languages",
+    "recipient": "Recipient",
+    "greeting": "Greeting",
+    "paragraphs": "Letter text",
+    "paragraph": "Paragraph {{item}}",
+    "sign_off": "Sign-off"
+  },
+  "links": {
+    "legend": "Project links",
+    "url": "With the address written out",
+    "name": "On the project name",
+    "hint": "On the name, the link opens when clicked in the PDF and the address takes no space."
   }
 }

@@ -274,6 +274,35 @@ describe('Editar el texto del CV', () => {
     expect(body.content.summary).toBe('Otro resumen.')
   })
 
+  it('cambia el puesto de una experiencia; vacío o como en el perfil, no lo manda', async () => {
+    const calls = mockApi(
+      routes({
+        'POST /jobs/1/cv/edit': {
+          ok: true,
+          job_id: 1,
+          document_id: 2,
+          render: renderResult(1),
+          warnings: [{ code: 'role', field: 'experience.0.role', value: 'Analista' }],
+        },
+      }),
+    )
+    const form = await openEditor()
+    const save = within(form).getByRole('button', { name: 'Guardar versión nueva' })
+    const role = within(form).getByRole('textbox', { name: 'Puesto de Data Engineer · Acme' })
+    expect(role).toHaveValue('Data Engineer')
+    await userEvent.clear(role)
+    expect(role).toHaveValue('')
+    expect(save).toBeDisabled()
+    await userEvent.type(role, 'Data Engineer')
+    expect(save).toBeDisabled()
+    await userEvent.clear(role)
+    await userEvent.type(role, 'Analista')
+    await userEvent.click(save)
+    expect(await screen.findByText(/El puesto «Analista» no es el del perfil/)).toBeInTheDocument()
+    const body = calls.find((c) => c.path === '/jobs/1/cv/edit')?.body as { content: { experience: { role?: string }[] } }
+    expect(body.content.experience[0].role).toBe('Analista')
+  })
+
   it('edita viñetas y, si el perfil no lo respalda, avisa pero guarda', async () => {
     const calls = mockApi(
       routes({

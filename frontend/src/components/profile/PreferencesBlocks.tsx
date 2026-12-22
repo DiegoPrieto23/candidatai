@@ -54,6 +54,16 @@ export function CvPreferencesBlock() {
           options={[{ value: '', label: t('fields.maxPagesAuto') }, ...['1', '2', '3'].map((v) => ({ value: v, label: v }))]}
           onChange={(v) => set({ max_pages: num(v) })}
         />
+        <SelectField
+          label={t('fields.projectLinks')}
+          value={d.project_links ?? 'url'}
+          options={[
+            { value: 'url', label: t('fields.projectLinksUrl') },
+            { value: 'name', label: t('fields.projectLinksName') },
+          ]}
+          error={err('project_links')}
+          onChange={(v) => set({ project_links: v === 'name' ? 'name' : null })}
+        />
       </div>
       <FileNameField value={d.file_name} error={err('file_name')} onChange={(v) => set({ file_name: v.trim() === '' ? null : v })} />
       <div className="grid gap-2">

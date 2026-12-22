@@ -366,7 +366,10 @@
     "credentialNumber": "Número",
     "credentialNumberHint": "Sale en el CV junto a quien lo expide.",
     "credentialCountry": "País",
-    "noCountry": "Sin indicar"
+    "noCountry": "Sin indicar",
+    "projectLinks": "Enlaces de los proyectos",
+    "projectLinksUrl": "Con la dirección escrita",
+    "projectLinksName": "En el nombre del proyecto"
   },
   "star": {
     "situation": {
@@ -580,7 +583,8 @@
       "max_words": "Máximo de palabras",
       "tone": "Tono",
       "sign_off": "Despedida",
-      "default_format": "Formato"
+      "default_format": "Formato",
+      "project_links": "Enlaces de los proyectos"
     },
     "confirmPrivate": "Los datos privados (el sueldo mínimo) también vuelven a como estaban entonces.",
     "confirmInternal": "Solo cambian datos internos del perfil que no se ven aquí."

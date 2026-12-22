@@ -4,11 +4,14 @@ import importlib.util
 from pathlib import Path
 from types import ModuleType
 
+import lxml.html
 import pytest
 from docx import Document as Docx
+from docx.oxml.ns import qn
 
 from app.core.config import REPO_ROOT, get_settings
 from app.services.documents import context, preview, templates
+from app.services.documents.engines import html as html_engine
 from app.services.documents.engines.docx import render_docx
 from tests.cv_support import demo_content, write_template
 from tests.matching_support import demo_profile
@@ -342,3 +345,59 @@ def test_pdf_to_png_renders_first_page(tmp_path: Path) -> None:
     with Image.open(png) as image:
         width, height = image.size
     assert abs(width - 400) <= 1 and abs(height - 400 * 842 / 595) <= 1  # pdfium redondea
+
+
+# --- El nombre del proyecto como enlace ------------------------------------------------------
+
+TFG_URL = "https://github.com/lucia-varela-demo/tfg-anomalias"
+
+
+def _named_links_context(**changes: object) -> dict[str, object]:
+    return context.build_context(demo_content(**changes), demo_profile(), [], project_links="name")
+
+
+@pytest.mark.parametrize("template_id", ["ats-simple", "clasica-foto"])
+def test_render_docx_links_the_project_name_instead_of_the_url(
+    tmp_path: Path, template_id: str
+) -> None:
+    name = next(p.name for p in demo_profile().projects if p.id == "prj-tfg")
+    # El mismo nombre en el resumen no se enlaza: ahí solo se nombra.
+    ctx = _named_links_context(summary=f"Resumen que nombra {name}.")
+    doc = Docx(str(render_docx(templates.get(template_id), ctx, tmp_path / "cv.docx", "A4")))
+    links = [
+        link
+        for link in doc.element.body.iter(qn("w:hyperlink"))
+        if doc.part.rels[link.get(qn("r:id"))].target_ref == TFG_URL
+    ]
+    assert ["".join(t.text for t in link.iter(qn("w:t"))) for link in links] == [name]
+    assert next(links[0].iter(qn("w:u"))).get(qn("w:val")) == "single"
+    text = "".join(t.text or "" for t in doc.element.body.iter(qn("w:t")))
+    assert "tfg-anomalias" not in text
+    assert context.without_marks(text) == text
+
+
+def test_html_links_the_project_name_instead_of_the_url() -> None:
+    name = next(p.name for p in demo_profile().projects if p.id == "prj-tfg")
+    ctx = _named_links_context(summary=f"Resumen que nombra {name}.")
+    raw = html_engine.render_string(templates.get("moderna-2col"), ctx, None)
+    out = html_engine.add_links(raw, context.links(ctx))
+    root = lxml.html.document_fromstring(out)
+    found = [a for a in root.iter("a") if a.get("href") == TFG_URL]
+    assert [a.text for a in found] == [name]
+    assert "underline" in found[0].get("style", "")
+    assert "tfg-anomalias" not in root.text_content()
+    assert context.without_marks(out) == out
+
+
+def test_a_marked_name_next_to_a_tab_keeps_its_link(tmp_path: Path) -> None:
+    source = docx_with(
+        tmp_path, "{%p for p in projects %}", "•\t{{ p.name }}: algo", "{%p endfor %}"
+    )
+    template = templates.get(
+        "con-tab", builtin_dir=write_template(tmp_path / "root", "con-tab", source).parent
+    )
+    ctx = _named_links_context()
+    doc = Docx(str(render_docx(template, ctx, tmp_path / "cv.docx", "A4")))
+    assert len(list(doc.element.body.iter(qn("w:hyperlink")))) == 1
+    line = next(p for p in _all_paragraphs(doc) if "algo" in p.text)  # type: ignore[attr-defined]
+    assert line.text.startswith("•\t") and line.text.endswith(": algo")

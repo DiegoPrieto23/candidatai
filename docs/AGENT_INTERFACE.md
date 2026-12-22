@@ -974,6 +974,7 @@ subtitle: str                          # identidad profesional + tecnologías cl
 summary: str                           # perfil adaptado, 3-4 líneas
 experience: [{
   experience_id: str,                  # id en profile.yaml
+  role?: str,                          # puesto escrito a mano por el usuario en «Editar texto»; sin él, el del perfil
   bullets: [{text: str, evidence: [str]}]   # evidence: ids citables del perfil: "exp-acme/a2", "exp-acme", "prj-x", "edu-x", "cert-x"
 }]
 projects: [{project_id: str, bullets: [{text, evidence}]}]
@@ -1000,6 +1001,8 @@ subtítulo destaca una skill de nivel C, B o básica, si una fila `covered` de `
 donde dice su `where` (una skill que el resumen no nombra, un idioma que el CV no lista), si el nombre de un grupo de skills trae palabras
 del otro idioma («Testing y calidad del dato» en un CV en inglés), o si una fila de `coverage`
 cita un requisito que no está en la extracción, con otro `kind` o con una evidencia que no existe.
+El `role` de una experiencia solo lo cambia el usuario: `save_cv_content` y `check_cv_fit` conservan el
+de la versión vigente aunque no venga, vuelven al del perfil si llega ese, y rechazan cualquier otro.
 Un requisito no se repite en la matriz.
 
 ### `CvRenderOptions`
@@ -1012,6 +1015,7 @@ accent_color: str | null               # uno de los que admite la plantilla
 max_pages: int | null
 hidden_sections: [str]                 # summary|experience|projects|education|certifications|extra_sections|skills|languages
 page_size: A4|Letter|null
+project_links: url|name|null           # url: la dirección escrita; name: el nombre del proyecto es el enlace; null = preferences.cv.project_links
 ```
 
 ### `CvVerification`

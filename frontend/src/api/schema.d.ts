@@ -6902,6 +6902,11 @@ export interface components {
         CvExperience: {
             /** Experience Id */
             experience_id: string;
+            /**
+             * Role
+             * @description Puesto escrito a mano por el usuario para este CV. No lo pongas tú: sin él sale el del perfil, y al corregir se conserva solo.
+             */
+            role?: string | null;
             /** Bullets */
             bullets: components["schemas"]["CvBullet"][];
         };
@@ -6961,6 +6966,11 @@ export interface components {
             hidden_sections: ("summary" | "experience" | "projects" | "education" | "certifications" | "extra_sections" | "skills" | "languages")[];
             /** Page Size */
             page_size?: ("A4" | "Letter") | null;
+            /**
+             * Project Links
+             * @description `url`: la dirección escrita; `name`: el nombre del proyecto es el enlace.
+             */
+            project_links?: ("url" | "name") | null;
         };
         /** CvSkillGroup */
         CvSkillGroup: {
@@ -7028,6 +7038,13 @@ export interface components {
              * @default {}
              */
             labels: {
+                [key: string]: string;
+            };
+            /**
+             * Roles
+             * @default {}
+             */
+            roles: {
                 [key: string]: string;
             };
             verification: components["schemas"]["CvVerification"] | null;
@@ -7211,7 +7228,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "skill" | "number";
+            code: "skill" | "number" | "role";
             /** Field */
             field: string;
             /** Value */
@@ -11334,6 +11351,12 @@ export interface components {
              * @enum {string}
              */
             page_size: "A4" | "Letter";
+            /**
+             * Project Links
+             * @default url
+             * @enum {string}
+             */
+            project_links: "url" | "name";
             offer: components["schemas"]["OfferContext"];
             /**
              * Warnings

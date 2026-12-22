@@ -167,6 +167,7 @@ export interface CvPreferences {
   instructions?: string | null
   avoid?: string[]
   file_name?: string | null
+  project_links?: 'url' | 'name' | null
   [key: string]: unknown
 }
 

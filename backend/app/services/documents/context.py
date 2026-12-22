@@ -12,7 +12,14 @@ from typing import Any
 
 from app.schemas.cover_letter import CoverLetterContent
 from app.schemas.cv import SECTIONS, CvContent, CvLanguage, SectionName
-from app.schemas.profile import PRESENT, CandidateProfile, Certification, ExtraSection, localized
+from app.schemas.profile import (
+    PRESENT,
+    CandidateProfile,
+    Certification,
+    ExtraSection,
+    ProjectLinks,
+    localized,
+)
 from app.services.normalize import fold
 
 _MONTHS: dict[CvLanguage, tuple[str, ...]] = {
@@ -152,6 +159,7 @@ def build_context(
     profile: CandidateProfile,
     hidden_sections: list[SectionName],
     accent_color: str | None = None,
+    project_links: ProjectLinks = "url",
 ) -> dict[str, Any]:
     """Variables del contrato, salvo `photo`, que añade cada motor a su manera."""
     lang = content.language
@@ -167,7 +175,7 @@ def build_context(
         exp = experiences[item.experience_id]
         experience.append(
             {
-                "role": exp.role,
+                "role": item.role or exp.role,
                 "company": exp.company,
                 "city": exp.city or "",
                 "start": format_month(exp.start, lang),
@@ -184,6 +192,17 @@ def build_context(
         if fold(item.language) not in regional
     ]
 
+    marked_links: dict[str, str] = {}
+
+    def project_link(name: str, url: str | None) -> dict[str, str]:
+        """`name` y `url` de un proyecto. Con `name`, el nombre va marcado y la dirección, vacía:
+        las plantillas no la pintan y el motor convierte el nombre en enlace."""
+        if not url or project_links == "url":
+            return {"name": name, "url": url or ""}
+        mark = LINK_START + chr(_LINK_INDEX + len(marked_links))
+        marked_links[mark] = href(url)
+        return {"name": f"{mark}{name}{LINK_END}", "url": ""}
+
     context: dict[str, Any] = {
         "name": personal.name,
         "subtitle": content.subtitle,
@@ -193,9 +212,8 @@ def build_context(
         "experience": experience,
         "projects": [
             {
-                "name": projects[p.project_id].name,
+                **project_link(projects[p.project_id].name, projects[p.project_id].url),
                 "date": format_month(projects[p.project_id].date, lang),
-                "url": projects[p.project_id].url or "",
                 "bullets": [b.text for b in p.bullets],
             }
             for p in content.projects
@@ -226,6 +244,7 @@ def build_context(
         "languages": languages,
         "labels": _labels(lang, [certifications[i] for i in content.certification_ids]),
         "accent_color": accent_color or "",
+        "marked_links": marked_links,
     }
     # Una sección se muestra si no está oculta y tiene algo que mostrar (sin títulos huérfanos).
     context["show"] = {
@@ -277,6 +296,19 @@ def href(text: str) -> str:
     return text if text.lower().startswith(("http://", "https://")) else f"https://{text}"
 
 
+# Un nombre que es un enlace viaja marcado hasta después del render, para no enlazar el mismo texto
+# donde solo se nombra (el resumen, un logro). Caracteres de uso privado del plano 15, que ninguna
+# fuente de iconos usa; el que sigue a `LINK_START` dice qué enlace es.
+LINK_START, LINK_END = "\U000f0000", "\U000f0001"
+_LINK_INDEX = 0xF0100
+_LINK_MARKS = re.compile(f"{LINK_START}.?|{LINK_END}", re.DOTALL)
+
+
+def without_marks(text: str) -> str:
+    """El texto como se ve, sin las marcas de enlace."""
+    return _LINK_MARKS.sub("", text)
+
+
 def links(context: dict[str, Any]) -> dict[str, str]:
     """Textos del documento que se convierten en enlace → su URL.
 
@@ -288,18 +320,30 @@ def links(context: dict[str, Any]) -> dict[str, str]:
     texts += [p.get("url", "") for p in context.get("projects", [])]
     targets = {text: href(text) for text in texts if text}
     targets.update({link["text"]: link["url"] for link in contact.get("links", []) if link["text"]})
+    targets.update(context.get("marked_links", {}))
     return targets
 
 
 def split_links(text: str, targets: dict[str, str]) -> list[tuple[str, str | None]]:
-    """`text` en trozos `(texto, url)`; `url` es `None` fuera de un enlace. Sin trozos vacíos."""
+    """`text` en trozos `(texto, url)`; `url` es `None` fuera de un enlace. Sin trozos vacíos.
+
+    Un nombre marcado sale entero, con sus marcas: quien lo pinta las quita (`without_marks`)."""
     if not targets:
         return [(text, None)]
-    pattern = re.compile("|".join(re.escape(t) for t in sorted(targets, key=len, reverse=True)))
+    pattern = re.compile(
+        "|".join(
+            re.escape(t) + (f"[^{LINK_END}]*{LINK_END}" if t.startswith(LINK_START) else "")
+            for t in sorted(targets, key=lambda t: (t.startswith(LINK_START), len(t)), reverse=True)
+        )
+    )
+
+    def target(found: str) -> str:
+        return targets[found[:2] if found.startswith(LINK_START) else found]
+
     pieces: list[tuple[str, str | None]] = []
     position = 0
     for match in pattern.finditer(text):
-        pieces += [(text[position : match.start()], None), (match.group(), targets[match.group()])]
+        pieces += [(text[position : match.start()], None), (match.group(), target(match.group()))]
         position = match.end()
     pieces.append((text[position:], None))
     return [(piece, url) for piece, url in pieces if piece]

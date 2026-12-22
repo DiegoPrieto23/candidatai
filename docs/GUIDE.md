@@ -457,12 +457,14 @@ The worker runs the automatic sources every day at `connectors.daily_at`
      suggestions such as **Shorter** or **Fit on 1 page**, which you can combine and edit, and your
      agent (`correct-cv`) changes only that, without inventing anything, and verifies it. If you
      ask for one page, a version that does not fit is not saved.
-   - **Edit text:** change the summary and bullets yourself, remove or reorder achievements with
+   - **Edit text:** change the summary, the job title of each experience (only in that CV) and
+     the bullets yourself, remove or reorder achievements with
      their arrows and organise the skills in groups: each group with its name and its skills as tags
      (× to remove, Enter to add), plus **Add group** and moving or removing groups. All with no agent.
      To add an achievement, ask for changes. The app warns you about anything your profile does not
      back, and that version stays unverified until you press **Verify this version** (`verify-cv`).
-   - **Design:** template, photo, colour and hidden sections, without spending agent time.
+   - **Design:** template, photo, colour, hidden sections and whether project links show the address
+     or go on the project name, without spending agent time.
 
    Every correction or edit is a new version: the job page shows what changed, section by
    section, and **Go back to this version** deletes none. When downloaded, the PDF is named

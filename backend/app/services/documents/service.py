@@ -143,6 +143,8 @@ class CvView(BaseModel):
     evidence: dict[str, str]  # evidencia citada -> su texto en la versión del perfil del CV
     # Experiencia o proyecto -> «Puesto · Empresa» o su nombre: el contenido solo lleva sus ids.
     labels: dict[str, str] = {}
+    # Experiencia -> su puesto en el perfil: lo que sale si el CV no lleva uno escrito a mano.
+    roles: dict[str, str] = {}
     verification: CvVerification | None
     renders: list[RenderResult]
 
@@ -463,7 +465,11 @@ def _prepare_render(
     def attempt(resolved: options.ResolvedOptions) -> _PreparedRender:
         template = templates.get(resolved.template_id)
         ctx = context.build_context(
-            content, profile, resolved.hidden_sections, resolved.accent_color
+            content,
+            profile,
+            resolved.hidden_sections,
+            resolved.accent_color,
+            resolved.project_links,
         )
         files = prepare_files(
             template,
@@ -699,7 +705,43 @@ def render_options_of(session: Session, doc: Document) -> CvRenderOptions:
         max_pages=resolved.max_pages,
         hidden_sections=resolved.hidden_sections,
         page_size=resolved.page_size,
+        project_links=resolved.project_links,
     )
+
+
+def with_user_roles(
+    session: Session, job_id: int, content: CvContent, profile: CandidateProfile
+) -> CvContent:
+    """El contenido que manda el agente, con los puestos que el usuario escribió a mano en la
+    versión vigente. El agente los conserva o vuelve al del perfil, pero no escribe otros."""
+    current = latest_document(session, job_id)
+    edited = {
+        e.experience_id: e.role
+        for e in (CvContent.model_validate(current.content).experience if current else [])
+        if e.role
+    }
+    own = {e.id: e.role for e in profile.experience}
+    issues: list[checks.ContentIssue] = []
+    experience = []
+    for i, item in enumerate(content.experience):
+        kept = edited.get(item.experience_id)
+        role = item.role or kept
+        if role not in (None, kept, own.get(item.experience_id)):
+            issues.append(
+                checks.ContentIssue(
+                    field=f"experience[{i}].role",
+                    received=role,
+                    reason="El puesto de una experiencia sale del perfil; otro solo lo escribe el "
+                    "usuario en «Editar texto».",
+                    hint="Quita `role`: si el usuario lo cambió a mano, se conserva solo.",
+                )
+            )
+        if role == own.get(item.experience_id):
+            role = None
+        experience.append(item.model_copy(update={"role": role}))
+    if issues:
+        raise checks.CvContentError(issues)
+    return content.model_copy(update={"experience": experience})
 
 
 def item_labels(profile: CandidateProfile) -> dict[str, str]:
@@ -720,6 +762,7 @@ def check_fit(
     _require_cv_stage(session, job_id)
     stored = profile_service.current(session)
     extraction = _extraction(session, job_id)
+    content = with_user_roles(session, job_id, content, stored.profile)
     checks.validate_content(content, stored.profile, extraction)
     prepared = _prepare_render(
         job, content, stored.profile, extraction, render_options or CvRenderOptions()
@@ -802,6 +845,7 @@ def save_content(
     _require_cv_stage(session, job_id)
     stored = profile_service.current(session)
     extraction = _extraction(session, job_id)
+    content = with_user_roles(session, job_id, content, stored.profile)
     checks.validate_content(content, stored.profile, extraction)
     # Primero el PDF, sin escribir en la base (la conversión tarda); luego el documento y su render.
     prepared = _prepare_render(
@@ -903,6 +947,7 @@ def get_content(
         content=content,
         evidence={ref: refs.get(ref, "(no existe en el perfil)") for ref in dict.fromkeys(cited)},
         labels=item_labels(profile),
+        roles={exp.id: exp.role for exp in profile.experience},
         verification=CvVerification.model_validate(doc.verification) if doc.verification else None,
         renders=[_to_result(r, doc.job_id, hashes) for r in _renders(session, doc.id)],
     )
