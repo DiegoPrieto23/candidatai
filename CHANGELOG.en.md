@@ -10,6 +10,18 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Added
+
+- "Edit text" in the CV also changes the job title of each experience, only for that CV. The agent
+  keeps it when correcting or rewriting.
+- Project links can go on the project name, without the address written out. Choose it in "Design"
+  for one CV, or in "My profile › Documents" for all of them; it works with any template.
+
+### Fixed
+
+- The checker's suggestions and errors say where they are with the name of the project or
+  experience, not with internal references ("projects.prj-…").
+
 ## [1.1.1] - 2026-12-22
 
 ### Changed

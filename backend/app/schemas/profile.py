@@ -429,6 +429,11 @@ def _file_name_pattern(value: str) -> str | None:
     return value or None
 
 
+# Cómo salen en el CV los enlaces de los proyectos: la dirección escrita, o el nombre del proyecto
+# como enlace, sin la dirección a la vista.
+ProjectLinks = Literal["url", "name"]
+
+
 class CvPreferences(_Strict):
     default_template: Id | None = None  # id de plantilla; ver docs/CV_TEMPLATES.md
     photo_file: DataRelativePath = "photo.jpg"
@@ -444,6 +449,8 @@ class CvPreferences(_Strict):
     file_name: Annotated[str, AfterValidator(_file_name_pattern)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    # `null` = la dirección escrita; tampoco se vuelca si no se usa. Una opción de render manda.
+    project_links: ProjectLinks | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 MAX_LETTER_WORDS = 600

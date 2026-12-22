@@ -45,7 +45,8 @@
   "summary": {
     "withPhoto": "Con foto",
     "noPhoto": "Sin foto",
-    "without": "sin {{sections}}"
+    "without": "sin {{sections}}",
+    "namedLinks": "enlaces en el nombre"
   },
   "renderAria": "Diseño {{id}}",
   "toSend": "Para enviar",
@@ -193,7 +194,7 @@
   },
   "edit": {
     "form": "Editar el texto del CV",
-    "hint": "Se cambian los textos, se quitan o reordenan logros y se organizan las skills en grupos. Se guarda una versión nueva con el mismo diseño, sin agente y sin verificar. Para añadir un logro o cambiar las secciones, se pide una corrección.",
+    "hint": "Se cambian los textos y el puesto de cada experiencia, se quitan o reordenan logros y se organizan las skills en grupos. Se guarda una versión nueva con el mismo diseño, sin agente y sin verificar. Para añadir un logro o cambiar las secciones, se pide una corrección.",
     "subtitle": "Subtítulo",
     "summary": "Resumen",
     "bulletAria": "{{title}}, viñeta {{position}}",
@@ -227,8 +228,11 @@
     "warningsTitle": "Guardado, pero conviene revisar esto: la app no puede comprobar que cada frase diga lo mismo que el perfil.",
     "warning": {
       "skill": "«{{value}}» no está en el perfil, o es una skill básica que esta oferta no pide.",
-      "number": "La cifra «{{value}}» no aparece en el perfil."
-    }
+      "number": "La cifra «{{value}}» no aparece en el perfil.",
+      "role": "El puesto «{{value}}» no es el del perfil: conviene que describa el mismo trabajo."
+    },
+    "role": "Puesto",
+    "roleAria": "Puesto de {{title}}"
   },
   "panel": {
     "label": "Cambiar el CV",
@@ -259,5 +263,33 @@
       "preferred": "deseable"
     },
     "backedGaps": "El perfil lo respalda, pero el CV no lo cuenta como cubierto: {{list}}"
+  },
+  "where": {
+    "requirement": "«{{name}}»",
+    "subtitle": "Subtítulo",
+    "summary": "Resumen",
+    "experience": "Experiencia",
+    "experienceItem": "Experiencia «{{name}}»",
+    "experienceBullet": "Experiencia «{{name}}», logro {{item}}",
+    "projects": "Proyectos",
+    "projectsItem": "Proyecto «{{name}}»",
+    "projectsBullet": "Proyecto «{{name}}», logro {{item}}",
+    "skills": "Skills",
+    "skillsItem": "Skills, «{{name}}»",
+    "education": "Formación",
+    "certifications": "Certificaciones",
+    "extra_sections": "Otras secciones",
+    "languages": "Idiomas",
+    "recipient": "Destinatario",
+    "greeting": "Saludo",
+    "paragraphs": "Texto de la carta",
+    "paragraph": "Párrafo {{item}}",
+    "sign_off": "Despedida"
+  },
+  "links": {
+    "legend": "Enlaces de los proyectos",
+    "url": "Con la dirección escrita",
+    "name": "En el nombre del proyecto",
+    "hint": "En el nombre, el enlace se abre al pulsarlo en el PDF y la dirección no ocupa sitio."
   }
 }

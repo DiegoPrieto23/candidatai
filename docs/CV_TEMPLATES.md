@@ -133,7 +133,8 @@ agente no lo ve). `education[].detail` va vacío de momento: el perfil no tiene 
 **Enlaces:** `contact.linkedin`, `contact.github`, `contact.links[].text` y `projects[].url` se pintan como
 texto; al renderizar, el código los convierte en enlaces que se pueden pulsar en el PDF, con el
 formato que les dé la plantilla. La plantilla no pone `href` externos (en html los quita el
-saneado); en html conviene `a { color: inherit; text-decoration: none; }` para que no cambie
+saneado). Si se elige que el nombre del proyecto sea el enlace, `projects[].url` va vacío y se
+enlaza el nombre; pinta la dirección dentro de un `{% if p.url %}`. En html conviene `a { color: inherit; text-decoration: none; }` para que no cambie
 el diseño.
 
 ### Motor docx (docxtpl)
@@ -287,6 +288,7 @@ accent_color: null         # null = el de la plantilla
 max_pages: null            # null = preferences.cv.max_pages o, si tampoco, el de la plantilla
 hidden_sections: []        # p. ej. [projects, extra_sections]
 page_size: null            # null = el de la plantilla
+project_links: null        # url | name; null = preferences.cv.project_links o, si tampoco, url
 ```
 
 Cómo se resuelve lo que queda en `null` o `auto`:
@@ -300,7 +302,10 @@ Cómo se resuelve lo que queda en `null` o `auto`:
    `data/photo.*`. Se recorta centrada a la forma y tamaño de la plantilla (`circle` y `rounded`
    con fondo transparente), respetando la orientación EXIF.
 3. **Páginas**: la opción > `preferences.cv.max_pages` > `page.max_pages` de la plantilla.
-4. Lo demás, lo que diga la plantilla.
+4. **Enlaces de los proyectos**: la opción > `preferences.cv.project_links` > `url`. Con `url` se ve
+   la dirección; con `name`, el nombre del proyecto es el enlace (subrayado) y la dirección no sale.
+   Funciona con cualquier plantilla que pinte `projects[].name`: `projects[].url` llega vacío.
+5. Lo demás, lo que diga la plantilla.
 
 Las reglas pueden mirar el país de la oferta, el ATS detectado por su URL
 (`config/policies.yaml` → `ats_platforms`, el dominio o un subdominio suyo), el `domain` de la

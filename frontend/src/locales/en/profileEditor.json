@@ -366,7 +366,10 @@
     "credentialNumber": "Number",
     "credentialNumberHint": "Shown on the CV next to the issuer.",
     "credentialCountry": "Country",
-    "noCountry": "Not specified"
+    "noCountry": "Not specified",
+    "projectLinks": "Project links",
+    "projectLinksUrl": "With the address written out",
+    "projectLinksName": "On the project name"
   },
   "star": {
     "situation": {
@@ -580,7 +583,8 @@
       "max_words": "Maximum words",
       "tone": "Tone",
       "sign_off": "Sign-off",
-      "default_format": "Format"
+      "default_format": "Format",
+      "project_links": "Project links"
     },
     "confirmPrivate": "Your private data (the minimum salary) also goes back to how it was then.",
     "confirmInternal": "Only internal profile data that is not shown here changes."

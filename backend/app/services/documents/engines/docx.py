@@ -18,7 +18,7 @@ from docxtpl import DocxTemplate, InlineImage
 from jinja2.sandbox import SandboxedEnvironment
 
 from app.schemas.cv import PageSize
-from app.services.documents.context import links, split_links
+from app.services.documents.context import LINK_START, links, split_links, without_marks
 from app.services.documents.templates import Template
 
 # Tamaños en mm (ancho, alto).
@@ -33,6 +33,24 @@ def _set_page_size(doc: DocxTemplate, page_size: PageSize) -> None:
             section.page_height = Mm(height)
 
 
+def _isolate_marked_text(run: Any) -> None:
+    """Separa en su propia run cada texto con un enlace marcado que comparte run con un tabulador o
+    un salto: ahí no se podría enlazar, y sin la dirección a la vista el enlace se perdería."""
+    content = [child for child in run if child.tag != qn("w:rPr")]
+    if len(content) < 2 or not any(
+        child.tag == qn("w:t") and LINK_START in (child.text or "") for child in content
+    ):
+        return
+    anchor = run
+    for child in content[1:]:
+        new_run = copy.deepcopy(run)
+        for old in [c for c in new_run if c.tag != qn("w:rPr")]:
+            new_run.remove(old)
+        new_run.append(child)
+        anchor.addnext(new_run)
+        anchor = new_run
+
+
 def _add_hyperlinks(doc: DocxTemplate, targets: dict[str, str]) -> None:
     """Parte las runs que contienen un texto de `targets` y envuelve ese trozo en un hipervínculo.
 
@@ -41,10 +59,15 @@ def _add_hyperlinks(doc: DocxTemplate, targets: dict[str, str]) -> None:
     """
     if not targets:
         return
+    from docx.text.run import Run
+
     document = doc.docx
     assert document is not None
     part = document.part
-    for run in list(document.element.body.iter(qn("w:r"))):
+    body = document.element.body
+    for run in list(body.iter(qn("w:r"))):
+        _isolate_marked_text(run)
+    for run in list(body.iter(qn("w:r"))):
         parent = run.getparent()
         if parent is None or parent.tag == qn("w:hyperlink"):
             continue
@@ -60,10 +83,13 @@ def _add_hyperlinks(doc: DocxTemplate, targets: dict[str, str]) -> None:
             for child in [c for c in new_run if c.tag != qn("w:rPr")]:
                 new_run.remove(child)
             node = OxmlElement("w:t")
-            node.text = piece
+            node.text = without_marks(piece)
             node.set(qn("xml:space"), "preserve")
             new_run.append(node)
             if url is not None:
+                if piece.startswith(LINK_START):
+                    # Sin la dirección a la vista, el subrayado es lo que dice que es un enlace.
+                    Run(new_run, None).underline = True  # type: ignore[arg-type]
                 link = OxmlElement("w:hyperlink")
                 rel_id = part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
                 link.set(qn("r:id"), rel_id)
@@ -72,6 +98,9 @@ def _add_hyperlinks(doc: DocxTemplate, targets: dict[str, str]) -> None:
             anchor.addnext(new_run)
             anchor = new_run
         parent.remove(run)
+    for text in body.iter(qn("w:t")):
+        if text.text:
+            text.text = without_marks(text.text)
 
 
 def render_docx(

@@ -35375,6 +35375,20 @@
             "minLength": 1,
             "title": "Experience Id"
           },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role",
+            "description": "Puesto escrito a mano por el usuario para este CV. No lo pongas tú: sin él sale el del perfil, y al corregir se conserva solo."
+          },
           "bullets": {
             "items": {
               "$ref": "#/components/schemas/CvBullet"
@@ -35577,6 +35591,22 @@
               }
             ],
             "title": "Page Size"
+          },
+          "project_links": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "url",
+                  "name"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Links",
+            "description": "`url`: la dirección escrita; `name`: el nombre del proyecto es el enlace."
           }
         },
         "additionalProperties": false,
@@ -35758,6 +35788,14 @@
             },
             "type": "object",
             "title": "Labels",
+            "default": {}
+          },
+          "roles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Roles",
             "default": {}
           },
           "verification": {
@@ -36260,7 +36298,8 @@
             "type": "string",
             "enum": [
               "skill",
-              "number"
+              "number",
+              "role"
             ],
             "title": "Code"
           },
@@ -48623,6 +48662,15 @@
               "Letter"
             ],
             "title": "Page Size"
+          },
+          "project_links": {
+            "type": "string",
+            "enum": [
+              "url",
+              "name"
+            ],
+            "title": "Project Links",
+            "default": "url"
           },
           "offer": {
             "$ref": "#/components/schemas/OfferContext"

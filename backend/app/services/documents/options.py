@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 from app.core.policies import get_countries, get_policies
 from app.schemas.cv import CvLanguage, CvRenderOptions, PageSize, SectionName
 from app.schemas.llm_io import JobExtraction
-from app.schemas.profile import CandidateProfile, TemplateRuleWhen
+from app.schemas.profile import CandidateProfile, ProjectLinks, TemplateRuleWhen
 from app.services.documents import templates
 from app.services.normalize import fold
 
@@ -76,6 +76,7 @@ class ResolvedOptions(BaseModel):
     max_pages: int
     hidden_sections: list[SectionName]
     page_size: PageSize
+    project_links: ProjectLinks = "url"
     offer: OfferContext
     warnings: list[RenderWarning] = []
 
@@ -309,6 +310,7 @@ def resolve(
         # Sin secciones pedidas para esta oferta, las que la plantilla oculta por defecto (57.9b).
         hidden_sections=sorted(set(hidden), key=hidden.index),
         page_size=options.page_size or meta.page.size,
+        project_links=options.project_links or profile.preferences.cv.project_links or "url",
         offer=offer,
         warnings=warnings,
     )

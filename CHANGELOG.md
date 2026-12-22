@@ -11,6 +11,19 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- En «Editar texto» del CV se cambia también el puesto de cada experiencia, solo para ese CV. El
+  agente lo conserva al corregir o volver a redactar.
+- Los enlaces de los proyectos pueden ir en el nombre del proyecto, sin la dirección escrita. Se
+  elige en «Diseño» para un CV, o en «Mi perfil › Documentos» para todos, y vale para cualquier
+  plantilla.
+
+### Corregido
+
+- Las sugerencias y los errores del verificador dicen dónde están con el nombre del proyecto o de
+  la experiencia, y no con referencias internas («projects.prj-…»).
+
 ## [1.1.1] - 2026-12-22
 
 ### Cambiado

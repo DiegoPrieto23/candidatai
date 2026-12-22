@@ -40,6 +40,7 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
+import { issueLocation } from '@/lib/issueLocation'
 import { colorLabel, formatDateTime, PHOTO_MODE_LABEL } from '@/lib/labels'
 import { countWords } from '@/lib/letters'
 import { cn } from '@/lib/utils'
@@ -223,12 +224,13 @@ function LetterIssues({
   passed: boolean
 }) {
   const { t } = useTranslation('letter', { keyPrefix: 'status' })
+  const { t: tCv } = useTranslation('cv')
   const list = (
     <ul className="space-y-1.5">
       {issues.map((issue, i) => (
         <li key={i} className="rounded-md bg-muted/70 px-3 py-2">
           <span className={cn('font-medium', issue.severity === 'blocker' && 'text-destructive')}>
-            {issue.severity === 'blocker' ? t('blocker') : t('warning')} · {issue.location}
+            {[issue.severity === 'blocker' ? t('blocker') : t('warning'), issueLocation(issue.location, {}, tCv)].filter(Boolean).join(' · ')}
           </span>
           <span className="block text-foreground/85">{issue.problem}</span>
         </li>

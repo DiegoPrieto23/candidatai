@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.schemas.cv import CvContent
+from app.schemas.cv import CvContent, CvExperience
 
 ChangeSection = Literal[
     "subtitle",
@@ -76,6 +76,11 @@ def _blocks(
     return changes
 
 
+def _experience_texts(item: CvExperience) -> list[str]:
+    """El puesto, si está escrito a mano, y los logros."""
+    return [*([item.role] if item.role else []), *(b.text for b in item.bullets)]
+
+
 def diff(old: CvContent, new: CvContent, labels: Mapping[str, str]) -> list[SectionChange]:
     """Los cambios de `old` a `new`. `labels`: cómo se llama cada id (si falta, el propio id)."""
     changes: list[SectionChange] = []
@@ -87,8 +92,8 @@ def diff(old: CvContent, new: CvContent, labels: Mapping[str, str]) -> list[Sect
         changes.append(SectionChange(section="summary", removed=[old.summary], added=[new.summary]))
     changes += _blocks(
         "experience",
-        {e.experience_id: [b.text for b in e.bullets] for e in old.experience},
-        {e.experience_id: [b.text for b in e.bullets] for e in new.experience},
+        {e.experience_id: _experience_texts(e) for e in old.experience},
+        {e.experience_id: _experience_texts(e) for e in new.experience},
         labels,
     )
     changes += _blocks(

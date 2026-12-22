@@ -257,6 +257,7 @@ describe('Sección CV de la ficha', () => {
     await userEvent.click(within(form).getByRole('radio', { name: 'Granate' }))
     await userEvent.click(within(form).getByRole('radio', { name: 'Sin foto' }))
     await userEvent.click(within(form).getByRole('checkbox', { name: 'Proyectos' }))
+    expect(within(form).queryByRole('group', { name: 'Enlaces de los proyectos' })).not.toBeInTheDocument()
     await userEvent.click(within(form).getByRole('button', { name: 'Generar' }))
 
     await waitFor(() => expect(calls.some(isUserPost)).toBe(true))
@@ -267,6 +268,7 @@ describe('Sección CV de la ficha', () => {
       photo: 'exclude',
       accent_color: '#7A2E39',
       hidden_sections: ['projects'],
+      project_links: 'url',
     })
     // El nuevo pasa a verse para decidir, pero no se envía hasta que lo eliges.
     await waitFor(() =>
@@ -355,6 +357,25 @@ describe('Sección CV de la ficha', () => {
     expect(screen.queryByRole('region', { name: 'Comparar diseños' })).not.toBeInTheDocument()
   })
 
+  it('los enlaces de los proyectos pueden ir en el nombre', async () => {
+    const base = jobCv([renderResult(1, { selected: true })])
+    const projects = [{ project_id: 'prj-1', bullets: [{ text: 'Algo.', evidence: ['prj-1'] }] }]
+    const calls = mockApi({
+      'GET /status': status(),
+      'GET /jobs/1': cvReady,
+      'GET /jobs/1/cv': { ...base, cv: { ...base.cv!, content: { ...base.cv!.content, projects } } },
+      'GET /templates': templateList(),
+      'POST /documents/1/renders': renderResult(2, { options: { project_links: 'name' } }),
+    })
+    renderApp('/jobs/1?tab=application')
+    await userEvent.click(await screen.findByRole('tab', { name: 'Diseño' }))
+    const form = await screen.findByRole('form', { name: 'Generar el CV' })
+    expect(within(form).getByRole('radio', { name: 'Con la dirección escrita' })).toBeChecked()
+    await userEvent.click(within(form).getByRole('radio', { name: 'En el nombre del proyecto' }))
+    await userEvent.click(within(form).getByRole('button', { name: 'Generar' }))
+    await waitFor(() => expect(calls.find(isUserPost)?.body).toMatchObject({ project_links: 'name' }))
+  })
+
   it('separa los errores del verificador de las sugerencias y del recuento de requisitos', async () => {
     mockApi({
       'GET /status': status(),
@@ -392,7 +413,7 @@ describe('Sección CV de la ficha', () => {
     renderApp('/jobs/1?tab=application')
     const section = await screen.findByRole('region', { name: 'CV' })
     expect(await within(section).findByText('Queda 1 error por corregir antes de enviar este CV')).toBeInTheDocument()
-    expect(within(section).getByText('Error · experience[0].bullets[1]')).toBeInTheDocument()
+    expect(within(section).getByText('Error · Experiencia «Data Engineer · Acme», logro 2')).toBeInTheDocument()
     expect(within(section).getByText('Cifra que no está en el perfil.')).toBeInTheDocument()
     expect(within(section).getByRole('button', { name: /Corregir con el agente/ })).toBeInTheDocument()
 
@@ -400,9 +421,9 @@ describe('Sección CV de la ficha', () => {
     expect(within(section).queryByText('Podría destacar otra tecnología.')).not.toBeInTheDocument()
     expect(within(section).queryByText('Sale como hueco.')).not.toBeInTheDocument()
     await userEvent.click(within(section).getByRole('button', { name: 'Ver 1 sugerencia del verificador' }))
-    expect(within(section).getByText('Sugerencia · subtitle')).toBeInTheDocument()
+    expect(within(section).getByText('Sugerencia · Subtítulo')).toBeInTheDocument()
     await userEvent.click(within(section).getByRole('button', { name: 'Ver 1 nota sobre la lista de requisitos' }))
-    expect(within(section).getByText('Lista de requisitos · coverage > «Inglés C1»')).toBeInTheDocument()
+    expect(within(section).getByText('Lista de requisitos · «Inglés C1»')).toBeInTheDocument()
   })
   it('enseña la matriz de cobertura del CV: cubiertos, huecos y «No la tengo» (fase 49)', async () => {
     const base = jobCv([renderResult(1, { selected: true })]).cv!

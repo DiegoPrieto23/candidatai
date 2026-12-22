@@ -51,6 +51,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { errorMessage } from '@/lib/errors'
+import { issueLocation } from '@/lib/issueLocation'
 import { i18n } from '@/lib/i18n'
 import { colorLabel, formatDateTime, PHOTO_MODE_LABEL, SECTION_LABEL } from '@/lib/labels'
 import { cn } from '@/lib/utils'
@@ -59,6 +60,8 @@ import { BusyLabel } from '@/components/StableLabel'
 
 type PhotoMode = NonNullable<CvRenderOptions['photo']>
 const PHOTO_MODES: PhotoMode[] = ['auto', 'include', 'exclude']
+type ProjectLinks = NonNullable<CvRenderOptions['project_links']>
+const PROJECT_LINKS: ProjectLinks[] = ['url', 'name']
 
 /**
  * Etapas con sección CV: de la aprobación en adelante. Es una lista explícita para que una etapa
@@ -94,6 +97,12 @@ type VerificationIssue = NonNullable<CvView['verification']>['issues'][number]
 
 /** Lo que cabe en «Qué corregir» (lo mismo que en `CvCorrection`). */
 const MAX_FIX_INSTRUCTION = 2000
+
+/** Dónde está un problema, con los nombres de este CV en vez de sus ids. */
+function useIssueLocation(cv: CvView) {
+  const { t } = useTranslation('cv')
+  return (issue: VerificationIssue) => issueLocation(issue.location, { ...cv.content, labels: cv.labels }, t)
+}
 
 /**
  * El veredicto, separado en tres: los errores (lo único que impide enviar el CV), las sugerencias
@@ -134,24 +143,24 @@ function Verification({ cv, jobId, canVerify }: { cv: CvView; jobId: number; can
         )}
         {verification.passed ? t('passed') : t('failed', { count: Math.max(blockers.length, 1) })}
       </p>
-      {blockers.length > 0 && <Issues issues={blockers} />}
+      {blockers.length > 0 && <Issues cv={cv} issues={blockers} />}
       {!verification.passed && canVerify && (
-        <FixWithAgent jobId={jobId} issues={[...blockers, ...coverage]} label={t('fix')} extra={verify} />
+        <FixWithAgent cv={cv} jobId={jobId} issues={[...blockers, ...coverage]} label={t('fix')} extra={verify} />
       )}
       {suggestions.length > 0 && (
         <Reveal label={t('showSuggestions', { count: suggestions.length })}>
           <p className="mb-1.5 text-xs text-muted-foreground">{t('suggestionsHint')}</p>
-          <Issues issues={suggestions} />
+          <Issues cv={cv} issues={suggestions} />
         </Reveal>
       )}
       {coverage.length > 0 && (
         <Reveal label={t('showCoverage', { count: coverage.length })}>
           <p className="mb-1.5 text-xs text-muted-foreground">{t('coverageHint')}</p>
-          <Issues issues={coverage} />
+          <Issues cv={cv} issues={coverage} />
           {/* Con errores, el botón de arriba ya las incluye. */}
           {verification.passed && canVerify && (
             <div className="mt-2">
-              <FixWithAgent jobId={jobId} issues={coverage} label={t('fixCoverage')} />
+              <FixWithAgent cv={cv} jobId={jobId} issues={coverage} label={t('fixCoverage')} />
             </div>
           )}
         </Reveal>
@@ -162,11 +171,13 @@ function Verification({ cv, jobId, canVerify }: { cv: CvView; jobId: number; can
 
 /** Pide a `correct-cv` justo estos problemas, escritos en «Qué corregir» por la app. */
 function FixWithAgent({
+  cv,
   jobId,
   issues,
   label,
   extra,
 }: {
+  cv: CvView
   jobId: number
   issues: VerificationIssue[]
   label: string
@@ -176,7 +187,11 @@ function FixWithAgent({
   const history = useCvHistory(jobId)
   const request = useRequestCvCorrection(jobId)
   const pending = history.data?.correction?.status === 'pending'
-  const instruction = [t('fixPrompt'), ...issues.map((i) => `- ${i.location}: ${i.suggestion || i.problem}`)]
+  const where = useIssueLocation(cv)
+  const instruction = [
+    t('fixPrompt'),
+    ...issues.map((i) => `- ${[where(i), i.suggestion || i.problem].filter(Boolean).join(': ')}`),
+  ]
     .join('\n')
     .slice(0, MAX_FIX_INSTRUCTION)
   return (
@@ -202,7 +217,8 @@ function FixWithAgent({
   )
 }
 
-function Issues({ issues }: { issues: VerificationIssue[] }) {
+function Issues({ cv, issues }: { cv: CvView; issues: VerificationIssue[] }) {
+  const where = useIssueLocation(cv)
   const { t } = useTranslation('cv', { keyPrefix: 'verification' })
   const label = (issue: VerificationIssue) =>
     issue.severity === 'blocker' ? t('blocker') : issue.area === 'coverage' ? t('coverageNote') : t('suggestion')
@@ -211,7 +227,7 @@ function Issues({ issues }: { issues: VerificationIssue[] }) {
       {issues.map((issue, i) => (
         <li key={i} className="rounded-md bg-muted/70 px-3 py-2">
           <span className={cn('font-medium', issue.severity === 'blocker' && 'text-destructive')}>
-            {label(issue)} · {issue.location}
+            {[label(issue), where(issue)].filter(Boolean).join(' · ')}
           </span>
           <span className="block text-foreground/85">{issue.problem}</span>
           {issue.suggestion && <span className="block text-muted-foreground">{issue.suggestion}</span>}
@@ -403,6 +419,31 @@ function SectionsPicker({
   )
 }
 
+function LinksPicker({ value, onChange }: { value: ProjectLinks; onChange: (value: ProjectLinks) => void }) {
+  const { t } = useTranslation('cv', { keyPrefix: 'links' })
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium">{t('legend')}</legend>
+      <div className="grid gap-2">
+        {PROJECT_LINKS.map((option) => (
+          <label key={option} className="flex cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="project-links"
+              value={option}
+              checked={value === option}
+              onChange={() => onChange(option)}
+              className="size-4 accent-[var(--primary)]"
+            />
+            {t(option)}
+          </label>
+        ))}
+      </div>
+      <p className="mt-1.5 text-xs text-muted-foreground">{t('hint')}</p>
+    </fieldset>
+  )
+}
+
 function RenderForm({
   cv,
   jobId,
@@ -418,6 +459,7 @@ function RenderForm({
   const [photo, setPhoto] = useState<PhotoMode>('auto')
   const [accent, setAccent] = useState<string | null>(base?.options.accent_color ?? null)
   const [hidden, setHidden] = useState<SectionName[]>(base?.options.hidden_sections ?? [])
+  const [links, setLinks] = useState<ProjectLinks>(base?.options.project_links ?? 'url')
   const render = useRenderCv(jobId)
 
   const template = templates.find((tpl) => tpl.id === templateId)
@@ -438,6 +480,7 @@ function RenderForm({
         photo: template.photo_supported ? photo : 'exclude',
         accent_color: color,
         hidden_sections: hidden.filter((s) => template.sections.includes(s)),
+        project_links: links,
       },
     })
   }
@@ -450,6 +493,7 @@ function RenderForm({
           <PhotoPicker value={photo} onChange={setPhoto} supported={template.photo_supported} />
           {colors && color && <ColorPicker colors={colors} value={color} onChange={setAccent} />}
           <SectionsPicker sections={template.sections} hidden={hidden} onChange={setHidden} />
+          {cv.content.projects.length > 0 && <LinksPicker value={links} onChange={setLinks} />}
         </div>
       )}
       {render.isError && (
@@ -480,6 +524,7 @@ function optionsSummary(render: RenderResult): string {
   if (render.options.accent_color) parts.push(colorLabel(render.options.accent_color))
   if (render.options.hidden_sections.length)
     parts.push(t('without', { sections: render.options.hidden_sections.map((s) => SECTION_LABEL[s].toLowerCase()).join(', ') }))
+  if (render.options.project_links === 'name') parts.push(t('namedLinks'))
   return parts.join(' · ')
 }
 
@@ -497,7 +542,7 @@ function ApplyTemplate({
 }) {
   const { t } = useTranslation('cv')
   const again = useRenderCv(jobId)
-  const { photo, accent_color: accent, hidden_sections: hidden } = render.options
+  const { photo, accent_color: accent, hidden_sections: hidden, project_links: links } = render.options
   const apply = () =>
     again.mutate({
       documentId,
@@ -507,6 +552,7 @@ function ApplyTemplate({
         // Lo que la plantilla ya no ofrece vuelve a su valor por defecto.
         accent_color: accent && template.accent_colors?.choices.includes(accent) ? accent : (template.accent_colors?.default ?? null),
         hidden_sections: hidden.filter((section) => template.sections.includes(section)),
+        project_links: links,
       },
     })
   return (

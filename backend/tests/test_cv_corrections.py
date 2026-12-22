@@ -425,6 +425,64 @@ def test_edit_keeps_numbers_that_are_in_the_profile_quiet(client: TestClient, jo
     assert response.json()["warnings"] == []
 
 
+def _with_role(role: str | None) -> list[dict[str, Any]]:
+    experience: list[dict[str, Any]] = demo_content_data()["experience"]
+    if role is not None:
+        experience[0]["role"] = role
+    return experience
+
+
+def test_edit_changes_the_job_title_only_in_this_cv(client: TestClient, job_id: int) -> None:
+    original = _current_id(client, job_id)
+    response = _edit(client, job_id, original, experience=_with_role("Ingeniera de datos sénior"))
+    assert response.status_code == 201
+    assert [(w["code"], w["value"]) for w in response.json()["warnings"]] == [
+        ("role", "Ingeniera de datos sénior")
+    ]
+    cv = client.get(f"/jobs/{job_id}/cv").json()["cv"]
+    assert cv["content"]["experience"][0]["role"] == "Ingeniera de datos sénior"
+    assert "role" not in cv["content"]["experience"][1]
+    own = cv["roles"]["exp-norteconsulting"]
+    assert own != "Ingeniera de datos sénior"
+    change = _history(client, job_id)["versions"][0]["changes"][0]
+    assert (change["section"], change["added"]) == ("experience", ["Ingeniera de datos sénior"])
+    with session_scope() as session:
+        profile = service.profile_service.current(session).profile
+        content = service.get_content(session, job_id=job_id).content
+    rendered = service.context.build_context(content, profile, [])
+    assert rendered["experience"][0]["role"] == "Ingeniera de datos sénior"
+
+
+def test_edit_rejects_a_blank_job_title(client: TestClient, job_id: int) -> None:
+    response = _edit(client, job_id, _current_id(client, job_id), experience=_with_role("  "))
+    assert response.status_code == 422
+
+
+def test_agent_keeps_the_job_title_of_the_user_and_cannot_write_another(
+    client: TestClient, job_id: int
+) -> None:
+    edited = _edit(
+        client, job_id, _current_id(client, job_id), experience=_with_role("Ingeniera de datos")
+    )
+    assert edited.status_code == 201
+    own = client.get(f"/jobs/{job_id}/cv").json()["cv"]["roles"]["exp-norteconsulting"]
+
+    def save(role: str | None) -> str | None:
+        content = CvContent.model_validate(demo_content_data(experience=_with_role(role)))
+        with session_scope() as session:
+            service.save_content(session, job_id, content)
+        with session_scope() as session:
+            return service.get_content(session, job_id=job_id).content.experience[0].role
+
+    with pytest.raises(service.checks.CvContentError):
+        save("Directora de datos")
+    assert save(None) == "Ingeniera de datos"
+    assert save("Ingeniera de datos") == "Ingeniera de datos"
+    assert save(own) is None
+    with pytest.raises(service.checks.CvContentError):
+        save("Ingeniera de datos")
+
+
 @pytest.mark.parametrize(
     "changes",
     [

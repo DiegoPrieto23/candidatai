@@ -454,12 +454,14 @@ El worker ejecuta las fuentes automáticas cada día a la hora de `connectors.da
      pulsan sugerencias como «Más corto» o «Que ocupe 1 página», que se combinan y se editan, y el
      agente (`correct-cv`) toca solo eso, sin inventar nada, y lo verifica. Si se pide que ocupe una
      página, una versión que no cabe no se guarda.
-   - **Editar texto:** se cambian a mano el resumen y las viñetas, se quitan o reordenan logros con
+   - **Editar texto:** se cambian a mano el resumen, el puesto de cada experiencia (solo en
+     ese CV) y las viñetas, se quitan o reordenan logros con
      sus flechas y se organizan las skills por grupos: cada grupo con su nombre y sus skills como
      etiquetas (× para quitar, Intro para añadir), y «Añadir grupo», subir, bajar o quitar grupos.
      Todo sin agente. Para añadir un logro, se piden cambios. La app avisa de lo que el perfil no
      respalda, y esa versión queda sin verificar hasta pulsar «Verificar esta versión» (`verify-cv`).
-   - **Diseño:** plantilla, foto, color y secciones ocultas, sin gastar agente.
+   - **Diseño:** plantilla, foto, color, secciones ocultas y si los enlaces de los proyectos van con
+     la dirección escrita o en el nombre del proyecto, sin gastar agente.
 
    Cada corrección o edición es una versión nueva: la ficha muestra qué cambió, sección a sección,
    y «Volver a esta versión» no borra ninguna. Al descargarlo, el PDF se llama

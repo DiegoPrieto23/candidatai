@@ -26,7 +26,7 @@ import lxml.html
 from app.core.config import get_settings
 from app.schemas.cv import PageSize
 from app.services.documents import sanitize
-from app.services.documents.context import links, split_links
+from app.services.documents.context import LINK_START, links, split_links, without_marks
 from app.services.documents.pdf import PdfConversionError, PdfConverterUnavailableError
 from app.services.documents.templates import Template
 
@@ -104,7 +104,10 @@ def add_links(html: str, targets: dict[str, str]) -> str:
 
     def anchor(text: str, url: str) -> lxml.html.HtmlElement:
         element = lxml.html.Element("a", href=url)
-        element.text = text
+        element.text = without_marks(text)
+        if text.startswith(LINK_START):
+            # Sin la dirección a la vista, el subrayado es lo que dice que es un enlace.
+            element.set("style", "text-decoration: underline")
         return element
 
     root = lxml.html.document_fromstring(html)
@@ -140,7 +143,7 @@ def add_links(html: str, targets: dict[str, str]) -> str:
                         link = anchor(text, url)
                         previous.addnext(link)
                         previous = link
-    return lxml.html.tostring(root, doctype="<!DOCTYPE html>", encoding="unicode")
+    return without_marks(lxml.html.tostring(root, doctype="<!DOCTYPE html>", encoding="unicode"))
 
 
 def _inside(root: Path, relative: str) -> Path | None:

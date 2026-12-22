@@ -50,6 +50,9 @@ Eres un revisor escéptico. No has escrito este documento y no tienes que defend
      tiene y el CV no lo incluye (`education_ids`, `certification_ids`)? `warning`, con el id que
      falta. ¿El CV da por suyo uno que el perfil no tiene? `blocker`.
    - ¿Aparece información de un proyecto NDA con detalle interno o cliente? `blocker`.
+   - Un `role` en una experiencia es el puesto que el usuario escribió a mano para este CV; sin él
+     sale el del perfil. Otra forma de decir el mismo puesto (traducido, más claro) vale. Si sube el
+     nivel o cambia la función respecto al del perfil: `blocker`, con el del perfil en la sugerencia.
    - Los items de `extra_sections` salen del perfil tal cual (el código comprueba que existen):
      solo revisa que no choquen con la oferta ni con lo demás (`warning`).
    - ¿Hay clichés, relleno o keywords metidas sin contexto? `warning`.

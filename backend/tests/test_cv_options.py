@@ -266,6 +266,17 @@ def test_pages_and_size_come_from_template_unless_given(builtin: Path) -> None:
     assert (resolved.max_pages, resolved.page_size) == (1, "A4")
 
 
+def test_project_links_come_from_the_option_then_the_profile(builtin: Path) -> None:
+    def chosen(profile_value: str | None, option: Any = None) -> str:
+        profile = demo_profile(**cv_prefs(project_links=profile_value))
+        opts = CvRenderOptions(project_links=option)
+        return resolve(profile, opts, offer(), False).project_links
+
+    assert chosen(None) == "url"
+    assert chosen("name") == "name"
+    assert chosen("name", "url") == "url"
+
+
 def test_hidden_sections_without_repeats(builtin: Path) -> None:
     opts = CvRenderOptions(hidden_sections=["projects", "skills", "projects"])
     resolved = resolve(demo_profile(**cv_prefs()), opts, offer(), False)
