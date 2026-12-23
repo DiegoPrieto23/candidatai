@@ -10,6 +10,8 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 
 - **Search in "Where it was used".** When answering which skills you have before a CV, the list of
@@ -28,6 +30,10 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 - On Windows, the app window says in its title that it must stay open: closing it stops the app,
   and whatever the agent is doing in the background is left unfinished. Also,
   `data/logs/start-app.log` records when the app started and why it closed.
+
+### Security
+
+- `pypdf`, `es-toolkit` and `pnpm` move to versions that fix known vulnerabilities.
 
 ## [1.1.0] - 2026-12-22
 
@@ -304,6 +310,7 @@ steps, in the README and in `docs/GUIDE.md`. Your data is kept apart and updatin
   no tools to write your profile without your confirmation.
 - The installers do not install a release whose SHA-256 checksum does not match the published one.
 
-[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/DiegoPrieto23/candidatai/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DiegoPrieto23/candidatai/releases/tag/v1.0.0

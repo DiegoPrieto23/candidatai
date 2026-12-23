@@ -11,6 +11,8 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.2.0] - 2026-12-23
+
 ### Añadido
 
 - **Buscar en «Dónde se usó».** Al contestar qué habilidades se tienen antes del CV, la lista de
@@ -29,6 +31,10 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 - En Windows, la ventana de la app dice en su título que hay que dejarla abierta: cerrarla para la
   app y lo que esté haciendo el agente en segundo plano queda a medias. Además,
   `data/logs/start-app.log` guarda cuándo arrancó la app y por qué se cerró.
+
+### Seguridad
+
+- `pypdf`, `es-toolkit` y `pnpm` pasan a versiones que corrigen vulnerabilidades conocidas.
 
 ## [1.1.0] - 2026-12-22
 
@@ -299,6 +305,7 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DiegoPrieto23/candidatai/releases/tag/v1.0.0
