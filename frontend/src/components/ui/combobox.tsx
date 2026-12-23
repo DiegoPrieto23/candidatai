@@ -39,6 +39,8 @@ export function Combobox({
   searchLabel,
   noMatch,
   className,
+  disabled,
+  wide = false,
   ...aria
 }: {
   id?: string
@@ -54,6 +56,9 @@ export function Combobox({
   /** La línea sin resultados, con lo que se ha escrito. */
   noMatch: (query: string) => string
   className?: string
+  disabled?: boolean
+  /** La lista, más ancha que el botón y con hasta dos líneas por descripción (textos largos). */
+  wide?: boolean
   'aria-label'?: string
   'aria-labelledby'?: string
   'aria-invalid'?: boolean
@@ -65,6 +70,8 @@ export function Combobox({
   const optionId = (index: number) => `${listId}-option-${index}`
   const list = React.useRef<HTMLDivElement>(null)
   const input = React.useRef<HTMLInputElement>(null)
+  // Solo el teclado y la búsqueda desplazan la lista: al pasar el ratón o usar la rueda, no se mueve sola.
+  const follow = React.useRef(false)
 
   const searchable = options.length > SEARCH_THRESHOLD
   // Se busca en la etiqueta y la descripción; la etapa (`meta`) no cuenta.
@@ -88,7 +95,8 @@ export function Combobox({
 
   // La opción activa siempre a la vista al moverse con el teclado (al abrir, en `onOpenAutoFocus`).
   React.useEffect(() => {
-    if (open) reveal(current)
+    if (open && follow.current) reveal(current)
+    follow.current = false
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, open])
 
@@ -110,6 +118,7 @@ export function Combobox({
       // En la caja de búsqueda, Inicio y Fin mueven el cursor del texto, no la opción.
       if (searchable && (event.key === 'Home' || event.key === 'End')) return
       event.preventDefault()
+      follow.current = true
       setActive(Math.max(0, moves[event.key]))
       return
     }
@@ -127,12 +136,14 @@ export function Combobox({
         <button
           type="button"
           id={id}
+          disabled={disabled}
           data-slot="combobox"
           aria-haspopup="listbox"
           className={cn(
             'flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-1 text-left text-base transition-[color,box-shadow] outline-none md:text-sm dark:bg-input/30',
             'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
             'aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
+            'disabled:cursor-not-allowed disabled:opacity-50',
             'data-[state=open]:border-ring data-[state=open]:ring-[3px] data-[state=open]:ring-ring/50',
             className,
           )}
@@ -168,7 +179,10 @@ export function Combobox({
             reveal(current)
           }}
           aria-label={label}
-          className="z-[70] w-[var(--radix-popover-trigger-width)] min-w-[16rem] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
+          className={cn(
+            'z-[70] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
+            wide ? 'w-[28rem]' : 'w-[var(--radix-popover-trigger-width)] min-w-[16rem]',
+          )}
         >
           {searchable && (
             <div className="flex items-center gap-2 border-b px-3">
@@ -187,6 +201,7 @@ export function Combobox({
                 placeholder={searchLabel}
                 value={query}
                 onChange={(event) => {
+                  follow.current = true
                   setQuery(event.target.value)
                   setActive(0)
                 }}
@@ -212,6 +227,7 @@ export function Combobox({
                   key={option.value}
                   id={optionId(index)}
                   role="option"
+                  data-value={option.value}
                   aria-selected={isSelected}
                   aria-disabled={option.disabled || undefined}
                   data-active={index === current ? '' : undefined}
@@ -229,7 +245,7 @@ export function Combobox({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{option.label}</span>
                     {option.description && (
-                      <span className="block truncate text-muted-foreground">{option.description}</span>
+                      <span className={cn('text-muted-foreground', wide ? 'line-clamp-2' : 'block truncate')}>{option.description}</span>
                     )}
                   </span>
                   {option.meta && <span className="mt-0.5 shrink-0 text-xs text-muted-foreground">{option.meta}</span>}

@@ -136,6 +136,16 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8")
 
 
+def _recover_interrupted() -> None:
+    """Si falla, la app arranca igual: el worker lo vuelve a intentar al arrancar."""
+    from app.services import agent_runner
+
+    try:
+        agent_runner.recover_interrupted()
+    except Exception as exc:
+        typer.echo(f"No se han podido cerrar las ejecuciones a medias: {exc}", err=True)
+
+
 @app.command()
 def serve(
     port: int = typer.Option(8000, help="Puerto (siempre en 127.0.0.1)."),
@@ -154,6 +164,9 @@ def serve(
     try:
         if migrate:
             migrations.upgrade()  # `cai start` no migra: lo hace aquí, que ya carga SQLAlchemy
+            # Aún no hay worker (arranca cuando la API responde): lo que figure en marcha se quedó
+            # a medias. Antes de abrir el portal, para que no enseñe preguntas que nadie espera.
+            _recover_interrupted()
         else:
             migrations.ensure_current()  # mejor fallar aquí que en cada petición
     except migrations.DatabaseTooNewError as exc:

@@ -11,6 +11,31 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+## [1.2.0] - 2026-12-23
+
+### Añadido
+
+- **Buscar en «Dónde se usó».** Al contestar qué habilidades se tienen antes del CV, la lista de
+  logros y proyectos se filtra escribiendo palabras de la empresa, el logro o el proyecto.
+- **Cerrar el aviso de ofertas que pueden estar cerradas.** En la Bandeja, una X lo cierra sin
+  descartar nada. Vuelve si aparece otra oferta así o al pulsar «Comprobar ahora».
+- **Aviso de lo que se quedó a medias.** Al volver a abrir la app, un aviso dice qué estaba haciendo
+  el agente cuando se cerró, con un botón para lanzarlo de nuevo. Las preguntas de esa ejecución ya
+  no salen: nadie esperaba la respuesta.
+
+### Corregido
+
+- En Windows, al cerrar la ventana de la app se para también el agente que trabajaba en segundo
+  plano. Antes seguía, gastando tokens, sin nadie que recogiera su resultado.
+- La lista de «Dónde se usó» ya no vuelve al principio ni cambia de ancho al desplazarse por ella.
+- En Windows, la ventana de la app dice en su título que hay que dejarla abierta: cerrarla para la
+  app y lo que esté haciendo el agente en segundo plano queda a medias. Además,
+  `data/logs/start-app.log` guarda cuándo arrancó la app y por qué se cerró.
+
+### Seguridad
+
+- `pypdf`, `es-toolkit` y `pnpm` pasan a versiones que corrigen vulnerabilidades conocidas.
+
 ## [1.1.0] - 2026-12-22
 
 ### Añadido
@@ -280,6 +305,7 @@ pasos, en el README y en `docs/GUIA.md`. Tus datos van aparte y actualizar nunca
   herramientas para escribir tu perfil sin tu confirmación.
 - Los instaladores no instalan una release cuya suma SHA-256 no coincide con la publicada.
 
-[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...HEAD
+[Sin publicar]: https://github.com/DiegoPrieto23/candidatai/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/DiegoPrieto23/candidatai/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DiegoPrieto23/candidatai/releases/tag/v1.0.0

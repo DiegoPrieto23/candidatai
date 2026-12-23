@@ -95,6 +95,7 @@ def test_serve_migrates_only_when_start_asks(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(uvicorn, "run", lambda *_a, **_kw: steps.append("run"))
     monkeypatch.setattr(migrations, "upgrade", lambda: steps.append("upgrade"))
     monkeypatch.setattr(migrations, "ensure_current", lambda: steps.append("check"))
+    monkeypatch.setattr(cli, "_recover_interrupted", lambda: steps.append("recover"))
     runner = CliRunner()
 
     def serve(*args: str) -> Any:
@@ -103,5 +104,5 @@ def test_serve_migrates_only_when_start_asks(monkeypatch: pytest.MonkeyPatch) ->
         assert result.exit_code == 0, result.output
         return list(steps)
 
-    assert serve("--migrate") == ["upgrade", "run"]
+    assert serve("--migrate") == ["upgrade", "recover", "run"]
     assert serve() == ["check", "run"]

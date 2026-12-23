@@ -1192,3 +1192,21 @@ def test_ci_runs_the_smoke_on_every_push_and_every_e2e_on_main() -> None:
     upload = next(s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/upload"))
     assert upload["if"] == "failure()" and upload["with"]["path"] == "backend/.e2e-artifacts/"
     assert upload["with"]["include-hidden-files"] is True
+
+
+def _app_log() -> str:
+    return (get_settings().logs_dir / launcher.APP_LOG).read_text(encoding="utf-8")
+
+
+def test_why_the_app_stopped_is_written_down(ui_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _record_start(monkeypatch)
+    lines = _app_log().splitlines()
+    assert "Arrancando en http://127.0.0.1:8000" in lines[0]
+    assert "«api» ha terminado" in lines[1]
+
+
+def test_closing_the_window_is_written_down_and_windows_goes_on(ui_dir: Path) -> None:
+    assert launcher.on_console_event(get_settings(), 0) is False  # Ctrl+C: lo atiende Python
+    assert not (get_settings().logs_dir / launcher.APP_LOG).exists()
+    assert launcher.on_console_event(get_settings(), 2) is False
+    assert "Se ha cerrado la ventana de la app." in _app_log()

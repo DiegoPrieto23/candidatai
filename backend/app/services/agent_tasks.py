@@ -45,6 +45,11 @@ from app.services.launch_window import OpenedStyle
 from app.services.matching import service as matching
 from app.services.pipeline import Stage
 
+# El error de una ejecución en segundo plano que se quedó a medias.
+INTERRUPTED = "El worker se cerró mientras se ejecutaba. No se repite: se puede lanzar otra vez."
+STOPPED = "Se paró el worker mientras se ejecutaba. No se repite: se puede lanzar otra vez."
+APP_CLOSED = (INTERRUPTED, STOPPED)  # a medias porque se cerró la app, no por un fallo
+
 STALE_AFTER = timedelta(minutes=30)
 SILENT_AFTER = timedelta(minutes=3)
 TaskOutcome = Literal["done", "stopped", "failed", "needs_user"]
@@ -141,6 +146,7 @@ class AgentTaskView(BaseModel):
     run_id: int | None = None
     stopping: bool = False  # se pidió detenerla y el worker aún no ha parado el proceso
     stopped_by_user: bool = False  # la detuvo el usuario (`outcome` = `stopped`)
+    interrupted: bool = False  # se quedó a medias al cerrarse la app (`outcome` = `failed`)
     status: TaskStatus
     outcome: TaskOutcome | None
     done: int
@@ -388,6 +394,7 @@ def _view(session: Session, row: AgentTask, subject: str | None) -> AgentTaskVie
         stopping=run is not None and run.status == "running" and run.cancel_requested,
         # Solo si la cerró la cancelación: si el agente ya había dicho que paraba, fue él.
         stopped_by_user=run is not None and run.status == "cancelled" and row.outcome is None,
+        interrupted=run is not None and run.status == "failed" and run.error in APP_CLOSED,
         status=status,
         outcome=outcome,
         done=min(done, row.total) if row.total else done,

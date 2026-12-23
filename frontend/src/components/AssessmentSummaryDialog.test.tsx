@@ -16,6 +16,7 @@ function task(overrides: Partial<AgentTaskView> = {}): AgentTaskView {
     run_id: 11,
     stopping: false,
     stopped_by_user: false,
+    interrupted: false,
     status: 'finished',
     outcome: 'done',
     done: 6,

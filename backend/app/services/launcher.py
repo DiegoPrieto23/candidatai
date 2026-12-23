@@ -8,7 +8,9 @@ equipo con pocos núcleos le quitaría CPU a la API mientras arranca. Ctrl+C (o 
 para los dos. Si uno de los dos se cae, se para el otro: mejor nada que media app.
 
 La salida de cada hijo va a `data/logs/start-<nombre>.log`; en la consola solo se ven unas líneas
-de estado. `--dev` arranca además Vite (`pnpm dev`) para desarrollar con recarga en caliente.
+de estado. Por qué se cerró la app queda en `data/logs/start-app.log`: cerrar su ventana mata a los
+tres procesos sin que digan nada. `--dev` arranca además Vite (`pnpm dev`) para desarrollar con
+recarga en caliente.
 
 Este proceso solo arranca y vigila: no importa nada de la app salvo la configuración (ni httpx, ni
 SQLAlchemy, ni Alembic). Las migraciones las aplica la API, que ya los carga; así no se pagan dos
@@ -96,6 +98,10 @@ MESSAGES: dict[str, dict[Lang, str]] = {
         "es": "Esta ventana debe quedarse abierta mientras se usa la app. "
         "Para cerrar: Ctrl+C o cerrar la ventana.",
         "en": "Keep this window open while you use it. To quit: Ctrl+C or close the window.",
+    },
+    "window_title": {
+        "es": "CandidatAI · dejar abierta (al cerrarla se para la app)",
+        "en": "CandidatAI · keep open (closing it stops the app)",
     },
     "child_ended": {
         "es": "«{name}» se ha cerrado: se para el resto. Detalles en data/logs/start-{name}.log.",
@@ -434,6 +440,59 @@ def _spawn(child: Child, logs_dir: Path) -> None:
     )
 
 
+APP_LOG = "start-app.log"
+
+
+def note(settings: Settings, text: str) -> None:
+    """Una línea con la hora en `start-app.log`: cuándo arranca y por qué se cierra."""
+    with contextlib.suppress(OSError):
+        settings.logs_dir.mkdir(parents=True, exist_ok=True)
+        with (settings.logs_dir / APP_LOG).open("a", encoding="utf-8") as log:
+            log.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
+
+
+# Lo que manda Windows a los procesos de una consola que se cierra (Ctrl+C no: lo atiende Python).
+CONSOLE_EVENTS = {
+    2: "Se ha cerrado la ventana de la app.",
+    5: "Se ha cerrado la sesión de Windows.",
+    6: "Se ha apagado Windows.",
+}
+
+
+def on_console_event(settings: Settings, event: int) -> bool:
+    """Lo anota y devuelve `False`: Windows sigue con lo suyo (termina el proceso)."""
+    if event in CONSOLE_EVENTS:
+        note(settings, CONSOLE_EVENTS[event])
+    return False
+
+
+@contextmanager
+def app_window(settings: Settings) -> Iterator[None]:
+    """En Windows, la ventana dice en su título qué es (si no, lleva la ruta de un programa y
+    parece que sobra) y, si se cierra, queda anotado. Al salir, el título que tuviera."""
+    if sys.platform != "win32":
+        yield
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    handler_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.DWORD)
+    kernel32.SetConsoleCtrlHandler.argtypes = [handler_type, wintypes.BOOL]
+    kernel32.GetConsoleTitleW.argtypes = [wintypes.LPWSTR, wintypes.DWORD]
+    kernel32.SetConsoleTitleW.argtypes = [wintypes.LPCWSTR]
+    handler = handler_type(lambda event: on_console_event(settings, event))
+    before = ctypes.create_unicode_buffer(1024)
+    kernel32.GetConsoleTitleW(before, len(before))
+    kernel32.SetConsoleTitleW(MESSAGES["window_title"][console_language()])
+    kernel32.SetConsoleCtrlHandler(handler, True)
+    try:
+        yield
+    finally:
+        kernel32.SetConsoleCtrlHandler(handler, False)
+        kernel32.SetConsoleTitleW(before.value)
+
+
 STOP_SIGNALS = ("SIGTERM", "SIGHUP")
 SIGKILL = getattr(signal, "SIGKILL", 9)  # no existe en Windows, donde no se usa
 
@@ -595,7 +654,8 @@ def _start(
     waiting_page = starting_page(settings, port, dev=dev) if open_browser else None
     if waiting_page is not None:
         _open(browser, waiting_page, say, launch.url)
-    with stop_on_signals():
+    with stop_on_signals(), app_window(settings):
+        note(settings, f"Arrancando en {launch.url}.")
         try:
             later = [c for c in launch.children if c.name == "worker"]
             for child in launch.children:
@@ -612,11 +672,15 @@ def _start(
             if open_browser and waiting_page is None:
                 _open(browser, launch.url, say, launch.url)
             ended = supervise(launch)
-            if _exit_code(launch, ended) == EXIT_FOR_UPDATE and ended == "api":
+            code = _exit_code(launch, ended)
+            if code == EXIT_FOR_UPDATE and ended == "api":
+                note(settings, "Se cierra para actualizarse.")
                 say(message("updating"))
             else:
+                note(settings, f"«{ended}» ha terminado (código {code}): se para el resto.")
                 say(message("child_ended", name=ended))
         except KeyboardInterrupt:
+            note(settings, "Cerrada con Ctrl+C.")
             clear_status(settings)
             say(message("closing"))
         finally:
