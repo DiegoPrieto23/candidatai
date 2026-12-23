@@ -5366,6 +5366,11 @@ export interface components {
              */
             stopped_by_user: boolean;
             /**
+             * Interrupted
+             * @default false
+             */
+            interrupted: boolean;
+            /**
              * Status
              * @enum {string}
              */

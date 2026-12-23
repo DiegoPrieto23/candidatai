@@ -228,6 +228,10 @@
       "title": "El agente ha parado",
       "body": "No ha terminado todo. Su ventana explica por qué."
     },
+    "interrupted": {
+      "title": "Se quedó a medias al cerrarse la app",
+      "body": "El agente se paró con la app y sus preguntas ya no esperan respuesta. Hay que lanzarlo de nuevo para terminarlo."
+    },
     "failed": {
       "title": "No ha salido bien",
       "body": "La ejecución ha fallado."

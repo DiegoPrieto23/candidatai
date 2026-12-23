@@ -13,6 +13,7 @@ import {
   useLaunchAgent,
   useOpenAgentRun,
   useShowAgentTaskWindow,
+  useStartAgentRun,
   type AgentAction,
 } from '@/api/queries'
 import { AgentRunPanel } from '@/components/AgentRunPanel'
@@ -166,6 +167,38 @@ function Relaunch({ task }: { task: AgentTaskView }) {
   )
 }
 
+/** «Lanzar de nuevo» lo que se quedó a medias al cerrarse la app: otra vez sin ventana. */
+function RelaunchInterrupted({ task }: { task: AgentTaskView }) {
+  const { t } = useTranslation('nav', { keyPrefix: 'tasks' })
+  const start = useStartAgentRun()
+  const dismiss = useDismissAgentTask()
+  return (
+    <>
+      <Button
+        size="sm"
+        disabled={start.isPending || start.isSuccess}
+        onClick={() =>
+          start.mutate(
+            {
+              action: task.action as AgentAction,
+              job_id: task.job_id ?? undefined,
+              milestone_id: task.milestone_id ?? undefined,
+            },
+            { onSuccess: () => dismiss.mutate(task.id) },
+          )
+        }
+      >
+        {t('relaunch')}
+      </Button>
+      {start.isError && (
+        <p role="alert" className="basis-full text-xs text-destructive">
+          {errorMessage(start.error)}
+        </p>
+      )}
+    </>
+  )
+}
+
 function TaskNotice({
   task,
   panelOpen,
@@ -191,7 +224,7 @@ function TaskNotice({
   const closed = task.status === 'closed'
   const good = task.status === 'finished' && task.outcome === 'done'
   // Fase 47.4: la detuvo el usuario; no es que el agente haya parado por su cuenta.
-  const ending = task.status === 'finished' && task.stopped_by_user ? 'cancelled' : (task.outcome ?? 'stopped')
+  const ending = task.status === 'finished' && task.stopped_by_user ? 'cancelled' : task.interrupted ? 'interrupted' : (task.outcome ?? 'stopped')
   const name = (kind: 'running' | 'done') => t(`actions.${task.action}.${kind}`)
   const title =
     running && task.stopping
@@ -318,6 +351,8 @@ function TaskNotice({
     onConversation()
   }
   const failedRun = task.run_id != null && task.status === 'finished' && (task.outcome === 'failed' || task.outcome === 'needs_user')
+  // De una oferta, una entrevista o un lote; lo del perfil puede llevar datos que el aviso no tiene.
+  const again = task.interrupted && (task.job_id != null || task.milestone_id != null || counted)
   const to = good ? resultLink(task) : null
   return (
     <div
@@ -362,6 +397,7 @@ function TaskNotice({
                 <Link to={to}>{t('see')}</Link>
               </Button>
             )}
+            {again && <RelaunchInterrupted task={task} />}
             {conversation && asking && !panelOpen && (
               <Button size="sm" onClick={openConversation}>
                 {t('respond')}

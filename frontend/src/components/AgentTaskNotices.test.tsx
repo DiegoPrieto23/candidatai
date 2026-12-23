@@ -15,6 +15,7 @@ function task(overrides: Partial<AgentTaskView> = {}): AgentTaskView {
     run_id: null,
     stopping: false,
     stopped_by_user: false,
+    interrupted: false,
     status: 'running',
     outcome: null,
     done: 2,
@@ -111,6 +112,22 @@ describe('Avisos de lo que lanzan los botones', () => {
     renderApp('/como-funciona')
     const notice = (await screen.findByText('No ha salido bien')).closest('[role="status"]') as HTMLElement
     expect(within(notice).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('lo que se quedó a medias al cerrarse la app lo dice y se lanza de nuevo', async () => {
+    const cut = task({ action: 'generate-cv', job_id: 7, subject: 'Data Engineer · Acme', total: 0, done: 0, background: true, run_id: 11, status: 'finished', outcome: 'failed', interrupted: true })
+    const calls = mockApi(
+      routes([cut], {
+        'POST /agent/runs': { status: 202, body: { id: 12 } },
+        'POST /agent/tasks/3/dismiss': { tasks: [] },
+      }),
+    )
+    renderApp('/como-funciona')
+    const notice = (await screen.findByText('Se quedó a medias al cerrarse la app')).closest('[role="status"]') as HTMLElement
+    expect(within(notice).getByText('Data Engineer · Acme')).toBeInTheDocument()
+    await userEvent.click(within(notice).getByRole('button', { name: 'Lanzar de nuevo' }))
+    await waitFor(() => expect(calls.some((c) => c.path === '/agent/tasks/3/dismiss')).toBe(true))
+    expect(calls.find((c) => c.method === 'POST' && c.path === '/agent/runs')?.body).toMatchObject({ action: 'generate-cv', job_id: 7 })
   })
 
   it('se minimiza y se vuelve a abrir, y cerrarlo avisa a la app', async () => {

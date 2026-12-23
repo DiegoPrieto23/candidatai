@@ -86,6 +86,7 @@
     "confirmYes": "Sí, descartar",
     "discarding": "Descartando…",
     "cancel": "Cancelar",
+    "dismiss": "Cerrar el aviso",
     "line": "{{detail}}. Aviso desde el {{since}}.",
     "view": "Ver el anuncio"
   },

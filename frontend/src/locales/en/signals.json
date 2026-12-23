@@ -86,6 +86,7 @@
     "confirmYes": "Yes, discard",
     "discarding": "Discarding…",
     "cancel": "Cancel",
+    "dismiss": "Close the notice",
     "line": "{{detail}}. Flagged since {{since}}.",
     "view": "View the posting"
   },

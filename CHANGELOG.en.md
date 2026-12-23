@@ -10,6 +10,25 @@ English, followed by the Spanish one (`scripts/release_notes.py`).
 
 ## [Unreleased]
 
+### Added
+
+- **Search in "Where it was used".** When answering which skills you have before a CV, the list of
+  achievements and projects is filtered by typing words from the company, achievement or project.
+- **Close the notice about jobs that may be closed.** In the Inbox, an X closes it without
+  discarding anything. It comes back if another such job appears or when you press "Check now".
+- **Notice of what was left unfinished.** When you open the app again, a notice says what the agent
+  was doing when it closed, with a button to launch it again. The questions from that run no longer
+  appear: nothing was waiting for the answer.
+
+### Fixed
+
+- On Windows, closing the app window also stops the agent working in the background. It used to go
+  on, spending tokens, with nothing left to collect its result.
+- The "Where it was used" list no longer jumps back to the top or changes width as you scroll.
+- On Windows, the app window says in its title that it must stay open: closing it stops the app,
+  and whatever the agent is doing in the background is left unfinished. Also,
+  `data/logs/start-app.log` records when the app started and why it closed.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

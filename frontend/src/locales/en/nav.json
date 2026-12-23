@@ -228,6 +228,10 @@
       "title": "Your agent has stopped",
       "body": "It has not finished everything. Check its window to see why."
     },
+    "interrupted": {
+      "title": "Left unfinished when the app closed",
+      "body": "The agent stopped with the app and its questions no longer await an answer. It has to be launched again to finish."
+    },
     "failed": {
       "title": "It did not work",
       "body": "The run failed."

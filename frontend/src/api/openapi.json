@@ -31069,6 +31069,11 @@
             "title": "Stopped By User",
             "default": false
           },
+          "interrupted": {
+            "type": "boolean",
+            "title": "Interrupted",
+            "default": false
+          },
           "status": {
             "type": "string",
             "enum": [

@@ -12,10 +12,33 @@ import { cn } from '@/lib/utils'
 /** Lo que tarda el worker en vaciar la cola, más o menos: mientras, la lista se recarga sola. */
 const WATCH_MS = 3 * 60 * 1000
 
+const DISMISSED_KEY = 'cai.closureBanner.dismissed'
+
+/** La misma oferta con un aviso posterior (`since` nuevo) es otro aviso: vuelve a salir. */
+const noticeId = (item: { job_id: number; since: string }) => `${item.job_id}|${item.since}`
+
+function readDismissed(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(DISMISSED_KEY) ?? '[]')
+    return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function saveDismissed(ids: string[]) {
+  try {
+    localStorage.setItem(DISMISSED_KEY, JSON.stringify(ids))
+  } catch {
+    // Sin almacenamiento, el aviso se cierra hasta recargar.
+  }
+}
+
 /**
  * En la Bandeja: las ofertas abiertas antes de enviar que pueden estar cerradas o caducadas (las
  * marca la comprobación diaria o la antigüedad). Nunca se cierran solas: se descartan todas de
- * una vez o se abren una a una. Además, «Comprobar ahora» (el worker).
+ * una vez o se abren una a una. La X cierra el aviso sin tocar las ofertas: solo vuelve con otra
+ * sospechosa o al pulsar «Comprobar ahora» (el worker).
  */
 export function ClosureBanner() {
   const { t } = useTranslation('signals', { keyPrefix: 'closureBanner' })
@@ -27,6 +50,7 @@ export function ClosureBanner() {
   const [confirming, setConfirming] = useState(false)
   const [discarding, setDiscarding] = useState(false)
   const [discardError, setDiscardError] = useState<string | null>(null)
+  const [dismissed, setDismissed] = useState(readDismissed)
 
   useEffect(() => {
     if (!watching) return
@@ -35,8 +59,19 @@ export function ClosureBanner() {
   }, [watching])
 
   if (!data) return null
-  const items = data.items
+  const items = data.items.filter((item) => !dismissed.includes(noticeId(item)))
   const count = items.length
+
+  const changeDismissed = (ids: string[]) => {
+    saveDismissed(ids)
+    setDismissed(ids)
+  }
+  const dismiss = () => {
+    changeDismissed(data.items.map(noticeId))
+    setOpen(false)
+    setConfirming(false)
+    setDiscardError(null)
+  }
 
   const discardAll = async () => {
     setDiscarding(true)
@@ -77,11 +112,31 @@ export function ClosureBanner() {
             variant="outline"
             className="bg-background/70"
             disabled={check.isPending}
-            onClick={() => check.mutate(undefined, { onSuccess: () => setWatching(true) })}
+            onClick={() =>
+              check.mutate(undefined, {
+                onSuccess: () => {
+                  setWatching(true)
+                  changeDismissed([])
+                },
+              })
+            }
           >
             <ArrowsClockwiseIcon className={cn(check.isPending && 'animate-spin')} />
             <BusyLabel busy={check.isPending} busyText={t('checking')} text={t('checkNow')} />
           </Button>
+          {count > 0 && (
+            <Button
+              size="icon"
+              variant="ghost"
+              className="-mr-2 size-7"
+              aria-label={t('dismiss')}
+              title={t('dismiss')}
+              disabled={discarding}
+              onClick={dismiss}
+            >
+              <XIcon />
+            </Button>
+          )}
         </div>
       </div>
 

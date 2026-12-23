@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { jobRow, jobView, mockApi, renderApp, status } from '@/test/utils'
 
 const SUSPECT = {
@@ -17,6 +17,8 @@ const OTHER = { ...SUSPECT, job_id: 8, title: 'BI Analyst', reason: 'stale', det
 const JOBS = { items: [jobRow()], total: 1, limit: 50, offset: 0 }
 
 describe('Ofertas que pueden estar cerradas (Bandeja)', () => {
+  beforeEach(() => localStorage.clear())
+
   it('lista las sospechosas, las descarta todas como cerradas y comprueba ahora', async () => {
     const calls = mockApi({
       'GET /status': status(),
@@ -44,6 +46,36 @@ describe('Ofertas que pueden estar cerradas (Bandeja)', () => {
     for (const id of [7, 8]) {
       expect(calls.find((c) => c.path === `/jobs/${id}/events`)?.body).toEqual({ type: 'discarded', reason: 'closed' })
     }
+  })
+
+  it('la X cierra el aviso sin tocar las ofertas; vuelve con una sospechosa nueva o al comprobar', async () => {
+    const NAME = 'Ofertas que pueden estar cerradas'
+    const routes = (items: object[]) => ({
+      'GET /status': status(),
+      'GET /jobs': JOBS,
+      'GET /jobs/closure-suspects': { items },
+      'POST /jobs/check-open': { stale: 0, queued: 1, message: '' },
+    })
+    const calls = mockApi(routes([SUSPECT]))
+    const first = renderApp('/bandeja')
+    let banner = await screen.findByRole('region', { name: NAME })
+    expect(within(banner).getByText('Una oferta puede estar cerrada o caducada')).toBeInTheDocument()
+    await userEvent.click(within(banner).getByRole('button', { name: 'Cerrar el aviso' }))
+    expect(within(banner).queryByText('Una oferta puede estar cerrada o caducada')).not.toBeInTheDocument()
+    expect(within(banner).queryByRole('button', { name: 'Cerrar el aviso' })).not.toBeInTheDocument()
+    expect(calls.some((c) => c.method === 'POST')).toBe(false)
+    first.unmount()
+
+    // Al recargar sigue cerrado; con otra sospechosa, el aviso habla solo de la nueva.
+    mockApi(routes([SUSPECT, OTHER]))
+    renderApp('/bandeja')
+    banner = await screen.findByRole('region', { name: NAME })
+    await userEvent.click(within(banner).getByRole('button', { name: 'Ver la oferta' }))
+    expect(within(banner).getByRole('link', { name: 'BI Analyst' })).toBeInTheDocument()
+    expect(within(banner).queryByRole('link', { name: 'Data Engineer' })).not.toBeInTheDocument()
+
+    await userEvent.click(within(banner).getByRole('button', { name: 'Comprobar ahora' }))
+    expect(await within(banner).findByText('2 ofertas pueden estar cerradas o caducadas')).toBeInTheDocument()
   })
 
   it('sin sospechosas deja solo los botones', async () => {

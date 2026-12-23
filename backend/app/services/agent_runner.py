@@ -49,7 +49,8 @@ from app.services import agent_permissions, agent_registry, agent_run_config, pr
 from app.services.agent_actions import ACTIONS
 from app.services.agent_launch import CLIENT_ENV, QUESTION_PREFIX, QUESTION_PREFIX_EN
 from app.services.agent_output import PARSERS, RunEvent, short
-from app.services.agent_runs import INTERRUPTED, ProgressKind, RunStatus
+from app.services.agent_runs import ProgressKind, RunStatus
+from app.services.agent_tasks import INTERRUPTED, STOPPED
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +62,6 @@ MAX_EVENTS = 2_000  # de la conversación de una ejecución; lo que pase de ahí
 _QUESTION_WORDS = "|".join(re.escape(p.rstrip(":")) for p in (QUESTION_PREFIX, QUESTION_PREFIX_EN))
 QUESTION_RE = re.compile(rf"^[\W_]*(?:{_QUESTION_WORDS})\s*:\**\s*(.+)$", re.I)
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # colores de la consola en stderr (OpenCode)
-STOPPED = "Se paró el worker mientras se ejecutaba. No se repite: se puede lanzar otra vez."
 
 # Procesos en marcha y aviso de parada del worker (`stop_active`).
 _active: dict[int, subprocess.Popen[str]] = {}
@@ -105,7 +105,7 @@ def _popen(
         kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
     else:
         kwargs["start_new_session"] = True
-    return subprocess.Popen(  # noqa: S603 - comando del manifiesto, sin shell
+    proc = subprocess.Popen(  # noqa: S603 - comando del manifiesto, sin shell
         [exe, *command[1:]],
         cwd=REPO_ROOT,
         env=env,
@@ -118,6 +118,9 @@ def _popen(
         bufsize=1,
         **kwargs,
     )
+    # Si se cierra la ventana de la app, el agente se para con ella: no sigue gastando.
+    processes.die_with_me(proc)
+    return proc
 
 
 def _kill_pid_tree(pid: int) -> None:
@@ -517,6 +520,8 @@ def _execute(run: AgentRun, timeout: float | None, poll: float) -> AgentRunOutco
             prompts.close_questions(session, run.id)
         return finish("cancelled", **common)
     if stop == "shutdown":
+        with session_scope() as session:
+            prompts.close_questions(session, run.id)
         return finish("failed", STOPPED, **common)
     if stop == "timeout":
         minutes = round(timeout / 60, 1)
@@ -675,8 +680,9 @@ def _args_of(pid: int) -> list[str]:
 
 
 def recover_interrupted() -> int:
-    """Al arrancar el worker: las que quedaron `running` (el worker se cerró de golpe) pasan a
-    `failed` y no se repiten; si su agente sigue vivo, se para."""
+    """Al arrancar la app (la API con `cai start`, antes de abrir el portal, y siempre el worker):
+    las que quedaron `running` (la app se cerró de golpe) pasan a `failed` y no se repiten. Sus
+    preguntas se cierran, porque ya no las espera nadie; si su agente sigue vivo, se para."""
     with session_scope() as session:
         rows = list(session.scalars(select(AgentRun).where(AgentRun.status == "running")))
         orphans = [(row.pid, row.command[0]) for row in rows if row.pid and row.command]
@@ -684,6 +690,7 @@ def recover_interrupted() -> int:
             row.status = "failed"
             row.error = INTERRUPTED
             row.finished_at = utcnow()
+            prompts.close_questions(session, row.id)
     for pid, program in orphans:
         try:
             if _alive_as(pid, program):

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { PromptView, Schemas } from '@/api/client'
 import { useAnswerPrompt, usePromptAnswerFailure } from '@/api/queries'
 import { Button } from '@/components/ui/button'
-import { Choice } from '@/components/ui/choice'
+import { Combobox, type ComboboxOption } from '@/components/ui/combobox'
 import { SuggestInput } from '@/components/ui/suggest-input'
 import { Textarea } from '@/components/ui/textarea'
 import { errorMessage } from '@/lib/errors'
@@ -46,6 +46,13 @@ function payload(picked: Record<string, SkillReply>): Record<string, SkillReply>
         : { answer: reply.answer },
     ]),
   )
+}
+
+/** «Empresa · logro» en dos líneas; un proyecto, solo su nombre. */
+function targetOption(target: NonNullable<PromptView['skill_targets']>[number]): ComboboxOption {
+  const cut = target.kind === 'achievement' ? target.label.indexOf(' · ') : -1
+  if (cut < 0) return { value: target.id, label: target.label }
+  return { value: target.id, label: target.label.slice(0, cut), description: target.label.slice(cut + 3) }
 }
 
 /** Nivel, categoría y dónde se usó, en la misma tarjeta, al contestar «Sí». */
@@ -106,15 +113,20 @@ function YesDetails({
           <label htmlFor={usedInId} className="text-xs font-medium">
             {t('usedIn')}
           </label>
-          <Choice
+          <Combobox
             id={usedInId}
-            size="sm"
+            className="h-8 bg-background"
+            wide
+            label={t('usedIn')}
+            placeholder={t('usedInNone')}
+            searchLabel={t('usedInSearch')}
+            noMatch={(query) => t('usedInNoMatch', { query })}
             value={reply.used_in ?? ''}
             disabled={disabled}
             onChange={(value) => onChange({ used_in: value || undefined })}
             options={[
               { value: '', label: t('usedInNone') },
-              ...(prompt.skill_targets ?? []).map((target) => ({ value: target.id, label: target.label })),
+              ...(prompt.skill_targets ?? []).map(targetOption),
             ]}
           />
         </div>

@@ -630,7 +630,7 @@ describe('Avisos al usuario (captcha)', () => {
       await userEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Nivel' })).getByRole('radio', { name: 'C+: usada en proyectos reales' }))
       await userEvent.clear(within(dialog).getByRole('combobox', { name: 'Categoría' }))
       await userEvent.type(within(dialog).getByRole('combobox', { name: 'Categoría' }), 'Lenguajes')
-      await choose(within(dialog).getByRole('combobox', { name: 'Dónde se usó (opcional)' }), 'exp-norte/a1')
+      await choose(within(dialog).getByRole('button', { name: 'Dónde se usó (opcional)' }), 'exp-norte/a1')
       await userEvent.click(send)
       await waitFor(() =>
         expect(calls.find((c) => c.path === '/prompts/4/answer')?.body).toEqual({
@@ -639,6 +639,29 @@ describe('Avisos al usuario (captcha)', () => {
           doubt_answers: [],
         }),
       )
+    })
+
+    it('«Dónde se usó» se filtra por palabras cuando la lista es larga', async () => {
+      const withTargets = prompt({
+        ...check,
+        doubts: [],
+        skills: [{ skill: 'Scala', key: 'scala', kind: 'basic', requirement: null, have_marked: false, category: 'Datos' }],
+        skill_targets: [
+          ...Array.from({ length: 9 }, (_, i) => ({ id: `exp-norte/a${i}`, label: `NorteConsulting · Informe ${i}`, kind: 'achievement' as const })),
+          { id: 'exp-sur/a1', label: 'Sur Datos · Migración a la nube', kind: 'achievement' },
+        ],
+      })
+      mockApi(routes([withTargets]))
+      renderApp('/')
+      const dialog = await screen.findByRole('dialog')
+      await userEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Scala' })).getByRole('radio', { name: 'Sí' }))
+      const field = within(dialog).getByRole('button', { name: 'Dónde se usó (opcional)' })
+      await userEvent.click(field)
+      await userEvent.type(await screen.findByRole('combobox', { name: 'Buscar por empresa, logro o proyecto' }), 'migracion sur')
+      const options = screen.getAllByRole('option')
+      expect(options).toHaveLength(1)
+      await userEvent.click(options[0])
+      expect(field).toHaveTextContent('Sur Datos · Migración a la nube')
     })
 
     it('una skill marcada «La tengo» que falta en el perfil solo pide su nivel', async () => {

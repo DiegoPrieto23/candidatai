@@ -11,6 +11,25 @@ texto en inglés con el español debajo (`scripts/release_notes.py`).
 
 ## [Sin publicar]
 
+### Añadido
+
+- **Buscar en «Dónde se usó».** Al contestar qué habilidades se tienen antes del CV, la lista de
+  logros y proyectos se filtra escribiendo palabras de la empresa, el logro o el proyecto.
+- **Cerrar el aviso de ofertas que pueden estar cerradas.** En la Bandeja, una X lo cierra sin
+  descartar nada. Vuelve si aparece otra oferta así o al pulsar «Comprobar ahora».
+- **Aviso de lo que se quedó a medias.** Al volver a abrir la app, un aviso dice qué estaba haciendo
+  el agente cuando se cerró, con un botón para lanzarlo de nuevo. Las preguntas de esa ejecución ya
+  no salen: nadie esperaba la respuesta.
+
+### Corregido
+
+- En Windows, al cerrar la ventana de la app se para también el agente que trabajaba en segundo
+  plano. Antes seguía, gastando tokens, sin nadie que recogiera su resultado.
+- La lista de «Dónde se usó» ya no vuelve al principio ni cambia de ancho al desplazarse por ella.
+- En Windows, la ventana de la app dice en su título que hay que dejarla abierta: cerrarla para la
+  app y lo que esté haciendo el agente en segundo plano queda a medias. Además,
+  `data/logs/start-app.log` guarda cuándo arrancó la app y por qué se cerró.
+
 ## [1.1.0] - 2026-12-22
 
 ### Añadido

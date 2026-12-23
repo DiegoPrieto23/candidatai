@@ -4,6 +4,7 @@ una en una y el runner con un agente falso que imita `stream-json` (sin red ni L
 import json
 import os
 import re
+import subprocess
 import sys
 import threading
 import time
@@ -897,6 +898,62 @@ def test_recover_kills_an_orphan_agent(
     assert agent_runner.recover_interrupted() == 1
     assert killed == [4242]
     assert run_row(run_id).status == "failed"
+
+
+def test_recover_closes_the_questions_nobody_waits_for(db: None, fake: Path) -> None:
+    run_id = start()
+    with session_scope() as session:
+        row = session.get(AgentRun, run_id)
+        assert row is not None
+        row.status = "running"
+        for kind in ("skill_check", "profile_change"):
+            session.add(
+                UserPrompt(
+                    kind=kind,
+                    message="x",
+                    run_id=run_id,
+                    expires_at=utcnow() + timedelta(minutes=10),
+                )
+            )
+    assert agent_runner.recover_interrupted() == 1
+    with session_scope() as session:
+        status = {p.kind: p.status for p in session.scalars(select(UserPrompt))}
+    # Un cambio propuesto en el perfil se puede guardar igual.
+    assert status == {"skill_check": "expired", "profile_change": "pending"}
+
+
+def _running(pid: int) -> bool:
+    found = subprocess.run(
+        ["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, check=False
+    )
+    return str(pid) in found.stdout
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Job Object de Windows")
+def test_the_agent_dies_with_the_worker(tmp_path: Path) -> None:
+    """El worker muere sin poder hacer nada (como al cerrar su ventana): el agente, también."""
+    pid_file = tmp_path / "agent.pid"
+    code = (
+        "import sys, time, pathlib\n"
+        "from app.services import agent_runner\n"
+        "p = agent_runner._popen([sys.executable, '-c', 'import time; time.sleep(60)'], [], 'x')\n"
+        f"pathlib.Path({str(pid_file)!r}).write_text(str(p.pid))\n"
+        "time.sleep(60)\n"
+    )
+    worker = subprocess.Popen([sys.executable, "-c", code], cwd=REPO_ROOT / "backend")
+    try:
+        deadline = time.monotonic() + 30
+        while not (pid_file.exists() and pid_file.read_text()) and time.monotonic() < deadline:
+            time.sleep(0.1)
+        agent = int(pid_file.read_text())
+        assert _running(agent)
+    finally:
+        worker.kill()  # solo él, sin su árbol
+        worker.wait(timeout=10)
+    deadline = time.monotonic() + 10
+    while _running(agent) and time.monotonic() < deadline:
+        time.sleep(0.1)
+    assert not _running(agent)
 
 
 def test_cancel_after_the_worker_claims_it(db: None, fake: Path) -> None:

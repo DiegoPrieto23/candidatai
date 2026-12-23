@@ -54,6 +54,8 @@
     "category": "Categoría",
     "usedIn": "Dónde se usó (opcional)",
     "usedInNone": "Sin indicar",
+    "usedInSearch": "Buscar por empresa, logro o proyecto",
+    "usedInNoMatch": "Nada coincide con «{{query}}»",
     "missing_one": "Falta {{count}} por contestar",
     "missing_other": "Faltan {{count}} por contestar",
     "send": "Enviar respuestas",
